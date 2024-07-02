@@ -1,0 +1,105 @@
+.container-fluid.container--custom {
+    padding:0;
+}
+
+.bg-green {
+    background-color: #507c3f !important;
+    min-height: 135px;
+
+    background: url(./src/assets/images/bg_topo.png) no-repeat right -15px, url(./src/assets/images/logo-camara-transp.png) 20px 20px no-repeat, -webkit-gradient(linear, left top, right top, color-stop(0, #173010), color-stop(45%, #507c3f));
+    background: url(./src/assets/images/bg_topo.png) no-repeat right -15px, url(./src/assets/images/logo-camara-transp.png) 20px 20px no-repeat, -webkit-linear-gradient(left, #173010 0, #507c3f 45%);
+    background: url(./src/assets/images/bg_topo.png) no-repeat right -15px, url(./src/assets/images/logo-camara-transp.png) 20px 20px no-repeat, -o-linear-gradient(left, #173010 0, #507c3f 45%);
+    background: url(./src/assets/images/bg_topo.png) no-repeat right -15px, url(./src/assets/images/logo-camara-transp.png) 20px 20px no-repeat, -ms-linear-gradient(left, #173010 0, #507c3f 45%);
+    background: url(./src/assets/images/bg_topo.png) no-repeat right -15px, url(./src/assets/images/logo-camara-transp.png) 20px 20px no-repeat, linear-gradient(to right, #173010 0, #507c3f 45%);
+}
+
+.navbar-light .navbar-brand {
+    color: white;
+    font-size: 1.7rem;
+    
+}
+
+.navbar {
+    align-items: flex-start;
+}
+
+.navbar-brand {
+    padding-top: 3.5rem;
+    font-size: 1.5rem;
+}
+
+.navbar-brand:hover {
+    color: white !important;
+}
+
+.cd-forms__sigla {
+    margin-right: .5rem;
+    margin-left: .2rem;
+}
+
+.cd-forms__nome {
+    border-left: yellow solid 2px;
+    padding-left: .8rem;
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        padding: 0;
+    }
+
+    .cd-forms__sigla {
+        margin-right: .5rem;
+        margin-left: 1rem;
+    }
+
+    .cd-forms__nome {
+        display: none;
+    }
+
+    .navbar-brand {
+        padding: 2px 40px;
+    }
+
+    .bg-green {
+        min-height: auto;
+    }
+
+    .bg-green {
+        background: url(./src/formManager/assets/images/bg_topo.png) no-repeat right -15px, url(./src/formManager/assets/images/logo_camara_peq.png) 15px 12px no-repeat, -webkit-gradient(linear, left top, right top, color-stop(0, #173010), color-stop(45%, #507c3f));
+    }
+
+    .navbar-dark .navbar-toggler {
+        color: rgba(255, 255, 255, .5);
+        border-color: rgba(255, 255, 255, .1);
+        margin: 0.45rem;
+    }
+
+    div#navbarText {
+        background: #23512d;
+    }
+}
+
+
+.menu-lateral {
+    border-right: 1px solid lightgray;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 50px);/* Reduza a margem superior */
+    overflow-y: auto;
+}        
+.menu-content {
+    background-color: white;
+    padding: 15px;
+}
+.menu-items {
+    max-height: calc(100vh - 50px); /* Subtrai a altura da barra de navegação do viewport */
+    overflow-y: auto; /* Adicione rolagem apenas à área de conteúdo do menu */
+   
+}
+.navbar {
+    height: 100px; /* Defina a altura desejada da barra de navegação */
+}
+body {
+    overflow: hidden;
+}
