@@ -1,13 +1,21 @@
 <script setup lang="ts">
-import {ref, watch} from 'vue';
+import {ref} from 'vue';
   import modeloService from '@/services/modelo-service';
   import VueDatePicker from '@vuepic/vue-datepicker';
 
+  type RoteiroGrid = {
+    codRoteiroPresidente: number,
+    codReuniao: number,
+    codOrgao: number,
+    apelidoRoteiro: string,
+    metadados: string,
+    datRoteiro: number[]
+  }
 
-  const dataSelecionada = ref<Date>(new Date());
-  const roteiros = ref(null);
+  const dataSelecionada = ref();
+  const roteiros = ref<RoteiroGrid[]>([]);
 
-  watch(dataSelecionada, (novaDataSelecionada) => console.log(novaDataSelecionada));
+
 
   async function buscarDados(){
     if(dataSelecionada.value == null){
@@ -15,9 +23,19 @@ import {ref, watch} from 'vue';
     }
 
     try {
-      roteiros.value = await modeloService.getRoteirosSalvos(dataSelecionada.value);
+
+      roteiros.value = await modeloService.getRoteirosSalvos(
+          `${dataSelecionada.value.getFullYear()}-${String(dataSelecionada.value.getMonth()).padStart(2, '0')}-${String(dataSelecionada.value.getDate()).padStart(2, '0')}`);
     } catch (error) {
       //TODO lançar erro em alerta estilizado
+    }
+  }
+
+  const setDate = (value) => {
+    if(value){
+      dataSelecionada.value = value;
+    } else {
+      dataSelecionada.value = '';
     }
   }
 
@@ -26,12 +44,16 @@ import {ref, watch} from 'vue';
 </script>
 
 <template>
-  <div>
-
-    <div>
+    <div class="container">
       <div class="row justify-content-center">
-        <BForm @submit.stop.prevent>
-          <VueDatePicker class="mt-3" v-model="dataSelecionada" placeholder="Selecione a data desejada." format="dd/MM/yyyy" :model-value="date"></VueDatePicker>
+        <BForm>
+          <VueDatePicker class="mt-3"
+                         placeholder="Selecione a data desejada."
+                         :model-value="dataSelecionada"
+                         @update:model-value="setDate"
+                         format="dd/MM/yyyy"
+                         :enableTimePicker="false"
+                         text-input/>
           <BButtonGroup class="mt-2 d-flex justify-content-center align-items-center">
             <RouterLink to="/">
               <BButton class="btn btn-primary">Voltar</BButton>
@@ -40,9 +62,14 @@ import {ref, watch} from 'vue';
           </BButtonGroup>
         </BForm>
 
+        <ul>
+          <li v-for="item in roteiros">{{item}}</li>
+        </ul>
+
+
+
       </div>
     </div>
-  </div>
 </template>
 
 <style scoped>
