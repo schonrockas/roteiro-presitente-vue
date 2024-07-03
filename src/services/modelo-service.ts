@@ -1,5 +1,4 @@
-import { _roteiro } from '../formManager/models/roteiro';
-import { config } from './config';
+import {config} from './config';
 
 interface parlamentar {
   nomeParlamentar: string;
@@ -362,7 +361,7 @@ export default {
   },
 
   async getRoteirosSalvos(date: any) {
-    const reponseRoteiro = await fetch(config.api_roteiro + "/?datRoteiro=" + date)
+    const reponseRoteiro = await fetch(config.api_roteiro + "?datRoteiro=" + date)
     .then((response) => {
       if (response.ok) {
         return response.json();

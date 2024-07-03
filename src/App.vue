@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import {RouterView} from 'vue-router'
 import Header from '@/components/Header.vue';
 import MenuLateral from '@/components/MenuLateral.vue';
-import MenuBotoes from '@/components/MenuBotoes.vue';
 </script>
 
 <template>
@@ -12,9 +11,6 @@ import MenuBotoes from '@/components/MenuBotoes.vue';
       <MenuLateral></MenuLateral>
       <div class="col-md-7 col-lg-8 col-sm-7 col-xs-7 main-container" id="main-container">
         <RouterView />
-      </div>
-      <div class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral">
-        <MenuBotoes></MenuBotoes>
       </div>
     </div>
   </div>
