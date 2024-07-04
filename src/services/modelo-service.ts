@@ -1,4 +1,5 @@
 import {config} from './config';
+import {_pp} from "../utils/properties";
 
 interface parlamentar {
   nomeParlamentar: string;
@@ -251,8 +252,6 @@ export default {
   },
   async autenticarDocumento(arquivo: any) {
 
-
-
     const formData = new FormData();
     formData.append("arquivo", this.imagetoblob(arquivo));
 
@@ -283,8 +282,6 @@ export default {
 
 
   },
-
-
 
   imagetoblob(arquivo: any) {
 
@@ -360,7 +357,7 @@ export default {
     return responseOrgaos;
   },
 
-  async getRoteirosSalvos(date: any) {
+  async getRoteirosSalvos(date: Date) {
     const reponseRoteiro = await fetch(config.api_roteiro + "?datRoteiro=" + date)
     .then((response) => {
       if (response.ok) {
@@ -372,6 +369,46 @@ export default {
     .then((data) => {
       return data;      
     });
-  return reponseRoteiro;
-}
+    return reponseRoteiro;
+  },
+
+  async duplicarRoteiro(codRoteiroPresidente: string) {
+    const configHeader = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+    };
+    await fetch(config.api_roteiro  + "/" + codRoteiroPresidente + "/duplicar", configHeader)
+        .then((response) => {
+          if (response.ok) {
+            return response.json();
+          } else {
+            return null;
+          }
+        })
+        .then((data) => {
+          return data;
+        });
+  },
+
+  async excluirRoteiro(codRoteiroPresidente: string) {
+    const configHeader = {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+    };
+    await fetch(_pp.get('api_roteiro') + "/" + codRoteiroPresidente, configHeader)
+        .then((response) => {
+          if (response.ok) {
+            return response.json();
+          } else {
+            return null;
+          }
+        })
+        .then((data) => {
+          return data;
+        });
+  },
 };
