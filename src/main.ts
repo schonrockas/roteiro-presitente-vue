@@ -12,12 +12,12 @@ import App from './App.vue';
 import router from './router';
 import {library} from '@fortawesome/fontawesome-svg-core'
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
-import {faCirclePlus, faLink, faTrashCan} from "@fortawesome/free-solid-svg-icons";
+import {faCirclePlus, faFilePdf, faLink, faTrashCan} from "@fortawesome/free-solid-svg-icons";
 
 
 const app = createApp(App);
 
-library.add(faCirclePlus, faLink, faTrashCan);
+library.add(faCirclePlus, faLink, faTrashCan, faFilePdf);
 app.component('font-awesome-icon', FontAwesomeIcon);
 
 app.use(createBootstrap());

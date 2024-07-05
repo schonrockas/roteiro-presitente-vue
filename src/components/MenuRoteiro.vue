@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
-import {FilePdfOutlined} from '@ant-design/icons-vue';
 </script>
 
 <template>
@@ -18,7 +17,7 @@ import {FilePdfOutlined} from '@ant-design/icons-vue';
         type="button"
         @click=""
         class="btn btn-dark btn-block mb-2 btn-gravar col-12">
-        <FilePdfOutlined style="height: 27px; width: 27px"/>
+        <font-awesome-icon icon="fa-light fa-file-pdf" />
         Gerar PDF
       </button>
     </div>

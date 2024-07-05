@@ -8,8 +8,10 @@ import MenuLateral from '@/components/MenuLateral.vue';
   <Header></Header>
   <div class="container-fluid">
     <div class="row">
-      <MenuLateral></MenuLateral>
-      <div class="col-md-7 col-lg-8 col-sm-7 col-xs-7 main-container" id="main-container">
+      <div class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral">
+        <MenuLateral></MenuLateral>
+      </div>
+      <div class="col-md-9 col-lg-10 col-sm-9 col-xs-9 main-container" id="main-container">
         <RouterView />
       </div>
     </div>

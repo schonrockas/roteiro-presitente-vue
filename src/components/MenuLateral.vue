@@ -3,7 +3,6 @@
 </script>
 
 <template>
-  <div class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral">
     <div class="alc-layout">
       <div class="alc-layout__content">
         <div class="nav-scrollable-container">
@@ -15,11 +14,13 @@
             </li>
             <li class="mt-3 text-center "></li>
             <li class="nav-item sub-title">
-              <button class="btn btn-link" id="botao" @click="">
-                Novo Roteiro</button>
+              <RouterLink to='/'>
+                <button class="btn btn-link" id="botao" @click="">
+                  Novo Roteiro</button>
+              </RouterLink>
             </li>
             <li class="nav-item sub-title">
-              <RouterLink to='/rots'>
+              <RouterLink to='/roteiros'>
                <button class= "btn btn-link" id="botao" @click=""> Roteiros Salvos</button>
               </RouterLink>
             </li>
@@ -29,7 +30,6 @@
         </div>
       </div>
     </div>
-  </div>
 </template>
 
 <style scoped>

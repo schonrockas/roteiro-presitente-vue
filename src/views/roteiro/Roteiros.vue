@@ -70,7 +70,6 @@ const dataSelecionada = ref();
           <div class="col-md-6">
             <VueDatePicker placeholder="Selecione a data desejada."
                            v-model="dataSelecionada"
-                           @update:model-value="setDate"
                            format="dd/MM/yyyy"
                            :enableTimePicker="false"
                            required/>
@@ -108,9 +107,10 @@ const dataSelecionada = ref();
 
 <style scoped>
 .rounded-pill {
-  border-radius: 10px; /* Adjust the value to make the button more or less rounded */
+  border-radius: 10px;
 }
+
 .listagem {
-  height: 400px;
+  max-height: 400px;
 }
 </style>
