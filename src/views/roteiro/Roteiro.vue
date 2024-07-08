@@ -1,11 +1,18 @@
 <script setup lang="ts">
-  defineProps<{codRoteiroPresidente?: string}>()
+import {ref} from "vue";
+import Roteiro from "../../models/roteiro";
+
+defineProps<{codRoteiroPresidente?: string}>();
+
+  const roteiroEmEdicao = ref<Roteiro>({});
+
+
 </script>
 
 <template>
   <div class="row">
     <div class="col-9">
-      <h1>Criar novo roteiro</h1>
+
     </div>
     <div class="col-3">
       <MenuRoteiro></MenuRoteiro>
