@@ -46,7 +46,7 @@ const dataSelecionada = ref();
 
   const abrirRoteiro = async (codRoteiroPresidente: string) => {
    //TODO redirecionar para a rota correta.
-    router.push('/');
+    router.push(`/${codRoteiroPresidente}`);
   }
 
   const excluirRoteiro = async (codRoteiroPresidente: string): Promise<void> => {

@@ -7,18 +7,20 @@ import {createBootstrap} from 'bootstrap-vue-next';
 import 'bootstrap/dist/css/bootstrap.css';
 import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';
 import '@vuepic/vue-datepicker/dist/main.css';
+import 'vue-multiselect/dist/vue-multiselect.css'
 
 import App from './App.vue';
 import router from './router';
 import {library} from '@fortawesome/fontawesome-svg-core'
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faCirclePlus, faFilePdf, faLink, faTrashCan} from "@fortawesome/free-solid-svg-icons";
-
+import VueMultiselect from 'vue-multiselect';
 
 const app = createApp(App);
 
 library.add(faCirclePlus, faLink, faTrashCan, faFilePdf);
 app.component('font-awesome-icon', FontAwesomeIcon);
+app.component('Multiselect', VueMultiselect);
 
 app.use(createBootstrap());
 app.use(createPinia());
