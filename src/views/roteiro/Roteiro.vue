@@ -20,9 +20,11 @@ const orgaoSelecionado = ref('');
     <div class="col-9">
       <h1>Novo Roteiro</h1>
 
+
+
       <AutocompleteAsync label="Sessão/Reunião"
                          id="plenario-reuniao"
-                         api-url="http://localhost:8080/v1/roteiros/selectOptions/reunioes/180"
+                         api-url="/v1/roteiros/selectOptions/reunioes/180"
                          v-model="orgaoSelecionado"></AutocompleteAsync>
 
     </div>

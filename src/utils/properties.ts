@@ -16,7 +16,7 @@ export default class PropertiesUtils {
      * @returns The value of the environment variable, or the default value if not set.
      */
 }
-
+//TODO deprecated
 export class _pp{
     public static get(property: string, propertyDefault?: string): string {
         // Ensure the property name starts with 'VITE_'

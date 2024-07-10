@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {ref, watch} from "vue";
+import axios from "@/plugins/axios";
 
 export interface AutocompleteProps {
     id: string,
@@ -26,7 +27,7 @@ export interface AutocompleteProps {
   const isLoading = ref(false);
   let timer = null;
 
-  const obterOpcoes = (query, id) => {
+  function obterOpcoes(query, id){
     if (query == null || query.length == 0) return;
 
     if (timer) {
@@ -35,9 +36,9 @@ export interface AutocompleteProps {
     }
     timer = setTimeout(() => {
       isLoading.value = true;
-      fetch(`${props.apiUrl}?query=${query}`)
-          .then(async response => {
-            options.value = await response.json();
+      axios.get(`${props.apiUrl}?query=${query}`)
+          .then(({data}) => {
+            options.value = data;
           })
           .finally(() => isLoading.value = false)
     }, 400);
