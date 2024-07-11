@@ -27,12 +27,12 @@ export class Orgao {
     }
 
 
-    export class Reuniao {
-        codReuniao: number | undefined;
-        codOrgao: number | undefined;
-        txtTitulo: string = "";
-        numReuniao: string = "";
-        datReuniao: string ="";
+    export type Reuniao = {
+        codigo: string;
+        codOrgao: string;
+        titulo: string;
+        numero: number;
+        dataReuniao: string;
     }
 
     export interface Proposicao {
@@ -70,8 +70,8 @@ export class Orgao {
     }
 
     export enum CategoriaOrgao {
-        Plenario = "PLEN",
-        Comissao = "COM"
+        Plenario = "Plenário",
+        Comissao = "Comissão"
 
     }
 
@@ -79,6 +79,8 @@ export class Orgao {
         Encerramento = "Encerramento",
         Cancelamento = "Cancelamento"
     }
+
+
 
     export default class Roteiro{
 
@@ -165,25 +167,4 @@ export class Orgao {
             this.vocativo = vocativo;
         }
     }
-
-    const orgaoPlenario = {
-        id: 180,
-        idOrgaoPai: 0,
-        tipoOrgao: 4,
-        nome: "Plenário",
-        nomePrincipal: "Plenário",
-        apelido: "PLENÁRIO",
-        sigla: "PLEN",
-        ativo: true,
-        impremeNumeroAvulsoNaPauta: false,
-        codOrgaoLegislativo: 0,
-        secretario: "",
-        codLocalReuniao: 0,
-        recebeRequerimentos: false,
-        recebeEmendas: false,
-        recebeTramitacao: false,
-        descricaoTipo: "",
-        siglaEApelido: "PLEN - Plenário"
-    };
-
 

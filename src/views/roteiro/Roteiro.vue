@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import {ref, watch} from "vue";
 import MenuRoteiro from "@/components/MenuRoteiro.vue";
-import AutocompleteAsync from "@/components/AutocompleteAsync.vue";
-import Roteiro, {CategoriaOrgao, TipoEncerramento} from "@/models/roteiro";
+import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vue";
+import Roteiro, {CategoriaOrgao, Reuniao, TipoEncerramento} from "@/models/roteiro";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
+import axios from "@/plugins/axios";
+import {MotivoCancelamento, TextoCancelamento} from "@/models/textoPadraoEnum";
 
 defineProps<{codRoteiroPresidente?: string}>();
 
 const roteiroEmEdicao = ref<Roteiro>(new Roteiro());
-const sessaoSelecionada = ref('');
+const reuniaoSelecionada = ref<SelectOption>('');
 
 watch(() => roteiroEmEdicao.value.tipoCancelamento,
     (novoTipoCancelamento) => {
@@ -17,13 +19,38 @@ watch(() => roteiroEmEdicao.value.tipoCancelamento,
       }
 });
 
-watch(sessaoSelecionada, (novaSessao => {
-  if(novaSessao){
-    //TODO buscar a reuniao selecionada para incluir nos textos padrão.
-    roteiroEmEdicao.value.abertura = roteiroEmEdicao.value.abertura
-        .replace("{titulo}", novaSessao.text);
+watch(reuniaoSelecionada, ( async (novaReuniao, reuniaoAnterior) => {
+  //TODO verificar se comparação é redundante
+  if(novaReuniao && novaReuniao.value !== reuniaoAnterior.value){
+    try {
+      const {data} = await axios.get<Reuniao>(`/v1/roteiros/reunioes/${novaReuniao.value}`);
+
+      roteiroEmEdicao.value.abertura = roteiroEmEdicao.value.abertura
+          .replace("{titulo}", data.titulo.toUpperCase())
+          .replace("{nomePrincipal}", roteiroEmEdicao.value.categoriaOrgao.toUpperCase());
+
+      roteiroEmEdicao.value.atas = roteiroEmEdicao.value.atas
+          .replace("{numReuniao}", data.numero )
+          .replace("{tituloReuniao}", data.titulo.toUpperCase())
+          .replace("{dataReuniao}", data.dataReuniao);
+
+
+
+    } catch(error){
+      //TODO lançar erro como evento
+    }
   }
 }));
+
+watch(() => roteiroEmEdicao.value.tipoCancelamento, (novoValor) => {
+  if(novoValor === TipoEncerramento.Cancelamento){
+    roteiroEmEdicao.value.encerramento = "";
+  }
+});
+
+const formatarMotivoCancelamento = () => {
+  roteiroEmEdicao.value.encerramento = TextoCancelamento[roteiroEmEdicao.value.motivoCancelamento];
+}
 
 
 
@@ -53,7 +80,7 @@ watch(sessaoSelecionada, (novaSessao => {
           <div class="card-body">
             <AutocompleteAsync id="plenario-reuniao"
                                api-url="/v1/roteiros/selectOptions/reunioes/180"
-                               v-model="sessaoSelecionada"></AutocompleteAsync>
+                               v-model="reuniaoSelecionada"></AutocompleteAsync>
           </div>
         </div>
 
@@ -120,19 +147,22 @@ watch(sessaoSelecionada, (novaSessao => {
             <div class="card-body">
               <h5 class="card-title">Motivo</h5>
                 <b-form-select
+                    @change="formatarMotivoCancelamento"
                     v-model="roteiroEmEdicao.motivoCancelamento"
-                    :options="[{value: 'Falta de Quórum', text: 'Falta de Quórum'},
-                               {value: 'Abertura de Ordem do Dia', text: 'Abertura de Ordem do Dia'},
-                               {value: 'Outros', text: 'Outros'}]" />
+                    :options="[{value: MotivoCancelamento.FaltaQuorum, text: MotivoCancelamento.FaltaQuorum},
+                               {value: MotivoCancelamento.AberturaOrdemDia, text: MotivoCancelamento.AberturaOrdemDia},
+                               {value: MotivoCancelamento.Outros, text: MotivoCancelamento.Outros}]" />
             </div>
           </div>
 
           <SecaoDocumento
               id="secaoEncerramento"
-              v-if="roteiroEmEdicao.tipoCancelamento"
+              v-if="roteiroEmEdicao.tipoCancelamento
+              && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
+                        || roteiroEmEdicao.motivoCancelamento)"
               :titulo="roteiroEmEdicao.tipoCancelamento"
               row="3"
-              v-model="roteiroEmEdicao.linkDoc"/>
+              v-model="roteiroEmEdicao.encerramento"/>
         </div>
       </div>
     </div>
