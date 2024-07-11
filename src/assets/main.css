@@ -93,7 +93,7 @@
     padding: 15px;
 }
 .menu-items {
-    max-height: calc(100vh - 50px); /* Subtrai a altura da barra de navegação do viewport */
+    max-height: calc(100vh - 160px); /* Subtrai a altura da barra de navegação do viewport */
     overflow-y: auto; /* Adicione rolagem apenas à área de conteúdo do menu */
    
 }

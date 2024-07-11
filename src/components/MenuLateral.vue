@@ -15,13 +15,13 @@
             <li class="mt-3 text-center "></li>
             <li class="nav-item sub-title">
               <RouterLink to='/'>
-                <button class="btn btn-link" id="botao" @click="">
+                <button class="btn btn-link" id="botao">
                   Novo Roteiro</button>
               </RouterLink>
             </li>
             <li class="nav-item sub-title">
               <RouterLink to='/roteiros'>
-               <button class= "btn btn-link" id="botao" @click=""> Roteiros Salvos</button>
+               <button class= "btn btn-link" id="botao"> Roteiros Salvos</button>
               </RouterLink>
             </li>
             <!-- tag para divisao -->

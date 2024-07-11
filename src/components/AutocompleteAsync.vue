@@ -12,41 +12,47 @@ export interface AutocompleteProps {
     manterPesquisa?: boolean,
     limit?: number,
     label?: string
+};
+
+export type SelectOption = {
+  value: string
+  text: string
+};
+
+const props = withDefaults(defineProps<AutocompleteProps>(),
+    {placeholder: "Comece a digitar para ver as opções",
+      multiple: false,
+      closeOnSelect: false,
+      disabled: false,
+      manterPesquisa: false,
+      limit: 300}
+);
+
+const value = defineModel({required: true});
+const options = ref([]);
+const isLoading = ref(false);
+let timer : ReturnType<typeof setTimeout> = null;
+
+const obterOpcoes = (query, id) => {
+  if (query == null || query.length == 0) return;
+
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
   }
+  timer = setTimeout(() => {
+    isLoading.value = true;
+    axios.get<SelectOption[]>(`${props.apiUrl}?query=${query}`)
+        .then(({data}) => {
+          options.value = data;
+        })
+        .finally(() => isLoading.value = false)
+  }, 400);
+};
 
-  const props = withDefaults(defineProps<AutocompleteProps>(),
-      {placeholder: "Comece a digitar para ver as opções",
-        multiple: false,
-        closeOnSelect: false,
-        disabled: false,
-        manterPesquisa: false,
-        limit: 300})
-
-  const value = defineModel({required: true});
-  const options = ref([]);
-  const isLoading = ref(false);
-  let timer = null;
-
-  function obterOpcoes(query, id){
-    if (query == null || query.length == 0) return;
-
-    if (timer) {
-      clearTimeout(timer);
-      timer = null;
-    }
-    timer = setTimeout(() => {
-      isLoading.value = true;
-      axios.get(`${props.apiUrl}?query=${query}`)
-          .then(({data}) => {
-            options.value = data;
-          })
-          .finally(() => isLoading.value = false)
-    }, 400);
-  }
-
-  watch(value, (newValue) => {
-    if(newValue === null) options.value = [];
-  });
+watch(value, (newValue) => {
+  if(newValue === null) options.value = [];
+});
 
 
 </script>
@@ -74,7 +80,7 @@ export interface AutocompleteProps {
         selectLabel="Aperte [Enter] para selecionar"
         deselectLabel="Aperte [Enter] para remover"
         label="text"
-        track-by="id"
+        track-by="value"
         :disabled="disabled"
         :loading="isLoading"
     >

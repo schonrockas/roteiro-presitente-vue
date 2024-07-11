@@ -1,5 +1,7 @@
 // import { state } from 'lit-shared-state';
-    export class Orgao {
+import {TextoPadrao} from "@/models/textoPadraoEnum";
+
+export class Orgao {
         id: number | undefined;
         idOrgaoPai: number | undefined;
         tipoOrgao: number | undefined;
@@ -65,57 +67,72 @@
         header: string;
         property: string;
         hidden?: boolean;
-      }
+    }
 
-  
-    // @state()
-    export default class Roteiro
-    {
-        constructor () {}
-        apelido : string | undefined = undefined;
-        idModelo: string | undefined =undefined ;
-        codTipoProposicao: number| undefined=undefined;
-        codTipoProposicaoAutenticador:number| undefined=undefined;
-        tituloDocumento: string  | undefined =undefined;
-        numRequerimento: number| undefined=undefined;
-        fundamentacao: string | undefined=undefined;
-        destino: Destino = new Destino();
-        vocativo: string| undefined=undefined;
-        dispositivos: string| undefined=undefined;
-        proposicao: Proposicao| undefined=undefined;
-        justificacao: string| undefined=undefined;
-        autoria: Autoria| undefined=undefined;
-        numItem: number| undefined =undefined;
-        convidados: any[]| undefined=undefined;
-        textoRequerimento: string| undefined=undefined;
-        categoriaOrgao: string| undefined=undefined;
-        ementa: string| undefined=undefined;
-        reuniao: Reuniao = new Reuniao;
-        turno: number| undefined=undefined;
-        retornoSenado: string| undefined=undefined;
-        valueOrgao: string| undefined=undefined;
-        limpaReuniao: string| undefined=undefined;
-        limpaProposicao: string| undefined=undefined;
-        abertura: string| undefined = "";
-        aberturaAtualizada: string| undefined = "";
-        linkExpediente: string| undefined=undefined;
-        atas: string| undefined=undefined;
-        atasAtualizada: string| undefined = "";
-        linkDoc: string| undefined=undefined;   
-        titleInversaoPauta: string| undefined=undefined;
-        endTitleInversaoPauta: string| undefined=undefined;
-        inversaoPautas: any[]| undefined=undefined;
-        inversaoPautasItems: any[]| undefined=undefined;
-        ordemDoDia: any[]| undefined=undefined;
-        encerramento: string| undefined=undefined;
-        motivoCancelamento: string| undefined=undefined;
-        alteracoes : number = 0;
-        tipoCancelamento : string| undefined=undefined;
-        isWebSocket: boolean | undefined=undefined;
+    export enum CategoriaOrgao {
+        Plenario = "PLEN",
+        Comissao = "COM"
+
+    }
+
+    export enum TipoEncerramento {
+        Encerramento = "Encerramento",
+        Cancelamento = "Cancelamento"
+    }
+
+    export default class Roteiro{
+
+        apelido : string | null = null;
+        idModelo: string | null = null;
+        codTipoProposicao: number | null = null;
+        codTipoProposicaoAutenticador:number | null = null;
+        tituloDocumento: string | null = null;
+        numRequerimento: number | null = null;
+        fundamentacao: string | null = null;
+        destino: Destino | null = null;
+        vocativo: string | null = null;
+        dispositivos: string | null = null;
+        proposicao: Proposicao | null = null;
+        justificacao: string | null = null;
+        autoria: Autoria | null = null;
+        numItem: number | null = null;
+        convidados: any[] = [];
+        textoRequerimento: string | null = null;
+        categoriaOrgao: CategoriaOrgao | null = null;
+        ementa: string | null = null;
+        reuniao: Reuniao | null = null;
+        turno: number | null = null;
+        retornoSenado: string | null = null;
+        valueOrgao: string | null = null;
+        limpaReuniao: string | null = null;
+        limpaProposicao: string | null = null;
+        abertura: string;
+        aberturaAtualizada: string | null = null;
+        linkExpediente: string | null = null;
+        atas: string;
+        atasAtualizada: string | null = null;
+        linkDoc: string;
+        titleInversaoPauta: string | null = null;
+        endTitleInversaoPauta: string | null = null;
+        inversaoPautas: any[] = [];
+        inversaoPautasItems: any[] = [];
+        ordemDoDia: any[] = [];
+        encerramento: string;
+        motivoCancelamento: string | null = null;
+        alteracoes : number | null = null;
+        tipoCancelamento : string | null = null;
+        isWebSocket: boolean = false;
+
+        constructor() {
+            this.abertura = TextoPadrao.Abertura;
+            this.atas = TextoPadrao.Atas;
+            this.linkDoc = TextoPadrao.Expediente;
+            this.encerramento = TextoPadrao.Encerramento;
+        }
 
         buildPlenario(): void {
             const categoriaOrgao = "PLEN";
-    
+
             const orgao = {
                 id: 180,
                 idOrgaoPai: 0,
@@ -135,17 +152,38 @@
                 descricaoTipo: "",
                 siglaEApelido: "PLEN - Plenário"
             };
-    
+
             const destino: Destino = {
-                categoriaOrgao: categoriaOrgao,
+                categoriaOrgao: CategoriaOrgao.Plenario,
                 orgao: orgao
             };
-    
+
             this.destino = destino;
-            this.categoriaOrgao = categoriaOrgao;
+            this.categoriaOrgao = CategoriaOrgao.Plenario;
             const vocativo = this.vocativo;
             this.vocativo = "XXXX";
             this.vocativo = vocativo;
         }
     }
-    export  const _roteiro = new Roteiro();
+
+    const orgaoPlenario = {
+        id: 180,
+        idOrgaoPai: 0,
+        tipoOrgao: 4,
+        nome: "Plenário",
+        nomePrincipal: "Plenário",
+        apelido: "PLENÁRIO",
+        sigla: "PLEN",
+        ativo: true,
+        impremeNumeroAvulsoNaPauta: false,
+        codOrgaoLegislativo: 0,
+        secretario: "",
+        codLocalReuniao: 0,
+        recebeRequerimentos: false,
+        recebeEmendas: false,
+        recebeTramitacao: false,
+        descricaoTipo: "",
+        siglaEApelido: "PLEN - Plenário"
+    };
+
+

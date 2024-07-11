@@ -33,7 +33,12 @@
           "no-unknown-event": "warn"
         }
       }
-    ]
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+    }
   },
   "include": ["src/**/*.ts", "src/formManager", "localize.ts", "localize.ts", "lit-datatable-footer.ts", "lit-datatable-footer.ts"],
   "exclude": [],
