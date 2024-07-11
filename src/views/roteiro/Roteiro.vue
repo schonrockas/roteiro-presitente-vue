@@ -5,7 +5,7 @@ import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vu
 import Roteiro, {CategoriaOrgao, Reuniao, TipoEncerramento} from "@/models/roteiro";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import axios from "@/plugins/axios";
-import {MotivoCancelamento, TextoCancelamento} from "@/models/textoPadraoEnum";
+import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from "@/models/textoPadraoEnum";
 
 defineProps<{codRoteiroPresidente?: string}>();
 
@@ -43,8 +43,8 @@ watch(reuniaoSelecionada, ( async (novaReuniao, reuniaoAnterior) => {
 }));
 
 watch(() => roteiroEmEdicao.value.tipoCancelamento, (novoValor) => {
-  if(novoValor === TipoEncerramento.Cancelamento){
-    roteiroEmEdicao.value.encerramento = "";
+  if(novoValor === TipoEncerramento.Encerramento){
+    roteiroEmEdicao.value.encerramento = TextoPadrao.Encerramento;
   }
 });
 
