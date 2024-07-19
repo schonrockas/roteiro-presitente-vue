@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
+
+const emit = defineEmits(['salvar']);
+
 </script>
 
 <template>
@@ -8,7 +11,7 @@ import ReloadIcon from 'vue-material-design-icons/Reload.vue';
     <div class="col-sm">
       <button type="button"
         :disabled="false"
-        @click="" class="btn btn-success btn-block mb-2 btn-gravar col-12">
+        @click="() => emit('salvar')" class="btn btn-success btn-block mb-2 btn-gravar col-12">
         <SaveIcon :size="27" /> Salvar Roteiro
       </button>
     </div>
