@@ -1,11 +1,11 @@
 import './assets/main.css';
 
-import {createApp} from 'vue';
+import {createApp} from 'vue'
 import {createPinia} from 'pinia';
-import {createBootstrap} from 'bootstrap-vue-next';
+import {createBootstrap} from 'bootstrap-vue-next'
 
-import 'bootstrap/dist/css/bootstrap.css';
-import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';
+import 'bootstrap/dist/css/bootstrap.css'
+import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
 import '@vuepic/vue-datepicker/dist/main.css';
 import 'vue-multiselect/dist/vue-multiselect.css'
 

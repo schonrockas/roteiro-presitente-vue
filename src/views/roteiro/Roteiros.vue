@@ -4,10 +4,13 @@ import modeloService from '@/services/modelo-service';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import {BTable, TableFieldRaw} from "bootstrap-vue-next";
 import {useRouter} from "vue-router";
+import MessageToast  from "../../components/MessageToast.vue";
 
 const dataSelecionada = ref();
   const roteiros = ref<RoteiroItemGrid[]>([]);
   const router = useRouter();
+  const messageToast = ref<{ showSuccess: (msg: string) => void; showError: (msg: string) => void } | null>(null);
+
 
   const camposTabela: Exclude<TableFieldRaw<RoteiroItemGrid>, string>[] = [
     {key: 'datRoteiro', label: 'Data', sortable: true},
@@ -20,13 +23,17 @@ const dataSelecionada = ref();
 
   async function buscarDados(){
     if(dataSelecionada.value == null){
-      //TODO lançar erro em alerta estilizado
+      messageToast.value?.showError('Nenhum dado encontrado!');
     }
 
     try {
        roteiros.value = await modeloService.getRoteirosSalvos(dataSelecionada.value.toISOString());
+      if(!roteiros.value){
+       // showError("Nenhuma dado encontrado!");
+       messageToast.value?.showError('Nenhum dado encontrado!');
+      }
     } catch (error) {
-      //TODO lançar erro em alerta estilizado
+      messageToast.value?.showError('Erro ao buscar roteiros!');
     }
   }
 
@@ -37,7 +44,7 @@ const dataSelecionada = ref();
   const duplicarRoteiro = async (codRoteiroPresidente: string) => {
     try {
       await modeloService.duplicarRoteiro(codRoteiroPresidente);
-      // this.toast.success("Roteiro duplicado com sucesso!");
+       this.toast.success("Roteiro duplicado com sucesso!");
       buscarDados();
     } catch (error) {
       console.error("Erro ao duplicar:", error);
