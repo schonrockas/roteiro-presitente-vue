@@ -24,7 +24,7 @@ pipeline {
                     DOCKER_TAG = "${GIT_COMMIT.take(7)}-${ENVIRONMENT}"
                     
                     if (env.ENVIRONMENT == 'TESTE') {                                                
-                        RUN_TARGET = "build-dev"
+                        RUN_TARGET = "build-tes"
                         KUBERNETES_DIR = "tes"
                     }
                     if (env.ENVIRONMENT == 'HOM') {                        

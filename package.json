@@ -6,6 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
+    "build-dev": "tsc-silent -p './tsconfig.json' --suppress @ && vite build",
+    "build-hom": "tsc-silent -p './tsconfig.json' --suppress @ && vite build \"--mode\" \"homologation\"",
+    "build-prod": "tsc-silent -p './tsconfig.json' --suppress @ && vite build \"--mode\" \"production\"",
+    "build-tes": "tsc-silent -p './tsconfig.json' --suppress @ && vite build \"--mode\" \"test\"",
     "preview": "vite preview"
   },
   "dependencies": {
