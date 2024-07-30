@@ -22,20 +22,18 @@ export default defineConfig({
         Components({
             resolvers: [BootstrapVueNextResolver()],
         }),
+        replace({
+            preventAssignment: true,
+            values: Object.fromEntries(
+              Object.entries(process.env)
+                .filter(([key]) => key.startsWith('VITE_')) // Filtra apenas variáveis VITE_
+                .map(([key, value]) => [key, JSON.stringify(value)]) // Converte para string
+            ),
+        }),
     ],
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url))
         }
     },
-    plugins: [
-        replace({
-          preventAssignment: true,
-          values: Object.fromEntries(
-            Object.entries(process.env)
-              .filter(([key]) => key.startsWith('VITE_')) // Filtra apenas variáveis VITE_
-              .map(([key, value]) => [key, JSON.stringify(value)]) // Converte para string
-          ),
-        }),
-      ],
 });
