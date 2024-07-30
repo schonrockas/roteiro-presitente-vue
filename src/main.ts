@@ -13,12 +13,19 @@ import App from './App.vue';
 import router from './router';
 import {library} from '@fortawesome/fontawesome-svg-core'
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
-import {faCirclePlus, faFilePdf, faLink, faTrashCan} from "@fortawesome/free-solid-svg-icons";
+import {
+    faChevronDown,
+    faChevronRight,
+    faCirclePlus,
+    faFilePdf,
+    faLink,
+    faTrashCan
+} from "@fortawesome/free-solid-svg-icons";
 import VueMultiselect from 'vue-multiselect';
 
 const app = createApp(App);
 
-library.add(faCirclePlus, faLink, faTrashCan, faFilePdf);
+library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronRight);
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 

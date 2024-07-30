@@ -2,28 +2,22 @@
 import {ref, watch} from "vue";
 import MenuRoteiro from "@/components/MenuRoteiro.vue";
 import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vue";
-import Roteiro, {CategoriaOrgao, Reuniao, TipoEncerramento} from "@/models/roteiro";
+import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/models/roteiro";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import axios from "@/plugins/axios";
 import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from "@/models/textoPadraoEnum";
+import OrdemDia from "@/views/ordemDia/OrdemDia.vue";
 
 defineProps<{codRoteiroPresidente?: string}>();
 
 const roteiroEmEdicao = ref<Roteiro>(new Roteiro());
-const reuniaoSelecionada = ref<SelectOption>('');
+const reuniaoSelecionada = ref<SelectOption>();
 
-watch(() => roteiroEmEdicao.value.tipoCancelamento,
-    (novoTipoCancelamento) => {
-      if(novoTipoCancelamento === TipoEncerramento.Encerramento){
-        roteiroEmEdicao.value.motivoCancelamento = null;
-      }
-});
-
-watch(reuniaoSelecionada, ( async (novaReuniao, reuniaoAnterior) => {
-  //TODO verificar se comparação é redundante
-  if(novaReuniao && novaReuniao.value !== reuniaoAnterior.value){
+watch(reuniaoSelecionada, ( async (novaReuniao) => {
+  console.log("disparou o watch");
+  if(novaReuniao){
     try {
-      const {data} = await axios.get<Reuniao>(`/v1/roteiros/reunioes/${novaReuniao.value}`);
+      const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
 
       roteiroEmEdicao.value.abertura = roteiroEmEdicao.value.abertura
           .replace("{titulo}", data.titulo.toUpperCase())
@@ -34,7 +28,13 @@ watch(reuniaoSelecionada, ( async (novaReuniao, reuniaoAnterior) => {
           .replace("{tituloReuniao}", data.titulo.toUpperCase())
           .replace("{dataReuniao}", data.dataReuniao);
 
-
+      roteiroEmEdicao.value.reuniao = data;
+      // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
+      axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
+          .then(({data}) => {
+            console.log("ordem do dia", data);
+            roteiroEmEdicao.value.ordemDia = data;
+          });
 
     } catch(error){
       //TODO lançar erro como evento
@@ -49,9 +49,15 @@ watch(() => roteiroEmEdicao.value.tipoCancelamento, (novoValor) => {
 });
 
 const formatarMotivoCancelamento = () => {
-  roteiroEmEdicao.value.encerramento = TextoCancelamento[roteiroEmEdicao.value.motivoCancelamento];
+  if(roteiroEmEdicao.value.motivoCancelamento) {
+    roteiroEmEdicao.value.encerramento = TextoCancelamento[roteiroEmEdicao.value.motivoCancelamento];
+  }
 }
 
+const salvar = () => {
+  console.log(roteiroEmEdicao.value);
+  axios.post("/v1/roteiros", roteiroEmEdicao.value);
+}
 
 
 </script>
@@ -79,7 +85,7 @@ const formatarMotivoCancelamento = () => {
           <h5 class="card-title">Sessão/Reunião</h5>
           <div class="card-body">
             <AutocompleteAsync id="plenario-reuniao"
-                               api-url="/v1/roteiros/selectOptions/reunioes/180"
+                               api-url="/v1/reunioes/180/selectOptions"
                                v-model="reuniaoSelecionada"></AutocompleteAsync>
           </div>
         </div>
@@ -110,12 +116,13 @@ const formatarMotivoCancelamento = () => {
               row="1"
               v-model="roteiroEmEdicao.linkExpediente"/>
 
-          <div class="card mt-4 p-2">
+          <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao
+          && roteiroEmEdicao.inversaoPautas.length > 0">
             <h5 class="card-title">Inversão de pauta</h5>
             <div class="card-body">
               <SecaoDocumento
                   id="secaoInversaoPauta"
-                  row="3"
+                  :row="3"
                   v-model="roteiroEmEdicao.inversaoPautas"/>
             </div>
           </div>
@@ -124,13 +131,13 @@ const formatarMotivoCancelamento = () => {
             <h5 class="card-title">Ordem do Dia</h5>
             <hr class="mt-2 mb-3">
             <div class="card-body">
+              <OrdemDia :sessoes="roteiroEmEdicao.ordemDia" />
             </div>
           </div>
 
           <div class="card mt-4">
             <div class="card-body">
               <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>
-
               <div>
                 <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
                             name="tipoFinalizacao"
@@ -161,13 +168,13 @@ const formatarMotivoCancelamento = () => {
               && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
                         || roteiroEmEdicao.motivoCancelamento)"
               :titulo="roteiroEmEdicao.tipoCancelamento"
-              row="3"
+              :row="3"
               v-model="roteiroEmEdicao.encerramento"/>
         </div>
       </div>
     </div>
     <div class="col-3">
-      <MenuRoteiro></MenuRoteiro>
+      <MenuRoteiro @salvar="salvar"></MenuRoteiro>
     </div>
   </div>
 </template>

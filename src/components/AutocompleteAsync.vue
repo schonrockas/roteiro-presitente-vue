@@ -12,7 +12,7 @@ export interface AutocompleteProps {
     manterPesquisa?: boolean,
     limit?: number,
     label?: string
-};
+}
 
 export type SelectOption = {
   value: string
