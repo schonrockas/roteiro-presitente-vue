@@ -70,14 +70,14 @@ export class Orgao {
     }
 
     export enum CategoriaOrgao {
-        Plenario = "Plenário",
-        Comissao = "Comissão"
+        Plenario = "PLEN",
+        Comissao = "COM"
 
     }
 
     export enum TipoEncerramento {
-        Encerramento = "Encerramento",
-        Cancelamento = "Cancelamento"
+        Encerramento = "encerramento",
+        Cancelamento = "cancelamento"
     }
 
     export type Sessao = {
@@ -118,7 +118,7 @@ export class Orgao {
     }
 
     export default class Roteiro{
-
+        codRoteiroPresidente: number | null = null;
         apelido : string | null = null;
         // idModelo: string | null = null;
         codTipoProposicao: number | null = null;

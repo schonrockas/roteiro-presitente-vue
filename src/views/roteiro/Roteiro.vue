@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref, watch} from "vue";
+import {onMounted, ref, watch} from "vue";
 import MenuRoteiro from "@/components/MenuRoteiro.vue";
 import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vue";
 import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/models/roteiro";
@@ -8,13 +8,34 @@ import axios from "@/plugins/axios";
 import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from "@/models/textoPadraoEnum";
 import OrdemDia from "@/views/ordemDia/OrdemDia.vue";
 
-defineProps<{codRoteiroPresidente?: string}>();
-
+export interface RoteiroProps {
+  codRoteiroPresidente?: number
+}
+const props = defineProps<RoteiroProps>();
 const roteiroEmEdicao = ref<Roteiro>(new Roteiro());
 const reuniaoSelecionada = ref<SelectOption>();
 
+const obterRoteiroParaEdicao = () => {
+  axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
+      .then(({data}) => {
+        Object.assign(roteiroEmEdicao.value, data);
+        reuniaoSelecionada.value = data.reuniaoSelect;
+      }).catch((error) => {
+    //TODO chamar elemento toast com erro
+  });
+}
+
+onMounted(() => {
+  if(props.codRoteiroPresidente){
+    obterRoteiroParaEdicao();
+    roteiroEmEdicao.value.codRoteiroPresidente = props.codRoteiroPresidente;
+  }
+});
+
+//TODO adicionar computed para retornar se é uma edicao ou cadastro de roteiro.
+
+
 watch(reuniaoSelecionada, ( async (novaReuniao) => {
-  console.log("disparou o watch");
   if(novaReuniao){
     try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
@@ -32,7 +53,6 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
       // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
       axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
           .then(({data}) => {
-            console.log("ordem do dia", data);
             roteiroEmEdicao.value.ordemDia = data;
           });
 
@@ -43,7 +63,7 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
 }));
 
 watch(() => roteiroEmEdicao.value.tipoCancelamento, (novoValor) => {
-  if(novoValor === TipoEncerramento.Encerramento){
+  if(novoValor === TipoEncerramento.Encerramento && !props.codRoteiroPresidente){
     roteiroEmEdicao.value.encerramento = TextoPadrao.Encerramento;
   }
 });
@@ -55,8 +75,7 @@ const formatarMotivoCancelamento = () => {
 }
 
 const salvar = () => {
-  console.log(roteiroEmEdicao.value);
-  axios.post("/v1/roteiros", roteiroEmEdicao.value);
+  axios.put("/v1/roteiros", roteiroEmEdicao.value);
 }
 
 

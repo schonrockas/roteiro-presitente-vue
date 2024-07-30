@@ -16,9 +16,6 @@ export interface OrdemDiaProps {
     sessaoEditavel.value = novoValor;
   });
 
-
-
-
 </script>
 
 <template>
@@ -80,7 +77,6 @@ export interface OrdemDiaProps {
       </CollapseWrapper>
     </div>
   </div>
-  <p>{{sessaoEditavel}}</p>
 </template>
 
 <style scoped>

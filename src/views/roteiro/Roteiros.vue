@@ -4,7 +4,6 @@ import modeloService from '@/services/modelo-service';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import {BTable, TableFieldRaw} from "bootstrap-vue-next";
 import {useRouter} from "vue-router";
-import MessageToast  from "../../components/MessageToast.vue";
 
 const dataSelecionada = ref();
   const roteiros = ref<RoteiroItemGrid[]>([]);
@@ -51,8 +50,7 @@ const dataSelecionada = ref();
     }
   }
 
-  const abrirRoteiro = async (codRoteiroPresidente: string) => {
-   //TODO redirecionar para a rota correta.
+  const abrirRoteiro = (codRoteiroPresidente: number) => {
     router.push(`/${codRoteiroPresidente}`);
   }
 
