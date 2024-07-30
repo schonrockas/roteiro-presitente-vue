@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import {fileURLToPath} from 'node:url';
+import replace from '@rollup/plugin-replace';
 import Components from 'unplugin-vue-components/vite';
 import {BootstrapVueNextResolver} from 'bootstrap-vue-next';
 
