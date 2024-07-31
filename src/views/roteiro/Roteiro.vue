@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onMounted, ref, watch} from "vue";
+import {computed, onMounted, ref, watch} from "vue";
 import MenuRoteiro from "@/components/MenuRoteiro.vue";
 import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vue";
 import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/models/roteiro";
@@ -15,6 +15,8 @@ const props = defineProps<RoteiroProps>();
 const roteiroEmEdicao = ref<Roteiro>(new Roteiro());
 const reuniaoSelecionada = ref<SelectOption>();
 
+const isEdicao = computed(() => props.codRoteiroPresidente !== null);
+
 const obterRoteiroParaEdicao = () => {
   axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
       .then(({data}) => {
@@ -26,14 +28,11 @@ const obterRoteiroParaEdicao = () => {
 }
 
 onMounted(() => {
-  if(props.codRoteiroPresidente){
+  if(isEdicao){
     obterRoteiroParaEdicao();
     roteiroEmEdicao.value.codRoteiroPresidente = props.codRoteiroPresidente;
   }
 });
-
-//TODO adicionar computed para retornar se é uma edicao ou cadastro de roteiro.
-
 
 watch(reuniaoSelecionada, ( async (novaReuniao) => {
   if(novaReuniao){
