@@ -79,6 +79,7 @@ const salvar = async () => {
     processando.value = true;
     await axios.put("/v1/roteiros", roteiroEmEdicao.value);
   } catch (error){
+    //TODO usar componente para exibir mensagem de erro.
 
   } finally {
     processando.value = false;
