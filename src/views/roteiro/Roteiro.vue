@@ -89,7 +89,9 @@ const salvar = async () => {
 
 <template>
   <div>
-    <BSpinner class="d-flex justify-content-center" v-if="processando" />
+    <div v-if="processando" class="d-flex justify-content-center mt-4" >
+      <BSpinner variant="success"/>
+    </div>
     <div class="row" v-else>
       <div class="col-9 mt-4 overflow-y-auto menu-items">
         <div class="card">
