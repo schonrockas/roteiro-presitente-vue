@@ -72,6 +72,7 @@ export interface CollapseWrapperProps {
   display: inline-block;
   background-color: #2969bd;
   font-size: 14px;
+  width: 100%;
   font-style: normal;
   font-weight: 600;
   line-height: normal;
