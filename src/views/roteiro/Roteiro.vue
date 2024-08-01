@@ -7,6 +7,8 @@ import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import axios from "@/plugins/axios";
 import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from "@/models/textoPadraoEnum";
 import OrdemDia from "@/views/ordemDia/OrdemDia.vue";
+import { useCustomToast } from "@/utils/MessageToast";
+import InputLink from "@/components/InputLink.vue";
 
 export interface RoteiroProps {
   codRoteiroPresidente?: number
@@ -15,6 +17,7 @@ const props = defineProps<RoteiroProps>();
 const roteiroEmEdicao = ref<Roteiro>(new Roteiro());
 const reuniaoSelecionada = ref<SelectOption>();
 const processando = ref(false);
+const msg = useCustomToast();
 
 const isEdicao = computed(() => props.codRoteiroPresidente !== null);
 
@@ -25,8 +28,8 @@ const obterRoteiroParaEdicao = () => {
         //TODO ver a melhor forma de obter a reunião selecionada.
         reuniaoSelecionada.value = data.reuniaoSelect;
       }).catch((error) => {
-    //TODO chamar elemento toast com erro
-  });
+        msg.showError("Erro interno ao tentar obter o roteiro");
+      });
 }
 
 onMounted(() => {
@@ -58,7 +61,7 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
           });
 
     } catch(error){
-      //TODO lançar erro como evento
+      msg.showError(`Erro interno ao tentar recuperar dados da reunião`);
     }
   }
 }));
@@ -79,9 +82,9 @@ const salvar = async () => {
   try{
     processando.value = true;
     await axios.put("/v1/roteiros", roteiroEmEdicao.value);
+    msg.showSuccess(`Roteiro ${roteiroEmEdicao.value.apelido} salvo com sucesso.`);
   } catch (error){
-    //TODO usar componente para exibir mensagem de erro.
-
+    msg.showError(`Erro interno ao tentar salvar roteiro: ${roteiroEmEdicao.value.apelido}`);
   } finally {
     processando.value = false;
   }
@@ -140,14 +143,20 @@ const salvar = async () => {
             <SecaoDocumento
                 id="secaoExpediente"
                 titulo="Expediente"
-                row="3"
+                :row="3"
                 v-model="roteiroEmEdicao.linkDoc"/>
 
             <SecaoDocumento
                 id="secaoLinkExpediente"
                 titulo="Link Expediente"
-                row="1"
-                v-model="roteiroEmEdicao.linkExpediente"/>
+                :row="1"
+                :esconder-text-area="true"
+                v-model="roteiroEmEdicao.linkExpediente">
+                <template #conteudoSecao>
+                  <InputLink label="Link Expediente" 
+                  v-model="roteiroEmEdicao.linkExpediente"></InputLink>
+                </template>
+            </SecaoDocumento>
 
             <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao
             && roteiroEmEdicao.inversaoPautas.length > 0">
