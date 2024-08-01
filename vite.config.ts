@@ -24,7 +24,11 @@ export default defineConfig(({mode}) => {
             }
         },
         server: {
-            port: 8000
-        }
+            port: 8000,
+            host: '0.0.0.0',
+        },
+        preview: {
+            port: 8000,
+        },
     }
 });

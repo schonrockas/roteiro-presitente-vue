@@ -35,15 +35,15 @@ export class Orgao {
         dataReuniao: string;
     }
 
-    export interface Proposicao {
-        id: number;
-        siglaProposicao: string;
-        numero: number;
-        ano: number;
-        titulo: string;
-        ementa: string;
-        incluirEmentaNoRequerimento: boolean;
-    }
+    // export interface Proposicao {
+    //     id: number;
+    //     siglaProposicao: string;
+    //     numero: number;
+    //     ano: number;
+    //     titulo: string;
+    //     ementa: string;
+    //     incluirEmentaNoRequerimento: boolean;
+    // }
 
     export interface Autor {
         ideCadastro:number
@@ -70,60 +70,95 @@ export class Orgao {
     }
 
     export enum CategoriaOrgao {
-        Plenario = "Plenário",
-        Comissao = "Comissão"
+        Plenario = "PLEN",
+        Comissao = "COM"
 
     }
 
     export enum TipoEncerramento {
-        Encerramento = "Encerramento",
-        Cancelamento = "Cancelamento"
+        Encerramento = "encerramento",
+        Cancelamento = "cancelamento"
     }
 
+    export type Sessao = {
+        titulo: string;
+        letra: string;
+        subsessao: Subsessao[];
+    }
 
+    export type Subsessao = {
+        titulo: string;
+        proposicoes: Proposicao[];
+    }
+
+    export type RoteiroProposicao = {
+        parecerDoRelator: string;
+        votacao: string;
+        anuncioVotacao: string;
+        bancada: string;
+        discussao: string;
+        andamento: string;
+        replica: string;
+        ativo: boolean;
+    }
+
+    export type Proposicao = {
+        subTitulo: string;
+        nomeAutor: string;
+        prefixoAutor: string;
+        nomeProposicao: string;
+        ementa: string;
+        nomeProposicaoExtenso: string;
+        ordemItem: number;
+        codProposicao: number;
+        sinopse: string;
+        subtituloFormatado: string;
+        tituloFormatado: string;
+        roteiro: RoteiroProposicao;
+    }
 
     export default class Roteiro{
-
+        codRoteiroPresidente: number | null = null;
         apelido : string | null = null;
-        idModelo: string | null = null;
+        // idModelo: string | null = null;
         codTipoProposicao: number | null = null;
-        codTipoProposicaoAutenticador:number | null = null;
-        tituloDocumento: string | null = null;
-        numRequerimento: number | null = null;
-        fundamentacao: string | null = null;
+        // codTipoProposicaoAutenticador:number | null = null;
+        // tituloDocumento: string | null = null;
+        // numRequerimento: number | null = null;
+        // fundamentacao: string | null = null;
         destino: Destino | null = null;
         vocativo: string | null = null;
-        dispositivos: string | null = null;
-        proposicao: Proposicao | null = null;
-        justificacao: string | null = null;
-        autoria: Autoria | null = null;
-        numItem: number | null = null;
-        convidados: any[] = [];
-        textoRequerimento: string | null = null;
+        // dispositivos: string | null = null;
+        // proposicao: Proposicao | null = null;
+        // justificacao: string | null = null;
+        // autoria: Autoria | null = null;
+        // numItem: number | null = null;
+        // convidados: any[] = [];
+        // textoRequerimento: string | null = null;
         categoriaOrgao: CategoriaOrgao | null = null;
-        ementa: string | null = null;
+        // ementa: string | null = null;
         reuniao: Reuniao | null = null;
-        turno: number | null = null;
-        retornoSenado: string | null = null;
-        valueOrgao: string | null = null;
-        limpaReuniao: string | null = null;
-        limpaProposicao: string | null = null;
+        // turno: number | null = null;
+        // retornoSenado: string | null = null;
+        // valueOrgao: string | null = null;
+        // limpaReuniao: string | null = null;
+        // limpaProposicao: string | null = null;
         abertura: string;
-        aberturaAtualizada: string | null = null;
+        // aberturaAtualizada: string | null = null;
         linkExpediente: string | null = null;
         atas: string;
-        atasAtualizada: string | null = null;
+        // atasAtualizada: string | null = null;
         linkDoc: string;
-        titleInversaoPauta: string | null = null;
-        endTitleInversaoPauta: string | null = null;
+        // titleInversaoPauta: string | null = null;
+        // endTitleInversaoPauta: string | null = null;
         inversaoPautas: any[] = [];
         inversaoPautasItems: any[] = [];
-        ordemDoDia: any[] = [];
+        ordemDia: Sessao[] = [];
         encerramento: string;
         motivoCancelamento: string | null = null;
-        alteracoes : number | null = null;
+        // alteracoes : number | null = null;
         tipoCancelamento : string | null = null;
-        isWebSocket: boolean = false;
+        // isWebSocket: boolean = false;
 
         constructor() {
             this.abertura = TextoPadrao.Abertura;

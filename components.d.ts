@@ -8,20 +8,13 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AutocompleteAsync: typeof import('./src/components/AutocompleteAsync.vue')['default']
-    BButton: typeof import('bootstrap-vue-next')['BButton']
-    BContainer: typeof import('bootstrap-vue-next')['BContainer']
-    BForm: typeof import('bootstrap-vue-next')['BForm']
-    BFormRadio: typeof import('bootstrap-vue-next')['BFormRadio']
-    BFormSelect: typeof import('bootstrap-vue-next')['BFormSelect']
-    BFormTextarea: typeof import('bootstrap-vue-next')['BFormTextarea']
     BToastOrchestrator: typeof import('bootstrap-vue-next')['BToastOrchestrator']
+    CollapseWrapper: typeof import('./src/components/CollapseWrapper.vue')['default']
     Header: typeof import('./src/components/Header.vue')['default']
     MenuLateral: typeof import('./src/components/MenuLateral.vue')['default']
     MenuRoteiro: typeof import('./src/components/MenuRoteiro.vue')['default']
-    MessageToast: typeof import('./src/components/MessageToast.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SecaoDocumento: typeof import('./src/components/SecaoDocumento.vue')['default']
-    Test: typeof import('./src/components/test.vue')['default']
   }
 }

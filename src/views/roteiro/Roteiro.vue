@@ -1,29 +1,44 @@
 <script setup lang="ts">
-import {ref, watch} from "vue";
+import {computed, onMounted, ref, watch} from "vue";
 import MenuRoteiro from "@/components/MenuRoteiro.vue";
 import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vue";
-import Roteiro, {CategoriaOrgao, Reuniao, TipoEncerramento} from "@/models/roteiro";
+import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/models/roteiro";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import axios from "@/plugins/axios";
 import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from "@/models/textoPadraoEnum";
+import OrdemDia from "@/views/ordemDia/OrdemDia.vue";
 
-defineProps<{codRoteiroPresidente?: string}>();
-
+export interface RoteiroProps {
+  codRoteiroPresidente?: number
+}
+const props = defineProps<RoteiroProps>();
 const roteiroEmEdicao = ref<Roteiro>(new Roteiro());
-const reuniaoSelecionada = ref<SelectOption>('');
+const reuniaoSelecionada = ref<SelectOption>();
+const processando = ref(false);
 
-watch(() => roteiroEmEdicao.value.tipoCancelamento,
-    (novoTipoCancelamento) => {
-      if(novoTipoCancelamento === TipoEncerramento.Encerramento){
-        roteiroEmEdicao.value.motivoCancelamento = null;
-      }
+const isEdicao = computed(() => props.codRoteiroPresidente !== null);
+
+const obterRoteiroParaEdicao = () => {
+  axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
+      .then(({data}) => {
+        Object.assign(roteiroEmEdicao.value, data);
+        reuniaoSelecionada.value = data.reuniaoSelect;
+      }).catch((error) => {
+    //TODO chamar elemento toast com erro
+  });
+}
+
+onMounted(() => {
+  if(isEdicao){
+    obterRoteiroParaEdicao();
+    roteiroEmEdicao.value.codRoteiroPresidente = props.codRoteiroPresidente;
+  }
 });
 
-watch(reuniaoSelecionada, ( async (novaReuniao, reuniaoAnterior) => {
-  //TODO verificar se comparação é redundante
-  if(novaReuniao && novaReuniao.value !== reuniaoAnterior.value){
+watch(reuniaoSelecionada, ( async (novaReuniao) => {
+  if(novaReuniao){
     try {
-      const {data} = await axios.get<Reuniao>(`/v1/roteiros/reunioes/${novaReuniao.value}`);
+      const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
 
       roteiroEmEdicao.value.abertura = roteiroEmEdicao.value.abertura
           .replace("{titulo}", data.titulo.toUpperCase())
@@ -34,7 +49,12 @@ watch(reuniaoSelecionada, ( async (novaReuniao, reuniaoAnterior) => {
           .replace("{tituloReuniao}", data.titulo.toUpperCase())
           .replace("{dataReuniao}", data.dataReuniao);
 
-
+      roteiroEmEdicao.value.reuniao = data;
+      // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
+      axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
+          .then(({data}) => {
+            roteiroEmEdicao.value.ordemDia = data;
+          });
 
     } catch(error){
       //TODO lançar erro como evento
@@ -43,131 +63,147 @@ watch(reuniaoSelecionada, ( async (novaReuniao, reuniaoAnterior) => {
 }));
 
 watch(() => roteiroEmEdicao.value.tipoCancelamento, (novoValor) => {
-  if(novoValor === TipoEncerramento.Encerramento){
+  if(novoValor === TipoEncerramento.Encerramento && !props.codRoteiroPresidente){
     roteiroEmEdicao.value.encerramento = TextoPadrao.Encerramento;
   }
 });
 
 const formatarMotivoCancelamento = () => {
-  roteiroEmEdicao.value.encerramento = TextoCancelamento[roteiroEmEdicao.value.motivoCancelamento];
+  if(roteiroEmEdicao.value.motivoCancelamento) {
+    roteiroEmEdicao.value.encerramento = TextoCancelamento[roteiroEmEdicao.value.motivoCancelamento];
+  }
 }
 
+const salvar = async () => {
+  try{
+    processando.value = true;
+    await axios.put("/v1/roteiros", roteiroEmEdicao.value);
+  } catch (error){
+    //TODO usar componente para exibir mensagem de erro.
 
-
+  } finally {
+    processando.value = false;
+  }
+}
 </script>
 
 <template>
-  <div class="row">
-    <div class="col-9 mt-4 overflow-y-auto menu-items">
-      <div class="card">
-        <div class="card-body">
-          <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>
-
-          <div>
-            <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao"
-                        name="tipoOrgao"
-                        :value="CategoriaOrgao.Plenario">Plenário</BFormRadio>
-            <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao"
-                        name="tipoOrgao"
-                        :value="CategoriaOrgao.Comissao">Comissão</BFormRadio>
-          </div>
-        </div>
-      </div>
-
-      <div v-if="roteiroEmEdicao.categoriaOrgao">
-        <div class="card mt-4 p-2">
-          <h5 class="card-title">Sessão/Reunião</h5>
+  <div>
+    <div v-if="processando" class="d-flex justify-content-center mt-4" >
+      <BSpinner variant="success"/>
+    </div>
+    <div class="row" v-else>
+      <div class="col-9 mt-4 overflow-y-auto menu-items">
+        <div class="card">
           <div class="card-body">
-            <AutocompleteAsync id="plenario-reuniao"
-                               api-url="/v1/roteiros/selectOptions/reunioes/180"
-                               v-model="reuniaoSelecionada"></AutocompleteAsync>
+            <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>
+
+            <div>
+              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao"
+                          name="tipoOrgao"
+                          :value="CategoriaOrgao.Plenario">Plenário</BFormRadio>
+              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao"
+                          name="tipoOrgao"
+                          :value="CategoriaOrgao.Comissao">Comissão</BFormRadio>
+            </div>
           </div>
         </div>
 
-
-        <div class="card mt-4 p-2">
-          <h5 class="card-title">Seções do Documento</h5>
-
-          <SecaoDocumento
-              id="secaoAbertura"
-              titulo="Abertura"
-              v-model="roteiroEmEdicao.abertura"/>
-
-          <SecaoDocumento
-              id="secaoAtas"
-              titulo="Atas"
-              v-model="roteiroEmEdicao.atas"/>
-
-          <SecaoDocumento
-              id="secaoExpediente"
-              titulo="Expediente"
-              row="3"
-              v-model="roteiroEmEdicao.linkDoc"/>
-
-          <SecaoDocumento
-              id="secaoLinkExpediente"
-              titulo="Link Expediente"
-              row="1"
-              v-model="roteiroEmEdicao.linkExpediente"/>
-
+        <div v-if="roteiroEmEdicao.categoriaOrgao">
           <div class="card mt-4 p-2">
-            <h5 class="card-title">Inversão de pauta</h5>
+            <h5 class="card-title">Sessão/Reunião</h5>
             <div class="card-body">
-              <SecaoDocumento
-                  id="secaoInversaoPauta"
-                  row="3"
-                  v-model="roteiroEmEdicao.inversaoPautas"/>
+              <AutocompleteAsync id="plenario-reuniao"
+                                api-url="/v1/reunioes/180/selectOptions"
+                                v-model="reuniaoSelecionada"></AutocompleteAsync>
             </div>
           </div>
 
           <div class="card mt-4 p-2">
-            <h5 class="card-title">Ordem do Dia</h5>
-            <hr class="mt-2 mb-3">
-            <div class="card-body">
-            </div>
-          </div>
+            <h5 class="card-title">Seções do Documento</h5>
 
-          <div class="card mt-4">
-            <div class="card-body">
-              <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>
+            <SecaoDocumento
+                id="secaoAbertura"
+                titulo="Abertura"
+                v-model="roteiroEmEdicao.abertura"/>
 
-              <div>
-                <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
-                            name="tipoFinalizacao"
-                            :value="TipoEncerramento.Encerramento">Encerramento</BFormRadio>
-                <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
-                            name="tipoFinalizacao"
-                            :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
+            <SecaoDocumento
+                id="secaoAtas"
+                titulo="Atas"
+                v-model="roteiroEmEdicao.atas"/>
+
+            <SecaoDocumento
+                id="secaoExpediente"
+                titulo="Expediente"
+                row="3"
+                v-model="roteiroEmEdicao.linkDoc"/>
+
+            <SecaoDocumento
+                id="secaoLinkExpediente"
+                titulo="Link Expediente"
+                row="1"
+                v-model="roteiroEmEdicao.linkExpediente"/>
+
+            <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao
+            && roteiroEmEdicao.inversaoPautas.length > 0">
+              <h5 class="card-title">Inversão de pauta</h5>
+              <div class="card-body">
+                <SecaoDocumento
+                    id="secaoInversaoPauta"
+                    :row="3"
+                    v-model="roteiroEmEdicao.inversaoPautas"/>
               </div>
             </div>
-          </div>
 
-          <div class="card mt-4"
-               v-if="roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Cancelamento">
-            <div class="card-body">
-              <h5 class="card-title">Motivo</h5>
-                <b-form-select
-                    @change="formatarMotivoCancelamento"
-                    v-model="roteiroEmEdicao.motivoCancelamento"
-                    :options="[{value: MotivoCancelamento.FaltaQuorum, text: MotivoCancelamento.FaltaQuorum},
-                               {value: MotivoCancelamento.AberturaOrdemDia, text: MotivoCancelamento.AberturaOrdemDia},
-                               {value: MotivoCancelamento.Outros, text: MotivoCancelamento.Outros}]" />
+            <div class="card mt-4 p-2">
+              <h5 class="card-title">Ordem do Dia</h5>
+              <hr class="mt-2 mb-3">
+              <div class="card-body">
+                <OrdemDia :sessoes="roteiroEmEdicao.ordemDia" />
+              </div>
             </div>
-          </div>
 
-          <SecaoDocumento
-              id="secaoEncerramento"
-              v-if="roteiroEmEdicao.tipoCancelamento
-              && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
-                        || roteiroEmEdicao.motivoCancelamento)"
-              :titulo="roteiroEmEdicao.tipoCancelamento"
-              row="3"
-              v-model="roteiroEmEdicao.encerramento"/>
+            <div class="card mt-4">
+              <div class="card-body">
+                <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>
+                <div>
+                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
+                              name="tipoFinalizacao"
+                              :value="TipoEncerramento.Encerramento">Encerramento</BFormRadio>
+                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
+                              name="tipoFinalizacao"
+                              :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mt-4"
+                v-if="roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Cancelamento">
+              <div class="card-body">
+                <h5 class="card-title">Motivo</h5>
+                  <b-form-select
+                      @change="formatarMotivoCancelamento"
+                      v-model="roteiroEmEdicao.motivoCancelamento"
+                      :options="[{value: MotivoCancelamento.FaltaQuorum, text: MotivoCancelamento.FaltaQuorum},
+                                {value: MotivoCancelamento.AberturaOrdemDia, text: MotivoCancelamento.AberturaOrdemDia},
+                                {value: MotivoCancelamento.Outros, text: MotivoCancelamento.Outros}]" />
+              </div>
+            </div>
+
+            <SecaoDocumento
+                id="secaoEncerramento"
+                v-if="roteiroEmEdicao.tipoCancelamento
+                && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
+                          || roteiroEmEdicao.motivoCancelamento)"
+                :titulo="roteiroEmEdicao.tipoCancelamento"
+                :row="3"
+                v-model="roteiroEmEdicao.encerramento"/>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="col-3">
-      <MenuRoteiro></MenuRoteiro>
+      <div class="col-3">
+        <MenuRoteiro @salvar="salvar"></MenuRoteiro>
+      </div>
     </div>
   </div>
 </template>

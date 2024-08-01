@@ -1,11 +1,15 @@
 {
-  "name": "vite-vue3",
+  "name": "roteiro-presidente-vue",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
+    "build-dev": "tsc-silent -p './tsconfig.json' --suppress @ && vite build",
+    "build-hom": "tsc-silent -p './tsconfig.json' --suppress @ && vite build \"--mode\" \"homologation\"",
+    "build-prod": "tsc-silent -p './tsconfig.json' --suppress @ && vite build \"--mode\" \"production\"",
+    "build-tes": "tsc-silent -p './tsconfig.json' --suppress @ && vite build \"--mode\" \"test\"",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -34,6 +38,7 @@
     "vue-router": "^4.3.3"
   },
   "devDependencies": {
+    "@rollup/plugin-replace": "^5.0.7",
     "@tsconfig/node20": "^20.1.4",
     "@types/node": "^20.14.5",
     "@vitejs/plugin-vue": "^5.0.5",
