@@ -22,7 +22,7 @@ library.add(faCirclePlus, faLink, faTrashCan, faFilePdf);
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 
-app.use(createBootstrap());
+app.use(createBootstrap())
 app.use(createPinia());
 app.use(router);
 

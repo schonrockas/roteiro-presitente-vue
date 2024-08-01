@@ -5,7 +5,8 @@ import MenuLateral from '@/components/MenuLateral.vue';
 </script>
 
 <template>
-  <Header></Header>
+  <Header></Header>  
+  <BToastOrchestrator />  
   <div class="container-fluid">
     <div class="row">
       <div class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral">
