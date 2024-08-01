@@ -41,6 +41,6 @@
       ],
     }
   },
-  "include": ["src/**/*.ts", "src/formManager", "localize.ts", "localize.ts", "lit-datatable-footer.ts", "lit-datatable-footer.ts"],
+  "include": ["src/**/*.ts",  "src/**/*.vue", "localize.ts", "localize.ts"],
   "exclude": [],
 }

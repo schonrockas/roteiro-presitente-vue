@@ -22,6 +22,7 @@ const obterRoteiroParaEdicao = () => {
   axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
       .then(({data}) => {
         Object.assign(roteiroEmEdicao.value, data);
+        //TODO ver a melhor forma de obter a reunião selecionada.
         reuniaoSelecionada.value = data.reuniaoSelect;
       }).catch((error) => {
     //TODO chamar elemento toast com erro
@@ -94,6 +95,10 @@ const salvar = async () => {
     </div>
     <div class="row" v-else>
       <div class="col-9 mt-4 overflow-y-auto menu-items">
+        <InputEditavel
+          class="mb-2"
+          v-model="roteiroEmEdicao.apelido"
+        ></InputEditavel>
         <div class="card">
           <div class="card-body">
             <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>

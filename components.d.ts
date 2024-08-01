@@ -8,13 +8,28 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AutocompleteAsync: typeof import('./src/components/AutocompleteAsync.vue')['default']
+    BButton: typeof import('bootstrap-vue-next')['BButton']
+    BCard: typeof import('bootstrap-vue-next')['BCard']
+    BCardHeader: typeof import('bootstrap-vue-next')['BCardHeader']
+    BCollapse: typeof import('bootstrap-vue-next')['BCollapse']
+    BContainer: typeof import('bootstrap-vue-next')['BContainer']
+    BForm: typeof import('bootstrap-vue-next')['BForm']
+    BFormInput: typeof import('bootstrap-vue-next')['BFormInput']
+    BFormRadio: typeof import('bootstrap-vue-next')['BFormRadio']
+    BFormSelect: typeof import('bootstrap-vue-next')['BFormSelect']
+    BFormTextarea: typeof import('bootstrap-vue-next')['BFormTextarea']
+    BSpinner: typeof import('bootstrap-vue-next')['BSpinner']
     BToastOrchestrator: typeof import('bootstrap-vue-next')['BToastOrchestrator']
     CollapseWrapper: typeof import('./src/components/CollapseWrapper.vue')['default']
     Header: typeof import('./src/components/Header.vue')['default']
+    InputEditavel: typeof import('./src/components/InputEditavel.vue')['default']
     MenuLateral: typeof import('./src/components/MenuLateral.vue')['default']
     MenuRoteiro: typeof import('./src/components/MenuRoteiro.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SecaoDocumento: typeof import('./src/components/SecaoDocumento.vue')['default']
+  }
+  export interface ComponentCustomProperties {
+    vBToggle: typeof import('bootstrap-vue-next')['vBToggle']
   }
 }

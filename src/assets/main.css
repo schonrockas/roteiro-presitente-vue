@@ -100,6 +100,24 @@
 .navbar {
     height: 100px; /* Defina a altura desejada da barra de navegação */
 }
+.label, .input {
+    font-size: 1.5rem;
+    font-family: Arial, sans-serif;
+    width: 100%;
+    padding: 0.5rem;
+    box-sizing: border-box;
+  }
+  .label {
+    display: block;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: #555;
+    transition: color 0.3s ease;
+  }
+  .label:hover {
+    color: #000;
+  }
 body {
     overflow: hidden;
 }

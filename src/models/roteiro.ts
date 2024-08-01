@@ -1,5 +1,6 @@
 // import { state } from 'lit-shared-state';
 import {TextoPadrao} from "@/models/textoPadraoEnum";
+import DateUtils from "@/utils/date";
 
 export class Orgao {
         id: number | undefined;
@@ -161,6 +162,9 @@ export class Orgao {
         // isWebSocket: boolean = false;
 
         constructor() {
+            this.apelido = TextoPadrao.Apelido
+            .replace("{dataHora}", DateUtils
+                .formatarData(new Date(), 'dd/MM/yyyy hh:mm'));
             this.abertura = TextoPadrao.Abertura;
             this.atas = TextoPadrao.Atas;
             this.linkDoc = TextoPadrao.Expediente;

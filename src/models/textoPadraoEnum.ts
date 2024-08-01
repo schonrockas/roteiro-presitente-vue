@@ -1,4 +1,5 @@
 export enum TextoPadrao {
+    Apelido = "Novo Roteiro {dataHora} (Clique para editar)",
     Abertura = "HAVENDO NÚMERO REGIMENTAL, DECLARO ABERTA A {titulo} DO(A) {nomePrincipal}",
     Atas = "EM APRECIAÇÃO A ATA DA {numReuniao}º {tituloReuniao} REALIZADA EM {dataReuniao}h. " +
         "INFORMO QUE A LEITURA DA ATA ESTÁ DISPENSADA, NOS TERMOS DO PARÁGRAFO ÚNICO DO ARTIGO 5º DO ATO DA MESA Nº 123 DE 2020. " +
