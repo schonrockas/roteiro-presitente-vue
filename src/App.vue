@@ -12,7 +12,7 @@ import MenuLateral from '@/components/MenuLateral.vue';
         <MenuLateral></MenuLateral>
       </div>
       <div class="col-md-9 col-lg-10 col-sm-9 col-xs-9 main-container" id="main-container">
-        <RouterView />
+        <RouterView :key="$route.fullPath"/>
       </div>
     </div>
   </div>
