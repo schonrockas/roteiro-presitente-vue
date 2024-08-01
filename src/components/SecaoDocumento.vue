@@ -3,14 +3,16 @@ export interface SecaoDocumentoProps{
   id: string,
   titulo?: string,
   placeholder?: string,
-  row?: number
+  row?: number,
+  esconderTextArea?: boolean
 
 }
 
 const props = withDefaults(defineProps<SecaoDocumentoProps>(),
     {
         placeholder: `Edição da seção do documento`,
-        row: 4
+        row: 4,
+        esconderTextArea: false
       }
 );
 
@@ -24,11 +26,12 @@ const value = defineModel({required: true});
       <h5 class="card-title" v-if="props.titulo">{{props.titulo}}</h5>
       <div class="form-group">
         <BFormTextarea
+            v-if="!esconderTextArea"
             :id="props.id"
             v-model="value"
             :rows="row"
             :placeholder="props.placeholder"
-        ></BFormTextarea>
+        />
         <slot name="conteudoSecao"></slot>
       </div>
     </div>
