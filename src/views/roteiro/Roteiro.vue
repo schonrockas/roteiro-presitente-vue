@@ -19,7 +19,7 @@ const reuniaoSelecionada = ref<SelectOption>();
 const processando = ref(false);
 const msg = useCustomToast();
 
-const isEdicao = computed(() => props.codRoteiroPresidente !== null);
+const isEdicao = computed(() => props.codRoteiroPresidente !== null && props.codRoteiroPresidente !== undefined);
 
 const obterRoteiroParaEdicao = () => {
   axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
@@ -67,7 +67,7 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
 }));
 
 watch(() => roteiroEmEdicao.value.tipoCancelamento, (novoValor) => {
-  if(novoValor === TipoEncerramento.Encerramento && !props.codRoteiroPresidente){
+  if(novoValor === TipoEncerramento.Encerramento && !isEdicao){
     roteiroEmEdicao.value.encerramento = TextoPadrao.Encerramento;
   }
 });

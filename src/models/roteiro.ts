@@ -119,7 +119,7 @@ export class Orgao {
     }
 
     export default class Roteiro{
-        codRoteiroPresidente: number | null = null;
+        codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;
         // idModelo: string | null = null;
         codTipoProposicao: number | null = null;
