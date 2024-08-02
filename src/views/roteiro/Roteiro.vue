@@ -9,6 +9,7 @@ import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from "@/models/texto
 import OrdemDia from "@/views/ordemDia/OrdemDia.vue";
 import { useCustomToast } from "@/utils/MessageToast";
 import InputLink from "@/components/InputLink.vue";
+import { useRoute } from "vue-router";
 
 export interface RoteiroProps {
   codRoteiroPresidente?: number
@@ -18,8 +19,11 @@ const roteiroEmEdicao = ref<Roteiro>(new Roteiro());
 const reuniaoSelecionada = ref<SelectOption>();
 const processando = ref(false);
 const msg = useCustomToast();
+const route = useRoute();
 
-const isEdicao = computed(() => props.codRoteiroPresidente !== null && props.codRoteiroPresidente !== undefined);
+const isEdicao = computed(() => {
+  return route.params.hasOwnProperty('codRoteiroPresidente');
+});
 
 const obterRoteiroParaEdicao = () => {
   axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
@@ -34,13 +38,14 @@ const obterRoteiroParaEdicao = () => {
 
 onMounted(() => {
   if(isEdicao){
+    console.log(route.params?.codRoteiroPresidente);
     obterRoteiroParaEdicao();
     roteiroEmEdicao.value.codRoteiroPresidente = props.codRoteiroPresidente;
   }
 });
 
 watch(reuniaoSelecionada, ( async (novaReuniao) => {
-  if(novaReuniao){
+  if(novaReuniao && !isEdicao){
     try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
 
