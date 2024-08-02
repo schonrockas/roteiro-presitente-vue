@@ -22,7 +22,7 @@ const msg = useCustomToast();
 const route = useRoute();
 
 const isEdicao = computed(() => {
-  return route.params.hasOwnProperty('codRoteiroPresidente');
+  return route.params.codRoteiroPresidente?.length > 0;
 });
 
 const obterRoteiroParaEdicao = () => {
@@ -37,7 +37,7 @@ const obterRoteiroParaEdicao = () => {
 }
 
 onMounted(() => {
-  if(isEdicao){
+  if(isEdicao.value){
     console.log(route.params?.codRoteiroPresidente);
     obterRoteiroParaEdicao();
     roteiroEmEdicao.value.codRoteiroPresidente = props.codRoteiroPresidente;
