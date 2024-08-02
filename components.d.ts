@@ -21,6 +21,7 @@ declare module 'vue' {
     BFormSelect: typeof import('bootstrap-vue-next')['BFormSelect']
     BFormTextarea: typeof import('bootstrap-vue-next')['BFormTextarea']
     BInputGroup: typeof import('bootstrap-vue-next')['BInputGroup']
+    BModalOrchestrator: typeof import('bootstrap-vue-next')['BModalOrchestrator']
     BSpinner: typeof import('bootstrap-vue-next')['BSpinner']
     BToastOrchestrator: typeof import('bootstrap-vue-next')['BToastOrchestrator']
     CollapseWrapper: typeof import('./src/components/CollapseWrapper.vue')['default']

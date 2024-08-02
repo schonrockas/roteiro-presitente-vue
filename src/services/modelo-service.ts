@@ -1,5 +1,4 @@
-import {config} from './config';
-import {_pp} from "../utils/properties";
+import axios from "@/plugins/axios";
 
 interface parlamentar {
   nomeParlamentar: string;
@@ -44,7 +43,7 @@ export default {
       body: JSON.stringify(data),
 
     };
-    return this.getPdfBase64(config.api_cdforms + '/gerarpdf-base64', configHeader)
+    // return this.getPdfBase64(config.api_cdforms + '/gerarpdf-base64', configHeader)
   },
 
   async getPdfBase64(url: string, init?: RequestInit): Promise<string> {
@@ -63,71 +62,71 @@ export default {
   },
 
   async getModelos() {
-    const response = await fetch(config.api_cdforms + '/modelos')
-      .then((response) => {
-        return response.json();
-      })
-      .then((data) => {
-        return data;
-      });
-    return response;
+    // const response = await fetch(config.api_cdforms + '/modelos')
+    //   .then((response) => {
+    //     return response.json();
+    //   })
+    //   .then((data) => {
+    //     return data;
+    //   });
+    // return response;
   },
 
 
   async getProposicao(idProposicao: string) {
-    const response = await fetch(
-      config.api_cdforms + '/integracao/proposicoes/' + idProposicao
-    )
-      .then((response) => {
-        return response.json();
-      })
-      .then((data) => {
-        return data;
-      });
+    // const response = await fetch(
+    //   config.api_cdforms + '/integracao/proposicoes/' + idProposicao
+    // )
+    //   .then((response) => {
+    //     return response.json();
+    //   })
+    //   .then((data) => {
+    //     return data;
+    //   });
 
-    return response;
+    // return response;
   },
 
   async getProposicoes(termo: any) {
-    const responsePrepisicoes = await fetch(
-      config.api_proposicao.replace('||TERMO||', termo)
-    )
-      .then((response) => {
-        if (response.ok) {
-          return response.json();
-        }
-      })
-      .then((res) => {
+    // const responsePrepisicoes = await fetch(
+    //   config.api_proposicao.replace('||TERMO||', termo)
+    // )
+    //   .then((response) => {
+    //     if (response.ok) {
+    //       return response.json();
+    //     }
+    //   })
+    //   .then((res) => {
 
-        if (res == undefined) {
-          return "";
-        }
-        const proposicao = res.dados.map((proposicao: { titulo: any }) => {
-          return {
-            ...proposicao,
-            titulo: proposicao.titulo,
-          };
-        });
-        proposicao.sort((p1: { titulo: string }, p2: { titulo: any }) =>
-          p1.titulo.localeCompare(p2.titulo)
-        );
-        return proposicao;
-      });
+    //     if (res == undefined) {
+    //       return "";
+    //     }
+    //     const proposicao = res.dados.map((proposicao: { titulo: any }) => {
+    //       return {
+    //         ...proposicao,
+    //         titulo: proposicao.titulo,
+    //       };
+    //     });
+    //     proposicao.sort((p1: { titulo: string }, p2: { titulo: any }) =>
+    //       p1.titulo.localeCompare(p2.titulo)
+    //     );
+    //     return proposicao;
+    //   });
 
-    return responsePrepisicoes;
+    // return responsePrepisicoes;
   },
 
 
   async getModelo(idModelo: string) {
-    const response = await fetch(config.api_cdforms + '/modelos/' + idModelo)
-      .then((response) => {
-        return response.json();
-      })
-      .then((data) => {
-        return data;
-      });
+    // const response = await fetch(config.api_cdforms + '/modelos/' + idModelo)
+    //   .then((response) => {
+    //     return response.json();
+    //   })
+    //   .then((data) => {
+    //     return data;
+    //   });
 
-    return response;
+    // return response;
   },
 
   async getOrgaos() {
@@ -357,58 +356,42 @@ export default {
     return responseOrgaos;
   },
 
-  async getRoteirosSalvos(date: Date) {
-    const reponseRoteiro = await fetch(config.api_roteiro + "?datRoteiro=" + date)
-    .then((response) => {
-      if (response.ok) {
-        return response.json();
-      } else {
-        return null;
-      }
-    })
-    .then((data) => {
-      return data;      
+  async getRoteirosSalvos(date: string) {
+    return new Promise((resolve, reject) => {
+      axios.get(`/v1/roteiros?datRoteiro=${date}`)
+        .then(({data}) => {
+          resolve(data);
+        }).catch((error) => {
+          if(error.response.status === 404){
+            resolve([]);
+          }
+          reject(error);
+        })
     });
-    return reponseRoteiro;
   },
 
-  async duplicarRoteiro(codRoteiroPresidente: string) {
-    const configHeader = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-    };
-    await fetch(config.api_roteiro  + "/" + codRoteiroPresidente + "/duplicar", configHeader)
-        .then((response) => {
-          if (response.ok) {
-            return response.json();
-          } else {
-            return null;
-          }
+  async duplicarRoteiro(codRoteiroPresidente: number) {
+    return new Promise((resolve, reject) => {
+      axios.post(`/v1/roteiros/${codRoteiroPresidente}/duplicar`)
+        .then(({data}) => {
+          resolve(data);
+        }).catch((error) => {
+         
+          reject(error);
         })
-        .then((data) => {
-          return data;
-        });
+    });
   },
 
-  async excluirRoteiro(codRoteiroPresidente: string) {
-    const configHeader = {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-    };
-    await fetch(_pp.get('api_roteiro') + "/" + codRoteiroPresidente, configHeader)
-        .then((response) => {
-          if (response.ok) {
-            return response.json();
-          } else {
-            return null;
-          }
-        })
-        .then((data) => {
-          return data;
-        });
+   excluirRoteiro(codRoteiroPresidente: number) {
+      return new Promise((resolve, reject) => {
+        axios.delete(`/v1/roteiros/${codRoteiroPresidente}`)
+        .then(({data}) => {
+          resolve(data);
+        }).catch((error) => {
+          reject(error);
+        }) 
+      }); 
+      
+     
   },
 };

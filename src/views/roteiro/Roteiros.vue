@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import modeloService from '@/services/modelo-service';
 import VueDatePicker from '@vuepic/vue-datepicker';
-import { BTable, TableFieldRaw, useToast } from "bootstrap-vue-next";
+import { BTable, TableFieldRaw, useModalController, useToast } from "bootstrap-vue-next";
 import { useRouter } from "vue-router";
 import { useCustomToast } from '../../utils/MessageToast';
 
@@ -20,7 +20,8 @@ const camposTabela: Exclude<TableFieldRaw<RoteiroItemGrid>, string>[] = [
   { key: 'acao', label: 'Ação', sortable: false }
 ];
 
-
+const {confirm} = useModalController();
+const buscandoDados = ref(false);
 
 async function buscarDados() {
   if (dataSelecionada.value === null) {
@@ -29,13 +30,13 @@ async function buscarDados() {
   }
 
   try {
+    buscandoDados.value = true;
     roteiros.value = await modeloService.getRoteirosSalvos(dataSelecionada.value.toISOString());
-    if (!roteiros.value || roteiros.value.length === 0) {
-      showError("Nenhum dado encontrado!");
-    }
   } catch (error) {
     showError('Erro ao buscar roteiros!');
     console.error("Erro ao buscar dados:", error);
+  } finally {
+    buscandoDados.value = false;
   }
 }
 
@@ -43,7 +44,7 @@ const voltar = () => {
   router.push('/');
 }
 
-const duplicarRoteiro = async (codRoteiroPresidente: string) => {
+const duplicarRoteiro = async (codRoteiroPresidente: number) => {
   try {
     await modeloService.duplicarRoteiro(codRoteiroPresidente);
     showSuccess("Roteiro duplicado com sucesso!");
@@ -54,15 +55,19 @@ const duplicarRoteiro = async (codRoteiroPresidente: string) => {
   }
 }
 
-const abrirRoteiro = async (codRoteiroPresidente: string) => {
+const abrirRoteiro = async (codRoteiroPresidente: number) => {
   router.push(`/${codRoteiroPresidente}`);
 }
 
-const excluirRoteiro = async (codRoteiroPresidente: string): Promise<void> => {
+const excluirRoteiro = async (codRoteiroPresidente: number) => {
   try {
-    await modeloService.excluirRoteiro(codRoteiroPresidente);
-    showSuccess("Roteiro excluído com sucesso!");
-    buscarDados();
+    const confirmaExclusao = await confirm?.({props: {title: 'Exclusão de Roteiro', 
+      body: 'Tem certeza que deseja excluir o roteiro selecionado?'}});
+    if(confirmaExclusao){
+      await modeloService.excluirRoteiro(codRoteiroPresidente);
+      showSuccess("Roteiro excluído com sucesso!");
+      buscarDados();
+    }
   } catch (error) {
     showError("Erro ao excluir o roteiro!");
     console.error("Erro ao excluir:", error);
@@ -90,7 +95,12 @@ const excluirRoteiro = async (codRoteiroPresidente: string): Promise<void> => {
       </div>
     </BForm>
     <div class="row px-2 overflow-y-auto listagem">
-      <BTable :fields="camposTabela" :items="roteiros" class="table">
+      <BTable :fields="camposTabela" :items="roteiros" class="table" :busy="buscandoDados" busyLoadingText="Buscando roteiros ..." :showEmpty="true">
+        <template #empty="scope">
+          <div class="text-center">
+            <p class="mt-2">Nenhum roteiro encontrado.</p>
+          </div>
+        </template>
         <template #cell(acao)="data">
           <BButton variant="link" class="rounded-pill p-0" @click="duplicarRoteiro(data.item.codRoteiroPresidente)">
             <font-awesome-icon icon="fa-solid fa-circle-plus" alt="Botão duplicar roteiro" title="Duplicar" style="color: #38945b;" />
@@ -118,6 +128,7 @@ const excluirRoteiro = async (codRoteiroPresidente: string): Promise<void> => {
 }
 
 .listagem {
+  min-height: 100px;
   max-height: 400px;
 }
 </style>
