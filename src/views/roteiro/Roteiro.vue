@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, ref, watch} from "vue";
+import {computed, onMounted, onUnmounted, ref, watch} from "vue";
 import MenuRoteiro from "@/components/MenuRoteiro.vue";
 import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vue";
 import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/models/roteiro";
@@ -10,6 +10,7 @@ import OrdemDia from "@/views/ordemDia/OrdemDia.vue";
 import { useCustomToast } from "@/utils/MessageToast";
 import InputLink from "@/components/InputLink.vue";
 import { useRoute } from "vue-router";
+import WebSocketService from "@/services/websocketService";
 
 export interface RoteiroProps {
   codRoteiroPresidente?: number
@@ -25,24 +26,34 @@ const isEdicao = computed(() => {
   return route.params.codRoteiroPresidente?.length > 0;
 });
 
+
+
+
 const obterRoteiroParaEdicao = () => {
+  processando.value = true;
   axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
       .then(({data}) => {
         Object.assign(roteiroEmEdicao.value, data);
-        //TODO ver a melhor forma de obter a reunião selecionada.
         reuniaoSelecionada.value = data.reuniaoSelect;
+        WebSocketService.connect(roteiroEmEdicao.value.codRoteiroPresidente, 
+          (message) =>  Object.assign(roteiroEmEdicao.value, JSON.parse(message))
+        );
       }).catch((error) => {
         msg.showError("Erro interno ao tentar obter o roteiro");
-      });
+      }).finally(() => processando.value = false);
 }
 
 onMounted(() => {
   if(isEdicao.value){
-    console.log(route.params?.codRoteiroPresidente);
     obterRoteiroParaEdicao();
     roteiroEmEdicao.value.codRoteiroPresidente = props.codRoteiroPresidente;
+   
   }
 });
+
+onUnmounted(() => {
+  WebSocketService.disconnect();
+})
 
 watch(reuniaoSelecionada, ( async (novaReuniao) => {
   if(novaReuniao && !isEdicao){
@@ -86,7 +97,7 @@ const formatarMotivoCancelamento = () => {
 const salvar = async () => {
   try{
     processando.value = true;
-    await axios.put("/v1/roteiros", roteiroEmEdicao.value);
+    var {data} = await axios.put("/v1/roteiros", roteiroEmEdicao.value);
     msg.showSuccess(`Roteiro ${roteiroEmEdicao.value.apelido} salvo com sucesso.`);
   } catch (error){
     msg.showError(`Erro interno ao tentar salvar roteiro: ${roteiroEmEdicao.value.apelido}`);
