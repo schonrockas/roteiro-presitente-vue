@@ -26,8 +26,13 @@ const isEdicao = computed(() => {
   return route.params.codRoteiroPresidente?.length > 0;
 });
 
+const topicoRoteiroCampo = computed(
+  () => `roteiroPresidente/${roteiroEmEdicao.value.codRoteiroPresidente}/atualizar`
+);
 
-
+const topicoOrdemDia = computed(
+  () => `roteiroPresidente/${roteiroEmEdicao.value.codRoteiroPresidente}/ordemDia/atualizar`
+);
 
 const obterRoteiroParaEdicao = () => {
   processando.value = true;
@@ -35,19 +40,35 @@ const obterRoteiroParaEdicao = () => {
       .then(({data}) => {
         Object.assign(roteiroEmEdicao.value, data);
         reuniaoSelecionada.value = data.reuniaoSelect;
-        WebSocketService.connect(roteiroEmEdicao.value.codRoteiroPresidente, 
-          (message) =>  Object.assign(roteiroEmEdicao.value, JSON.parse(message))
-        );
       }).catch((error) => {
         msg.showError("Erro interno ao tentar obter o roteiro");
       }).finally(() => processando.value = false);
 }
 
+const handleMensagemRoteiro = (message) => {
+  let keys = Object.keys(message);
+  for(let k of keys){
+    roteiroEmEdicao.value[k] = message[k];
+  }
+}
+
+const handleMensagemOrdemDia = (message) => {
+  console.log("mensagem ordem do dia", message);
+  let key = Object.keys(message.campoValor);
+  for(let k of key){
+    roteiroEmEdicao.value.ordemDia[message.indexSessao].subsessao
+                                  [message.indexSubsessao].proposicoes
+                                  [message.indexProposicao].roteiro
+                                  [k] = message.campoValor[k];
+  }
+}
+
 onMounted(() => {
   if(isEdicao.value){
     obterRoteiroParaEdicao();
-    roteiroEmEdicao.value.codRoteiroPresidente = props.codRoteiroPresidente;
-   
+    const codRoteiro = props.codRoteiroPresidente;
+    roteiroEmEdicao.value.codRoteiroPresidente = codRoteiro;
+    WebSocketService.connect(codRoteiro, handleMensagemRoteiro, handleMensagemOrdemDia);
   }
 });
 
@@ -105,6 +126,19 @@ const salvar = async () => {
     processando.value = false;
   }
 }
+
+const enviarAtualizacaoCampo = (campo: string) => {
+  if(isEdicao.value){
+      WebSocketService.sendMessage(topicoRoteiroCampo.value, 
+            {[campo]: roteiroEmEdicao.value[campo]});
+    }
+}
+
+const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
+  if(isEdicao.value){
+      WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
+  }
+}
 </script>
 
 <template>
@@ -121,7 +155,6 @@ const salvar = async () => {
         <div class="card">
           <div class="card-body">
             <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>
-
             <div>
               <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao"
                           name="tipoOrgao"
@@ -149,18 +182,21 @@ const salvar = async () => {
             <SecaoDocumento
                 id="secaoAbertura"
                 titulo="Abertura"
-                v-model="roteiroEmEdicao.abertura"/>
+                v-model="roteiroEmEdicao.abertura"
+                @blur="(evt) => enviarAtualizacaoCampo('abertura')"/>
 
             <SecaoDocumento
                 id="secaoAtas"
                 titulo="Atas"
-                v-model="roteiroEmEdicao.atas"/>
+                v-model="roteiroEmEdicao.atas"
+                @blur="(evt) => enviarAtualizacaoCampo('atas')"/>
 
             <SecaoDocumento
                 id="secaoExpediente"
                 titulo="Expediente"
                 :row="3"
-                v-model="roteiroEmEdicao.linkDoc"/>
+                v-model="roteiroEmEdicao.linkDoc"
+                @blur="(evt) => enviarAtualizacaoCampo('linkDoc')"/>
 
             <SecaoDocumento
                 id="secaoLinkExpediente"
@@ -170,7 +206,9 @@ const salvar = async () => {
                 v-model="roteiroEmEdicao.linkExpediente">
                 <template #conteudoSecao>
                   <InputLink label="Link Expediente" 
-                  v-model="roteiroEmEdicao.linkExpediente"></InputLink>
+                  v-model="roteiroEmEdicao.linkExpediente"
+                  @blur="(evt) => enviarAtualizacaoCampo('linkExpediente')"
+                  ></InputLink>
                 </template>
             </SecaoDocumento>
 
@@ -189,7 +227,8 @@ const salvar = async () => {
               <h5 class="card-title">Ordem do Dia</h5>
               <hr class="mt-2 mb-3">
               <div class="card-body">
-                <OrdemDia :sessoes="roteiroEmEdicao.ordemDia" />
+                <OrdemDia :sessoes="roteiroEmEdicao.ordemDia" 
+                    @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"/>
               </div>
             </div>
 
@@ -227,7 +266,8 @@ const salvar = async () => {
                           || roteiroEmEdicao.motivoCancelamento)"
                 :titulo="roteiroEmEdicao.tipoCancelamento"
                 :row="3"
-                v-model="roteiroEmEdicao.encerramento"/>
+                v-model="roteiroEmEdicao.encerramento"
+                @blur="(evt) => enviarAtualizacaoCampo('encerramento')"/>
           </div>
         </div>
       </div>

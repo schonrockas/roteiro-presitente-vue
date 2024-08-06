@@ -18,6 +18,13 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(),
 
 const value = defineModel({required: true});
 
+const emit = defineEmits(['blur']);
+
+const emitirBlur = () => {
+  emit("blur");
+}
+
+
 </script>
 
 <template>
@@ -31,6 +38,7 @@ const value = defineModel({required: true});
             v-model="value"
             :rows="row"
             :placeholder="props.placeholder"
+            @blur="emitirBlur"
         />
         <slot name="conteudoSecao"></slot>
       </div>
