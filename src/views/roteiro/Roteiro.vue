@@ -148,9 +148,7 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
     </div>
     <div class="row" v-else>
       <div class="col-9 mt-4 overflow-y-auto menu-items">
-        <InputEditavel
-          class="mb-2"
-          v-model="roteiroEmEdicao.apelido"
+        <InputEditavel class="mb-4" v-model="roteiroEmEdicao.apelido"
         ></InputEditavel>
         <div class="card">
           <div class="card-body">
