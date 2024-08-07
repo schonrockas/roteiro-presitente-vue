@@ -46,7 +46,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                 id="leituraParecer"
                 titulo="Leitura do Parecer"
                 v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.parecerDoRelator"
-                @blur="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'parecerDoRelator', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.parecerDoRelator)"/>
@@ -56,7 +56,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                 titulo="Discussão"
                 v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
               .proposicoes[indexProposicao].roteiro.discussao" 
-              @blur="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'discussao', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.discussao)"/>
@@ -66,7 +66,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                 titulo="Réplica do Relator"
                 v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
               .proposicoes[indexProposicao].roteiro.replica"
-              @blur="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'replica', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.replica)"/>
@@ -76,7 +76,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                 titulo="Anúncio da Votação"
                 v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
               .proposicoes[indexProposicao].roteiro.anuncioVotacao"
-              @blur="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'anuncioVotacao', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.anuncioVotacao)"/>
@@ -86,7 +86,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                 titulo="Encaminhamento"
                 v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
               .proposicoes[indexProposicao].roteiro.andamento"
-              @blur="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'andamento', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.andamento)"/>
@@ -96,7 +96,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                 titulo="Orientação de bancada"
                 v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
               .proposicoes[indexProposicao].roteiro.bancada"
-              @blur="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'bancada', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.bancada)"/>
@@ -106,7 +106,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                 titulo="Votação"
                 v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
               .proposicoes[indexProposicao].roteiro.votacao"
-              @blur="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'votacao', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.votacao)"/>

@@ -113,6 +113,9 @@ const formatarMotivoCancelamento = () => {
   if(roteiroEmEdicao.value.motivoCancelamento) {
     roteiroEmEdicao.value.encerramento = TextoCancelamento[roteiroEmEdicao.value.motivoCancelamento];
   }
+  if(isEdicao.value){
+    
+  }
 }
 
 const salvar = async () => {
@@ -181,20 +184,20 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
                 id="secaoAbertura"
                 titulo="Abertura"
                 v-model="roteiroEmEdicao.abertura"
-                @blur="(evt) => enviarAtualizacaoCampo('abertura')"/>
+                @keyup="(evt) => enviarAtualizacaoCampo('abertura')"/>
 
             <SecaoDocumento
                 id="secaoAtas"
                 titulo="Atas"
                 v-model="roteiroEmEdicao.atas"
-                @blur="(evt) => enviarAtualizacaoCampo('atas')"/>
+                @keyup="(evt) => enviarAtualizacaoCampo('atas')"/>
 
             <SecaoDocumento
                 id="secaoExpediente"
                 titulo="Expediente"
                 :row="3"
                 v-model="roteiroEmEdicao.linkDoc"
-                @blur="(evt) => enviarAtualizacaoCampo('linkDoc')"/>
+                @keyup="(evt) => enviarAtualizacaoCampo('linkDoc')"/>
 
             <SecaoDocumento
                 id="secaoLinkExpediente"
@@ -205,7 +208,7 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
                 <template #conteudoSecao>
                   <InputLink label="Link Expediente" 
                   v-model="roteiroEmEdicao.linkExpediente"
-                  @blur="(evt) => enviarAtualizacaoCampo('linkExpediente')"
+                  @keyup="(evt) => enviarAtualizacaoCampo('linkExpediente')"
                   ></InputLink>
                 </template>
             </SecaoDocumento>
@@ -265,7 +268,7 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
                 :titulo="roteiroEmEdicao.tipoCancelamento"
                 :row="3"
                 v-model="roteiroEmEdicao.encerramento"
-                @blur="(evt) => enviarAtualizacaoCampo('encerramento')"/>
+                @keyup="(evt) => enviarAtualizacaoCampo('encerramento')"/>
           </div>
         </div>
       </div>

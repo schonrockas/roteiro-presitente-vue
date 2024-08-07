@@ -18,12 +18,7 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(),
 
 const value = defineModel({required: true});
 
-const emit = defineEmits(['blur']);
-
-const emitirBlur = () => {
-  emit("blur");
-}
-
+const emit = defineEmits(['keyup', 'blur']);
 
 </script>
 
@@ -38,7 +33,8 @@ const emitirBlur = () => {
             v-model="value"
             :rows="row"
             :placeholder="props.placeholder"
-            @blur="emitirBlur"
+            @keyup="emit('keyup')"
+            @blur="emit('blur')"
         />
         <slot name="conteudoSecao"></slot>
       </div>

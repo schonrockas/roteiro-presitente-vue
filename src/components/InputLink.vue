@@ -24,11 +24,8 @@ const openLink = () => {
   }
 }
 
-const emit = defineEmits(['blur']);
+const emit = defineEmits(['keyup']);
 
-const emitirBlur = () => {
-  emit("blur");
-}
 </script>
 
 <template>
@@ -38,7 +35,7 @@ const emitirBlur = () => {
             v-model="url" 
             :state="isValidUrl" 
             placeholder="Insira um link"
-            @blur="emitirBlur" />
+            @keyup="emit('keyup')" />
         <BButton @click="openLink" :disabled="!isValidUrl">Abrir link</BButton>
       </BInputGroup>
       <BFormInvalidFeedback v-if="!isValidUrl && url">
