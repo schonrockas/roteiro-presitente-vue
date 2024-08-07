@@ -1,6 +1,6 @@
 import sockjs from "sockjs-client/dist/sockjs"
 import { Client } from '@stomp/stompjs';
-import MenuLateral from '@/components/MenuLateral.vue';
+import { v4 as uuidv4 } from 'uuid';
 
 class WebSocketService {
 
@@ -9,10 +9,15 @@ class WebSocketService {
     constructor() {
         this.client = new Client();
     }
-    
+
     connect(codRoteiroPresidente: number, handleMsgRoteiroCampo, handleMsgOrdemdia) {
+        const sessionId = uuidv4();
         this.client.configure({
-            webSocketFactory: () => new sockjs(`${import.meta.env.VITE_API_ROTEIRO_BACKEND}/ws`),
+            webSocketFactory: () => new sockjs(`${import.meta.env.VITE_API_ROTEIRO_BACKEND}/ws`, [], {
+                sessionId: () => {
+                    return sessionId;
+                }
+            }),
             onConnect: () => {
                 console.log('Connected to WebSocket');
                 this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/atualizar`, message => {
@@ -20,7 +25,7 @@ class WebSocketService {
                 });
                 this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/ordemDia/atualizar`, message => {
                     handleMsgOrdemdia(JSON.parse(message.body));
-                })
+                });
             },
             onDisconnect: () => {
                 console.log('Disconnected from WebSocket');
@@ -30,12 +35,13 @@ class WebSocketService {
                 console.error('Additional details: ' + frame.body);
             },
             debug: (str) => {
-                if(import.meta.env.VITE_ENVIRONMENT === 'local')
+                if(import.meta.env.VITE_ENVIRONMENT !== 'prd')
                 console.log(str);
             },
             reconnectDelay: 500,
         });
-        return this.client.activate();
+        this.client.activate();
+        return sessionId;
     }
 
     disconnect() {

@@ -21,6 +21,7 @@ const reuniaoSelecionada = ref<SelectOption>();
 const processando = ref(false);
 const msg = useCustomToast();
 const route = useRoute();
+const sessionId = ref<string|null>(null);
 
 const isEdicao = computed(() => {
   return route.params.codRoteiroPresidente?.length > 0;
@@ -34,6 +35,23 @@ const topicoOrdemDia = computed(
   () => `roteiroPresidente/${roteiroEmEdicao.value.codRoteiroPresidente}/ordemDia/atualizar`
 );
 
+const mensagemEdicao = '%s está editando esta seção do documento.'
+
+const estadoSecoes = ref({
+  abertura: {
+    emEdicaoPor: undefined
+  },
+  atas: {
+    emEdicaoPor: undefined
+  },
+  linkDoc: {
+    emEdicaoPor: undefined
+  },
+  encerramento: {
+    emEdicaoPor: undefined
+  },
+});
+
 const obterRoteiroParaEdicao = () => {
   processando.value = true;
   axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
@@ -46,20 +64,29 @@ const obterRoteiroParaEdicao = () => {
 }
 
 const handleMensagemRoteiro = (message) => {
-  let keys = Object.keys(message);
-  for(let k of keys){
-    roteiroEmEdicao.value[k] = message[k];
+  if(message.sessionId !== sessionId.value){
+    if(message.liberarEdicao){
+      estadoSecoes.value[message.liberarEdicao].emEdicaoPor = "";
+    } else {
+      let keys = Object.keys(message.campoValor);
+      for(let k of keys){
+        roteiroEmEdicao.value[k] = message.campoValor[k];
+        estadoSecoes.value[k].emEdicaoPor = mensagemEdicao.replace('%s', message.sessionId);
+        // setTimeout(() => estadoSecoes.value[k].emEdicaoPor = "", 10000);
+      }
+    }
   }
 }
 
 const handleMensagemOrdemDia = (message) => {
-  console.log("mensagem ordem do dia", message);
-  let key = Object.keys(message.campoValor);
-  for(let k of key){
-    roteiroEmEdicao.value.ordemDia[message.indexSessao].subsessao
-                                  [message.indexSubsessao].proposicoes
-                                  [message.indexProposicao].roteiro
-                                  [k] = message.campoValor[k];
+  if(message.sessionId !== sessionId.value){
+    let key = Object.keys(message.campoValor);
+    for(let k of key){
+      roteiroEmEdicao.value.ordemDia[message.indexSessao].subsessao
+                                    [message.indexSubsessao].proposicoes
+                                    [message.indexProposicao].roteiro
+                                    [k] = message.campoValor[k];
+    }
   }
 }
 
@@ -68,7 +95,7 @@ onMounted(() => {
     obterRoteiroParaEdicao();
     const codRoteiro = props.codRoteiroPresidente;
     roteiroEmEdicao.value.codRoteiroPresidente = codRoteiro;
-    WebSocketService.connect(codRoteiro, handleMensagemRoteiro, handleMensagemOrdemDia);
+    sessionId.value = WebSocketService.connect(codRoteiro, handleMensagemRoteiro, handleMensagemOrdemDia);
   }
 });
 
@@ -119,6 +146,7 @@ const formatarMotivoCancelamento = () => {
   }
 }
 
+//TODO remover o async
 const salvar = async () => {
   try{
     processando.value = true;
@@ -143,6 +171,12 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
       WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
   }
 }
+
+const enviarTerminoEdicaoCampo = (campo: string) => {
+  if(isEdicao.value){
+    WebSocketService.sendMessage(topicoRoteiroCampo.value, {liberarEdicao: campo})
+  }
+}
 </script>
 
 <template>
@@ -152,8 +186,7 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
     </div>
     <div class="row" v-else>
       <div class="col-9 mt-4 overflow-y-auto menu-items">
-        <InputEditavel class="mb-4" v-model="roteiroEmEdicao.apelido"
-        ></InputEditavel>
+        <InputEditavel class="mb-4" v-model="roteiroEmEdicao.apelido"/>
         <div class="card">
           <div class="card-body">
             <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>
@@ -182,23 +215,29 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
             <h5 class="card-title">Seções do Documento</h5>
 
             <SecaoDocumento
-                id="secaoAbertura"
+                id="abertura"
                 titulo="Abertura"
+                :em-edicao-por="estadoSecoes['abertura'].emEdicaoPor"
                 v-model="roteiroEmEdicao.abertura"
-                @keyup="() => enviarAtualizacaoCampo('abertura')"/>
+                @keyup="() => enviarAtualizacaoCampo('abertura')"
+                @blur="() => enviarTerminoEdicaoCampo('abertura')"/>
 
             <SecaoDocumento
-                id="secaoAtas"
+                id="atas"
                 titulo="Atas"
+                :em-edicao-por="estadoSecoes['atas'].emEdicaoPor"
                 v-model="roteiroEmEdicao.atas"
-                @keyup="() => enviarAtualizacaoCampo('atas')"/>
+                @keyup="() => enviarAtualizacaoCampo('atas')"
+                @blur="() => enviarTerminoEdicaoCampo('atas')"/>
 
             <SecaoDocumento
                 id="secaoExpediente"
                 titulo="Expediente"
                 :row="3"
                 v-model="roteiroEmEdicao.linkDoc"
-                @keyup="() => enviarAtualizacaoCampo('linkDoc')"/>
+                :em-edicao-por="estadoSecoes['linkDoc'].emEdicaoPor"
+                @keyup="() => enviarAtualizacaoCampo('linkDoc')"
+                @blur="() => enviarTerminoEdicaoCampo('linkDoc')"/>
 
             <SecaoDocumento
                 id="secaoLinkExpediente"
@@ -269,6 +308,8 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
                 :titulo="roteiroEmEdicao.tipoCancelamento"
                 :row="3"
                 v-model="roteiroEmEdicao.encerramento"
+                :em-edicao-por="estadoSecoes['encerramento'].emEdicaoPor"
+                @blur="() => enviarTerminoEdicaoCampo('encerramento')"
                 @keyup="() => enviarAtualizacaoCampo('encerramento')"/>
           </div>
         </div>
