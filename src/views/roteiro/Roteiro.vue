@@ -110,11 +110,12 @@ watch(() => roteiroEmEdicao.value.tipoCancelamento, (novoValor) => {
 });
 
 const formatarMotivoCancelamento = () => {
-  if(roteiroEmEdicao.value.motivoCancelamento) {
+  if(roteiroEmEdicao.value.motivoCancelamento && !isEdicao.value) {
     roteiroEmEdicao.value.encerramento = TextoCancelamento[roteiroEmEdicao.value.motivoCancelamento];
   }
   if(isEdicao.value){
-    
+    WebSocketService.sendMessage(topicoRoteiroCampo.value, 
+      {motivoCancelamento: roteiroEmEdicao.value.motivoCancelamento});
   }
 }
 
@@ -184,20 +185,20 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
                 id="secaoAbertura"
                 titulo="Abertura"
                 v-model="roteiroEmEdicao.abertura"
-                @keyup="(evt) => enviarAtualizacaoCampo('abertura')"/>
+                @keyup="() => enviarAtualizacaoCampo('abertura')"/>
 
             <SecaoDocumento
                 id="secaoAtas"
                 titulo="Atas"
                 v-model="roteiroEmEdicao.atas"
-                @keyup="(evt) => enviarAtualizacaoCampo('atas')"/>
+                @keyup="() => enviarAtualizacaoCampo('atas')"/>
 
             <SecaoDocumento
                 id="secaoExpediente"
                 titulo="Expediente"
                 :row="3"
                 v-model="roteiroEmEdicao.linkDoc"
-                @keyup="(evt) => enviarAtualizacaoCampo('linkDoc')"/>
+                @keyup="() => enviarAtualizacaoCampo('linkDoc')"/>
 
             <SecaoDocumento
                 id="secaoLinkExpediente"
@@ -208,7 +209,7 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
                 <template #conteudoSecao>
                   <InputLink label="Link Expediente" 
                   v-model="roteiroEmEdicao.linkExpediente"
-                  @keyup="(evt) => enviarAtualizacaoCampo('linkExpediente')"
+                  @keyup="() => enviarAtualizacaoCampo('linkExpediente')"
                   ></InputLink>
                 </template>
             </SecaoDocumento>
@@ -238,10 +239,10 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
                 <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>
                 <div>
                   <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
-                              name="tipoFinalizacao"
+                              name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
                               :value="TipoEncerramento.Encerramento">Encerramento</BFormRadio>
                   <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
-                              name="tipoFinalizacao"
+                              name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
                               :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
                 </div>
               </div>
@@ -268,7 +269,7 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
                 :titulo="roteiroEmEdicao.tipoCancelamento"
                 :row="3"
                 v-model="roteiroEmEdicao.encerramento"
-                @keyup="(evt) => enviarAtualizacaoCampo('encerramento')"/>
+                @keyup="() => enviarAtualizacaoCampo('encerramento')"/>
           </div>
         </div>
       </div>
