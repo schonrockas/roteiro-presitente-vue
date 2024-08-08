@@ -7,7 +7,8 @@ export interface SecaoDocumentoProps{
   placeholder?: string,
   row?: number,
   esconderTextArea?: boolean,
-  emEdicaoPor?: string
+  emEdicao?: boolean,
+  msgEdicao?: string
 
 }
 
@@ -25,12 +26,8 @@ const emit = defineEmits(['keyup', 'blur']);
 
 const disabled = ref(false);
 
-watch(() => props.emEdicaoPor, (novoValor) => {
-  if(!novoValor || novoValor?.length === 0){
-    disabled.value = false;
-  } else {
-    disabled.value = true;
-  }
+watch(() => props.emEdicao, (novoValor) => {
+  disabled.value = novoValor;
 });
 
 </script>
@@ -41,16 +38,16 @@ watch(() => props.emEdicaoPor, (novoValor) => {
       <h5 class="card-title" v-if="props.titulo">{{props.titulo}}</h5>
       <BFormGroup
         :label-for="props.id"
-        :invalid-feedback="emEdicaoPor"
-        :state="!emEdicaoPor || emEdicaoPor.length == 0"
+        :invalid-feedback="msgEdicao"
+        :state="!emEdicao"
         class="mb-0"
       >
         <BFormTextarea
             v-if="!esconderTextArea"
             :id="props.id"
             v-model="value"
-            :rows="row"
             :disabled="disabled"
+            :rows="row"
             :placeholder="props.placeholder"
             @keyup="emit('keyup')"
             @blur="emit('blur')"

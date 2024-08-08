@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 export interface InputLinkProps {
-    label: string
+    label: string,
+    emEdicao?: boolean,
+    msgEdicao?: string
 }
 
 const props = defineProps<InputLinkProps>();
 
 const url = defineModel<string>({required: true});
+
+const disabled = ref(false);
 
 const isValidUrl = computed(() => {
   const pattern = new RegExp('((http|https)://)?(www.)?' 
@@ -24,17 +28,27 @@ const openLink = () => {
   }
 }
 
-const emit = defineEmits(['keyup']);
+const emit = defineEmits(['keyup', 'blur']);
+
+watch(() => props.emEdicao, (novoValor) => {
+  disabled.value = novoValor;
+});
 
 </script>
 
 <template>
-   <BFormGroup>
+   <BFormGroup 
+        :invalid-feedback="msgEdicao"
+        :state="!emEdicao"
+         class="mb-0"
+      >
       <BInputGroup>
         <BFormInput 
             v-model="url" 
             :state="isValidUrl" 
             placeholder="Insira um link"
+            :disabled="disabled"
+            @blur="emit('blur')"
             @keyup="emit('keyup')" />
         <BButton @click="openLink" :disabled="!isValidUrl">Abrir link</BButton>
       </BInputGroup>

@@ -2,7 +2,15 @@
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
 
+export interface MenuRoteiroProps {
+  processando?: boolean
+}
+
 const emit = defineEmits(['salvar']);
+
+const props = withDefaults(defineProps<MenuRoteiroProps>(), {
+  processando: false
+});
 
 </script>
 
@@ -10,14 +18,16 @@ const emit = defineEmits(['salvar']);
   <div class="row flex-column" style="padding-top: 5%;">
     <div class="col-sm">
       <button type="button"
-        :disabled="false"
+        :disabled="processando"
         @click="() => emit('salvar')" class="btn btn-success btn-block mb-2 btn-gravar col-12">
-        <SaveIcon :size="27" /> Salvar Roteiro
+          <BSpinner small v-if="processando"/>
+          <SaveIcon v-else :size="27" /> Salvar Roteiro
       </button>
     </div>
     <div class="col-sm">
       <button
         type="button"
+        :disabled="processando"
         @click=""
         class="btn btn-dark btn-block mb-2 btn-gravar col-12">
         <font-awesome-icon icon="fa-light fa-file-pdf" />
@@ -27,6 +37,7 @@ const emit = defineEmits(['salvar']);
     <div class="col-sm">
       <button
         type="button"
+        :disabled="processando"
         @click=""
         class="btn btn-warning btn-block mb-2 col-12">
         <ReloadIcon :size="27"/>
