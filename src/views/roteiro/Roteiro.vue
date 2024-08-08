@@ -220,9 +220,6 @@ onMounted(() => {
         contador.value += 1;
       }
     }, 1000);
-    if(roteiroEmEdicao.value.ordemDia.length > 0){
-      formatarEstadoSecoesOrdemDia();
-    }
   }
 });
 
