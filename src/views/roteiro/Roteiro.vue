@@ -12,7 +12,6 @@ import InputLink from "@/components/InputLink.vue";
 import { useRoute } from "vue-router";
 import WebSocketService from "@/services/websocketService";
 
-
 export interface RoteiroProps {
   codRoteiroPresidente?: number
 }
@@ -114,7 +113,7 @@ const mensagemEdicao = computed(() => `${sessionId.value} está editando esta se
 const contador = ref(0);
 const emEdicao = ref(false);
 
-const estadoSecoes = ref({
+const estadoSecoesRoteiro = ref({
   abertura: {
     emEdicao: false
   },
@@ -132,12 +131,21 @@ const estadoSecoes = ref({
   }
 });
 
+const estadoSecoesOrdemDia = ref(new Map<number, Map<string, boolean>>());
+
 watch(contador, (novoValor) => {
+  console.log("contador ", novoValor);
   if(emEdicao.value && novoValor >= 5){
     contador.value = 0;
     emEdicao.value = false;
-    for(const key in estadoSecoes.value){
-        estadoSecoes.value[key].emEdicao = false;
+    for(const key in estadoSecoesRoteiro.value){
+      estadoSecoesRoteiro.value[key].emEdicao = false;
+    }
+
+    for (const [outerKey, innerMap] of estadoSecoesOrdemDia.value.entries()) {
+      for (const [innerKey, innerValue] of innerMap.entries()) {
+          innerMap.set(innerKey, false);
+      }
     }
   } 
 });
@@ -145,27 +153,36 @@ watch(contador, (novoValor) => {
 const handleMensagemRoteiro = (message) => {
   if(message.sessionId !== sessionId.value){
     if(message.liberarEdicao){
-      estadoSecoes.value[message.liberarEdicao].emEdicao = false;
+      estadoSecoesRoteiro.value[message.liberarEdicao].emEdicao = false;
     } else {
       let keys = Object.keys(message.campoValor);
       contador.value = 0;
       emEdicao.value = true;
       for(let k of keys){
         roteiroEmEdicao.value[k] = message.campoValor[k];
-        estadoSecoes.value[k].emEdicao = true;
+        estadoSecoesRoteiro.value[k].emEdicao = true;
       }
     }
   }
 };
 
+const getIndexUnico = (indexSessao, indexSubsessao, indexProposicao) => {
+  return indexSessao*100+indexSubsessao*10+indexProposicao;
+}
+
 const handleMensagemOrdemDia = (message) => {
   if(message.sessionId !== sessionId.value){
+    contador.value = 0;
+    emEdicao.value = true;
     let key = Object.keys(message.campoValor);
     for(let k of key){
       roteiroEmEdicao.value.ordemDia[message.indexSessao].subsessao
                                     [message.indexSubsessao].proposicoes
                                     [message.indexProposicao].roteiro
                                     [k] = message.campoValor[k];
+      estadoSecoesOrdemDia.value.set(getIndexUnico(message.indexSessao, 
+      message.indexSubsessao, 
+      message.indexProposicao), new Map().set(k, true));
     }
   }
 };
@@ -185,7 +202,7 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
 
 const enviarTerminoEdicaoCampo = (campo: string) => {
   if(isEdicao.value){
-    WebSocketService.sendMessage(topicoRoteiroCampo.value, {liberarEdicao: campo})
+    WebSocketService.sendMessage(topicoRoteiroCampo.value, {liberarEdicao: campo});
     salvar();
   }
 };
@@ -203,6 +220,9 @@ onMounted(() => {
         contador.value += 1;
       }
     }, 1000);
+    if(roteiroEmEdicao.value.ordemDia.length > 0){
+      formatarEstadoSecoesOrdemDia();
+    }
   }
 });
 
@@ -250,7 +270,7 @@ onUnmounted(() => {
             <SecaoDocumento
                 id="abertura"
                 titulo="Abertura"
-                :em-edicao="estadoSecoes['abertura'].emEdicao"
+                :em-edicao="estadoSecoesRoteiro['abertura'].emEdicao"
                 :msg-edicao="mensagemEdicao"
                 v-model="roteiroEmEdicao.abertura"
                 @keyup="() => enviarAtualizacaoCampo('abertura')"
@@ -259,7 +279,7 @@ onUnmounted(() => {
             <SecaoDocumento
                 id="atas"
                 titulo="Atas"
-                :em-edicao="estadoSecoes['atas'].emEdicao"
+                :em-edicao="estadoSecoesRoteiro['atas'].emEdicao"
                 :msg-edicao="mensagemEdicao"
                 v-model="roteiroEmEdicao.atas"
                 @keyup="() => enviarAtualizacaoCampo('atas')"
@@ -270,7 +290,7 @@ onUnmounted(() => {
                 titulo="Expediente"
                 :row="3"
                 v-model="roteiroEmEdicao.linkDoc"
-                :em-edicao="estadoSecoes['linkDoc'].emEdicao"
+                :em-edicao="estadoSecoesRoteiro['linkDoc'].emEdicao"
                 :msg-edicao="mensagemEdicao"
                 @keyup="() => enviarAtualizacaoCampo('linkDoc')"
                 @blur="() => enviarTerminoEdicaoCampo('linkDoc')"/>
@@ -284,7 +304,7 @@ onUnmounted(() => {
                 <template #conteudoSecao>
                   <InputLink label="Link Expediente" 
                   v-model="roteiroEmEdicao.linkExpediente"
-                  :em-edicao="estadoSecoes['linkExpediente'].emEdicao"
+                  :em-edicao="estadoSecoesRoteiro['linkExpediente'].emEdicao"
                   :msg-edicao="mensagemEdicao"
                     @blur="() => enviarTerminoEdicaoCampo('linkExpediente')"
                   @keyup="() => enviarAtualizacaoCampo('linkExpediente')"
@@ -307,7 +327,10 @@ onUnmounted(() => {
               <h5 class="card-title">Ordem do Dia</h5>
               <hr class="mt-2 mb-3">
               <div class="card-body">
-                <OrdemDia :sessoes="roteiroEmEdicao.ordemDia" 
+                <OrdemDia 
+                    :sessoes="roteiroEmEdicao.ordemDia"
+                    :estado-edicao="estadoSecoesOrdemDia" 
+                    :mensagem-edicao="mensagemEdicao"
                     @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"/>
               </div>
             </div>
@@ -347,7 +370,7 @@ onUnmounted(() => {
                 :titulo="roteiroEmEdicao.tipoCancelamento"
                 :row="3"
                 v-model="roteiroEmEdicao.encerramento"
-                :em-edicao="estadoSecoes['encerramento'].emEdicao"
+                :em-edicao="estadoSecoesRoteiro['encerramento'].emEdicao"
                 :msg-edicao="mensagemEdicao"
                 @blur="() => enviarTerminoEdicaoCampo('encerramento')"
                 @keyup="() => enviarAtualizacaoCampo('encerramento')"/>

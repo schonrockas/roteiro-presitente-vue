@@ -5,7 +5,9 @@ import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 
 export interface OrdemDiaProps {
-    sessoes: Sessao[]
+    sessoes: Sessao[],
+    mensagemEdicao: string,
+    estadoEdicao: Map<number, Map<string, boolean>>
   }
 
 const props = defineProps<OrdemDiaProps>();
@@ -27,6 +29,10 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
     })
 }
 
+const getIndexUnico = (indexSessao, indexSubsessao, indexProposicao) => {
+  return indexSessao*100+indexSubsessao*10+indexProposicao;
+}
+
 </script>
 
 <template>
@@ -45,71 +51,119 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
             <SecaoDocumento
                 id="leituraParecer"
                 titulo="Leitura do Parecer"
-                v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.parecerDoRelator"
+                :msg-edicao="mensagemEdicao"
+                :em-edicao="estadoEdicao
+                .get(getIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('parecerDoRelator')"
+                v-model="sessaoEditavel[indexSessao]
+                        .subsessao[indexSubsessao]
+                        .proposicoes[indexProposicao]
+                        .roteiro.parecerDoRelator"
                 @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'parecerDoRelator', sessaoEditavel[indexSessao]
-                          .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.parecerDoRelator)"/>
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .roteiro.parecerDoRelator)"/>
 
             <SecaoDocumento
                 id="discussao"
                 titulo="Discussão"
-                v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
-              .proposicoes[indexProposicao].roteiro.discussao" 
+                :msg-edicao="mensagemEdicao"
+                :em-edicao="estadoEdicao
+                .get(getIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('discussao')"
+                v-model="sessaoEditavel[indexSessao]
+                        .subsessao[indexSubsessao]
+                        .proposicoes[indexProposicao]
+                        .roteiro.discussao" 
               @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'discussao', sessaoEditavel[indexSessao]
-                          .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.discussao)"/>
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .roteiro.discussao)"/>
 
             <SecaoDocumento
                 id="replicaRelator"
                 titulo="Réplica do Relator"
-                v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
-              .proposicoes[indexProposicao].roteiro.replica"
+                :msg-edicao="mensagemEdicao"
+                :em-edicao="estadoEdicao
+                .get(getIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')"
+                v-model="sessaoEditavel[indexSessao]
+                      .subsessao[indexSubsessao]
+                      .proposicoes[indexProposicao]
+                      .roteiro.replica"
               @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'replica', sessaoEditavel[indexSessao]
-                          .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.replica)"/>
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .roteiro.replica)"/>
 
             <SecaoDocumento
                 id="anuncioVotacao"
                 titulo="Anúncio da Votação"
-                v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
-              .proposicoes[indexProposicao].roteiro.anuncioVotacao"
+                :msg-edicao="mensagemEdicao"
+                :em-edicao="estadoEdicao
+                .get(getIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')"
+                v-model="sessaoEditavel[indexSessao]
+                      .subsessao[indexSubsessao]
+                      .proposicoes[indexProposicao]
+                      .roteiro.anuncioVotacao"
               @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'anuncioVotacao', sessaoEditavel[indexSessao]
-                          .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.anuncioVotacao)"/>
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .roteiro.anuncioVotacao)"/>
 
             <SecaoDocumento
                 id="encaminhamento"
                 titulo="Encaminhamento"
+                :msg-edicao="mensagemEdicao"
+                :em-edicao="estadoEdicao
+                .get(getIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')"
                 v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
               .proposicoes[indexProposicao].roteiro.andamento"
               @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'andamento', sessaoEditavel[indexSessao]
-                          .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.andamento)"/>
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .roteiro.andamento)"/>
 
             <SecaoDocumento
                 id="bancada"
                 titulo="Orientação de bancada"
-                v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
-              .proposicoes[indexProposicao].roteiro.bancada"
-              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                :msg-edicao="mensagemEdicao"
+                :em-edicao="estadoEdicao
+                .get(getIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')"
+                v-model="sessaoEditavel[indexSessao]
+                .subsessao[indexSubsessao]
+                .proposicoes[indexProposicao]
+                .roteiro.bancada"
+                @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'bancada', sessaoEditavel[indexSessao]
-                          .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.bancada)"/>
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .roteiro.bancada)"/>
 
             <SecaoDocumento
                 id="votacao"
                 titulo="Votação"
-                v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
-              .proposicoes[indexProposicao].roteiro.votacao"
-              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                :msg-edicao="mensagemEdicao"
+                :em-edicao="estadoEdicao
+                .get(getIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')"
+                v-model="sessaoEditavel[indexSessao]
+                  .subsessao[indexSubsessao]
+                  .proposicoes[indexProposicao]
+                  .roteiro.votacao"
+                @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'votacao', sessaoEditavel[indexSessao]
-                          .subsessao[indexSubsessao].proposicoes[indexProposicao].roteiro.votacao)"/>
+                                    .subsessao[indexSubsessao]
+                                    .proposicoes[indexProposicao]
+                                    .roteiro.votacao)"/>
           </div>
         </template>
       </CollapseWrapper>
