@@ -81,7 +81,6 @@ const formatarMotivoCancelamento = () => {
   }
 }
 
-//TODO remover o async
 const salvar = () => {
   processandoSalvar.value = true;
   axios.put("/v1/roteiros", roteiroEmEdicao.value)
@@ -328,7 +327,8 @@ onUnmounted(() => {
                     :sessoes="roteiroEmEdicao.ordemDia"
                     :estado-edicao="estadoSecoesOrdemDia" 
                     :mensagem-edicao="mensagemEdicao"
-                    @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"/>
+                    @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
+                    @blur="salvar()"/>
               </div>
             </div>
 

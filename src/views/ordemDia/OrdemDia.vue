@@ -18,7 +18,7 @@ watch(() => props.sessoes, (novoValor) => {
   sessaoEditavel.value = novoValor;
 });
 
-const emit = defineEmits(['mudancaOrdemDia']);
+const emit = defineEmits(['mudancaOrdemDia', 'blur']);
 
 const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao, nomeCampo, valor) => {
     emit('mudancaOrdemDia', {
@@ -58,12 +58,13 @@ const getIndexUnico = (indexSessao, indexSubsessao, indexProposicao) => {
                         .subsessao[indexSubsessao]
                         .proposicoes[indexProposicao]
                         .roteiro.parecerDoRelator"
-                @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'parecerDoRelator', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
-                          .roteiro.parecerDoRelator)"/>
+                          .roteiro.parecerDoRelator)"
+                 @blur="emit('blur')"/>
 
             <SecaoDocumento
                 id="discussao"
@@ -75,12 +76,13 @@ const getIndexUnico = (indexSessao, indexSubsessao, indexProposicao) => {
                         .subsessao[indexSubsessao]
                         .proposicoes[indexProposicao]
                         .roteiro.discussao" 
-              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+              @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'discussao', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
-                          .roteiro.discussao)"/>
+                          .roteiro.discussao)"
+              @blur="emit('blur')" />
 
             <SecaoDocumento
                 id="replicaRelator"
@@ -92,12 +94,13 @@ const getIndexUnico = (indexSessao, indexSubsessao, indexProposicao) => {
                       .subsessao[indexSubsessao]
                       .proposicoes[indexProposicao]
                       .roteiro.replica"
-              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+              @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'replica', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
-                          .roteiro.replica)"/>
+                          .roteiro.replica)"
+                          @blur="emit('blur')"/>
 
             <SecaoDocumento
                 id="anuncioVotacao"
@@ -109,12 +112,13 @@ const getIndexUnico = (indexSessao, indexSubsessao, indexProposicao) => {
                       .subsessao[indexSubsessao]
                       .proposicoes[indexProposicao]
                       .roteiro.anuncioVotacao"
-              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'anuncioVotacao', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
-                          .roteiro.anuncioVotacao)"/>
+                          .roteiro.anuncioVotacao)" 
+                @blur="emit('blur')"/>
 
             <SecaoDocumento
                 id="encaminhamento"
@@ -124,12 +128,13 @@ const getIndexUnico = (indexSessao, indexSubsessao, indexProposicao) => {
                 .get(getIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')"
                 v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
               .proposicoes[indexProposicao].roteiro.andamento"
-              @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+              @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'andamento', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
-                          .roteiro.andamento)"/>
+                          .roteiro.andamento)" 
+                @blur="emit('blur')"/>
 
             <SecaoDocumento
                 id="bancada"
@@ -141,12 +146,13 @@ const getIndexUnico = (indexSessao, indexSubsessao, indexProposicao) => {
                 .subsessao[indexSubsessao]
                 .proposicoes[indexProposicao]
                 .roteiro.bancada"
-                @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'bancada', sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
-                          .roteiro.bancada)"/>
+                          .roteiro.bancada)"
+                @blur="emit('blur')" />
 
             <SecaoDocumento
                 id="votacao"
@@ -158,12 +164,13 @@ const getIndexUnico = (indexSessao, indexSubsessao, indexProposicao) => {
                   .subsessao[indexSubsessao]
                   .proposicoes[indexProposicao]
                   .roteiro.votacao"
-                @keyup="(evt) => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
                                   'votacao', sessaoEditavel[indexSessao]
                                     .subsessao[indexSubsessao]
                                     .proposicoes[indexProposicao]
-                                    .roteiro.votacao)"/>
+                                    .roteiro.votacao)"
+                  @blur="emit('blur')"/>
           </div>
         </template>
       </CollapseWrapper>
