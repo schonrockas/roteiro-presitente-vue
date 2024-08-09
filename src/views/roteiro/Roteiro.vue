@@ -195,6 +195,7 @@ const enviarTerminoEdicaoCampo = (campo: string) => {
   }
 };
 
+//Geração PDF
 const gerarPDF = async () => {
   try {
     const response = await axios.post('/v1/roteiros/gerarPdf', roteiroEmEdicao.value, {
@@ -267,10 +268,10 @@ onMounted(() => {
 
 onUnmounted(() => {
   WebSocketService.disconnect();
-})
-
+});
 
 </script>
+
 <template>
   <div>
     <div v-if="processandoObterRoteiro" class="d-flex justify-content-center mt-4" >
@@ -339,7 +340,7 @@ onUnmounted(() => {
                   v-model="roteiroEmEdicao.linkExpediente"
                   :em-edicao="estadoSecoesRoteiro.get('linkExpediente')"
                   :msg-edicao="mensagemEdicao"
-                    @blur="() => enviarTerminoEdicaoCampo('linkExpediente')"
+                  @blur="() => enviarTerminoEdicaoCampo('linkExpediente')"
                   @keyup="() => enviarAtualizacaoCampo('linkExpediente')"
                   ></InputLink>
                 </template>
@@ -413,7 +414,7 @@ onUnmounted(() => {
         </div>
       </div>
       <div class="col-3">
-        <MenuRoteiro @salvar="salvar" @gerar-pdf="gerarPDF"></MenuRoteiro>
+        <MenuRoteiro @salvar="salvar" @gerar-pdf="gerarPDF" :processando="processandoSalvar" />
         <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
           <div v-if="pdfSource">
             <VuePdfEmbed
@@ -433,9 +434,6 @@ onUnmounted(() => {
           </div>
         </b-modal>
       </div>
-    </div>
-    <div class="col-3">
-      <MenuRoteiro @salvar="salvar" :processando="processandoSalvar"/>
     </div>
 </div>
 </template>
