@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
-import VuePdfEmbed from 'vue-pdf-embed'
+import VuePdfEmbed from 'vue-pdf-embed';
+import 'vue-pdf-embed/dist/styles/annotationLayer.css'
+import 'vue-pdf-embed/dist/styles/textLayer.css'
 
 export interface MenuRoteiroProps {
   processando?: boolean
 }
 
-const emit = defineEmits(['salvar']);
-
 const props = withDefaults(defineProps<MenuRoteiroProps>(), {
   processando: false
 });
 
-import 'vue-pdf-embed/dist/styles/annotationLayer.css'
-import 'vue-pdf-embed/dist/styles/textLayer.css'
+
 const emit = defineEmits(['salvar', 'gerarPdf']);
 </script>
 
@@ -33,7 +32,6 @@ const emit = defineEmits(['salvar', 'gerarPdf']);
         type="button"
         @click="() => emit('gerarPdf')"
         :disabled="processando"
-        @click=""
         class="btn btn-dark btn-block mb-2 btn-gravar col-12">
         <font-awesome-icon icon="fa-light fa-file-pdf" />
         Gerar PDF

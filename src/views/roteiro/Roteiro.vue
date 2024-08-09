@@ -32,6 +32,7 @@ const pageNumber = ref<number>(1)
 // Cadastro | Edição
 const processandoSalvar = ref(false);
 const processandoObterRoteiro = ref(false);
+const processandoGerarPdf = ref(false);
 
 const obterRoteiroParaEdicao = () => {
   processandoObterRoteiro.value = true;
@@ -175,6 +176,25 @@ const handleMensagemOrdemDia = (message) => {
   }
 }
 
+const enviarAtualizacaoCampo = (campo: string) => {
+  if(isEdicao.value){
+      WebSocketService.sendMessage(topicoRoteiroCampo.value,
+            {[campo]: roteiroEmEdicao.value[campo]});
+    }
+};
+
+const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
+  if(isEdicao.value){
+      WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
+  }
+};
+
+const enviarTerminoEdicaoCampo = (campo: string) => {
+  if(isEdicao.value){
+    salvar();
+  }
+};
+
 const gerarPDF = async () => {
   try {
     const response = await axios.post('/v1/roteiros/gerarPdf', roteiroEmEdicao.value, {
@@ -198,7 +218,7 @@ const gerarPDF = async () => {
   }catch {
     msg.showError(`Erro interno ao tentar gerar PDF do roteiro: ${roteiroEmEdicao.value.apelido}`);
   } finally {
-    processando.value = false;
+    processandoGerarPdf.value = false;
   }
 }
 
@@ -226,26 +246,6 @@ const downloadPDF = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-  }
-};
-
-const enviarAtualizacaoCampo = (campo: string) => {
-  if(isEdicao.value){
-      WebSocketService.sendMessage(topicoRoteiroCampo.value,
-            {[campo]: roteiroEmEdicao.value[campo]});
-    }
-};
-
-const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
-  if(isEdicao.value){
-      WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
-  }
-};
-
-const enviarTerminoEdicaoCampo = (campo: string) => {
-  if(isEdicao.value){
-    WebSocketService.sendMessage(topicoRoteiroCampo.value, {liberarEdicao: campo});
-    salvar();
   }
 };
 
