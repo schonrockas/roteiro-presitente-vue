@@ -46,7 +46,7 @@ const obterRoteiroParaEdicao = () => {
 }
 
 watch(reuniaoSelecionada, ( async (novaReuniao) => {
-  if(novaReuniao && !isEdicao){
+  if(novaReuniao && !isEdicao.value){
     try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
 

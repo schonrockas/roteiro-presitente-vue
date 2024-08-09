@@ -159,7 +159,6 @@ export class Orgao {
         motivoCancelamento: string | null = null;
         // alteracoes : number | null = null;
         tipoCancelamento : string | null = null;
-        // isWebSocket: boolean = false;
 
         constructor() {
             this.apelido = TextoPadrao.Apelido
