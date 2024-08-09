@@ -1,15 +1,7 @@
 
 export const utils = {
    
-    baixarArquivo(nomeArquivo, conteudo) {
-        const element = window.document.createElement('a')
-        element.setAttribute('href',conteudo)
-        element.setAttribute('download', nomeArquivo)
-        element.style.display = 'none'
-        window.document.body.appendChild(element)        
-        element.click()
-        window.document.body.removeChild(element)        
-    },
+   
  /*
     getProposicao(codProposicao){
         return new Promise((resolve, reject) => {

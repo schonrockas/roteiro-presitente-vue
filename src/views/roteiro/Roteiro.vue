@@ -6,13 +6,13 @@ import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/mode
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import axios from "@/plugins/axios";
 import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from "@/models/textoPadraoEnum";
-import OrdemDia from "@/views/ordemDia/OrdemDia.vue";
-import { useCustomToast } from "@/utils/MessageToast";
+import OrdemDia, { dadosEdicao } from "@/views/ordemDia/OrdemDia.vue";
+import { useCustomToast } from "@/utils/messageToast";
 import InputLink from "@/components/InputLink.vue";
 import { useRoute } from "vue-router";
 import VuePdfEmbed from 'vue-pdf-embed'
-
 import WebSocketService from "@/services/websocketService";
+import IndexingUtils from "@/utils/indexing";
 
 export interface RoteiroProps {
   codRoteiroPresidente?: number
@@ -114,50 +114,44 @@ const topicoOrdemDia = computed(
   () => `roteiroPresidente/${roteiroEmEdicao.value.codRoteiroPresidente}/ordemDia/atualizar`
 );
 
-const mensagemEdicao = computed(() => `${sessionId.value} está editando esta seção do documento.`);
 
 const contador = ref(0);
 const emEdicao = ref(false);
 
-const estadoSecoesRoteiro = ref(new Map<string, boolean>());
+const estadoSecoesRoteiro = ref(new Map<string, dadosEdicao>());
 
-const estadoSecoesOrdemDia = ref(new Map<number, Map<string, boolean>>());
+const estadoSecoesOrdemDia = ref(new Map<number, Map<string, dadosEdicao>>());
 
 watch(contador, (novoValor) => {
   if(emEdicao.value && novoValor >= 5){
     contador.value = 0;
     emEdicao.value = false;
     for(const key of estadoSecoesRoteiro.value.keys()){
-      estadoSecoesRoteiro.value.set(key, false);
+      estadoSecoesRoteiro.value.set(key, {emEdicao: false, msgEdicao: ''});
     }
 
     for (const [outerKey, innerMap] of estadoSecoesOrdemDia.value.entries()) {
       for (const [innerKey, innerValue] of innerMap.entries()) {
-          innerMap.set(innerKey, false);
+          innerMap.set(innerKey, {emEdicao: false, msgEdicao: ''});
       }
     }
   }
 });
 
+const mensagemEdicao = '%s está editando esta seção do documento.';
+
 const handleMensagemRoteiro = (message) => {
   if(message.sessionId !== sessionId.value){
-    if(message.liberarEdicao){
-      estadoSecoesRoteiro.value.set(message.liberarEdicao, false);
-    } else {
-      let keys = Object.keys(message.campoValor);
-      contador.value = 0;
-      emEdicao.value = true;
-      for(let k of keys){
-        roteiroEmEdicao.value[k] = message.campoValor[k];
-        estadoSecoesRoteiro.value.set(k, true);
-      }
+    let keys = Object.keys(message.campoValor);
+    contador.value = 0;
+    emEdicao.value = true;
+    for(let k of keys){
+      roteiroEmEdicao.value[k] = message.campoValor[k];
+      estadoSecoesRoteiro.value.set(k, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
     }
   }
+  
 };
-
-const getIndexUnico = (indexSessao, indexSubsessao, indexProposicao) => {
-  return indexSessao*100+indexSubsessao*10+indexProposicao;
-}
 
 const handleMensagemOrdemDia = (message) => {
   if(message.sessionId !== sessionId.value){
@@ -169,9 +163,13 @@ const handleMensagemOrdemDia = (message) => {
                                     [message.indexSubsessao].proposicoes
                                     [message.indexProposicao].roteiro
                                     [k] = message.campoValor[k];
-      estadoSecoesOrdemDia.value.set(getIndexUnico(message.indexSessao,
-      message.indexSubsessao,
-      message.indexProposicao), new Map().set(k, true));
+      let indexUnico = IndexingUtils.calcularIndexUnico(message.indexSessao, message.indexSubsessao, message.indexProposicao);
+      let estadoCampos = estadoSecoesOrdemDia.value.get(indexUnico);
+      if(!estadoCampos){
+        estadoCampos = new Map();
+        estadoSecoesOrdemDia.value.set(indexUnico, estadoCampos);
+      }                         
+      estadoCampos.set(k, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
     }
   }
 }
@@ -189,7 +187,7 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
   }
 };
 
-const enviarTerminoEdicaoCampo = (campo: string) => {
+const enviarTerminoEdicaoCampo = () => {
   if(isEdicao.value){
     salvar();
   }
@@ -304,30 +302,30 @@ onUnmounted(() => {
             <SecaoDocumento
                 id="abertura"
                 titulo="Abertura"
-                :em-edicao="estadoSecoesRoteiro.get('abertura')"
-                :msg-edicao="mensagemEdicao"
+                :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
+                :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
                 v-model="roteiroEmEdicao.abertura"
                 @keyup="() => enviarAtualizacaoCampo('abertura')"
-                @blur="() => enviarTerminoEdicaoCampo('abertura')"/>
+                @blur="() => enviarTerminoEdicaoCampo()"/>
 
             <SecaoDocumento
                 id="atas"
                 titulo="Atas"
-                :em-edicao="estadoSecoesRoteiro.get('atas')"
-                :msg-edicao="mensagemEdicao"
+                :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
+                :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
                 v-model="roteiroEmEdicao.atas"
                 @keyup="() => enviarAtualizacaoCampo('atas')"
-                @blur="() => enviarTerminoEdicaoCampo('atas')"/>
+                @blur="() => enviarTerminoEdicaoCampo()"/>
 
             <SecaoDocumento
                 id="secaoExpediente"
                 titulo="Expediente"
                 :row="3"
                 v-model="roteiroEmEdicao.linkDoc"
-                :em-edicao="estadoSecoesRoteiro.get('linkDoc')"
-                :msg-edicao="mensagemEdicao"
+                :em-edicao="estadoSecoesRoteiro.get('linkDoc')?.emEdicao"
+                :msg-edicao="estadoSecoesRoteiro.get('linkDoc')?.msgEdicao"
                 @keyup="() => enviarAtualizacaoCampo('linkDoc')"
-                @blur="() => enviarTerminoEdicaoCampo('linkDoc')"/>
+                @blur="() => enviarTerminoEdicaoCampo()"/>
 
             <SecaoDocumento
                 id="secaoLinkExpediente"
@@ -338,9 +336,9 @@ onUnmounted(() => {
                 <template #conteudoSecao>
                   <InputLink label="Link Expediente"
                   v-model="roteiroEmEdicao.linkExpediente"
-                  :em-edicao="estadoSecoesRoteiro.get('linkExpediente')"
-                  :msg-edicao="mensagemEdicao"
-                  @blur="() => enviarTerminoEdicaoCampo('linkExpediente')"
+                  :em-edicao="estadoSecoesRoteiro.get('linkExpediente')?.emEdicao"
+                  :msg-edicao="estadoSecoesRoteiro.get('linkExpediente')?.msgEdicao"
+                  @blur="() => enviarTerminoEdicaoCampo()"
                   @keyup="() => enviarAtualizacaoCampo('linkExpediente')"
                   ></InputLink>
                 </template>
@@ -376,8 +374,6 @@ onUnmounted(() => {
                   <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
                               name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
                               :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
-                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento" name="tipoFinalizacao" :value="TipoEncerramento.Encerramento">Encerramento</BFormRadio>
-                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento" name="tipoFinalizacao" :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
                 </div>
               </div>
             </div>
@@ -405,11 +401,17 @@ onUnmounted(() => {
                 :titulo="roteiroEmEdicao.tipoCancelamento"
                 :row="3"
                 v-model="roteiroEmEdicao.encerramento"
-                :em-edicao="estadoSecoesRoteiro.get('encerramento')"
-                :msg-edicao="mensagemEdicao"
-                @blur="() => enviarTerminoEdicaoCampo('encerramento')"
+                :em-edicao="estadoSecoesRoteiro.get('encerramento')?.emEdicao"
+                :msg-edicao="estadoSecoesRoteiro.get('encerramento')?.msgEdicao"
+                @blur="() => enviarTerminoEdicaoCampo()"
                 @keyup="() => enviarAtualizacaoCampo('encerramento')"/>
-            <SecaoDocumento id="secaoEncerramento" v-if="roteiroEmEdicao.tipoCancelamento && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento || roteiroEmEdicao.motivoCancelamento)" :titulo="roteiroEmEdicao.tipoCancelamento" :row="3" v-model="roteiroEmEdicao.encerramento" />
+
+            <SecaoDocumento id="secaoEncerramento" 
+                            v-if="roteiroEmEdicao.tipoCancelamento 
+                                      && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento || roteiroEmEdicao.motivoCancelamento)" 
+                            :titulo="roteiroEmEdicao.tipoCancelamento" 
+                            :row="3" 
+                            v-model="roteiroEmEdicao.encerramento" />
           </div>
         </div>
       </div>
