@@ -2,6 +2,7 @@
 import {RouterView} from 'vue-router'
 import Header from '@/components/Header.vue';
 import MenuLateral from '@/components/MenuLateral.vue';
+
 </script>
 
 <template>

@@ -12,8 +12,6 @@ declare module 'vue' {
     BCard: typeof import('bootstrap-vue-next')['BCard']
     BCardHeader: typeof import('bootstrap-vue-next')['BCardHeader']
     BCollapse: typeof import('bootstrap-vue-next')['BCollapse']
-    BContainer: typeof import('bootstrap-vue-next')['BContainer']
-    BForm: typeof import('bootstrap-vue-next')['BForm']
     BFormGroup: typeof import('bootstrap-vue-next')['BFormGroup']
     BFormInput: typeof import('bootstrap-vue-next')['BFormInput']
     BFormInvalidFeedback: typeof import('bootstrap-vue-next')['BFormInvalidFeedback']
@@ -21,6 +19,7 @@ declare module 'vue' {
     BFormSelect: typeof import('bootstrap-vue-next')['BFormSelect']
     BFormTextarea: typeof import('bootstrap-vue-next')['BFormTextarea']
     BInputGroup: typeof import('bootstrap-vue-next')['BInputGroup']
+    BModal: typeof import('bootstrap-vue-next')['BModal']
     BModalOrchestrator: typeof import('bootstrap-vue-next')['BModalOrchestrator']
     BSpinner: typeof import('bootstrap-vue-next')['BSpinner']
     BToastOrchestrator: typeof import('bootstrap-vue-next')['BToastOrchestrator']
@@ -33,6 +32,7 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SecaoDocumento: typeof import('./src/components/SecaoDocumento.vue')['default']
+    VuePdfEmbed: typeof import('./src/components/VuePdfEmbed.vue')['default']
   }
   export interface ComponentCustomProperties {
     vBToggle: typeof import('bootstrap-vue-next')['vBToggle']

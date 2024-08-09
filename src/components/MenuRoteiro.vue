@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
+import VuePdfEmbed from 'vue-pdf-embed'
 
-const emit = defineEmits(['salvar']);
-
+import 'vue-pdf-embed/dist/styles/annotationLayer.css'
+import 'vue-pdf-embed/dist/styles/textLayer.css'
+const emit = defineEmits(['salvar', 'gerarPdf']);
 </script>
 
 <template>
@@ -18,7 +20,7 @@ const emit = defineEmits(['salvar']);
     <div class="col-sm">
       <button
         type="button"
-        @click=""
+        @click="() => emit('gerarPdf')"
         class="btn btn-dark btn-block mb-2 btn-gravar col-12">
         <font-awesome-icon icon="fa-light fa-file-pdf" />
         Gerar PDF

@@ -10,7 +10,9 @@ import OrdemDia from "@/views/ordemDia/OrdemDia.vue";
 import { useCustomToast } from "@/utils/MessageToast";
 import InputLink from "@/components/InputLink.vue";
 import { useRoute } from "vue-router";
-
+import VuePdfEmbed from 'vue-pdf-embed'
+import 'vue-pdf-embed/dist/styles/annotationLayer.css'
+import 'vue-pdf-embed/dist/styles/textLayer.css'
 export interface RoteiroProps {
   codRoteiroPresidente?: number
 }
@@ -20,6 +22,10 @@ const reuniaoSelecionada = ref<SelectOption>();
 const processando = ref(false);
 const msg = useCustomToast();
 const route = useRoute();
+const pdfSource = ref<string | null>(null);
+const showModal = ref<boolean>(false);
+const numPages = ref<number>(0);
+const pageNumber = ref<number>(1)
 
 const isEdicao = computed(() => {
   return route.params.codRoteiroPresidente?.length > 0;
@@ -94,30 +100,76 @@ const salvar = async () => {
     processando.value = false;
   }
 }
+
+const gerarPDF = async () => {
+  try {
+    const response = await axios.post('/v1/roteiros/gerarPdf', roteiroEmEdicao.value, {
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      responseType: 'arraybuffer' 
+    });
+
+    const blob = new Blob([response.data], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    pdfSource.value = url;
+
+    showModal.value = true;
+    const downloadLink = document.createElement('a');
+    downloadLink.href = url;
+    downloadLink.download = 'roteiro.pdf';
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+  }catch {
+    msg.showError(`Erro interno ao tentar gerar PDF do roteiro: ${roteiroEmEdicao.value.apelido}`);
+  } finally {
+    processando.value = false;
+  }
+}
+
+const onDocumentLoadSuccess = (pdf) => {
+  numPages.value = pdf._pdfInfo.numPages;
+};
+
+const goToPreviousPage = () => {
+  if (pageNumber.value > 1) {
+    pageNumber.value--;
+  }
+};
+
+const goToNextPage = () => {
+  if (pageNumber.value < numPages.value) {
+    pageNumber.value++;
+  }
+};
+
+const downloadPDF = () => {
+  if (pdfSource.value) {
+    const link = document.createElement('a');
+    link.href = pdfSource.value;
+    link.download = 'roteiro.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+};
 </script>
 
 <template>
   <div>
-    <div v-if="processando" class="d-flex justify-content-center mt-4" >
-      <BSpinner variant="success"/>
+    <div v-if="processando" class="d-flex justify-content-center mt-4">
+      <BSpinner variant="success" />
     </div>
     <div class="row" v-else>
       <div class="col-9 mt-4 overflow-y-auto menu-items">
-        <InputEditavel
-          class="mb-2"
-          v-model="roteiroEmEdicao.apelido"
-        ></InputEditavel>
+        <InputEditavel class="mb-2" v-model="roteiroEmEdicao.apelido"></InputEditavel>
         <div class="card">
           <div class="card-body">
             <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>
-
             <div>
-              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao"
-                          name="tipoOrgao"
-                          :value="CategoriaOrgao.Plenario">Plenário</BFormRadio>
-              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao"
-                          name="tipoOrgao"
-                          :value="CategoriaOrgao.Comissao">Comissão</BFormRadio>
+              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Plenario">Plenário</BFormRadio>
+              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Comissao">Comissão</BFormRadio>
             </div>
           </div>
         </div>
@@ -126,51 +178,26 @@ const salvar = async () => {
           <div class="card mt-4 p-2">
             <h5 class="card-title">Sessão/Reunião</h5>
             <div class="card-body">
-              <AutocompleteAsync id="plenario-reuniao"
-                                api-url="/v1/reunioes/180/selectOptions"
-                                v-model="reuniaoSelecionada"></AutocompleteAsync>
+              <AutocompleteAsync id="plenario-reuniao" api-url="/v1/reunioes/180/selectOptions" v-model="reuniaoSelecionada"></AutocompleteAsync>
             </div>
           </div>
 
           <div class="card mt-4 p-2">
             <h5 class="card-title">Seções do Documento</h5>
 
-            <SecaoDocumento
-                id="secaoAbertura"
-                titulo="Abertura"
-                v-model="roteiroEmEdicao.abertura"/>
-
-            <SecaoDocumento
-                id="secaoAtas"
-                titulo="Atas"
-                v-model="roteiroEmEdicao.atas"/>
-
-            <SecaoDocumento
-                id="secaoExpediente"
-                titulo="Expediente"
-                :row="3"
-                v-model="roteiroEmEdicao.linkDoc"/>
-
-            <SecaoDocumento
-                id="secaoLinkExpediente"
-                titulo="Link Expediente"
-                :row="1"
-                :esconder-text-area="true"
-                v-model="roteiroEmEdicao.linkExpediente">
-                <template #conteudoSecao>
-                  <InputLink label="Link Expediente" 
-                  v-model="roteiroEmEdicao.linkExpediente"></InputLink>
-                </template>
+            <SecaoDocumento id="secaoAbertura" titulo="Abertura" v-model="roteiroEmEdicao.abertura" />
+            <SecaoDocumento id="secaoAtas" titulo="Atas" v-model="roteiroEmEdicao.atas" />
+            <SecaoDocumento id="secaoExpediente" titulo="Expediente" :row="3" v-model="roteiroEmEdicao.linkDoc" />
+            <SecaoDocumento id="secaoLinkExpediente" titulo="Link Expediente" :row="1" :esconder-text-area="true" v-model="roteiroEmEdicao.linkExpediente">
+              <template #conteudoSecao>
+                <InputLink label="Link Expediente" v-model="roteiroEmEdicao.linkExpediente"></InputLink>
+              </template>
             </SecaoDocumento>
 
-            <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao
-            && roteiroEmEdicao.inversaoPautas.length > 0">
+            <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao && roteiroEmEdicao.inversaoPautas.length > 0">
               <h5 class="card-title">Inversão de pauta</h5>
               <div class="card-body">
-                <SecaoDocumento
-                    id="secaoInversaoPauta"
-                    :row="3"
-                    v-model="roteiroEmEdicao.inversaoPautas"/>
+                <SecaoDocumento id="secaoInversaoPauta" :row="3" v-model="roteiroEmEdicao.inversaoPautas" />
               </div>
             </div>
 
@@ -186,42 +213,51 @@ const salvar = async () => {
               <div class="card-body">
                 <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>
                 <div>
-                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
-                              name="tipoFinalizacao"
-                              :value="TipoEncerramento.Encerramento">Encerramento</BFormRadio>
-                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
-                              name="tipoFinalizacao"
-                              :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
+                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento" name="tipoFinalizacao" :value="TipoEncerramento.Encerramento">Encerramento</BFormRadio>
+                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento" name="tipoFinalizacao" :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
                 </div>
               </div>
             </div>
 
-            <div class="card mt-4"
-                v-if="roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Cancelamento">
+            <div class="card mt-4" v-if="roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Cancelamento">
               <div class="card-body">
                 <h5 class="card-title">Motivo</h5>
-                  <b-form-select
-                      @change="formatarMotivoCancelamento"
-                      v-model="roteiroEmEdicao.motivoCancelamento"
-                      :options="[{value: MotivoCancelamento.FaltaQuorum, text: MotivoCancelamento.FaltaQuorum},
-                                {value: MotivoCancelamento.AberturaOrdemDia, text: MotivoCancelamento.AberturaOrdemDia},
-                                {value: MotivoCancelamento.Outros, text: MotivoCancelamento.Outros}]" />
+                <b-form-select
+                  @change="formatarMotivoCancelamento"
+                  v-model="roteiroEmEdicao.motivoCancelamento"
+                  :options="[
+                    { value: MotivoCancelamento.FaltaQuorum, text: MotivoCancelamento.FaltaQuorum },
+                    { value: MotivoCancelamento.AberturaOrdemDia, text: MotivoCancelamento.AberturaOrdemDia },
+                    { value: MotivoCancelamento.Outros, text: MotivoCancelamento.Outros }
+                  ]"
+                />
               </div>
             </div>
 
-            <SecaoDocumento
-                id="secaoEncerramento"
-                v-if="roteiroEmEdicao.tipoCancelamento
-                && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
-                          || roteiroEmEdicao.motivoCancelamento)"
-                :titulo="roteiroEmEdicao.tipoCancelamento"
-                :row="3"
-                v-model="roteiroEmEdicao.encerramento"/>
+            <SecaoDocumento id="secaoEncerramento" v-if="roteiroEmEdicao.tipoCancelamento && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento || roteiroEmEdicao.motivoCancelamento)" :titulo="roteiroEmEdicao.tipoCancelamento" :row="3" v-model="roteiroEmEdicao.encerramento" />
           </div>
         </div>
       </div>
       <div class="col-3">
-        <MenuRoteiro @salvar="salvar"></MenuRoteiro>
+        <MenuRoteiro @salvar="salvar" @gerar-pdf="gerarPDF"></MenuRoteiro>
+        <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
+          <div v-if="pdfSource">
+            <VuePdfEmbed 
+              :source="pdfSource" 
+              :page="pageNumber" 
+              @page-loaded="onDocumentLoadSuccess"
+              style="width:100%; height:500px;"
+            />
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <button @click="goToPreviousPage" :disabled="pageNumber <= 1" class="btn btn-primary">Página Anterior</button>
+              <span>Página {{ pageNumber }} de {{ numPages }}</span>
+              <button @click="goToNextPage" :disabled="pageNumber >= numPages" class="btn btn-primary">Próxima Página</button>
+            </div>
+            <div class="mt-2">
+              <button @click="downloadPDF" class="btn btn-success">Baixar PDF</button>
+            </div>
+          </div>
+        </b-modal>
       </div>
     </div>
   </div>
