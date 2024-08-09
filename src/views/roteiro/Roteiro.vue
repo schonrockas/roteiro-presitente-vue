@@ -411,13 +411,6 @@ onUnmounted(() => {
                 :msg-edicao="estadoSecoesRoteiro.get('encerramento')?.msgEdicao"
                 @blur="() => enviarTerminoEdicaoCampo()"
                 @keyup="() => enviarAtualizacaoCampo('encerramento')"/>
-
-            <SecaoDocumento id="secaoEncerramento" 
-                            v-if="roteiroEmEdicao.tipoCancelamento 
-                                      && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento || roteiroEmEdicao.motivoCancelamento)" 
-                            :titulo="roteiroEmEdicao.tipoCancelamento" 
-                            :row="3" 
-                            v-model="roteiroEmEdicao.encerramento" />
           </div>
         </div>
       </div>
