@@ -37,15 +37,4 @@ watch(isEditando, async (newVal) => {
 </template>
 
 <style scoped>
-.input-container {
-    display: inline-block;
-    width: 100%;
-}
-
-.input-editavel {
-    width: 100%;
-    font-size: 16px;
-    padding: 8px;
-    box-sizing: border-box;
-}
 </style>
