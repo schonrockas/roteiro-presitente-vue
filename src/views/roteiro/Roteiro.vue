@@ -9,7 +9,7 @@ import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from "@/models/texto
 import OrdemDia, { dadosEdicao } from "@/views/ordemDia/OrdemDia.vue";
 import { useCustomToast } from "@/utils/messageToast";
 import InputLink from "@/components/InputLink.vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import VuePdfEmbed from 'vue-pdf-embed'
 import WebSocketService from "@/services/websocketService";
 import IndexingUtils from "@/utils/indexing";
@@ -23,11 +23,7 @@ const reuniaoSelecionada = ref<SelectOption>();
 
 const msg = useCustomToast();
 const route = useRoute();
-const pdfSource = ref<string | null>(null);
-const showModal = ref<boolean>(false);
-const numPages = ref<number>(0);
-const pageNumber = ref<number>(1)
-
+const router = useRouter();
 
 // Cadastro | Edição
 const processandoSalvar = ref(false);
@@ -91,6 +87,11 @@ const formatarMotivoCancelamento = () => {
 const salvar = () => {
   processandoSalvar.value = true;
   axios.put("/v1/roteiros", roteiroEmEdicao.value)
+    .then(({data}) => {
+      if(!isEdicao.value){
+        router.push(`/${data}`);
+      }
+    })
     .catch((error) => {
       msg.showError(`Erro interno ao tentar salvar roteiro: ${roteiroEmEdicao.value.apelido}`);
     }).finally(() => {
@@ -193,7 +194,12 @@ const enviarTerminoEdicaoCampo = () => {
   }
 };
 
-//Geração PDF
+//Geração PDF -- TODO refatorar para componente proprio
+const pdfSource = ref<string | null>(null);
+const showModal = ref<boolean>(false);
+const numPages = ref<number>(0);
+const pageNumber = ref<number>(1)
+
 const gerarPDF = async () => {
   try {
     const response = await axios.post('/v1/roteiros/gerarPdf', roteiroEmEdicao.value, {
