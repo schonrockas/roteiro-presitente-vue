@@ -10,9 +10,9 @@ import OrdemDia, { dadosEdicao } from "@/views/ordemDia/OrdemDia.vue";
 import { useCustomToast } from "@/utils/messageToast";
 import InputLink from "@/components/InputLink.vue";
 import { useRoute, useRouter } from "vue-router";
-import VuePdfEmbed from 'vue-pdf-embed'
 import WebSocketService from "@/services/websocketService";
 import IndexingUtils from "@/utils/indexing";
+import VisualizadorPDF from "../pdf/VisualizadorPDF.vue";
 
 export interface RoteiroProps {
   codRoteiroPresidente?: number
@@ -28,7 +28,6 @@ const router = useRouter();
 // Cadastro | Edição
 const processandoSalvar = ref(false);
 const processandoObterRoteiro = ref(false);
-const processandoGerarPdf = ref(false);
 
 const obterRoteiroParaEdicao = () => {
   processandoObterRoteiro.value = true;
@@ -120,22 +119,27 @@ const contador = ref(0);
 const emEdicao = ref(false);
 
 const estadoSecoesRoteiro = ref(new Map<string, dadosEdicao>());
-
 const estadoSecoesOrdemDia = ref(new Map<number, Map<string, dadosEdicao>>());
+
+const resetarEstadoSecoesRoteiro = () => {
+  for(const key of estadoSecoesRoteiro.value.keys()){
+      estadoSecoesRoteiro.value.set(key, {emEdicao: false, msgEdicao: ''});
+    }
+}
+
+const resetarEstadoSecoesOrdemDia = () => {
+  for (const [outerKey, innerMap] of estadoSecoesOrdemDia.value.entries()) {
+      for (const [innerKey, innerValue] of innerMap.entries()) {
+          innerMap.set(innerKey, {emEdicao: false, msgEdicao: ''});
+      }
+    }
+}
 
 watch(contador, (novoValor) => {
   if(emEdicao.value && novoValor >= 5){
     contador.value = 0;
     emEdicao.value = false;
-    for(const key of estadoSecoesRoteiro.value.keys()){
-      estadoSecoesRoteiro.value.set(key, {emEdicao: false, msgEdicao: ''});
-    }
-
-    for (const [outerKey, innerMap] of estadoSecoesOrdemDia.value.entries()) {
-      for (const [innerKey, innerValue] of innerMap.entries()) {
-          innerMap.set(innerKey, {emEdicao: false, msgEdicao: ''});
-      }
-    }
+    resetarEstadoSecoesRoteiro();
   }
 });
 
@@ -151,7 +155,6 @@ const handleMensagemRoteiro = (message) => {
       estadoSecoesRoteiro.value.set(k, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
     }
   }
-  
 };
 
 const handleMensagemOrdemDia = (message) => {
@@ -195,64 +198,7 @@ const enviarTerminoEdicaoCampo = () => {
 };
 
 //Geração PDF -- TODO refatorar para componente proprio
-const pdfSource = ref<string | null>(null);
 const showModal = ref<boolean>(false);
-const numPages = ref<number>(0);
-const pageNumber = ref<number>(1)
-
-const gerarPDF = async () => {
-  try {
-    const response = await axios.post('/v1/roteiros/gerarPdf', roteiroEmEdicao.value, {
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      responseType: 'arraybuffer'
-    });
-
-    const blob = new Blob([response.data], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    pdfSource.value = url;
-
-    showModal.value = true;
-    const downloadLink = document.createElement('a');
-    downloadLink.href = url;
-    downloadLink.download = 'roteiro.pdf';
-    document.body.appendChild(downloadLink);
-    downloadLink.click();
-    document.body.removeChild(downloadLink);
-  }catch {
-    msg.showError(`Erro interno ao tentar gerar PDF do roteiro: ${roteiroEmEdicao.value.apelido}`);
-  } finally {
-    processandoGerarPdf.value = false;
-  }
-}
-
-const onDocumentLoadSuccess = (pdf) => {
-  numPages.value = pdf._pdfInfo.numPages;
-};
-
-const goToPreviousPage = () => {
-  if (pageNumber.value > 1) {
-    pageNumber.value--;
-  }
-};
-
-const goToNextPage = () => {
-  if (pageNumber.value < numPages.value) {
-    pageNumber.value++;
-  }
-};
-
-const downloadPDF = () => {
-  if (pdfSource.value) {
-    const link = document.createElement('a');
-    link.href = pdfSource.value;
-    link.download = 'roteiro.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }
-};
 
 //Mounted | Unmounted
 onMounted(() => {
@@ -415,24 +361,11 @@ onUnmounted(() => {
         </div>
       </div>
       <div class="col-3">
-        <MenuRoteiro @salvar="salvar" @gerar-pdf="gerarPDF" :processando="processandoSalvar" />
+        <MenuRoteiro @salvar="salvar" 
+                     @gerar-pdf="() => showModal = true" 
+                     :processando="processandoSalvar" />
         <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
-          <div v-if="pdfSource">
-            <VuePdfEmbed
-              :source="pdfSource"
-              :page="pageNumber"
-              @page-loaded="onDocumentLoadSuccess"
-              style="width:100%; height:500px;"
-            />
-            <div class="d-flex justify-content-between align-items-center mt-2">
-              <button @click="goToPreviousPage" :disabled="pageNumber <= 1" class="btn btn-primary">Página Anterior</button>
-              <span>Página {{ pageNumber }} de {{ numPages }}</span>
-              <button @click="goToNextPage" :disabled="pageNumber >= numPages" class="btn btn-primary">Próxima Página</button>
-            </div>
-            <div class="mt-2">
-              <button @click="downloadPDF" class="btn btn-success">Baixar PDF</button>
-            </div>
-          </div>
+            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="roteiroEmEdicao"/>
         </b-modal>
       </div>
     </div>
