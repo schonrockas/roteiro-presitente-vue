@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
-import VuePdfEmbed from 'vue-pdf-embed';
 import 'vue-pdf-embed/dist/styles/annotationLayer.css'
 import 'vue-pdf-embed/dist/styles/textLayer.css'
 

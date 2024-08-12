@@ -33,7 +33,8 @@ export class Orgao {
         codOrgao: string;
         titulo: string;
         numero: number;
-        dataReuniao: string;
+        dataReuniao: Date;
+        dataReuniaoFormatada: string;
     }
 
     // export interface Proposicao {

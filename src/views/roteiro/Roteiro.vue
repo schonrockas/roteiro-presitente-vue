@@ -52,7 +52,7 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
       roteiroEmEdicao.value.atas = roteiroEmEdicao.value.atas
           .replace("{numReuniao}", data.numero )
           .replace("{tituloReuniao}", data.titulo.toUpperCase())
-          .replace("{dataReuniao}", data.dataReuniao);
+          .replace("{dataReuniao}", data.dataReuniaoFormatada);
 
       roteiroEmEdicao.value.reuniao = data;
       // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
