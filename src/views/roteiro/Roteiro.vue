@@ -140,6 +140,7 @@ watch(contador, (novoValor) => {
     contador.value = 0;
     emEdicao.value = false;
     resetarEstadoSecoesRoteiro();
+    resetarEstadoSecoesOrdemDia();
   }
 });
 
