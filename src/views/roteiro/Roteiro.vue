@@ -13,13 +13,30 @@ import { useRoute, useRouter } from "vue-router";
 import WebSocketService from "@/services/websocketService";
 import IndexingUtils from "@/utils/indexing";
 import VisualizadorPDF from "../pdf/VisualizadorPDF.vue";
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
+
+const exibirAbertura = computed(() => roteiroStore.exibirAbertura);
+
+const roteiroStore = useRoteiroStore();
 
 export interface RoteiroProps {
   codRoteiroPresidente?: number
 }
+
+
 const props = defineProps<RoteiroProps>();
 const roteiroEmEdicao = ref<Roteiro>(new Roteiro());
 const reuniaoSelecionada = ref<SelectOption>();
+
+
+roteiroEmEdicao.value.config.push({ header: 'Abertura', property: 'abertura', hidden: false });
+roteiroEmEdicao.value.config = roteiroEmEdicao.value.config.map(conf => {
+  if(conf.property === 'abertura'){
+    return {...conf, hidden: true};
+  }
+  return conf;
+});
+const aberturaConfig = roteiroEmEdicao.value.config.find(conf => conf.property === 'abertura');
 
 const msg = useCustomToast();
 const route = useRoute();
@@ -270,7 +287,8 @@ onUnmounted(() => {
                 :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
                 v-model="roteiroEmEdicao.abertura"
                 @keyup="() => enviarAtualizacaoCampo('abertura')"
-                @blur="() => enviarTerminoEdicaoCampo()"/>
+                @blur="() => enviarTerminoEdicaoCampo()"
+                v-if="exibirAbertura" /> 
 
             <SecaoDocumento
                 id="atas"

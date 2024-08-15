@@ -1,37 +1,40 @@
 import './assets/main.css';
 
-import {createApp} from 'vue'
-import {createPinia} from 'pinia';
-import {createBootstrap} from 'bootstrap-vue-next'
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import { createBootstrap } from 'bootstrap-vue-next';
 
-import 'bootstrap/dist/css/bootstrap.css'
-import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
+import 'bootstrap/dist/css/bootstrap.css';
+import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';
 import '@vuepic/vue-datepicker/dist/main.css';
-import 'vue-multiselect/dist/vue-multiselect.css'
+import 'vue-multiselect/dist/vue-multiselect.css';
 
 import App from './App.vue';
 import router from './router';
-import {library} from '@fortawesome/fontawesome-svg-core'
-import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
+import { library } from '@fortawesome/fontawesome-svg-core';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import {
     faChevronDown,
     faChevronRight,
     faCirclePlus,
     faFilePdf,
     faLink,
-    faTrashCan
-} from "@fortawesome/free-solid-svg-icons";
+    faTrashCan,
+    faEye,
+    faEyeSlash
+} from '@fortawesome/free-solid-svg-icons';
+
 import VueMultiselect from 'vue-multiselect';
 
 const app = createApp(App);
 
-library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronRight);
+library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronRight, faEye, faEyeSlash);
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 
-app.use(createBootstrap())
+app.use(createBootstrap());
 app.use(createPinia());
 app.use(router);
+app.use(createPinia());
 
-
-app.mount('#app')
+app.mount('#app');
