@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "types": ["vuex"],
     "target": "es2019",
     "module": "es2022",
     "resolveJsonModule": true,
@@ -41,6 +42,6 @@
       ],
     }
   },
-  "include": ["src/**/*.ts",  "src/**/*.vue", "localize.ts", "localize.ts"],
+  "include": ["src/**/*.ts",  "src/**/*.vue", "localize.ts", "localize.ts","node_modules/vuex"],
   "exclude": [],
 }

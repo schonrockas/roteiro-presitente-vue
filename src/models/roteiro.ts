@@ -160,6 +160,7 @@ export class Orgao {
         motivoCancelamento: string | null = null;
         // alteracoes : number | null = null;
         tipoCancelamento : string | null = null;
+        config: Conf[] = [];
 
         constructor() {
             this.apelido = TextoPadrao.Apelido
