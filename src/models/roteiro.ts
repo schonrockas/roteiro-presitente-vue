@@ -118,7 +118,6 @@ export class Orgao {
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
     }
-
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;

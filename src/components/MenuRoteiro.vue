@@ -13,7 +13,7 @@ const props = withDefaults(defineProps<MenuRoteiroProps>(), {
 });
 
 
-const emit = defineEmits(['salvar', 'gerarPdf']);
+const emit = defineEmits(['salvar', 'gerarPdf', 'atualizarOrdemDia']);
 </script>
 
 <template>
@@ -40,7 +40,7 @@ const emit = defineEmits(['salvar', 'gerarPdf']);
       <button
         type="button"
         :disabled="processando"
-        @click=""
+        @click="emit('atualizarOrdemDia')"
         class="btn btn-warning btn-block mb-2 col-12">
         <ReloadIcon :size="27"/>
         Atualizar Ordem do Dia

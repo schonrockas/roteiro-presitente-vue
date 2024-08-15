@@ -215,8 +215,11 @@ const enviarTerminoEdicaoCampo = () => {
   }
 };
 
-//Geração PDF -- TODO refatorar para componente proprio
 const showModal = ref<boolean>(false);
+
+const atualizarOrdemDia = () => {
+  axios.get(`/v1/roteiros/${roteiroEmEdicao.value.codRoteiroPresidente}/ordemDia`)
+}
 
 //Mounted | Unmounted
 onMounted(() => {
@@ -382,6 +385,7 @@ onUnmounted(() => {
       <div class="col-3">
         <MenuRoteiro @salvar="salvar" 
                      @gerar-pdf="() => showModal = true" 
+                     @atualizar-ordem-dia="atualizarOrdemDia"
                      :processando="processandoSalvar" />
         <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
             <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="roteiroEmEdicao"/>
