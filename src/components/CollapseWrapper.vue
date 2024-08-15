@@ -40,16 +40,13 @@ export interface CollapseWrapperProps {
       <BCardHeader header-tag="header" class="p-0" role="tab">
         <BButton block variant="primary" v-b-toggle="collapseId" class="botao-accordion p-2"
                   :id="`btn-dados-${removerEspacoesEmBranco(label)}`">
-          <div class="pl-3 py-2">
+          <div class="d-flex justify-content-between align-items-center pl-3 py-2">
             <span>{{label}}</span>
             <font-awesome-icon icon="fas fa-chevron-down" class="when-open float-right seta-accordion pt-1"
-                               alt="Seta fechar collapse" title="Fechar" style="color: #38945b;" />
+                               alt="Seta fechar collapse" title="Fechar"  />
 
             <font-awesome-icon icon="fas fa-chevron-right" class="when-closed float-right seta-accordion pt-1"
-                               alt="Seta abrir collapse" title="Abrir" style="color: #38945b;" />
-
-<!--            <em class="fas fa-chevron-down when-open float-right seta-accordion pt-1 seta-accordion"></em>-->
-<!--            <em class="fas fa-chevron-right when-closed float-right seta-accordion pt-1 seta-accordion"></em>-->
+                               alt="Seta abrir collapse" title="Abrir"  />
           </div>
         </BButton>
       </BCardHeader>

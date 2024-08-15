@@ -26,7 +26,7 @@ const route = useRoute();
 const router = useRouter();
 
 // Cadastro | Edição
-const processandoSalvar = ref(false);
+const processandoMenuLateral = ref(false);
 const processandoObterRoteiro = ref(false);
 
 const obterRoteiroParaEdicao = () => {
@@ -52,7 +52,7 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
       roteiroEmEdicao.value.atas = roteiroEmEdicao.value.atas
           .replace("{numReuniao}", data.numero )
           .replace("{tituloReuniao}", data.titulo.toUpperCase())
-          .replace("{dataReuniao}", data.dataReuniaoFormatada);
+          .replace("{dataReuniao}", data.dataReuniao);
 
       roteiroEmEdicao.value.reuniao = data;
       // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
@@ -84,7 +84,7 @@ const formatarMotivoCancelamento = () => {
 }
 
 const salvar = () => {
-  processandoSalvar.value = true;
+  processandoMenuLateral.value = true;
   axios.put("/v1/roteiros", roteiroEmEdicao.value)
     .then(({data}) => {
       if(!isEdicao.value){
@@ -94,7 +94,7 @@ const salvar = () => {
     .catch((error) => {
       msg.showError(`Erro interno ao tentar salvar roteiro: ${roteiroEmEdicao.value.apelido}`);
     }).finally(() => {
-      processandoSalvar.value = false;
+      processandoMenuLateral.value = false;
     });
 }
 
@@ -200,8 +200,16 @@ const enviarTerminoEdicaoCampo = () => {
 
 const showModal = ref<boolean>(false);
 
-const atualizarOrdemDia = () => {
-  axios.get(`/v1/roteiros/${roteiroEmEdicao.value.codRoteiroPresidente}/ordemDia`)
+const atualizarOrdemDia = async () => {
+  processandoMenuLateral.value = true;
+  try{
+    const {data} = await axios.get(`/v1/roteiros/${roteiroEmEdicao.value.codRoteiroPresidente}/ordemDia`);
+    roteiroEmEdicao.value.ordemDia = data;
+  } catch {
+    msg.showError("Erro ao atualizar ordem do dia");
+  } finally {
+    processandoMenuLateral.value = false;
+  }
 }
 
 //Mounted | Unmounted
@@ -368,7 +376,7 @@ onUnmounted(() => {
         <MenuRoteiro @salvar="salvar" 
                      @gerar-pdf="() => showModal = true" 
                      @atualizar-ordem-dia="atualizarOrdemDia"
-                     :processando="processandoSalvar" />
+                     :processando="processandoMenuLateral" />
         <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
             <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="roteiroEmEdicao"/>
         </b-modal>

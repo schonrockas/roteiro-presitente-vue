@@ -33,7 +33,7 @@ export class Orgao {
         codOrgao: string;
         titulo: string;
         numero: number;
-        dataReuniao: Date;
+        dataReuniao: string;
         dataReuniaoFormatada: string;
     }
 
@@ -104,6 +104,34 @@ export class Orgao {
         ativo: boolean;
     }
 
+    export enum TipoProcedimental {
+        RETIRADA_PAUTA = "REQUERIMENTO DE RETIRADA DE PAUTA",
+        ADIAMENTO_DISCUSSAO = "ADIAMENTO DA DISCUSSÃO",
+        ADIAMENTO_VOTACAO = "ADIAMENTO DA VOTAÇÃO",
+        DESTAQUES_BANCADA = "DESTAQUES DE BANCADA",
+        DISCUSSAO_2_TURNO = "DISCUSSÃO - 2 TURNO",
+        REQUERIMENTO_MERITO = "REQUERIMENTO DE VOTAÇÃO NOMINAL DO MÉRITO",
+        REQUERIMENTO_VOT_ART_ART = "VOT. ART. POR ART.",
+        REQUERIMENTO_EMENDAS_UM_A_UM = "VOT. EMENDAS 1 A 1",
+        DISCUSSÃO_EM_PARTES = "DISCUSSÃO EM PARTES",
+        ENCERRAMENTO_DISCUSSAO = "ENCERRAMENTO DA DISCUSSÃO",
+        ENCAMINHAMENTO_2_TURNO = "ENCAMINHAMENTO  - 2 TURNO"
+    }
+
+    export type RoteiroProcedimental = {
+        encaminhamento: string;
+        votacao: string;
+    }
+
+    export type Procedimental = {
+        descricao: string;
+        autor: string;
+        idSituacao: number;
+        descSituacao: string;
+        tipo: TipoProcedimental;
+        roteiro: RoteiroProcedimental;
+    }
+
     export type Proposicao = {
         subTitulo: string;
         nomeAutor: string;
@@ -117,6 +145,7 @@ export class Orgao {
         subtituloFormatado: string;
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
+        procedimentais?: {[key:string] : Procedimental}
     }
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;

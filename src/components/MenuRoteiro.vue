@@ -32,7 +32,8 @@ const emit = defineEmits(['salvar', 'gerarPdf', 'atualizarOrdemDia']);
         @click="() => emit('gerarPdf')"
         :disabled="processando"
         class="btn btn-dark btn-block mb-2 btn-gravar col-12">
-        <font-awesome-icon icon="fa-light fa-file-pdf" />
+        <BSpinner small v-if="processando"/>
+        <font-awesome-icon v-else icon="fa-light fa-file-pdf" />
         Gerar PDF
       </button>
     </div>
@@ -42,7 +43,8 @@ const emit = defineEmits(['salvar', 'gerarPdf', 'atualizarOrdemDia']);
         :disabled="processando"
         @click="emit('atualizarOrdemDia')"
         class="btn btn-warning btn-block mb-2 col-12">
-        <ReloadIcon :size="27"/>
+        <BSpinner small v-if="processando"/>
+        <ReloadIcon v-else :size="27"/>
         Atualizar Ordem do Dia
       </button>
     </div>

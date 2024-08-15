@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import {Sessao} from "@/models/roteiro";
+import {Sessao, TipoProcedimental} from "@/models/roteiro";
 import {ref, watch} from "vue";
 import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import IndexingUtils from "@/utils/indexing";
+import ItemProcedimental from "./ItemProcedimental.vue";
 
 
 export type dadosEdicao = {
@@ -36,7 +37,6 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
     })
 }
 
-
 </script>
 
 <template>
@@ -56,8 +56,21 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
               <p>{{proposicao.subtituloFormatado}}</p>
               <p>{{proposicao.sinopse}}</p>
 
+              <ItemProcedimental 
+                v-if="sessaoEditavel[indexSessao]
+                      .subsessao[indexSubsessao]
+                      .proposicoes[indexProposicao].procedimentais 
+                    && sessaoEditavel[indexSessao]
+                      .subsessao[indexSubsessao]
+                      .proposicoes[indexProposicao]
+                      .procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
+                    v-model="sessaoEditavel[indexSessao]
+                      .subsessao[indexSubsessao]
+                      .proposicoes[indexProposicao]
+                      .procedimentais[TipoProcedimental.RETIRADA_PAUTA]" />
+                  
               <SecaoDocumento
-                  id="leituraParecer"
+                  :id="`parecerDoRelator-${proposicao.codProposicao}`"
                   titulo="Leitura do Parecer"
                   :msg-edicao="estadoEdicao
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('parecerDoRelator')?.msgEdicao"
@@ -75,6 +88,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                             .roteiro.parecerDoRelator)"
                   @blur="emit('blur')"/>
 
+            
               <SecaoDocumento
                   id="discussao"
                   titulo="Discussão"
@@ -158,8 +172,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')?.emEdicao"
                   v-model="sessaoEditavel[indexSessao]
                   .subsessao[indexSubsessao]
-                  .proposicoes[indexProposicao]
-                  .roteiro.bancada"
+                  .proposicoes[indexProposicao].roteiro.bancada"
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                     indexProposicao, 
                                     'bancada', sessaoEditavel[indexSessao]
