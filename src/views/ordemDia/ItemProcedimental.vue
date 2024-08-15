@@ -33,7 +33,7 @@ const procedimental = defineModel<Procedimental>();
 
 <style scoped>
 
-::v-deep .botao-accordion {
+:deep .botao-accordion {
   border: 1px ;
   background-color: #f9f9f9;
   padding: 10px;            
@@ -45,7 +45,7 @@ const procedimental = defineModel<Procedimental>();
   color: black;
 }
 
-::v-deep .seta-accordion {
+:deep .seta-accordion {
   color: #141414;
 }
 

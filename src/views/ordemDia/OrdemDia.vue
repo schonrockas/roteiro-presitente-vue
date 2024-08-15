@@ -256,6 +256,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                                       .proposicoes[indexProposicao]
                                       .roteiro.votacao)"
                     @blur="emit('blur')"/>
+
             </div>
           </template>
         </CollapseWrapper>

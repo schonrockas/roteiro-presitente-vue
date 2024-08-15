@@ -2,7 +2,7 @@
 import {TextoPadrao} from "@/models/textoPadraoEnum";
 import DateUtils from "@/utils/date";
 
-export class Orgao {
+    export class Orgao {
         id: number | undefined;
         idOrgaoPai: number | undefined;
         tipoOrgao: number | undefined;
@@ -21,7 +21,6 @@ export class Orgao {
         descricaoTipo: string | undefined;
         siglaEApelido: string | undefined;
     }
-
     export class Destino {
         categoriaOrgao: string = "";
         orgao: Orgao = new Orgao();
@@ -232,4 +231,6 @@ export class Orgao {
             this.vocativo = vocativo;
         }
     }
+
+    
 

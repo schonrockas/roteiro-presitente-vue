@@ -1,6 +1,6 @@
 ```vue
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue';
+import { ref, watch, nextTick, defineModel } from 'vue';
 
 const isEditando = ref(false);
 const textoEditavel = defineModel<string>({ required: true });
