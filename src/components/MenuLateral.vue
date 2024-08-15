@@ -8,7 +8,6 @@ const roteiroStore = useRoteiroStore();
 
 roteiroStore.exibicoes.set('abertura', false);
 //como faço para o valor default ser true?
-alert(roteiroStore.exibicoes.get('abertura1'));
 
 const alternarVisibilidadeAbertura = () => {
   roteiroStore.alternarVisibilidadeAbertura();
