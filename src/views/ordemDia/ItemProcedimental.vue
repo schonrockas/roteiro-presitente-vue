@@ -6,6 +6,8 @@ import { defineModel } from 'vue';
 
 const procedimental = defineModel<Procedimental>();
 
+const emit = defineEmits(['blur']);
+
 </script>
 <template >
    <CollapseWrapper
@@ -17,6 +19,7 @@ const procedimental = defineModel<Procedimental>();
                 :id="`encaminhamento-${procedimental?.descricao}`"
                 titulo="Encaminhamento"
                 v-model="procedimental.roteiro.encaminhamento"
+                @blur="emit('blur')"
                
             />
             
@@ -24,6 +27,7 @@ const procedimental = defineModel<Procedimental>();
                 :id="`votacao-${procedimental?.descricao}`"
                 titulo="Votação"
                 v-model="procedimental.roteiro.votacao"
+                @blur="emit('blur')"
                 
             />
          </div>

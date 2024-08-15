@@ -67,7 +67,8 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                     v-model="sessaoEditavel[indexSessao]
                       .subsessao[indexSubsessao]
                       .proposicoes[indexProposicao]
-                      .procedimentais[TipoProcedimental.RETIRADA_PAUTA]" />
+                      .procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
+                  @blur="emit('blur')"/>
                   
               <SecaoDocumento
                   :id="`parecerDoRelator-${proposicao.codProposicao}`"
@@ -100,7 +101,8 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                     v-model="sessaoEditavel[indexSessao]
                       .subsessao[indexSubsessao]
                       .proposicoes[indexProposicao]
-                      .procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" />
+                      .procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
+                  @blur="emit('blur')"/>
 
             
               <SecaoDocumento
@@ -135,7 +137,8 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                         v-model="sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
-                          .procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" />
+                          .procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
+                  @blur="emit('blur')" />
 
               <SecaoDocumento
                   id="replicaRelator"
@@ -187,7 +190,8 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                         v-model="sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
-                          .procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" />
+                          .procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
+                @blur="emit('blur')" />
 
               <SecaoDocumento
                   id="encaminhamento"
@@ -218,7 +222,8 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                         v-model="sessaoEditavel[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
-                          .procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" />
+                          .procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
+                  @blur="emit('blur')"/>
 
               <SecaoDocumento
                   id="bancada"
