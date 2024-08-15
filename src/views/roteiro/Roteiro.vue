@@ -45,6 +45,7 @@ const router = useRouter();
 // Cadastro | Edição
 const processandoMenuLateral = ref(false);
 const processandoObterRoteiro = ref(false);
+const processandoOrdemDia = ref(false);
 
 const obterRoteiroParaEdicao = () => {
   processandoObterRoteiro.value = true;
@@ -73,10 +74,11 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
 
       roteiroEmEdicao.value.reuniao = data;
       // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
+      processandoOrdemDia.value = true;
       axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
           .then(({data}) => {
             roteiroEmEdicao.value.ordemDia = data;
-          });
+          }).finally(() => processandoOrdemDia.value = false);
 
     } catch(error){
       msg.showError(`Erro interno ao tentar recuperar dados da reunião`);
@@ -326,7 +328,8 @@ onUnmounted(() => {
                 </template>
             </SecaoDocumento>
 
-            <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao && roteiroEmEdicao.inversaoPautas.length > 0">
+            <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao 
+                                            && roteiroEmEdicao.inversaoPautas.length > 0">
               <h5 class="card-title">Inversão de pauta</h5>
               <div class="card-body">
                 <SecaoDocumento id="secaoInversaoPauta" :row="3" v-model="roteiroEmEdicao.inversaoPautas" />
@@ -337,7 +340,9 @@ onUnmounted(() => {
               <h5 class="card-title">Ordem do Dia</h5>
               <hr class="mt-2 mb-3">
               <div class="card-body">
+                <BSpinner variant="success" v-if="processandoOrdemDia" />
                 <OrdemDia
+                    v-else
                     :sessoes="roteiroEmEdicao.ordemDia"
                     :estado-edicao="estadoSecoesOrdemDia"
                     :mensagem-edicao="mensagemEdicao"

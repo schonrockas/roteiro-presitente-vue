@@ -1,22 +1,18 @@
 <script setup lang="ts">
 import { Procedimental } from '@/models/roteiro';
 import CollapseWrapper from "@/components/CollapseWrapper.vue";
+import SecaoDocumento from "@/components/SecaoDocumento.vue";
+import { defineModel } from 'vue';
 
 const procedimental = defineModel<Procedimental>();
-
-// export interface ItemProcedimentalProp {
-//     procedimental: Procedimental
-// }
-
-// const props = defineProps<ItemProcedimentalProp>();
-
 
 </script>
 <template >
    <CollapseWrapper
-        :collapse-id="`collapse-1`" 
+        :collapse-id="`collapse-${procedimental?.idItemPastaPlenario}`"
         :label="procedimental?.descricao">
         <template #conteudo>
+          <div class="collapse-content">
             <SecaoDocumento 
                 :id="`encaminhamento-${procedimental?.descricao}`"
                 titulo="Encaminhamento"
@@ -30,24 +26,18 @@ const procedimental = defineModel<Procedimental>();
                 v-model="procedimental.roteiro.votacao"
                 
             />
+         </div>
         </template>
     </CollapseWrapper>
 </template>
 
 <style scoped>
-.focus-paragraph {
-  background-color: #f9f9f9;
-  padding: 10px;            
-  border-left: 4px solid #007BFF;
-  border-radius: 4px;       
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); 
-}
 
 ::v-deep .botao-accordion {
-  border: 2px ;
+  border: 1px ;
   background-color: #f9f9f9;
   padding: 10px;            
-  border-left: 4px solid #007BFF;
+  border-left: 4px solid #507c3f;
   border-radius: 4px;       
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);  /* Example: Change box shadow */
   font-size: 16px; 
@@ -57,6 +47,11 @@ const procedimental = defineModel<Procedimental>();
 
 ::v-deep .seta-accordion {
   color: #141414;
+}
+
+.collapse-content {
+  border-left: 4px solid #507c3f;
+  padding: 10px;
 }
 
 </style>

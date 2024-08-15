@@ -88,6 +88,20 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                             .roteiro.parecerDoRelator)"
                   @blur="emit('blur')"/>
 
+              <ItemProcedimental 
+                class="mt-4"
+                v-if="sessaoEditavel[indexSessao]
+                      .subsessao[indexSubsessao]
+                      .proposicoes[indexProposicao].procedimentais 
+                    && sessaoEditavel[indexSessao]
+                      .subsessao[indexSubsessao]
+                      .proposicoes[indexProposicao]
+                      .procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
+                    v-model="sessaoEditavel[indexSessao]
+                      .subsessao[indexSubsessao]
+                      .proposicoes[indexProposicao]
+                      .procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" />
+
             
               <SecaoDocumento
                   id="discussao"
@@ -107,6 +121,21 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                             .proposicoes[indexProposicao]
                             .roteiro.discussao)"
                 @blur="emit('blur')" />
+
+
+                <ItemProcedimental
+                    class="mt-4" 
+                    v-if="sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao].procedimentais 
+                        && sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
+                        v-model="sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" />
 
               <SecaoDocumento
                   id="replicaRelator"
@@ -146,6 +175,20 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                             .roteiro.anuncioVotacao)" 
                   @blur="emit('blur')"/>
 
+                <ItemProcedimental
+                    class="mt-4" 
+                    v-if="sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao].procedimentais 
+                        && sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
+                        v-model="sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" />
+
               <SecaoDocumento
                   id="encaminhamento"
                   titulo="Encaminhamento"
@@ -162,6 +205,20 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                             .proposicoes[indexProposicao]
                             .roteiro.andamento)" 
                   @blur="emit('blur')"/>
+
+                <ItemProcedimental
+                    class="mt-4" 
+                    v-if="sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao].procedimentais 
+                        && sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
+                        v-model="sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" />
 
               <SecaoDocumento
                   id="bancada"

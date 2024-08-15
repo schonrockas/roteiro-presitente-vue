@@ -38,7 +38,7 @@ export interface CollapseWrapperProps {
   <div class="accordion">
     <BCard no-body class="mb-2">
       <BCardHeader header-tag="header" class="p-0" role="tab">
-        <BButton block variant="primary" v-b-toggle="collapseId" class="botao-accordion p-2"
+        <BButton block variant="success" v-b-toggle="collapseId" class="botao-accordion p-2"
                   :id="`btn-dados-${removerEspacoesEmBranco(label)}`">
           <div class="d-flex justify-content-between align-items-center pl-3 py-2">
             <span>{{label}}</span>
@@ -62,12 +62,12 @@ export interface CollapseWrapperProps {
 <style scoped>
 
 .botao-accordion {
-  border: 2px solid var(--blue-warm-vivid-blue-warm-vivid-70, #1351B4);
+  border: 2px solid var(--blue-warm-vivid-blue-warm-vivid-70, #507c3f);
   box-shadow: 0px 3px 6px 0px rgba(19, 81, 180, 0.16);
   color: #FFF;
   text-align: var(--spacing-horizontal-left);
   display: inline-block;
-  background-color: #2969bd;
+  background-color: #507c3f;
   font-size: 14px;
   width: 100%;
   font-style: normal;

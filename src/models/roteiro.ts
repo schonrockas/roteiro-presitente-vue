@@ -105,17 +105,13 @@ export class Orgao {
     }
 
     export enum TipoProcedimental {
-        RETIRADA_PAUTA = "REQUERIMENTO DE RETIRADA DE PAUTA",
+        RETIRADA_PAUTA = "RETIRADA DE PAUTA",
         ADIAMENTO_DISCUSSAO = "ADIAMENTO DA DISCUSSÃO",
-        ADIAMENTO_VOTACAO = "ADIAMENTO DA VOTAÇÃO",
-        DESTAQUES_BANCADA = "DESTAQUES DE BANCADA",
-        DISCUSSAO_2_TURNO = "DISCUSSÃO - 2 TURNO",
-        REQUERIMENTO_MERITO = "REQUERIMENTO DE VOTAÇÃO NOMINAL DO MÉRITO",
-        REQUERIMENTO_VOT_ART_ART = "VOT. ART. POR ART.",
-        REQUERIMENTO_EMENDAS_UM_A_UM = "VOT. EMENDAS 1 A 1",
-        DISCUSSÃO_EM_PARTES = "DISCUSSÃO EM PARTES",
         ENCERRAMENTO_DISCUSSAO = "ENCERRAMENTO DA DISCUSSÃO",
-        ENCAMINHAMENTO_2_TURNO = "ENCAMINHAMENTO  - 2 TURNO"
+        ADIAMENTO_VOTACAO = "ADIAMENTO DA VOTAÇÃO",
+        VOTACAO_NOMINAL = "VOTAÇÃO NOMINAL",
+        DESTAQUE = "DESTAQUE",
+        INVERSAO_PAUTA = "INVERSÃO DE PAUTA"
     }
 
     export type RoteiroProcedimental = {
@@ -124,6 +120,7 @@ export class Orgao {
     }
 
     export type Procedimental = {
+        idItemPastaPlenario: number;
         descricao: string;
         autor: string;
         idSituacao: number;
