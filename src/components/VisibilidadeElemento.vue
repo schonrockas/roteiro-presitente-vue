@@ -2,13 +2,13 @@
 import { ref, watch } from 'vue';
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
-const roteiroStore = useRoteiroStore();
+const store = useRoteiroStore();
 
 const alternarVisibilidade = (item: string) => {
-  roteiroStore.alternarVisibilidade(item);
+  store.alternarVisibilidade(item);
 };
 
-export interface VisibilidadeElementoProps{
+export interface VisibilidadeElementoProps {
   id: string,
   titulo?: string,
   placeholder?: string,
@@ -16,9 +16,9 @@ export interface VisibilidadeElementoProps{
 }
 
 const props = withDefaults(defineProps<VisibilidadeElementoProps>(),
-    {
-        placeholder: `Edição da seção do documento`,
-    }
+  {
+    placeholder: `Edição da seção do documento`,
+  }
 );
 
 const emit = defineEmits(['keyup', 'blur']);
@@ -26,15 +26,10 @@ const emit = defineEmits(['keyup', 'blur']);
 </script>
 
 <template>
-      <a :href="`#${props.ancora}`" class="btn btn-link" :id="`${props.ancora}`"> :{{props.titulo}} </a>
-      <font-awesome-icon 
-      @click="alternarVisibilidade(props.id)"
-      :icon="['fa', roteiroStore.exibicoes.abertura ? 'eye' : 'eye-slash']" 
-      alt="Abrir roteiro" 
-      title="Visível"
-      class="icon-eye" />
+  <font-awesome-icon @click="alternarVisibilidade(props.id)"
+    :icon="['fa', store.roteiroEmEdicao.visibilidadeComponentes.get(props.id) ? 'eye' : 'eye-slash']"
+    alt="Abrir roteiro" title="Visível" class="icon-eye" />
 </template>
 
 <style scoped>
-
 </style>

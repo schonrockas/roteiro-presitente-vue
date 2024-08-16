@@ -50,7 +50,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
         <span class="text-danger"><Strong>{{subsessao.titulo}}</Strong></span>
         <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
                         :collapse-id="`collapse-${proposicao.codProposicao}`"
-                        :label="proposicao.tituloFormatado">
+                        :label="proposicao.tituloFormatado" :id="`div-proposicao-${proposicao.codProposicao}`">
           <template #conteudo>
             <div class="mt-2">
               <p>{{proposicao.subtituloFormatado}}</p>

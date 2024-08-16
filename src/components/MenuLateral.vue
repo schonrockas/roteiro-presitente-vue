@@ -1,17 +1,23 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { computed } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
-const roteiroStore = useRoteiroStore();
+const store = useRoteiroStore();
+const key = ref(0);
+const visibilidadeAbertura = computed(() => store.roteiroEmEdicao.visibilidadeComponentes.get('abertura'));
 
 const alternarVisibilidade = (item: string) => {
-  roteiroStore.alternarVisibilidade(item);
+  store.alternarVisibilidade(item);
+  key.value++;
 };
+watch(store.roteiroEmEdicao, (async (roteiro) => {
+  console.log('ordem dia', store.roteiroEmEdicao.ordemDia);
+}));
 </script>
 
 
 <template>
+  <div :key="key"></div>
   <div class="alc-layout">
     <div class="alc-layout__content">
       <div class="nav-scrollable-container">
@@ -36,16 +42,25 @@ const alternarVisibilidade = (item: string) => {
           <li class="mt-3 text-center ">
             <hr>
           </li>
+          <div v-if="store.roteiroEmEdicao.categoriaOrgao">
+            <li class="nav-item sub-title flex-container">
+              <LinkMenuLateral id="botao-link-abertura" titulo="Abertura" ancora="div-sessao-abertura" />
+              <VisibilidadeElemento id="abertura" titulo="Abertura" />
+            </li>
+            <div v-if="store.roteiroEmEdicao.ordemDia.length > 0">
+              <div v-for="(sessao, indexSessao) in store.roteiroEmEdicao.ordemDia" :key="indexSessao">
+                <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
+                  <div v-for="(proposicao, indexProposicao) in subsessao.proposicoes">
+                    <li class="nav-item sub-title flex-container">
+                      <LinkMenuLateral id="" :titulo="`${proposicao.tituloFormatado}`" :ancora="`div-proposicao-${proposicao.codProposicao}`" />
+                      <VisibilidadeElemento id="abertura" titulo="Abertura" />
+                    </li>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-          <li class="nav-item sub-title flex-container">
-            <a href="#div-sessao-abertura" class="btn btn-link" id="botao-link-abertura"> Abertura </a>
-            <font-awesome-icon 
-              @click="alternarVisibilidade('abertura')"
-              :icon="['fa', roteiroStore.exibicoes.abertura ? 'eye' : 'eye-slash']" 
-              alt="Abrir roteiro" 
-              title="Visível"
-              class="icon-eye" />
-          </li>
         </ul>
       </div>
     </div>
@@ -53,7 +68,6 @@ const alternarVisibilidade = (item: string) => {
 </template>
 
 <style scoped>
-
 .flex-container {
   display: flex;
   justify-content: space-between;

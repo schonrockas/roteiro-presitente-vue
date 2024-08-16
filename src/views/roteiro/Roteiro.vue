@@ -15,29 +15,30 @@ import IndexingUtils from "@/utils/indexing";
 import VisualizadorPDF from "../pdf/VisualizadorPDF.vue";
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
-const exibirAbertura = computed(() => roteiroStore.exibirAbertura);
+const store = useRoteiroStore();
 
-const roteiroStore = useRoteiroStore();
 
 export interface RoteiroProps {
   codRoteiroPresidente?: number
 }
 
-
 const props = defineProps<RoteiroProps>();
-const roteiroEmEdicao = ref<Roteiro>(new Roteiro());
 const reuniaoSelecionada = ref<SelectOption>();
 
 
-roteiroEmEdicao.value.config.push({ header: 'Abertura', property: 'abertura', hidden: false });
-roteiroEmEdicao.value.config = roteiroEmEdicao.value.config.map(conf => {
-  if(conf.property === 'abertura'){
-    return {...conf, hidden: true};
-  }
-  return conf;
-});
+// visibilidadeComponentes: Map<string, boolean> = new Map<string, boolean>();
+// levando em consideracao que o visibilidadeComponentes é um Map<string, boolean>
 
-const aberturaConfig = roteiroEmEdicao.value.config.find(conf => conf.property === 'abertura');
+// roteiroStore.roteiroEmEdicao.visibilidadeComponentes.set('abertura', true);
+
+// roteiroStore.roteiroEmEdicao.visibilidadeComponentes.push({ header: 'Abertura', property: 'abertura', hidden: false });
+
+// roteiroStore.roteiroEmEdicao.visibilidadeComponentes = roteiroStore.roteiroEmEdicao.visibilidadeComponentes.map(conf => {
+//   if(conf.property === 'abertura'){
+//     return {...conf, hidden: true};
+//   }
+//   return conf;
+// });
 
 const msg = useCustomToast();
 const route = useRoute();
@@ -52,7 +53,7 @@ const obterRoteiroParaEdicao = () => {
   processandoObterRoteiro.value = true;
   axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
       .then(({data}) => {
-        Object.assign(roteiroEmEdicao.value, data);
+        Object.assign(store.roteiroEmEdicao, data);
         reuniaoSelecionada.value = data.reuniaoSelect;
       }).catch((error) => {
         msg.showError("Erro interno ao tentar obter o roteiro");
@@ -64,21 +65,21 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
     try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
 
-      roteiroEmEdicao.value.abertura = roteiroEmEdicao.value.abertura
+      store.roteiroEmEdicao.abertura = store.roteiroEmEdicao.abertura
           .replace("{titulo}", data.titulo.toUpperCase())
-          .replace("{nomePrincipal}", roteiroEmEdicao.value.categoriaOrgao.toUpperCase());
+          .replace("{nomePrincipal}", store.roteiroEmEdicao.categoriaOrgao.toUpperCase());
 
-      roteiroEmEdicao.value.atas = roteiroEmEdicao.value.atas
+      store.roteiroEmEdicao.atas = store.roteiroEmEdicao.atas
           .replace("{numReuniao}", data.numero )
           .replace("{tituloReuniao}", data.titulo.toUpperCase())
           .replace("{dataReuniao}", data.dataReuniao);
 
-      roteiroEmEdicao.value.reuniao = data;
+      store.roteiroEmEdicao.reuniao = data;
       // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
       processandoOrdemDia.value = true;
       axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
           .then(({data}) => {
-            roteiroEmEdicao.value.ordemDia = data;
+            store.roteiroEmEdicao.ordemDia = data;
           }).finally(() => processandoOrdemDia.value = false);
 
     } catch(error){
@@ -87,32 +88,32 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
   }
 }));
 
-watch(() => roteiroEmEdicao.value.tipoCancelamento, (novoValor) => {
+watch(() => store.roteiroEmEdicao.tipoCancelamento, (novoValor) => {
   if(novoValor === TipoEncerramento.Encerramento && !isEdicao){
-    roteiroEmEdicao.value.encerramento = TextoPadrao.Encerramento;
+    store.roteiroEmEdicao.encerramento = TextoPadrao.Encerramento;
   }
 });
 
 const formatarMotivoCancelamento = () => {
-  if(roteiroEmEdicao.value.motivoCancelamento && !isEdicao.value) {
-    roteiroEmEdicao.value.encerramento = TextoCancelamento[roteiroEmEdicao.value.motivoCancelamento];
+  if(store.roteiroEmEdicao.motivoCancelamento && !isEdicao.value) {
+    store.roteiroEmEdicao.encerramento = TextoCancelamento[store.roteiroEmEdicao.motivoCancelamento];
   }
   if(isEdicao.value){
     WebSocketService.sendMessage(topicoRoteiroCampo.value,
-      {motivoCancelamento: roteiroEmEdicao.value.motivoCancelamento});
+      {motivoCancelamento: store.roteiroEmEdicao.motivoCancelamento});
   }
 }
 
 const salvar = () => {
   processandoMenuLateral.value = true;
-  axios.put("/v1/roteiros", roteiroEmEdicao.value)
+  axios.put("/v1/roteiros", store.roteiroEmEdicao)
     .then(({data}) => {
       if(!isEdicao.value){
         router.push(`/${data}`);
       }
     })
     .catch((error) => {
-      msg.showError(`Erro interno ao tentar salvar roteiro: ${roteiroEmEdicao.value.apelido}`);
+      msg.showError(`Erro interno ao tentar salvar roteiro: ${store.roteiroEmEdicao.apelido}`);
     }).finally(() => {
       processandoMenuLateral.value = false;
     });
@@ -127,11 +128,11 @@ const isEdicao = computed(() => {
 });
 
 const topicoRoteiroCampo = computed(
-  () => `roteiroPresidente/${roteiroEmEdicao.value.codRoteiroPresidente}/atualizar`
+  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/atualizar`
 );
 
 const topicoOrdemDia = computed(
-  () => `roteiroPresidente/${roteiroEmEdicao.value.codRoteiroPresidente}/ordemDia/atualizar`
+  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia/atualizar`
 );
 
 
@@ -172,7 +173,7 @@ const handleMensagemRoteiro = (message) => {
     contador.value = 0;
     emEdicao.value = true;
     for(let k of keys){
-      roteiroEmEdicao.value[k] = message.campoValor[k];
+      store.roteiroEmEdicao[k] = message.campoValor[k];
       estadoSecoesRoteiro.value.set(k, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
     }
   }
@@ -184,7 +185,7 @@ const handleMensagemOrdemDia = (message) => {
     emEdicao.value = true;
     let key = Object.keys(message.campoValor);
     for(let k of key){
-      roteiroEmEdicao.value.ordemDia[message.indexSessao].subsessao
+      store.roteiroEmEdicao.ordemDia[message.indexSessao].subsessao
                                     [message.indexSubsessao].proposicoes
                                     [message.indexProposicao].roteiro
                                     [k] = message.campoValor[k];
@@ -202,7 +203,7 @@ const handleMensagemOrdemDia = (message) => {
 const enviarAtualizacaoCampo = (campo: string) => {
   if(isEdicao.value){
       WebSocketService.sendMessage(topicoRoteiroCampo.value,
-            {[campo]: roteiroEmEdicao.value[campo]});
+            {[campo]: store.roteiroEmEdicao[campo]});
     }
 };
 
@@ -223,8 +224,8 @@ const showModal = ref<boolean>(false);
 const atualizarOrdemDia = async () => {
   processandoMenuLateral.value = true;
   try{
-    const {data} = await axios.get(`/v1/roteiros/${roteiroEmEdicao.value.codRoteiroPresidente}/ordemDia`);
-    roteiroEmEdicao.value.ordemDia = data;
+    const {data} = await axios.get(`/v1/roteiros/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia`);
+    store.roteiroEmEdicao.ordemDia = data;
   } catch {
     msg.showError("Erro ao atualizar ordem do dia");
   } finally {
@@ -237,7 +238,7 @@ onMounted(() => {
   if(isEdicao.value){
     obterRoteiroParaEdicao();
     const codRoteiro = props.codRoteiroPresidente;
-    roteiroEmEdicao.value.codRoteiroPresidente = codRoteiro;
+    store.roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
     sessionId.value = WebSocketService
       .connect(codRoteiro, handleMensagemRoteiro, handleMensagemOrdemDia);
     setInterval(() => {
@@ -261,18 +262,18 @@ onUnmounted(() => {
     </div>
     <div v-else class="row">
       <div class="col-9 mt-4 overflow-y-auto menu-items">
-        <InputEditavel class="mb-4" v-model="roteiroEmEdicao.apelido"/>
+        <InputEditavel class="mb-4" v-model="store.roteiroEmEdicao.apelido"/>
         <div class="card">
           <div class="card-body">
             <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>
             <div>
-              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Plenario">Plenário</BFormRadio>
-              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Comissao">Comissão</BFormRadio>
+              <BFormRadio v-model="store.roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Plenario">Plenário</BFormRadio>
+              <BFormRadio v-model="store.roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Comissao">Comissão</BFormRadio>
             </div>
           </div>
         </div>
 
-        <div v-if="roteiroEmEdicao.categoriaOrgao">
+        <div v-if="store.roteiroEmEdicao.categoriaOrgao">
           <div class="card mt-4 p-2">
             <h5 class="card-title">Sessão/Reunião</h5>
             <div class="card-body">
@@ -289,17 +290,17 @@ onUnmounted(() => {
                   titulo="Abertura"
                   :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
                   :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
-                  v-model="roteiroEmEdicao.abertura"
+                  v-model="store.roteiroEmEdicao.abertura"
                   @keyup="() => enviarAtualizacaoCampo('abertura')"
                   @blur="() => enviarTerminoEdicaoCampo()"
-                  v-if="exibirAbertura" /> 
+                  v-if="store.roteiroEmEdicao.visibilidadeComponentes.get('abertura')" /> 
             </div>
             <SecaoDocumento
                 id="atas"
                 titulo="Atas"
                 :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
-                v-model="roteiroEmEdicao.atas"
+                v-model="store.roteiroEmEdicao.atas"
                 @keyup="() => enviarAtualizacaoCampo('atas')"
                 @blur="() => enviarTerminoEdicaoCampo()"/>
 
@@ -307,7 +308,7 @@ onUnmounted(() => {
                 id="secaoExpediente"
                 titulo="Expediente"
                 :row="3"
-                v-model="roteiroEmEdicao.linkDoc"
+                v-model="store.roteiroEmEdicao.linkDoc"
                 :em-edicao="estadoSecoesRoteiro.get('linkDoc')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('linkDoc')?.msgEdicao"
                 @keyup="() => enviarAtualizacaoCampo('linkDoc')"
@@ -318,10 +319,10 @@ onUnmounted(() => {
                 titulo="Link Expediente"
                 :row="1"
                 :esconder-text-area="true"
-                v-model="roteiroEmEdicao.linkExpediente">
+                v-model="store.roteiroEmEdicao.linkExpediente">
                 <template #conteudoSecao>
                   <InputLink label="Link Expediente"
-                  v-model="roteiroEmEdicao.linkExpediente"
+                  v-model="store.roteiroEmEdicao.linkExpediente"
                   :em-edicao="estadoSecoesRoteiro.get('linkExpediente')?.emEdicao"
                   :msg-edicao="estadoSecoesRoteiro.get('linkExpediente')?.msgEdicao"
                   @blur="() => enviarTerminoEdicaoCampo()"
@@ -330,11 +331,10 @@ onUnmounted(() => {
                 </template>
             </SecaoDocumento>
 
-            <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao 
-                                            && roteiroEmEdicao.inversaoPautas.length > 0">
+            <div class="card mt-4 p-2" v-if="store.roteiroEmEdicao.reuniao && store.roteiroEmEdicao.inversaoPautas.length > 0">
               <h5 class="card-title">Inversão de pauta</h5>
               <div class="card-body">
-                <SecaoDocumento id="secaoInversaoPauta" :row="3" v-model="roteiroEmEdicao.inversaoPautas" />
+                <SecaoDocumento id="secaoInversaoPauta" :row="3" v-model="store.roteiroEmEdicao.inversaoPautas" />
               </div>
             </div>
 
@@ -345,7 +345,7 @@ onUnmounted(() => {
                 <BSpinner variant="success" v-if="processandoOrdemDia" />
                 <OrdemDia
                     v-else
-                    :sessoes="roteiroEmEdicao.ordemDia"
+                    :sessoes="store.roteiroEmEdicao.ordemDia"
                     :estado-edicao="estadoSecoesOrdemDia"
                     :mensagem-edicao="mensagemEdicao"
                     @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
@@ -357,22 +357,22 @@ onUnmounted(() => {
               <div class="card-body">
                 <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>
                 <div>
-                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
+                  <BFormRadio v-model="store.roteiroEmEdicao.tipoCancelamento"
                               name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
                               :value="TipoEncerramento.Encerramento">Encerramento</BFormRadio>
-                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
+                  <BFormRadio v-model="store.roteiroEmEdicao.tipoCancelamento"
                               name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
                               :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
                 </div>
               </div>
             </div>
 
-            <div class="card mt-4" v-if="roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Cancelamento">
+            <div class="card mt-4" v-if="store.roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Cancelamento">
               <div class="card-body">
                 <h5 class="card-title">Motivo</h5>
                 <b-form-select
                   @change="formatarMotivoCancelamento"
-                  v-model="roteiroEmEdicao.motivoCancelamento"
+                  v-model="store.roteiroEmEdicao.motivoCancelamento"
                   :options="[
                     { value: MotivoCancelamento.FaltaQuorum, text: MotivoCancelamento.FaltaQuorum },
                     { value: MotivoCancelamento.AberturaOrdemDia, text: MotivoCancelamento.AberturaOrdemDia },
@@ -384,12 +384,12 @@ onUnmounted(() => {
 
             <SecaoDocumento
                 id="secaoEncerramento"
-                v-if="roteiroEmEdicao.tipoCancelamento
+                v-if="store.roteiroEmEdicao.tipoCancelamento
                 && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
                           || roteiroEmEdicao.motivoCancelamento)"
-                :titulo="roteiroEmEdicao.tipoCancelamento"
+                :titulo="store.roteiroEmEdicao.tipoCancelamento"
                 :row="3"
-                v-model="roteiroEmEdicao.encerramento"
+                v-model="store.roteiroEmEdicao.encerramento"
                 :em-edicao="estadoSecoesRoteiro.get('encerramento')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('encerramento')?.msgEdicao"
                 @blur="() => enviarTerminoEdicaoCampo()"
@@ -403,7 +403,7 @@ onUnmounted(() => {
                      @atualizar-ordem-dia="atualizarOrdemDia"
                      :processando="processandoMenuLateral" />
         <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
-            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="roteiroEmEdicao"/>
+            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao"/>
         </b-modal>
       </div>
     </div>
