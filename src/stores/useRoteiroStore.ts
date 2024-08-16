@@ -1,19 +1,19 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { reactive } from 'vue';
 
 export const useRoteiroStore = defineStore('roteiro', () => {
-  
-  const exibirAbertura = ref(true);
-  // quero criar um map de exibicoes
-  const exibicoes = new Map<string, boolean>();
+  const exibicoes = reactive<{ [key: string]: boolean }>({});
 
-  function alternarVisibilidadeAbertura() {
-    exibirAbertura.value = !exibirAbertura.value;
+  function alternarVisibilidade(item: string) {
+    if (!(item in exibicoes)) {
+      exibicoes[item] = false;
+    }
+    exibicoes[item] = !exibicoes[item];
+    // console.log(JSON.stringify(exibicoes, null, 2));
   }
 
   return {
-    exibirAbertura,
-    alternarVisibilidadeAbertura,
-    exibicoes
+    exibicoes,
+    alternarVisibilidade,
   };
 });

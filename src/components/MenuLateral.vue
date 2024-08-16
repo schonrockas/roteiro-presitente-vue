@@ -4,15 +4,12 @@ import { computed } from 'vue';
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 const roteiroStore = useRoteiroStore();
-//inserir um valor para o map exibicoes
 
-roteiroStore.exibicoes.set('abertura', false);
-//como faço para o valor default ser true?
-
-const alternarVisibilidadeAbertura = () => {
-  roteiroStore.alternarVisibilidadeAbertura();
+const alternarVisibilidade = (item: string) => {
+  roteiroStore.alternarVisibilidade(item);
 };
 </script>
+
 
 <template>
   <div class="alc-layout">
@@ -41,9 +38,12 @@ const alternarVisibilidadeAbertura = () => {
           </li>
 
           <li class="nav-item sub-title flex-container">
-            <button class="btn btn-link" id="botao-roteiros-salvos"> Abertura </button>
-            <font-awesome-icon @click="alternarVisibilidadeAbertura"
-              :icon="['fa', roteiroStore.exibirAbertura ? 'eye' : 'eye-slash']" alt="Abrir roteiro" title="Visivel"
+            <a href="#div-sessao-abertura" class="btn btn-link" id="botao-link-abertura"> Abertura </a>
+            <font-awesome-icon 
+              @click="alternarVisibilidade('abertura')"
+              :icon="['fa', roteiroStore.exibicoes.abertura ? 'eye' : 'eye-slash']" 
+              alt="Abrir roteiro" 
+              title="Visível"
               class="icon-eye" />
           </li>
         </ul>

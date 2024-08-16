@@ -36,6 +36,7 @@ roteiroEmEdicao.value.config = roteiroEmEdicao.value.config.map(conf => {
   }
   return conf;
 });
+
 const aberturaConfig = roteiroEmEdicao.value.config.find(conf => conf.property === 'abertura');
 
 const msg = useCustomToast();
@@ -272,16 +273,17 @@ onUnmounted(() => {
           <div class="card mt-4 p-2">
             <h5 class="card-title">Seções do Documento</h5>
 
-            <SecaoDocumento
-                id="abertura"
-                titulo="Abertura"
-                :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
-                :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
-                v-model="roteiroEmEdicao.abertura"
-                @keyup="() => enviarAtualizacaoCampo('abertura')"
-                @blur="() => enviarTerminoEdicaoCampo()"
-                v-if="exibirAbertura" /> 
-
+            <div id="div-sessao-abertura">
+              <SecaoDocumento
+                  id="secao-abertura"
+                  titulo="Abertura"
+                  :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
+                  :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
+                  v-model="roteiroEmEdicao.abertura"
+                  @keyup="() => enviarAtualizacaoCampo('abertura')"
+                  @blur="() => enviarTerminoEdicaoCampo()"
+                  v-if="exibirAbertura" /> 
+            </div>
             <SecaoDocumento
                 id="atas"
                 titulo="Atas"
