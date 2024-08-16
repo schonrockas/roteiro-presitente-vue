@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import modeloService from '@/services/modelo-service';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import { BTable, TableFieldRaw, useModalController, useToast } from "bootstrap-vue-next";
 import { useRouter } from "vue-router";
 import { useCustomToast } from '../../utils/messageToast';
+import roteiroService from './service/roteiroService';
 
 const dataSelecionada = ref<Date | null>(null);
 const roteiros = ref<RoteiroItemGrid[]>([]);
@@ -31,7 +31,7 @@ async function buscarDados() {
 
   try {
     buscandoDados.value = true;
-    roteiros.value = await modeloService.getRoteirosSalvos(dataSelecionada.value.toISOString());
+    roteiros.value = await roteiroService.getRoteirosSalvos(dataSelecionada.value.toISOString());
   } catch (error) {
     showError('Erro ao buscar roteiros!');
     console.error("Erro ao buscar dados:", error);
@@ -46,7 +46,7 @@ const voltar = () => {
 
 const duplicarRoteiro = async (codRoteiroPresidente: number) => {
   try {
-    await modeloService.duplicarRoteiro(codRoteiroPresidente);
+    await roteiroService.duplicarRoteiro(codRoteiroPresidente);
     showSuccess("Roteiro duplicado com sucesso!");
     buscarDados();
   } catch (error) {
@@ -64,7 +64,7 @@ const excluirRoteiro = async (codRoteiroPresidente: number) => {
     const confirmaExclusao = await confirm?.({props: {title: 'Exclusão de Roteiro', 
       body: 'Tem certeza que deseja excluir o roteiro selecionado?'}});
     if(confirmaExclusao){
-      await modeloService.excluirRoteiro(codRoteiroPresidente);
+      await roteiroService.excluirRoteiro(codRoteiroPresidente);
       showSuccess("Roteiro excluído com sucesso!");
       buscarDados();
     }

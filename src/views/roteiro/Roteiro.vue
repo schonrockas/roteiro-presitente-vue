@@ -44,8 +44,9 @@ const route = useRoute();
 const router = useRouter();
 
 // Cadastro | Edição
-const processandoSalvar = ref(false);
+const processandoMenuLateral = ref(false);
 const processandoObterRoteiro = ref(false);
+const processandoOrdemDia = ref(false);
 
 const obterRoteiroParaEdicao = () => {
   processandoObterRoteiro.value = true;
@@ -59,7 +60,7 @@ const obterRoteiroParaEdicao = () => {
 }
 
 watch(reuniaoSelecionada, ( async (novaReuniao) => {
-  if(novaReuniao && !isEdicao.value){
+  if(novaReuniao){
     try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
 
@@ -70,14 +71,15 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
       roteiroEmEdicao.value.atas = roteiroEmEdicao.value.atas
           .replace("{numReuniao}", data.numero )
           .replace("{tituloReuniao}", data.titulo.toUpperCase())
-          .replace("{dataReuniao}", data.dataReuniaoFormatada);
+          .replace("{dataReuniao}", data.dataReuniao);
 
       roteiroEmEdicao.value.reuniao = data;
       // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
+      processandoOrdemDia.value = true;
       axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
           .then(({data}) => {
             roteiroEmEdicao.value.ordemDia = data;
-          });
+          }).finally(() => processandoOrdemDia.value = false);
 
     } catch(error){
       msg.showError(`Erro interno ao tentar recuperar dados da reunião`);
@@ -102,7 +104,7 @@ const formatarMotivoCancelamento = () => {
 }
 
 const salvar = () => {
-  processandoSalvar.value = true;
+  processandoMenuLateral.value = true;
   axios.put("/v1/roteiros", roteiroEmEdicao.value)
     .then(({data}) => {
       if(!isEdicao.value){
@@ -112,7 +114,7 @@ const salvar = () => {
     .catch((error) => {
       msg.showError(`Erro interno ao tentar salvar roteiro: ${roteiroEmEdicao.value.apelido}`);
     }).finally(() => {
-      processandoSalvar.value = false;
+      processandoMenuLateral.value = false;
     });
 }
 
@@ -218,8 +220,16 @@ const enviarTerminoEdicaoCampo = () => {
 
 const showModal = ref<boolean>(false);
 
-const atualizarOrdemDia = () => {
-  axios.get(`/v1/roteiros/${roteiroEmEdicao.value.codRoteiroPresidente}/ordemDia`)
+const atualizarOrdemDia = async () => {
+  processandoMenuLateral.value = true;
+  try{
+    const {data} = await axios.get(`/v1/roteiros/${roteiroEmEdicao.value.codRoteiroPresidente}/ordemDia`);
+    roteiroEmEdicao.value.ordemDia = data;
+  } catch {
+    msg.showError("Erro ao atualizar ordem do dia");
+  } finally {
+    processandoMenuLateral.value = false;
+  }
 }
 
 //Mounted | Unmounted
@@ -320,7 +330,8 @@ onUnmounted(() => {
                 </template>
             </SecaoDocumento>
 
-            <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao && roteiroEmEdicao.inversaoPautas.length > 0">
+            <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao 
+                                            && roteiroEmEdicao.inversaoPautas.length > 0">
               <h5 class="card-title">Inversão de pauta</h5>
               <div class="card-body">
                 <SecaoDocumento id="secaoInversaoPauta" :row="3" v-model="roteiroEmEdicao.inversaoPautas" />
@@ -331,7 +342,9 @@ onUnmounted(() => {
               <h5 class="card-title">Ordem do Dia</h5>
               <hr class="mt-2 mb-3">
               <div class="card-body">
+                <BSpinner variant="success" v-if="processandoOrdemDia" />
                 <OrdemDia
+                    v-else
                     :sessoes="roteiroEmEdicao.ordemDia"
                     :estado-edicao="estadoSecoesOrdemDia"
                     :mensagem-edicao="mensagemEdicao"
@@ -388,7 +401,7 @@ onUnmounted(() => {
         <MenuRoteiro @salvar="salvar" 
                      @gerar-pdf="() => showModal = true" 
                      @atualizar-ordem-dia="atualizarOrdemDia"
-                     :processando="processandoSalvar" />
+                     :processando="processandoMenuLateral" />
         <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
             <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="roteiroEmEdicao"/>
         </b-modal>

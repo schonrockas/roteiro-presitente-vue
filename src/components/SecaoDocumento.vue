@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch, defineModel } from 'vue';
 
 export interface SecaoDocumentoProps{
   id: string,

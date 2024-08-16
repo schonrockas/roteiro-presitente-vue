@@ -2,7 +2,7 @@
 import {TextoPadrao} from "@/models/textoPadraoEnum";
 import DateUtils from "@/utils/date";
 
-export class Orgao {
+    export class Orgao {
         id: number | undefined;
         idOrgaoPai: number | undefined;
         tipoOrgao: number | undefined;
@@ -21,7 +21,6 @@ export class Orgao {
         descricaoTipo: string | undefined;
         siglaEApelido: string | undefined;
     }
-
     export class Destino {
         categoriaOrgao: string = "";
         orgao: Orgao = new Orgao();
@@ -33,7 +32,7 @@ export class Orgao {
         codOrgao: string;
         titulo: string;
         numero: number;
-        dataReuniao: Date;
+        dataReuniao: string;
         dataReuniaoFormatada: string;
     }
 
@@ -104,6 +103,31 @@ export class Orgao {
         ativo: boolean;
     }
 
+    export enum TipoProcedimental {
+        RETIRADA_PAUTA = "RETIRADA DE PAUTA",
+        ADIAMENTO_DISCUSSAO = "ADIAMENTO DA DISCUSSÃO",
+        ENCERRAMENTO_DISCUSSAO = "ENCERRAMENTO DA DISCUSSÃO",
+        ADIAMENTO_VOTACAO = "ADIAMENTO DA VOTAÇÃO",
+        VOTACAO_NOMINAL = "VOTAÇÃO NOMINAL",
+        DESTAQUE = "DESTAQUE",
+        INVERSAO_PAUTA = "INVERSÃO DE PAUTA"
+    }
+
+    export type RoteiroProcedimental = {
+        encaminhamento: string;
+        votacao: string;
+    }
+
+    export type Procedimental = {
+        idItemPastaPlenario: number;
+        descricao: string;
+        autor: string;
+        idSituacao: number;
+        descSituacao: string;
+        tipo: TipoProcedimental;
+        roteiro: RoteiroProcedimental;
+    }
+
     export type Proposicao = {
         subTitulo: string;
         nomeAutor: string;
@@ -117,6 +141,7 @@ export class Orgao {
         subtituloFormatado: string;
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
+        procedimentais?: {[key:string] : Procedimental}
     }
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
@@ -206,4 +231,6 @@ export class Orgao {
             this.vocativo = vocativo;
         }
     }
+
+    
 
