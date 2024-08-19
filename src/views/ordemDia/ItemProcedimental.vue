@@ -4,13 +4,14 @@ import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import { defineModel } from 'vue';
 
-const procedimental = defineModel<Procedimental>();
+const procedimentais = defineModel<Procedimental[]>();
 
 const emit = defineEmits(['blur']);
 
 </script>
 <template >
    <CollapseWrapper
+        v-for="procedimental in procedimentais"
         :collapse-id="`collapse-${procedimental?.idItemPastaPlenario}`"
         :label="procedimental?.descricao">
         <template #conteudo>

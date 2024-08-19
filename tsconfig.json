@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "types": ["vuex"],
     "target": "es2019",
     "module": "es2022",
     "resolveJsonModule": true,

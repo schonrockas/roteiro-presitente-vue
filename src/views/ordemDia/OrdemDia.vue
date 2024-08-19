@@ -268,6 +268,21 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                                       .roteiro.votacao)"
                     @blur="emit('blur')"/>
 
+              <ItemProcedimental
+                    class="mt-4" 
+                    v-if="sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao].procedimentais 
+                        && sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .procedimentais[TipoProcedimental.DESTAQUE]" 
+                        v-model="sessaoEditavel[indexSessao]
+                          .subsessao[indexSubsessao]
+                          .proposicoes[indexProposicao]
+                          .procedimentais[TipoProcedimental.DESTAQUE]" 
+                  @blur="emit('blur')"/>      
+
             </div>
           </template>
         </CollapseWrapper>
