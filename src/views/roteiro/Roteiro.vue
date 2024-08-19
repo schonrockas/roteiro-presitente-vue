@@ -118,7 +118,6 @@ const salvar = () => {
     });
 }
 
-
 // Comunicação web socket
 const sessionId = ref<string|null>(null);
 
