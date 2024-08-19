@@ -9,14 +9,17 @@ export const useRoteiroStore = defineStore('roteiro', () => {
   const roteiroEmEdicao = reactive<Roteiro>(new Roteiro());
 
   function alternarVisibilidade(item: string) {
-    if (roteiroEmEdicao.visibilidadeComponentes.get(item) !== undefined) {
-      roteiroEmEdicao.visibilidadeComponentes.set(item, !roteiroEmEdicao.visibilidadeComponentes.get(item));
-    } else
-      roteiroEmEdicao.visibilidadeComponentes.set(item, true);
+      roteiroEmEdicao.visibilidadeComponentes.set(item, !recuperarVisibilidade(item));
   }
+
+  function recuperarVisibilidade(item: string) {
+    return (roteiroEmEdicao.visibilidadeComponentes.get(item) === undefined) ? true : roteiroEmEdicao.visibilidadeComponentes.get(item);
+  }
+
   return {
     exibicoes,
     alternarVisibilidade,
-    roteiroEmEdicao
+    roteiroEmEdicao,
+    recuperarVisibilidade
   };
 });

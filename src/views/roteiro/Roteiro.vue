@@ -293,7 +293,8 @@ onUnmounted(() => {
                   v-model="store.roteiroEmEdicao.abertura"
                   @keyup="() => enviarAtualizacaoCampo('abertura')"
                   @blur="() => enviarTerminoEdicaoCampo()"
-                  v-if="store.roteiroEmEdicao.visibilidadeComponentes.get('abertura')" /> 
+                  v-if="store.recuperarVisibilidade('abertura')" 
+                  /> 
             </div>
             <SecaoDocumento
                 id="atas"

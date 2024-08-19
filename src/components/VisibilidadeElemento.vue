@@ -27,9 +27,21 @@ const emit = defineEmits(['keyup', 'blur']);
 
 <template>
   <font-awesome-icon @click="alternarVisibilidade(props.id)"
-    :icon="['fa', store.roteiroEmEdicao.visibilidadeComponentes.get(props.id) ? 'eye' : 'eye-slash']"
-    alt="Abrir roteiro" title="Visível" class="icon-eye" />
+    :icon="['fa', store.recuperarVisibilidade(props.id) ? 'eye' : 'eye-slash']" alt="Controle de visão"
+    title="Mostrar/Esconder Componente"
+    :class="['icon-eye', store.recuperarVisibilidade(props.id) ? 'visivel' : 'oculto']" />
 </template>
 
 <style scoped>
+.visivel {
+  color: green;
+}
+
+.icon-eye {
+  margin-left: auto;
+}
+
+.oculto {
+  color: #d3d3d3;
+}
 </style>

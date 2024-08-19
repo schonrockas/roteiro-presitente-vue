@@ -4,7 +4,6 @@ import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 const store = useRoteiroStore();
 const key = ref(0);
-const visibilidadeAbertura = computed(() => store.roteiroEmEdicao.visibilidadeComponentes.get('abertura'));
 
 const alternarVisibilidade = (item: string) => {
   store.alternarVisibilidade(item);
@@ -53,7 +52,7 @@ watch(store.roteiroEmEdicao, (async (roteiro) => {
                   <div v-for="(proposicao, indexProposicao) in subsessao.proposicoes">
                     <li class="nav-item sub-title flex-container">
                       <LinkMenuLateral id="" :titulo="`${proposicao.tituloFormatado}`" :ancora="`div-proposicao-${proposicao.codProposicao}`" />
-                      <VisibilidadeElemento id="abertura" titulo="Abertura" />
+                      <VisibilidadeElemento :id="`proposicao-${proposicao.codProposicao}`"/>
                     </li>
                   </div>
                 </div>
@@ -72,11 +71,6 @@ watch(store.roteiroEmEdicao, (async (roteiro) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.icon-eye {
-  margin-left: auto;
-  color: #007bff;
 }
 
 .collapse.show {
