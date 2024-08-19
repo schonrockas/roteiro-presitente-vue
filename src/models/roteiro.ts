@@ -141,7 +141,7 @@ import DateUtils from "@/utils/date";
         subtituloFormatado: string;
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
-        procedimentais?: {[key:string] : Procedimental}
+        procedimentais?: {[key:string] : Procedimental[]}
     }
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;

@@ -58,8 +58,9 @@ const obterRoteiroParaEdicao = () => {
       }).finally(() => processandoObterRoteiro.value = false);
 }
 
-watch(reuniaoSelecionada, ( async (novaReuniao) => {
-  if(novaReuniao){
+//TODO o que deve acontecer se mudar a reunião na edição de um roteiro que já tenha reunião?
+watch(reuniaoSelecionada, ( async (novaReuniao, oldReuniao) => {
+  if(novaReuniao && !roteiroEmEdicao.value.reuniao){
     try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
 
@@ -73,7 +74,7 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
           .replace("{dataReuniao}", data.dataReuniao);
 
       roteiroEmEdicao.value.reuniao = data;
-      // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
+      axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
       processandoOrdemDia.value = true;
       axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
           .then(({data}) => {
