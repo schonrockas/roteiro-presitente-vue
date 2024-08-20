@@ -9,9 +9,9 @@ const alternarVisibilidade = (item: string) => {
   store.alternarVisibilidade(item);
   key.value++;
 };
-watch(store.roteiroEmEdicao, (async (roteiro) => {
-  console.log('ordem dia', store.roteiroEmEdicao.ordemDia);
-}));
+// watch(store.roteiroEmEdicao, (async (roteiro) => {
+//   console.log('ordem dia', store.roteiroEmEdicao.ordemDia);
+// }));
 </script>
 
 
