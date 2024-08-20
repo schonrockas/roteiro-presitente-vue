@@ -62,7 +62,7 @@ const obterRoteiroParaEdicao = () => {
 
 //TODO o que deve acontecer se mudar a reunião na edição de um roteiro que já tenha reunião?
 watch(reuniaoSelecionada, ( async (novaReuniao, oldReuniao) => {
-  if(novaReuniao && !roteiroEmEdicao.value.reuniao){
+  if(novaReuniao && !store.roteiroEmEdicao.reuniao){
     try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
 
@@ -387,8 +387,8 @@ onUnmounted(() => {
             <SecaoDocumento
                 id="secaoEncerramento"
                 v-if="store.roteiroEmEdicao.tipoCancelamento
-                && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
-                          || roteiroEmEdicao.motivoCancelamento)"
+                && (store.roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
+                          || (store.roteiroEmEdicao.motivoCancelamento))"
                 :titulo="store.roteiroEmEdicao.tipoCancelamento"
                 :row="3"
                 v-model="store.roteiroEmEdicao.encerramento"
