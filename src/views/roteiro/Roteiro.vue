@@ -59,7 +59,7 @@ const obterRoteiroParaEdicao = () => {
 }
 
 //TODO o que deve acontecer se mudar a reunião na edição de um roteiro que já tenha reunião?
-watch(reuniaoSelecionada, ( async (novaReuniao, oldReuniao) => {
+watch(reuniaoSelecionada, ( async (novaReuniao) => {
   if(novaReuniao && !roteiroEmEdicao.value.reuniao){
     try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
