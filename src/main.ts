@@ -21,14 +21,17 @@ import {
     faLink,
     faTrashCan,
     faEye,
-    faEyeSlash
+    faEyeSlash,
+    faPlus,
+    faMinus
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
 
 const app = createApp(App);
 
-library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronRight, faEye, faEyeSlash);
+library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, 
+    faChevronRight, faEye, faEyeSlash, faPlus, faMinus);
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 
