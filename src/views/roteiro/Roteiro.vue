@@ -343,7 +343,7 @@ onUnmounted(() => {
             </div>
 
           <OrdemDia
-              :sessoes="roteiroEmEdicao.ordemDia"
+              :sessoes="store.roteiroEmEdicao.ordemDia"
               :processando-ordem-dia="processandoOrdemDia"
               :estado-edicao="estadoSecoesOrdemDia"
               :mensagem-edicao="mensagemEdicao"
