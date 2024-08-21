@@ -172,7 +172,8 @@ const handleMensagemRoteiro = (message) => {
     emEdicao.value = true;
     for(let k of keys){
       roteiroEmEdicao.value[k] = message.campoValor[k];
-      estadoSecoesRoteiro.value.set(k, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
+      estadoSecoesRoteiro.value.set(k, {emEdicao: true, 
+                    msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
     }
   }
 };
@@ -267,17 +268,23 @@ onUnmounted(() => {
           <div class="card-body">
             <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>
             <div>
-              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Plenario">Plenário</BFormRadio>
-              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Comissao">Comissão</BFormRadio>
+              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" 
+                :value="CategoriaOrgao.Plenario">Plenário</BFormRadio>
+              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" 
+                :value="CategoriaOrgao.Comissao">Comissão</BFormRadio>
             </div>
           </div>
         </div>
 
-        <div v-if="roteiroEmEdicao.categoriaOrgao">
+        <div v-if="roteiroEmEdicao.categoriaOrgao" v-b-tooltip.hover.top title="my title">
           <div class="card mt-4 p-2">
             <h5 class="card-title">Sessão/Reunião</h5>
             <div class="card-body">
-              <AutocompleteAsync id="plenario-reuniao" api-url="/v1/reunioes/180/selectOptions" v-model="reuniaoSelecionada"></AutocompleteAsync>
+              <AutocompleteAsync id="plenario-reuniao" 
+                                 api-url="/v1/reunioes/180/selectOptions"
+                                 :disabled="roteiroEmEdicao.reuniao !== null 
+                                            || roteiroEmEdicao.reuniao !== undefined" 
+                                 v-model="reuniaoSelecionada" />
             </div>
           </div>
 

@@ -33,13 +33,14 @@ watch(() => props.sessoes, (novoValor) => {
 
 const emit = defineEmits(['mudancaOrdemDia', 'blur']);
 
-const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao, nomeCampo, valor) => {
+const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, 
+            indexProposicao, nomeCampo, valor) => {
     emit('mudancaOrdemDia', {
       'indexSessao': indexSessao,
       'indexSubsessao': indexSubsessao,
       'indexProposicao': indexProposicao,
       [nomeCampo] : valor
-    })
+    });
 }
 
 </script>
@@ -56,11 +57,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
     <hr class="mt-2 mb-3">   
     <BSpinner  v-if="processandoOrdemDia" variant="success"/>
     <div v-else class="card-body">
-      <div v-if="sessoes.length == 0">
-          <span>Não foram encontrados itens para a reunião selecionada.</span>
-      </div>
-      <div v-else>
-        <div v-if="exibirSelectProposicao" class="row">
+      <div v-if="exibirSelectProposicao" class="row">
           <div class="col-11">
             <AutocompleteAsync id="plenario-reuniao" 
                               api-url="/v1/ordemDia/proposicoes.select" 
@@ -70,8 +67,11 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
           <div class="col-1">
             <BButton variant="success">Salvar</BButton>
           </div>
-        </div>
-      <div v-for="(sessao, indexSessao) in sessaoEditavel">
+      </div>
+      <div v-if="sessoes.length == 0">
+          <span>Não foram encontrados itens para a reunião selecionada.</span>
+      </div>
+      <div v-else v-for="(sessao, indexSessao) in sessaoEditavel">
         <h5 >{{`${sessao.letra} - ${sessao.titulo}`}}</h5>
         <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
           <span class="text-danger"><Strong>{{subsessao.titulo}}</Strong></span>
@@ -80,7 +80,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                           :label="proposicao.tituloFormatado">
             <template #conteudo>
               <div class="mt-2">
-                <p>{{proposicao.subtituloFormatado}}</p>
+                <p>{{proposicao.subTitulo}}</p>
                 <p>{{proposicao.sinopse}}</p>
 
                 <ItemProcedimental 
@@ -303,16 +303,13 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
                             .proposicoes[indexProposicao]
                             .procedimentais[TipoProcedimental.DESTAQUE]" 
                     @blur="emit('blur')"/>      
-
               </div>
-              
             </template>
           </CollapseWrapper>
         </div>
-       </div>
       </div>
     </div>
-</div>
+  </div>
 </template>
 
 <style scoped>

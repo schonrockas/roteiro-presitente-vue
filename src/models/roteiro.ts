@@ -129,7 +129,6 @@ import DateUtils from "@/utils/date";
     }
 
     export type Proposicao = {
-        subTitulo: string;
         nomeAutor: string;
         prefixoAutor: string;
         nomeProposicao: string;
@@ -138,7 +137,7 @@ import DateUtils from "@/utils/date";
         ordemItem: number;
         codProposicao: number;
         sinopse: string;
-        subtituloFormatado: string;
+        subTitulo: string;
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
         procedimentais?: {[key:string] : Procedimental[]}
