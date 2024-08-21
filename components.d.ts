@@ -27,11 +27,13 @@ declare module 'vue' {
     Header: typeof import('./src/components/Header.vue')['default']
     InputEditavel: typeof import('./src/components/InputEditavel.vue')['default']
     InputLink: typeof import('./src/components/InputLink.vue')['default']
+    LinkMenuLateral: typeof import('./src/components/LinkMenuLateral.vue')['default']
     MenuLateral: typeof import('./src/components/MenuLateral.vue')['default']
     MenuRoteiro: typeof import('./src/components/MenuRoteiro.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SecaoDocumento: typeof import('./src/components/SecaoDocumento.vue')['default']
+    VisibilidadeElemento: typeof import('./src/components/VisibilidadeElemento.vue')['default']
   }
   export interface ComponentCustomProperties {
     vBToggle: typeof import('bootstrap-vue-next')['vBToggle']

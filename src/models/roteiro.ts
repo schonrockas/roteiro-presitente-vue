@@ -1,6 +1,8 @@
 // import { state } from 'lit-shared-state';
 import {TextoPadrao} from "@/models/textoPadraoEnum";
 import DateUtils from "@/utils/date";
+import { ref } from 'vue';
+
 
     export class Orgao {
         id: number | undefined;
@@ -64,7 +66,7 @@ import DateUtils from "@/utils/date";
         imprimirPartidoUf: boolean | undefined;
     }
 
-    export interface Conf {
+    export interface EstadoVisibilidade {
         header: string;
         property: string;
         hidden?: boolean;
@@ -183,7 +185,7 @@ import DateUtils from "@/utils/date";
         motivoCancelamento: string | null = null;
         // alteracoes : number | null = null;
         tipoCancelamento : string | null = null;
-        config: Conf[] = [];
+        visibilidadeComponentes = ref(new Map<string, boolean>());
 
         constructor() {
             this.apelido = TextoPadrao.Apelido

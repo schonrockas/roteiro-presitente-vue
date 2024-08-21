@@ -1,20 +1,22 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { computed } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
-const roteiroStore = useRoteiroStore();
-//inserir um valor para o map exibicoes
+const store = useRoteiroStore();
+const key = ref(0);
 
-roteiroStore.exibicoes.set('abertura', false);
-//como faço para o valor default ser true?
-
-const alternarVisibilidadeAbertura = () => {
-  roteiroStore.alternarVisibilidadeAbertura();
+const alternarVisibilidade = (item: string) => {
+  store.alternarVisibilidade(item);
+  key.value++;
 };
+// watch(store.roteiroEmEdicao, (async (roteiro) => {
+//   console.log('ordem dia', store.roteiroEmEdicao.ordemDia);
+// }));
 </script>
 
+
 <template>
+  <div :key="key"></div>
   <div class="alc-layout">
     <div class="alc-layout__content">
       <div class="nav-scrollable-container">
@@ -39,13 +41,25 @@ const alternarVisibilidadeAbertura = () => {
           <li class="mt-3 text-center ">
             <hr>
           </li>
+          <div v-if="store.roteiroEmEdicao.categoriaOrgao">
+            <li class="nav-item sub-title flex-container">
+              <LinkMenuLateral id="botao-link-abertura" titulo="Abertura" ancora="div-sessao-abertura" />
+              <VisibilidadeElemento id="abertura" titulo="Abertura" />
+            </li>
+            <div v-if="store.roteiroEmEdicao.ordemDia.length > 0">
+              <div v-for="(sessao, indexSessao) in store.roteiroEmEdicao.ordemDia" :key="indexSessao">
+                <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
+                  <div v-for="(proposicao, indexProposicao) in subsessao.proposicoes">
+                    <li class="nav-item sub-title flex-container">
+                      <LinkMenuLateral id="" :titulo="`${proposicao.tituloFormatado}`" :ancora="`div-proposicao-${proposicao.codProposicao}`" />
+                      <VisibilidadeElemento :id="`proposicao-${proposicao.codProposicao}`"/>
+                    </li>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-          <li class="nav-item sub-title flex-container">
-            <button class="btn btn-link" id="botao-roteiros-salvos"> Abertura </button>
-            <font-awesome-icon @click="alternarVisibilidadeAbertura"
-              :icon="['fa', roteiroStore.exibirAbertura ? 'eye' : 'eye-slash']" alt="Abrir roteiro" title="Visivel"
-              class="icon-eye" />
-          </li>
         </ul>
       </div>
     </div>
@@ -53,16 +67,10 @@ const alternarVisibilidadeAbertura = () => {
 </template>
 
 <style scoped>
-
 .flex-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.icon-eye {
-  margin-left: auto;
-  color: #007bff;
 }
 
 .collapse.show {

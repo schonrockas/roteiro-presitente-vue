@@ -1,19 +1,25 @@
+import Roteiro from '@/models/roteiro';
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { reactive } from 'vue';
 
 export const useRoteiroStore = defineStore('roteiro', () => {
-  
-  const exibirAbertura = ref(true);
-  // quero criar um map de exibicoes
-  const exibicoes = new Map<string, boolean>();
 
-  function alternarVisibilidadeAbertura() {
-    exibirAbertura.value = !exibirAbertura.value;
+  const exibicoes = reactive<{ [key: string]: boolean }>({});
+
+  const roteiroEmEdicao = reactive<Roteiro>(new Roteiro());
+
+  function alternarVisibilidade(item: string) {
+      roteiroEmEdicao.visibilidadeComponentes.set(item, !recuperarVisibilidade(item));
+  }
+
+  function recuperarVisibilidade(item: string) {
+    return (roteiroEmEdicao.visibilidadeComponentes.get(item) === undefined) ? true : roteiroEmEdicao.visibilidadeComponentes.get(item);
   }
 
   return {
-    exibirAbertura,
-    alternarVisibilidadeAbertura,
-    exibicoes
+    exibicoes,
+    alternarVisibilidade,
+    roteiroEmEdicao,
+    recuperarVisibilidade
   };
 });

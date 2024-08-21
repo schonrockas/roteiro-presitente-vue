@@ -5,9 +5,11 @@ import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import IndexingUtils from "@/utils/indexing";
 import ItemProcedimental from "./ItemProcedimental.vue";
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import { SelectOption } from "@/components/AutocompleteAsync.vue";
 import { BButton, BCol, BRow } from "bootstrap-vue-next";
 
+const store = useRoteiroStore();
 
 export type dadosEdicao = {
   emEdicao: boolean,
@@ -77,9 +79,9 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
           <span class="text-danger"><Strong>{{subsessao.titulo}}</Strong></span>
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
                           :collapse-id="`collapse-${proposicao.codProposicao}`"
-                          :label="proposicao.tituloFormatado">
+                          :label="proposicao.tituloFormatado" :id="`div-proposicao-${proposicao.codProposicao}`">
             <template #conteudo>
-              <div class="mt-2">
+              <div class="mt-2" v-if="store.recuperarVisibilidade('proposicao-' + proposicao.codProposicao)">
                 <p>{{proposicao.subTitulo}}</p>
                 <p>{{proposicao.sinopse}}</p>
 
