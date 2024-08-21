@@ -224,6 +224,7 @@ const showModal = ref<boolean>(false);
 
 const atualizarOrdemDia = async () => {
   processandoMenuLateral.value = true;
+  processandoOrdemDia.value = true;
   try{
     const {data} = await axios.get(`/v1/roteiros/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia`);
     store.roteiroEmEdicao.ordemDia = data;
@@ -231,6 +232,7 @@ const atualizarOrdemDia = async () => {
     msg.showError("Erro ao atualizar ordem do dia");
   } finally {
     processandoMenuLateral.value = false;
+    processandoOrdemDia.value = false;
   }
 }
 
@@ -340,21 +342,14 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div class="card mt-4 p-2">
-              <h5 class="card-title">Ordem do Dia</h5>
-              <hr class="mt-2 mb-3">
-              <div class="card-body">
-                <BSpinner variant="success" v-if="processandoOrdemDia" />
-                <OrdemDia
-                    v-else
-                    :sessoes="store.roteiroEmEdicao.ordemDia"
-                    :estado-edicao="estadoSecoesOrdemDia"
-                    :mensagem-edicao="mensagemEdicao"
-                    @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
-                    @blur="salvar()"/>
-              </div>
-            </div>
-
+          <OrdemDia
+              :sessoes="roteiroEmEdicao.ordemDia"
+              :processando-ordem-dia="processandoOrdemDia"
+              :estado-edicao="estadoSecoesOrdemDia"
+              :mensagem-edicao="mensagemEdicao"
+              @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
+              @blur="salvar()"/>
+            
             <div class="card mt-4">
               <div class="card-body">
                 <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>

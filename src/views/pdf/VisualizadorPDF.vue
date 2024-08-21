@@ -34,7 +34,6 @@ const goToNextPage = () => {
 };
 
 const downloadPDF = () => {
-  console.log("baixar pdf", pdfSource.value);
   if (pdfSource.value) {
     arquivoService.baixarArquivo(`${props.roteiroEmEdicao.apelido} - roteiro.pdf`, 
         pdfSource.value);
