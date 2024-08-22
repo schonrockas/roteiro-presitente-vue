@@ -16,10 +16,17 @@ export const useRoteiroStore = defineStore('roteiro', () => {
     return (roteiroEmEdicao.visibilidadeComponentes.get(item) === undefined) ? true : roteiroEmEdicao.visibilidadeComponentes.get(item);
   }
 
+  function $reset() {
+    Object.assign(roteiroEmEdicao, new Roteiro());
+  }
+
   const isEdicao = computed(() => {return roteiroEmEdicao.codRoteiroPresidente !== null && roteiroEmEdicao.codRoteiroPresidente !== undefined});
+
+  
 
   return {
     isEdicao,
+    $reset,
     exibicoes,
     alternarVisibilidade,
     roteiroEmEdicao,

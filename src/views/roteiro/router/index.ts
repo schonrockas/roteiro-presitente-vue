@@ -8,8 +8,13 @@ export default [
     component: Roteiros
   },
   {
-    path: '/:codRoteiroPresidente?',
-    name: 'roteiro',
+    path: '/',
+    name: 'criarRoteiro',
+    component: Roteiro
+  },
+  {
+    path: '/:codRoteiroPresidente',
+    name: 'editarRoteiro',
     component: Roteiro,
     props: route => ({codRoteiroPresidente: route.params.codRoteiroPresidente})
   }

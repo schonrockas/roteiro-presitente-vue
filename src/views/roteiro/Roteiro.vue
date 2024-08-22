@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref, watch} from "vue";
+import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import MenuRoteiro from "@/components/MenuRoteiro.vue";
 import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vue";
 import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/models/roteiro";
@@ -16,7 +16,6 @@ import VisualizadorPDF from "../pdf/VisualizadorPDF.vue";
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 const store = useRoteiroStore();
-
 
 export interface RoteiroProps {
   codRoteiroPresidente?: number
@@ -109,7 +108,7 @@ const salvar = () => {
 const sessionId = ref<string|null>(null);
 
 const isEdicao = computed(() => {
-  return route.params.codRoteiroPresidente?.length > 0;
+  return !!route.params.codRoteiroPresidente
 });
 
 const topicoRoteiroCampo = computed(
@@ -236,8 +235,10 @@ onMounted(() => {
   }
 });
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
+  store.$reset();
   WebSocketService.disconnect();
+
 });
 
 </script>
