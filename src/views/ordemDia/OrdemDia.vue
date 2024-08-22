@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import {Sessao, TipoProcedimental} from "@/models/roteiro";
-import {ref, watch} from "vue";
+import {Proposicao, Sessao, TipoProcedimental} from "@/models/roteiro";
+import {computed, ref, watch} from "vue";
 import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import IndexingUtils from "@/utils/indexing";
@@ -8,6 +8,7 @@ import ItemProcedimental from "./ItemProcedimental.vue";
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import { SelectOption } from "@/components/AutocompleteAsync.vue";
 import { BButton, BCol, BRow } from "bootstrap-vue-next";
+import axios from "@/plugins/axios";
 
 const store = useRoteiroStore();
 
@@ -17,21 +18,16 @@ export type dadosEdicao = {
 }
 
 export interface OrdemDiaProps {
-    sessoes: Sessao[],
     mensagemEdicao: string,
     estadoEdicao: Map<number, Map<string, dadosEdicao>>,
     processandoOrdemDia: boolean
-  }
+}
 
 const props = defineProps<OrdemDiaProps>();
+const sessoes = computed(() => store.roteiroEmEdicao.ordemDia);
 
-const sessaoEditavel = ref<Sessao[]>(props.sessoes);
-const proposicaoRascunho = ref<SelectOption>();
+const proposicaoSelecionada = ref<SelectOption>();
 const exibirSelectProposicao = ref(false);
-
-watch(() => props.sessoes, (novoValor) => {
-  sessaoEditavel.value = novoValor;
-});
 
 const emit = defineEmits(['mudancaOrdemDia', 'blur']);
 
@@ -45,35 +41,46 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
     });
 }
 
+const adicionarProposicao = () => {
+  if(proposicaoSelecionada.value){
+    axios.get<Proposicao>(`/v1/ordemDia/proposicoes/${proposicaoSelecionada.value.value}`)
+      .then(({data}) => {
+        store.roteiroEmEdicao.adicionarProposicaoRascunho(data);
+        proposicaoSelecionada.value = undefined;
+      });
+  }
+}
+
 </script>
 
 <template>
   <div class="card mt-4 p-2">
     <div class="d-flex justify-content-between align-items-center">
       <h5 class="card-title">Ordem do Dia</h5>
-      <BButton variant="success" @click="() => exibirSelectProposicao = !exibirSelectProposicao">
-        <font-awesome-icon v-if="exibirSelectProposicao" icon="fa-minus" />
-        <font-awesome-icon v-else icon="fa-plus" />
+      <BButton variant="success" 
+          @click="() => exibirSelectProposicao = !exibirSelectProposicao">
+          <font-awesome-icon v-if="exibirSelectProposicao" icon="fa-minus" />
+          <font-awesome-icon v-else icon="fa-plus" />
       </BButton>
     </div>
     <hr class="mt-2 mb-3">   
     <BSpinner  v-if="processandoOrdemDia" variant="success"/>
     <div v-else class="card-body">
       <div v-if="exibirSelectProposicao" class="row">
-          <div class="col-11">
+          <div class="col-10">
             <AutocompleteAsync id="plenario-reuniao" 
                               api-url="/v1/ordemDia/proposicoes.select" 
-                              v-model="proposicaoRascunho"
+                              v-model="proposicaoSelecionada"
                               class="mb-4" />
           </div>
-          <div class="col-1">
-            <BButton variant="success">Salvar</BButton>
+          <div class="col-2">
+            <BButton variant="success" class="d-block w-100" @click="adicionarProposicao">Salvar</BButton>
           </div>
       </div>
       <div v-if="sessoes.length == 0">
           <span>Não foram encontrados itens para a reunião selecionada.</span>
       </div>
-      <div v-else v-for="(sessao, indexSessao) in sessaoEditavel">
+      <div v-else v-for="(sessao, indexSessao) in sessoes">
         <h5 >{{`${sessao.letra} - ${sessao.titulo}`}}</h5>
         <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
           <span class="text-danger"><Strong>{{subsessao.titulo}}</Strong></span>
@@ -86,14 +93,14 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
                 <p>{{proposicao.sinopse}}</p>
 
                 <ItemProcedimental 
-                  v-if="sessaoEditavel[indexSessao]
+                  v-if="sessoes[indexSessao]
                         .subsessao[indexSubsessao]
                         .proposicoes[indexProposicao].procedimentais 
-                      && sessaoEditavel[indexSessao]
+                      && sessoes[indexSessao]
                         .subsessao[indexSubsessao]
                         .proposicoes[indexProposicao]
                         .procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
-                      v-model="sessaoEditavel[indexSessao]
+                      v-model="sessoes[indexSessao]
                         .subsessao[indexSubsessao]
                         .proposicoes[indexProposicao]
                         .procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
@@ -106,13 +113,13 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('parecerDoRelator')?.msgEdicao"
                     :em-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('parecerDoRelator')?.emEdicao"
-                    v-model="sessaoEditavel[indexSessao]
+                    v-model="sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao]
                             .roteiro.parecerDoRelator"
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'parecerDoRelator', sessaoEditavel[indexSessao]
+                                      'parecerDoRelator', sessoes[indexSessao]
                               .subsessao[indexSubsessao]
                               .proposicoes[indexProposicao]
                               .roteiro.parecerDoRelator)"
@@ -120,14 +127,14 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
 
                 <ItemProcedimental 
                   class="mt-4"
-                  v-if="sessaoEditavel[indexSessao]
+                  v-if="sessoes[indexSessao]
                         .subsessao[indexSubsessao]
                         .proposicoes[indexProposicao].procedimentais 
-                      && sessaoEditavel[indexSessao]
+                      && sessoes[indexSessao]
                         .subsessao[indexSubsessao]
                         .proposicoes[indexProposicao]
                         .procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
-                      v-model="sessaoEditavel[indexSessao]
+                      v-model="sessoes[indexSessao]
                         .subsessao[indexSubsessao]
                         .proposicoes[indexProposicao]
                         .procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
@@ -141,13 +148,13 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('discussao')?.msgEdicao"
                     :em-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('discussao')?.emEdicao"
-                    v-model="sessaoEditavel[indexSessao]
+                    v-model="sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao]
                             .roteiro.discussao" 
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'discussao', sessaoEditavel[indexSessao]
+                                      'discussao', sessoes[indexSessao]
                               .subsessao[indexSubsessao]
                               .proposicoes[indexProposicao]
                               .roteiro.discussao)"
@@ -156,18 +163,18 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
 
                   <ItemProcedimental
                       class="mt-4" 
-                      v-if="sessaoEditavel[indexSessao]
+                      v-if="sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao].procedimentais 
-                          && sessaoEditavel[indexSessao]
+                          && sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao]
                             .procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
-                          v-model="sessaoEditavel[indexSessao]
+                          v-model="sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao]
                             .procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
-                    @blur="emit('blur')" />
+                      @blur="emit('blur')" />
 
                 <SecaoDocumento
                     id="replicaRelator"
@@ -176,13 +183,13 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
                                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"
                     :em-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"
-                    v-model="sessaoEditavel[indexSessao]
+                    v-model="sessoes[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
                           .roteiro.replica"
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'replica', sessaoEditavel[indexSessao]
+                                      'replica', sessoes[indexSessao]
                               .subsessao[indexSubsessao]
                               .proposicoes[indexProposicao]
                               .roteiro.replica)"
@@ -195,13 +202,13 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.msgEdicao"
                     :em-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.emEdicao"
-                    v-model="sessaoEditavel[indexSessao]
+                    v-model="sessoes[indexSessao]
                           .subsessao[indexSubsessao]
                           .proposicoes[indexProposicao]
                           .roteiro.anuncioVotacao"
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'anuncioVotacao', sessaoEditavel[indexSessao]
+                                      'anuncioVotacao', sessoes[indexSessao]
                               .subsessao[indexSubsessao]
                               .proposicoes[indexProposicao]
                               .roteiro.anuncioVotacao)" 
@@ -209,14 +216,14 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
 
                   <ItemProcedimental
                       class="mt-4" 
-                      v-if="sessaoEditavel[indexSessao]
+                      v-if="sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao].procedimentais 
-                          && sessaoEditavel[indexSessao]
+                          && sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao]
                             .procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
-                          v-model="sessaoEditavel[indexSessao]
+                          v-model="sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao]
                             .procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
@@ -229,11 +236,11 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.msgEdicao"
                     :em-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.emEdicao"
-                    v-model="sessaoEditavel[indexSessao].subsessao[indexSubsessao]
+                    v-model="sessoes[indexSessao].subsessao[indexSubsessao]
                   .proposicoes[indexProposicao].roteiro.andamento"
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'andamento', sessaoEditavel[indexSessao]
+                                      'andamento', sessoes[indexSessao]
                               .subsessao[indexSubsessao]
                               .proposicoes[indexProposicao]
                               .roteiro.andamento)" 
@@ -241,14 +248,14 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
 
                   <ItemProcedimental
                       class="mt-4" 
-                      v-if="sessaoEditavel[indexSessao]
+                      v-if="sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao].procedimentais 
-                          && sessaoEditavel[indexSessao]
+                          && sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao]
                             .procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
-                          v-model="sessaoEditavel[indexSessao]
+                          v-model="sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao]
                             .procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
@@ -261,12 +268,12 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')?.msgEdicao"
                     :em-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')?.emEdicao"
-                    v-model="sessaoEditavel[indexSessao]
+                    v-model="sessoes[indexSessao]
                     .subsessao[indexSubsessao]
                     .proposicoes[indexProposicao].roteiro.bancada"
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'bancada', sessaoEditavel[indexSessao]
+                                      'bancada', sessoes[indexSessao]
                               .subsessao[indexSubsessao]
                               .proposicoes[indexProposicao]
                               .roteiro.bancada)"
@@ -279,13 +286,13 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.msgEdicao"
                     :em-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.emEdicao"
-                    v-model="sessaoEditavel[indexSessao]
+                    v-model="sessoes[indexSessao]
                       .subsessao[indexSubsessao]
                       .proposicoes[indexProposicao]
                       .roteiro.votacao"
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'votacao', sessaoEditavel[indexSessao]
+                                      'votacao', sessoes[indexSessao]
                                         .subsessao[indexSubsessao]
                                         .proposicoes[indexProposicao]
                                         .roteiro.votacao)"
@@ -293,14 +300,14 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
 
                 <ItemProcedimental
                       class="mt-4" 
-                      v-if="sessaoEditavel[indexSessao]
+                      v-if="sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao].procedimentais 
-                          && sessaoEditavel[indexSessao]
+                          && sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao]
                             .procedimentais[TipoProcedimental.DESTAQUE]" 
-                          v-model="sessaoEditavel[indexSessao]
+                          v-model="sessoes[indexSessao]
                             .subsessao[indexSubsessao]
                             .proposicoes[indexProposicao]
                             .procedimentais[TipoProcedimental.DESTAQUE]" 

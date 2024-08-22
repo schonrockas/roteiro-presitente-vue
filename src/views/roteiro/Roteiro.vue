@@ -25,21 +25,6 @@ export interface RoteiroProps {
 const props = defineProps<RoteiroProps>();
 const reuniaoSelecionada = ref<SelectOption>();
 
-
-// visibilidadeComponentes: Map<string, boolean> = new Map<string, boolean>();
-// levando em consideracao que o visibilidadeComponentes é um Map<string, boolean>
-
-// roteiroStore.roteiroEmEdicao.visibilidadeComponentes.set('abertura', true);
-
-// roteiroStore.roteiroEmEdicao.visibilidadeComponentes.push({ header: 'Abertura', property: 'abertura', hidden: false });
-
-// roteiroStore.roteiroEmEdicao.visibilidadeComponentes = roteiroStore.roteiroEmEdicao.visibilidadeComponentes.map(conf => {
-//   if(conf.property === 'abertura'){
-//     return {...conf, hidden: true};
-//   }
-//   return conf;
-// });
-
 const msg = useCustomToast();
 const route = useRoute();
 const router = useRouter();
@@ -61,7 +46,7 @@ const obterRoteiroParaEdicao = () => {
 }
 
 //TODO o que deve acontecer se mudar a reunião na edição de um roteiro que já tenha reunião?
-watch(reuniaoSelecionada, ( async (novaReuniao, oldReuniao) => {
+watch(reuniaoSelecionada, ( async (novaReuniao) => {
   if(novaReuniao && !store.roteiroEmEdicao.reuniao){
     try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
@@ -77,11 +62,10 @@ watch(reuniaoSelecionada, ( async (novaReuniao, oldReuniao) => {
 
       store.roteiroEmEdicao.reuniao = data;
       // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
-      axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
       processandoOrdemDia.value = true;
       axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
           .then(({data}) => {
-            store.roteiroEmEdicao.ordemDia = data;
+            store.roteiroEmEdicao.mergeOrdemDia(data);
           }).finally(() => processandoOrdemDia.value = false);
 
     } catch(error){
@@ -227,7 +211,7 @@ const atualizarOrdemDia = async () => {
   processandoOrdemDia.value = true;
   try{
     const {data} = await axios.get(`/v1/roteiros/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia`);
-    store.roteiroEmEdicao.ordemDia = data;
+    store.roteiroEmEdicao.mergeOrdemDia(data);
   } catch {
     msg.showError("Erro ao atualizar ordem do dia");
   } finally {
@@ -281,9 +265,7 @@ onUnmounted(() => {
             <h5 class="card-title">Sessão/Reunião</h5>
             <div class="card-body">
               <AutocompleteAsync id="plenario-reuniao" 
-                                 api-url="/v1/reunioes/180/selectOptions"
-                                 :disabled="store.roteiroEmEdicao.reuniao !== null 
-                                            || store.roteiroEmEdicao.reuniao !== undefined" 
+                                 api-url="/v1/reunioes/180/selectOptions" 
                                  v-model="reuniaoSelecionada" />
             </div>
           </div>
@@ -347,12 +329,11 @@ onUnmounted(() => {
             </div>
 
           <OrdemDia
-              :sessoes="store.roteiroEmEdicao.ordemDia"
               :processando-ordem-dia="processandoOrdemDia"
               :estado-edicao="estadoSecoesOrdemDia"
               :mensagem-edicao="mensagemEdicao"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
-              @blur="salvar()"/>
+              @blur="enviarTerminoEdicaoCampo"/>
             
             <div class="card mt-4">
               <div class="card-body">

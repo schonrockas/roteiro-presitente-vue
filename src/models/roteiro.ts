@@ -147,45 +147,24 @@ import { ref } from 'vue';
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;
-        // idModelo: string | null = null;
         codTipoProposicao: number | null = null;
-        // codTipoProposicaoAutenticador:number | null = null;
-        // tituloDocumento: string | null = null;
-        // numRequerimento: number | null = null;
-        // fundamentacao: string | null = null;
         destino: Destino | null = null;
         vocativo: string | null = null;
-        // dispositivos: string | null = null;
-        // proposicao: Proposicao | null = null;
-        // justificacao: string | null = null;
-        // autoria: Autoria | null = null;
-        // numItem: number | null = null;
-        // convidados: any[] = [];
-        // textoRequerimento: string | null = null;
         categoriaOrgao: CategoriaOrgao | null = null;
-        // ementa: string | null = null;
         reuniao: Reuniao | null = null;
-        // turno: number | null = null;
-        // retornoSenado: string | null = null;
-        // valueOrgao: string | null = null;
-        // limpaReuniao: string | null = null;
-        // limpaProposicao: string | null = null;
         abertura: string;
-        // aberturaAtualizada: string | null = null;
         linkExpediente: string | null = null;
         atas: string;
-        // atasAtualizada: string | null = null;
         linkDoc: string;
-        // titleInversaoPauta: string | null = null;
-        // endTitleInversaoPauta: string | null = null;
         inversaoPautas: any[] = [];
         inversaoPautasItems: any[] = [];
         ordemDia: Sessao[] = [];
         encerramento: string;
         motivoCancelamento: string | null = null;
-        // alteracoes : number | null = null;
         tipoCancelamento : string | null = null;
         visibilidadeComponentes = ref(new Map<string, boolean>());
+
+        readonly sessaoRascunho = "Rascunho";
 
         constructor() {
             this.apelido = TextoPadrao.Apelido
@@ -230,6 +209,69 @@ import { ref } from 'vue';
             const vocativo = this.vocativo;
             this.vocativo = "XXXX";
             this.vocativo = vocativo;
+        }
+
+        adicionarProposicaoRascunho(proposicao : Proposicao){
+            let indexRascunho = this.ordemDia.findIndex(sessao => sessao.titulo === this.sessaoRascunho);
+
+            if(indexRascunho == -1){
+                indexRascunho = this.ordemDia.push({
+                    titulo: this.sessaoRascunho,
+                    letra: "X",
+                    subsessao: []
+                }) - 1;
+            }
+
+            if(!this.ordemDia[indexRascunho].subsessao.length){
+                this.ordemDia[indexRascunho].subsessao.push({
+                    titulo: "",
+                    proposicoes: []
+                });
+            }
+
+            this.ordemDia[indexRascunho].subsessao[0].proposicoes.push(proposicao);
+        }
+
+        obterProposicoesRascunho() : Proposicao[]{
+            return this.ordemDia.find(sessao => sessao.titulo === this.sessaoRascunho)?.subsessao[0].proposicoes 
+                    || [];
+        }
+
+        mergeOrdemDia(ordemDiaExterno: Sessao[]) : Sessao[]{
+           const proposicoesRascunho = this.obterProposicoesRascunho();
+
+           if(!proposicoesRascunho.length){
+            this.ordemDia = ordemDiaExterno;
+            return this.ordemDia;
+           }
+
+           const indexRascunhoDeletar: number[] = [];
+
+           for(const [indexProposicaoRascunho, proposicaoRascunho] of proposicoesRascunho.entries()){
+                for(const [indexSessaoExterna, sessaoExterna] of ordemDiaExterno.entries()){
+                     for(const [indexSubsessao, subsessao] of sessaoExterna.subsessao.entries()){
+                          const indexProposicao = subsessao.proposicoes.findIndex(proposicao => proposicao.codProposicao === proposicaoRascunho.codProposicao);
+                          if(indexProposicao > -1){
+                            subsessao.proposicoes[indexProposicao].roteiro = proposicaoRascunho.roteiro;
+                            indexRascunhoDeletar.push(indexProposicaoRascunho);
+                          }
+                     }
+                }
+           }
+
+           this.ordemDia = ordemDiaExterno;
+
+           indexRascunhoDeletar.forEach(indice => {
+                proposicoesRascunho.splice(indice, 1);
+           });
+
+           if(proposicoesRascunho.length){
+             proposicoesRascunho.forEach(proposicaoRascunho => {
+                this.adicionarProposicaoRascunho(proposicaoRascunho);
+             });
+           }
+
+           return this.ordemDia;
         }
     }
 
