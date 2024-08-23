@@ -31,6 +31,12 @@ const exibirSelectProposicao = ref(false);
 
 const emit = defineEmits(['mudancaOrdemDia', 'blur']);
 
+const procesando = ref(false);
+
+watch(() => props.processandoOrdemDia, (novoValor) => {
+  procesando.value = novoValor;
+});
+
 const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, 
             indexProposicao, nomeCampo, valor) => {
     emit('mudancaOrdemDia', {
@@ -43,10 +49,14 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
 
 const adicionarProposicao = () => {
   if(proposicaoSelecionada.value){
+    procesando.value = true;
     axios.get<Proposicao>(`/v1/ordemDia/proposicoes/${proposicaoSelecionada.value.value}`)
       .then(({data}) => {
         store.roteiroEmEdicao.adicionarProposicaoRascunho(data);
         proposicaoSelecionada.value = undefined;
+      })
+      .finally(() => {
+        procesando.value = false;
       });
   }
 }
@@ -64,7 +74,7 @@ const adicionarProposicao = () => {
       </BButton>
     </div>
     <hr class="mt-2 mb-3">   
-    <BSpinner  v-if="processandoOrdemDia" variant="success"/>
+    <BSpinner  v-if="procesando" variant="success"/>
     <div v-else class="card-body">
       <div v-if="exibirSelectProposicao" class="row">
           <div class="col-10">
@@ -74,7 +84,10 @@ const adicionarProposicao = () => {
                               class="mb-4" />
           </div>
           <div class="col-2">
-            <BButton variant="success" class="d-block w-100" @click="adicionarProposicao">Salvar</BButton>
+            <BButton variant="success"
+                    :disabled="procesando"
+                    class="d-block w-100" 
+                    @click="adicionarProposicao">Salvar</BButton>
           </div>
       </div>
       <div v-if="sessoes.length == 0">
@@ -86,9 +99,10 @@ const adicionarProposicao = () => {
           <span class="text-danger"><Strong>{{subsessao.titulo}}</Strong></span>
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
                           :collapse-id="`collapse-${proposicao.codProposicao}`"
-                          :label="proposicao.tituloFormatado" :id="`div-proposicao-${proposicao.codProposicao}`">
+                          :label="proposicao.tituloFormatado" :id="`div-proposicao-${proposicao.codProposicao}`"
+                          v-show="store.recuperarVisibilidade('proposicao-' + proposicao.codProposicao)">
             <template #conteudo>
-              <div class="mt-2" v-if="store.recuperarVisibilidade('proposicao-' + proposicao.codProposicao)">
+              <div class="mt-2">
                 <p>{{proposicao.subTitulo}}</p>
                 <p>{{proposicao.sinopse}}</p>
 

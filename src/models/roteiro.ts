@@ -103,6 +103,7 @@ import { ref } from 'vue';
         andamento: string;
         replica: string;
         ativo: boolean;
+        adicionadaManualmente: boolean;
     }
 
     export enum TipoProcedimental {
@@ -229,6 +230,8 @@ import { ref } from 'vue';
                 });
             }
 
+            proposicao.roteiro.adicionadaManualmente = true;
+
             this.ordemDia[indexRascunho].subsessao[0].proposicoes.push(proposicao);
         }
 
@@ -237,38 +240,49 @@ import { ref } from 'vue';
                     || [];
         }
 
-        mergeOrdemDia(ordemDiaExterno: Sessao[]) : Sessao[]{
-           const proposicoesRascunho = this.obterProposicoesRascunho();
+        obterProposicoesMap() {
+            const proposicoesMap = new Map<number, Proposicao>();
+            this.ordemDia.forEach(sessao => {
+                sessao.subsessao.forEach(subsessao => {
+                    subsessao.proposicoes.forEach(proposicao => {
+                        proposicoesMap.set(proposicao.codProposicao, proposicao);
+                    });
+                });
+            });
+            return proposicoesMap;
+        }
 
-           if(!proposicoesRascunho.length){
+        mergeOrdemDia(ordemDiaExterno: Sessao[]) : Sessao[]{
+           const proposicoesMap = this.obterProposicoesMap();
+
+           if(!proposicoesMap.size){
             this.ordemDia = ordemDiaExterno;
             return this.ordemDia;
            }
 
-           const indexRascunhoDeletar: number[] = [];
-
-           for(const [indexProposicaoRascunho, proposicaoRascunho] of proposicoesRascunho.entries()){
-                for(const [indexSessaoExterna, sessaoExterna] of ordemDiaExterno.entries()){
-                     for(const [indexSubsessao, subsessao] of sessaoExterna.subsessao.entries()){
-                          const indexProposicao = subsessao.proposicoes.findIndex(proposicao => proposicao.codProposicao === proposicaoRascunho.codProposicao);
-                          if(indexProposicao > -1){
-                            subsessao.proposicoes[indexProposicao].roteiro = proposicaoRascunho.roteiro;
-                            indexRascunhoDeletar.push(indexProposicaoRascunho);
-                          }
-                     }
+            for(const [indexSessaoExterna, sessaoExterna] of ordemDiaExterno.entries()){
+                for(const [indexSubsessao, subsessao] of sessaoExterna.subsessao.entries()){
+                    subsessao.proposicoes.forEach(proposicaoExterna => {
+                        const proposicaoExistente = proposicoesMap.get(proposicaoExterna.codProposicao);
+                        if(proposicaoExistente){
+                            proposicaoExterna.roteiro = proposicaoExistente.roteiro;
+                            proposicaoExterna.procedimentais = proposicaoExistente.procedimentais;
+                            proposicoesMap.delete(proposicaoExterna.codProposicao);
+                        }
+                    })
                 }
-           }
+            }
+          
 
            this.ordemDia = ordemDiaExterno;
 
-           indexRascunhoDeletar.forEach(indice => {
-                proposicoesRascunho.splice(indice, 1);
-           });
-
-           if(proposicoesRascunho.length){
-             proposicoesRascunho.forEach(proposicaoRascunho => {
-                this.adicionarProposicaoRascunho(proposicaoRascunho);
-             });
+           
+           if(proposicoesMap.size){
+                proposicoesMap.forEach(proposicao => {
+                    if(proposicao.roteiro.adicionadaManualmente){
+                        this.adicionarProposicaoRascunho(proposicao);
+                    }
+                });
            }
 
            return this.ordemDia;
