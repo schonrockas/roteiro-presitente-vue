@@ -238,7 +238,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   store.$reset();
   WebSocketService.disconnect();
-
 });
 
 </script>

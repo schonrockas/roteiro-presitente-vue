@@ -266,7 +266,9 @@ import { ref } from 'vue';
                         const proposicaoExistente = proposicoesMap.get(proposicaoExterna.codProposicao);
                         if(proposicaoExistente){
                             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
-                            proposicaoExterna.procedimentais = proposicaoExistente.procedimentais;
+                            if(proposicaoExistente.procedimentais && Object.keys(proposicaoExistente.procedimentais).length > 0){
+                                proposicaoExterna.procedimentais = proposicaoExistente.procedimentais;
+                            }
                             proposicoesMap.delete(proposicaoExterna.codProposicao);
                         }
                     })
