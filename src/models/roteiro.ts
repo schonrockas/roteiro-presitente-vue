@@ -164,6 +164,7 @@ import { ref } from 'vue';
         motivoCancelamento: string | null = null;
         tipoCancelamento : string | null = null;
         visibilidadeComponentes = ref(new Map<string, boolean>());
+        secaoAvulsa = ref<{ titulo: string, valor: string }[]>([]);
 
         readonly sessaoRascunho = "Rascunho";
 
