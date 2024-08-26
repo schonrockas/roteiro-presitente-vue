@@ -205,6 +205,11 @@ const enviarTerminoEdicaoCampo = () => {
 };
 
 const showModal = ref<boolean>(false);
+const formattedJson = computed(() => JSON.stringify(store.roteiroEmEdicao, null, 2));
+
+watch(() => store.roteiroEmEdicao, () => {
+    console.log('store.roteiroEmEdicao changed'); 
+}, { deep: true }); 
 
 const atualizarOrdemDia = async () => {
   processandoMenuLateral.value = true;
@@ -298,7 +303,7 @@ const removerSecaoAvulsa = (index) => {
 
           <!-- Permitir a inclusão de uma seção avulsa na estrutura do roteiro (ex: criar uma seção Abertura que viria com o text box para digitação); -->
 
-          <div class="d-flex justify-content-end mt-4">
+          <!-- <div class="d-flex justify-content-end mt-4">
             <button @click="adicionarSecaoAvulsa" class="btn btn-outline-primary mb-3">
               Adicionar seção avulsa
             </button>
@@ -320,7 +325,9 @@ const removerSecaoAvulsa = (index) => {
                 </button>
               </div>
             </div>
-          </div>
+          </div> -->
+
+          <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa" />
 
           <div class="card mt-4 p-2">
             <h5 class="card-title">Seções do Documento</h5>
@@ -401,6 +408,14 @@ const removerSecaoAvulsa = (index) => {
               </div>
             </div>
 
+            <div class="card mt-4">
+              <div class="card-body">
+                <div class="json-viewer">
+                  <pre>{{ formattedJson }}</pre> 
+                </div>
+              </div>
+            </div>
+
             <div class="card mt-4" v-if="store.roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Cancelamento">
               <div class="card-body">
                 <h5 class="card-title">Motivo</h5>
@@ -443,3 +458,15 @@ const removerSecaoAvulsa = (index) => {
     </div>
 </div>
 </template>
+
+<style scoped>
+.json-viewer {
+  margin-top: 20px;
+  padding: 10px;
+  background-color: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+</style>
