@@ -34,6 +34,7 @@ declare module 'vue' {
     MenuRoteiro: typeof import('./src/components/MenuRoteiro.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SecaoAvulsa: typeof import('./src/components/SecaoAvulsa.vue')['default']
     SecaoDocumento: typeof import('./src/components/SecaoDocumento.vue')['default']
     VisibilidadeElemento: typeof import('./src/components/VisibilidadeElemento.vue')['default']
   }

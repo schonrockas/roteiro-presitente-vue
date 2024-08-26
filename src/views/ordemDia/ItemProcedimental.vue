@@ -11,8 +11,8 @@ const emit = defineEmits(['blur']);
 </script>
 <template >
    <CollapseWrapper
-        v-for="procedimental in procedimentais"
-        :collapse-id="`collapse-${procedimental?.idItemPastaPlenario}`"
+        v-for="(procedimental, index) in procedimentais"
+        :collapse-id="`collapse-${procedimental?.idItemPastaPlenario}-${index}`"
         :label="procedimental?.descricao">
         <template #conteudo>
           <div class="collapse-content">

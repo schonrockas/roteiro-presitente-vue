@@ -103,6 +103,7 @@ import { ref } from 'vue';
         andamento: string;
         replica: string;
         ativo: boolean;
+        adicionadaManualmente: boolean;
     }
 
     export enum TipoProcedimental {
@@ -131,7 +132,6 @@ import { ref } from 'vue';
     }
 
     export type Proposicao = {
-        subTitulo: string;
         nomeAutor: string;
         prefixoAutor: string;
         nomeProposicao: string;
@@ -140,7 +140,7 @@ import { ref } from 'vue';
         ordemItem: number;
         codProposicao: number;
         sinopse: string;
-        subtituloFormatado: string;
+        subTitulo: string;
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
         procedimentais?: {[key:string] : Procedimental[]}
@@ -148,45 +148,25 @@ import { ref } from 'vue';
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;
-        // idModelo: string | null = null;
         codTipoProposicao: number | null = null;
-        // codTipoProposicaoAutenticador:number | null = null;
-        // tituloDocumento: string | null = null;
-        // numRequerimento: number | null = null;
-        // fundamentacao: string | null = null;
         destino: Destino | null = null;
         vocativo: string | null = null;
-        // dispositivos: string | null = null;
-        // proposicao: Proposicao | null = null;
-        // justificacao: string | null = null;
-        // autoria: Autoria | null = null;
-        // numItem: number | null = null;
-        // convidados: any[] = [];
-        // textoRequerimento: string | null = null;
         categoriaOrgao: CategoriaOrgao | null = null;
-        // ementa: string | null = null;
         reuniao: Reuniao | null = null;
-        // turno: number | null = null;
-        // retornoSenado: string | null = null;
-        // valueOrgao: string | null = null;
-        // limpaReuniao: string | null = null;
-        // limpaProposicao: string | null = null;
         abertura: string;
-        // aberturaAtualizada: string | null = null;
         linkExpediente: string | null = null;
         atas: string;
-        // atasAtualizada: string | null = null;
         linkDoc: string;
-        // titleInversaoPauta: string | null = null;
-        // endTitleInversaoPauta: string | null = null;
         inversaoPautas: any[] = [];
         inversaoPautasItems: any[] = [];
         ordemDia: Sessao[] = [];
         encerramento: string;
         motivoCancelamento: string | null = null;
-        // alteracoes : number | null = null;
         tipoCancelamento : string | null = null;
         visibilidadeComponentes = ref(new Map<string, boolean>());
+        secaoAvulsa = ref<{ titulo: string, valor: string }[]>([]);
+
+        readonly sessaoRascunho = "Rascunho";
 
         constructor() {
             this.apelido = TextoPadrao.Apelido
@@ -231,6 +211,84 @@ import { ref } from 'vue';
             const vocativo = this.vocativo;
             this.vocativo = "XXXX";
             this.vocativo = vocativo;
+        }
+
+        adicionarProposicaoRascunho(proposicao : Proposicao){
+            let indexRascunho = this.ordemDia.findIndex(sessao => sessao.titulo === this.sessaoRascunho);
+
+            if(indexRascunho == -1){
+                indexRascunho = this.ordemDia.push({
+                    titulo: this.sessaoRascunho,
+                    letra: "X",
+                    subsessao: []
+                }) - 1;
+            }
+
+            if(!this.ordemDia[indexRascunho].subsessao.length){
+                this.ordemDia[indexRascunho].subsessao.push({
+                    titulo: "",
+                    proposicoes: []
+                });
+            }
+
+            proposicao.roteiro.adicionadaManualmente = true;
+
+            this.ordemDia[indexRascunho].subsessao[0].proposicoes.push(proposicao);
+        }
+
+        obterProposicoesRascunho() : Proposicao[]{
+            return this.ordemDia.find(sessao => sessao.titulo === this.sessaoRascunho)?.subsessao[0].proposicoes 
+                    || [];
+        }
+
+        obterProposicoesMap() {
+            const proposicoesMap = new Map<number, Proposicao>();
+            this.ordemDia.forEach(sessao => {
+                sessao.subsessao.forEach(subsessao => {
+                    subsessao.proposicoes.forEach(proposicao => {
+                        proposicoesMap.set(proposicao.codProposicao, proposicao);
+                    });
+                });
+            });
+            return proposicoesMap;
+        }
+
+        mergeOrdemDia(ordemDiaExterno: Sessao[]) : Sessao[]{
+           const proposicoesMap = this.obterProposicoesMap();
+
+           if(!proposicoesMap.size){
+            this.ordemDia = ordemDiaExterno;
+            return this.ordemDia;
+           }
+
+            for(const [indexSessaoExterna, sessaoExterna] of ordemDiaExterno.entries()){
+                for(const [indexSubsessao, subsessao] of sessaoExterna.subsessao.entries()){
+                    subsessao.proposicoes.forEach(proposicaoExterna => {
+                        const proposicaoExistente = proposicoesMap.get(proposicaoExterna.codProposicao);
+                        if(proposicaoExistente){
+                            proposicaoExterna.roteiro = proposicaoExistente.roteiro;
+                            if(proposicaoExistente.procedimentais && Object.keys(proposicaoExistente.procedimentais).length > 0){
+                                proposicaoExterna.procedimentais = proposicaoExistente.procedimentais;
+                            }
+                            proposicoesMap.delete(proposicaoExterna.codProposicao);
+                        }
+                    })
+                }
+            }
+          
+
+           this.ordemDia = ordemDiaExterno;
+
+           
+           if(proposicoesMap.size){
+                proposicoesMap.forEach(proposicao => {
+                    if(proposicao.roteiro.adicionadaManualmente){
+                        this.adicionarProposicaoRascunho(proposicao);
+                    }
+                });
+           }
+
+           return this.ordemDia;
         }
     }
 

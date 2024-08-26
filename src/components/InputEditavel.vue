@@ -25,7 +25,7 @@ watch(isEditando, async (newVal) => {
 <template>
     <div class="input-container">
         <BFormInput
-            class="label input-editavel"
+            class="label input-editavel border-transparent"
             v-if="isEditando"
             v-model="textoEditavel"
             @blur="toggleEdicao"
@@ -37,4 +37,19 @@ watch(isEditando, async (newVal) => {
 </template>
 
 <style scoped>
+.input-container {
+    display: inline-block;
+    width: 100%;
+}
+
+.input-editavel {
+    width: 100%;
+    font-size: 16px;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+.border-transparent {
+    border-color: transparent !important;
+}
 </style>

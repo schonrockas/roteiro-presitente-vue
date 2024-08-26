@@ -19,16 +19,12 @@ class WebSocketService {
                 }
             }),
             onConnect: () => {
-                console.log('Connected to WebSocket');
                 this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/atualizar`, message => {
                     handleMsgRoteiroCampo(JSON.parse(message.body));
                 });
                 this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/ordemDia/atualizar`, message => {
                     handleMsgOrdemdia(JSON.parse(message.body));
                 });
-            },
-            onDisconnect: () => {
-                console.log('Disconnected from WebSocket');
             },
             onStompError: (frame) => {
                 console.error('Broker reported error: ' + frame.headers['message']);
@@ -47,14 +43,12 @@ class WebSocketService {
     disconnect() {
         if (this.client) {
             this.client.deactivate();
-            console.log('Disconnected from WebSocket');
         }
     }
 
     sendMessage(topic, message) {
         const destination =  `/app/${topic}`;
         const payload = JSON.stringify(message);
-        console.log(`enviando mensagem para ${destination}, conteúdo: ${payload}`);
         this.client.publish({ destination: destination,  body: payload });
     }
 }

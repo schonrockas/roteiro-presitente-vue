@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:run": "vitest run",
     "build": "vue-tsc -b && vite build",
     "build-dev": "tsc-silent -p './tsconfig.json' --suppress @ && vite build",
     "build-hom": "tsc-silent -p './tsconfig.json' --suppress @ && vite build \"--mode\" \"homologation\"",
@@ -46,8 +49,10 @@
     "@tsconfig/node20": "^20.1.4",
     "@types/node": "^20.14.5",
     "@vitejs/plugin-vue": "^5.0.5",
+    "@vitest/ui": "^2.0.5",
     "@vue/eslint-config-prettier": "^9.0.0",
     "@vue/eslint-config-typescript": "^13.0.0",
+    "@vue/test-utils": "^2.4.6",
     "@vue/tsconfig": "^0.5.1",
     "dotenv": "^16.4.5",
     "dotenv-webpack": "^8.1.0",
@@ -59,6 +64,7 @@
     "unplugin-vue-components": "^0.27.2",
     "vite": "^5.3.1",
     "vite-plugin-vue-devtools": "^7.3.1",
+    "vitest": "^2.0.5",
     "vue-tsc": "^2.0.21"
   }
 }
