@@ -26,7 +26,6 @@ declare module 'vue' {
     BSpinner: typeof import('bootstrap-vue-next')['BSpinner']
     BToastOrchestrator: typeof import('bootstrap-vue-next')['BToastOrchestrator']
     CollapseWrapper: typeof import('./src/components/CollapseWrapper.vue')['default']
-    copy: typeof import('./src/components/VisibilidadeElemento copy.vue')['default']
     Header: typeof import('./src/components/Header.vue')['default']
     InputEditavel: typeof import('./src/components/InputEditavel.vue')['default']
     InputLink: typeof import('./src/components/InputLink.vue')['default']
