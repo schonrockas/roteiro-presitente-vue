@@ -45,11 +45,9 @@ const obterRoteiroParaEdicao = () => {
       }).finally(() => processandoObterRoteiro.value = false);
 }
 
-//TODO o que deve acontecer se mudar a reunião na edição de um roteiro que já tenha reunião?
-watch(reuniaoSelecionada, ( async (novaReuniao) => {
-  if(novaReuniao){
-    try {
-      const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
+const atualizarReuniao = async () => {
+  try {
+      const {data} = await axios.get<Reuniao>(`/v1/reunioes/${reuniaoSelecionada.value?.value}`);
 
       store.roteiroEmEdicao.abertura = store.roteiroEmEdicao.abertura
           .replace("{titulo}", data.titulo.toUpperCase())
@@ -71,8 +69,7 @@ watch(reuniaoSelecionada, ( async (novaReuniao) => {
     } catch(error){
       msg.showError(`Erro interno ao tentar recuperar dados da reunião`);
     }
-  }
-}));
+}
 
 watch(() => store.roteiroEmEdicao.tipoCancelamento, (novoValor) => {
   if(novoValor === TipoEncerramento.Encerramento && !isEdicao){
@@ -284,7 +281,8 @@ const scrollToBottom = () => {
           <div class="card mt-4 p-2">
             <h5 class="card-title">Sessão/Reunião</h5>
             <div class="card-body">
-              <AutocompleteAsync id="plenario-reuniao" 
+              <AutocompleteAsync id="plenario-reuniao"
+                                 @selecionado="atualizarReuniao" 
                                  api-url="/v1/reunioes/180/selectOptions" 
                                  v-model="reuniaoSelecionada" />
             </div>
