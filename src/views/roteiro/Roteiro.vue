@@ -399,7 +399,7 @@ onUnmounted(() => {
                      @gerar-pdf="() => showModal = true" 
                      @atualizar-ordem-dia="atualizarOrdemDia"
                      :processando="processandoMenuLateral" />
-        <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
+        <b-modal v-model="showModal" size="xl" title="Visualizar PDF" hide-footer>
             <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao"/>
         </b-modal>
       </div>
@@ -408,5 +408,5 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-
+  
 </style>
