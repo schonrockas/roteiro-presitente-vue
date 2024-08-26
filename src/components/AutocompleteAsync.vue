@@ -32,6 +32,7 @@ const value = defineModel({required: true});
 const options = ref([]);
 const isLoading = ref(false);
 let timer : ReturnType<typeof setTimeout> = null;
+const emit = defineEmits(['selecionado']);
 
 const obterOpcoes = (query, id) => {
   if (query == null || query.length == 0) return;
@@ -83,6 +84,7 @@ watch(value, (newValue) => {
         track-by="value"
         :disabled="disabled"
         :loading="isLoading"
+        @select="emit('selecionado')"
     >
       <template #noResult>
         <span>Nenhum resultado encontrado</span>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref, watch} from "vue";
+import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import MenuRoteiro from "@/components/MenuRoteiro.vue";
 import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vue";
 import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/models/roteiro";
@@ -17,28 +17,12 @@ import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 const store = useRoteiroStore();
 
-
 export interface RoteiroProps {
   codRoteiroPresidente?: number
 }
 
 const props = defineProps<RoteiroProps>();
 const reuniaoSelecionada = ref<SelectOption>();
-
-
-// visibilidadeComponentes: Map<string, boolean> = new Map<string, boolean>();
-// levando em consideracao que o visibilidadeComponentes é um Map<string, boolean>
-
-// roteiroStore.roteiroEmEdicao.visibilidadeComponentes.set('abertura', true);
-
-// roteiroStore.roteiroEmEdicao.visibilidadeComponentes.push({ header: 'Abertura', property: 'abertura', hidden: false });
-
-// roteiroStore.roteiroEmEdicao.visibilidadeComponentes = roteiroStore.roteiroEmEdicao.visibilidadeComponentes.map(conf => {
-//   if(conf.property === 'abertura'){
-//     return {...conf, hidden: true};
-//   }
-//   return conf;
-// });
 
 const msg = useCustomToast();
 const route = useRoute();
@@ -60,11 +44,9 @@ const obterRoteiroParaEdicao = () => {
       }).finally(() => processandoObterRoteiro.value = false);
 }
 
-//TODO o que deve acontecer se mudar a reunião na edição de um roteiro que já tenha reunião?
-watch(reuniaoSelecionada, ( async (novaReuniao, oldReuniao) => {
-  if(novaReuniao && !store.roteiroEmEdicao.reuniao){
-    try {
-      const {data} = await axios.get<Reuniao>(`/v1/reunioes/${novaReuniao.value}`);
+const atualizarReuniao = async () => {
+  try {
+      const {data} = await axios.get<Reuniao>(`/v1/reunioes/${reuniaoSelecionada.value?.value}`);
 
       store.roteiroEmEdicao.abertura = store.roteiroEmEdicao.abertura
           .replace("{titulo}", data.titulo.toUpperCase())
@@ -77,18 +59,16 @@ watch(reuniaoSelecionada, ( async (novaReuniao, oldReuniao) => {
 
       store.roteiroEmEdicao.reuniao = data;
       // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
-      axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
       processandoOrdemDia.value = true;
       axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
           .then(({data}) => {
-            store.roteiroEmEdicao.ordemDia = data;
+            store.roteiroEmEdicao.mergeOrdemDia(data);
           }).finally(() => processandoOrdemDia.value = false);
 
     } catch(error){
       msg.showError(`Erro interno ao tentar recuperar dados da reunião`);
     }
-  }
-}));
+}
 
 watch(() => store.roteiroEmEdicao.tipoCancelamento, (novoValor) => {
   if(novoValor === TipoEncerramento.Encerramento && !isEdicao){
@@ -125,7 +105,7 @@ const salvar = () => {
 const sessionId = ref<string|null>(null);
 
 const isEdicao = computed(() => {
-  return route.params.codRoteiroPresidente?.length > 0;
+  return !!route.params.codRoteiroPresidente
 });
 
 const topicoRoteiroCampo = computed(
@@ -227,7 +207,7 @@ const atualizarOrdemDia = async () => {
   processandoOrdemDia.value = true;
   try{
     const {data} = await axios.get(`/v1/roteiros/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia`);
-    store.roteiroEmEdicao.ordemDia = data;
+    store.roteiroEmEdicao.mergeOrdemDia(data);
   } catch {
     msg.showError("Erro ao atualizar ordem do dia");
   } finally {
@@ -252,7 +232,8 @@ onMounted(() => {
   }
 });
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
+  store.$reset();
   WebSocketService.disconnect();
 });
 
@@ -280,7 +261,10 @@ onUnmounted(() => {
           <div class="card mt-4 p-2">
             <h5 class="card-title">Sessão/Reunião</h5>
             <div class="card-body">
-              <AutocompleteAsync id="plenario-reuniao" api-url="/v1/reunioes/180/selectOptions" v-model="reuniaoSelecionada"></AutocompleteAsync>
+              <AutocompleteAsync id="plenario-reuniao"
+                                 @selecionado="atualizarReuniao" 
+                                 api-url="/v1/reunioes/180/selectOptions" 
+                                 v-model="reuniaoSelecionada" />
             </div>
           </div>
 
@@ -343,12 +327,11 @@ onUnmounted(() => {
             </div>
 
           <OrdemDia
-              :sessoes="store.roteiroEmEdicao.ordemDia"
               :processando-ordem-dia="processandoOrdemDia"
               :estado-edicao="estadoSecoesOrdemDia"
               :mensagem-edicao="mensagemEdicao"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
-              @blur="salvar()"/>
+              @blur="enviarTerminoEdicaoCampo"/>
             
             <div class="card mt-4">
               <div class="card-body">

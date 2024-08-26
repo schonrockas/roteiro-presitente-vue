@@ -30,5 +30,8 @@ export default defineConfig(({mode}) => {
         preview: {
             port: 8000,
         },
+        test: {
+            globals: true
+        }
     }
 });
