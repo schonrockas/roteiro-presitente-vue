@@ -23,24 +23,38 @@ const adicionarSecaoAvulsa = () => {
 const removerSecaoAvulsa = (index: number) => {
   secaoAvulsa.value.splice(index, 1);
 };
+
+const limparSecaoAvulsa = () => {
+  secaoAvulsa.value = [];
+};
+
 </script>
 
 <template>
   <div class="d-flex justify-content-end mt-4">
-    <button @click="adicionarSecaoAvulsa" class="btn btn-outline-primary mb-3">
-      Adicionar seção avulsa
-    </button>
   </div>
-  <div v-for="(campo, index) in secaoAvulsa" :key="index" class="mb-3">
-    <div class="card mt-4">
-      <div class="card-body div-custom-fields">
-        <div class="d-flex justify-content-between align-items-center col-11 mb-2">
-          <InputEditavel v-model="campo.titulo" />
-        </div>
-        <textarea v-model="campo.valor" placeholder="Valor" class="form-control"></textarea>
-        <button @click="removerSecaoAvulsa(index)" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2">
-          <font-awesome-icon :icon="['fas', 'trash-can']" />
+  <div class="card mt-4 p-2">
+    <div class="row">
+      <div class="col-6">
+        <h5 class="card-title">Seções Avulsas</h5>
+      </div>
+      <div class="col-6 d-flex justify-content-end">
+        <button @click="adicionarSecaoAvulsa" class="btn btn-primary btn-sm">
+          Adicionar Seção
         </button>
+      </div>
+    </div>
+    <div v-for="(campo, index) in secaoAvulsa" :key="index" class="mb-3">
+      <div class="card mt-4">
+        <div class="card-body div-custom-fields">
+          <div class="d-flex justify-content-between align-items-center col-11 mb-2">
+            <InputEditavel v-model="campo.titulo" />
+          </div>
+          <textarea v-model="campo.valor" placeholder="Valor" class="form-control"></textarea>
+          <button @click="removerSecaoAvulsa(index)" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2">
+            <font-awesome-icon :icon="['fas', 'trash-can']" />
+          </button>
+        </div>
       </div>
     </div>
   </div>

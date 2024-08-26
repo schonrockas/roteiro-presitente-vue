@@ -260,17 +260,6 @@ const scrollToBottom = () => {
     behavior: 'smooth'
   });
 };
-
-const adicionarSecaoAvulsa = () => {
-  const index = store.roteiroEmEdicao.secaoAvulsa.length + 1;
-  const titulo = 'Titulo ' + index + ' (clique para editar)';
-  store.roteiroEmEdicao.secaoAvulsa.push({titulo: titulo, valor: ''});
-};
-
-const removerSecaoAvulsa = (index) => {
-  store.roteiroEmEdicao.secaoAvulsa.splice(index, 1);
-};
-
 </script>
 
 <template>
@@ -300,35 +289,7 @@ const removerSecaoAvulsa = (index) => {
                                  v-model="reuniaoSelecionada" />
             </div>
           </div>
-
-          <!-- Permitir a inclusão de uma seção avulsa na estrutura do roteiro (ex: criar uma seção Abertura que viria com o text box para digitação); -->
-
-          <!-- <div class="d-flex justify-content-end mt-4">
-            <button @click="adicionarSecaoAvulsa" class="btn btn-outline-primary mb-3">
-              Adicionar seção avulsa
-            </button>
-          </div>
           
-           <div v-for="(campo, index) in store.roteiroEmEdicao.secaoAvulsa" :key="index" class="mb-3">
-           <div class="card mt-4">
-            <div class="card-body div-custom-fields">
-                <div class="d-flex justify-content-between align-items-center col-11 mb-2">
-                  <InputEditavel  v-model="campo.titulo" />
-                </div>
-                <textarea
-                  v-model="campo.valor"
-                  placeholder="Valor"
-                  class="form-control"
-                ></textarea>
-                <button @click="removerSecaoAvulsa(index)" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2">
-                  <font-awesome-icon :icon="['fas', 'trash-can']" />
-                </button>
-              </div>
-            </div>
-          </div> -->
-
-          <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa" />
-
           <div class="card mt-4 p-2">
             <h5 class="card-title">Seções do Documento</h5>
 
@@ -394,6 +355,8 @@ const removerSecaoAvulsa = (index) => {
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @blur="enviarTerminoEdicaoCampo"/>
             
+            <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa" />
+
             <div class="card mt-4">
               <div class="card-body">
                 <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>
