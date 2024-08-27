@@ -129,6 +129,7 @@ import { ref } from 'vue';
         descSituacao: string;
         tipo: TipoProcedimental;
         roteiro: RoteiroProcedimental;
+        codArquivoAutenticado: number;
     }
 
     export type Proposicao = {
@@ -267,6 +268,7 @@ import { ref } from 'vue';
                         if(proposicaoExistente){
                             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
                             if(proposicaoExistente.procedimentais && Object.keys(proposicaoExistente.procedimentais).length > 0){
+                                //TODO merge procedimentais
                                 proposicaoExterna.procedimentais = proposicaoExistente.procedimentais;
                             }
                             proposicoesMap.delete(proposicaoExterna.codProposicao);
