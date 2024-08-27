@@ -288,10 +288,11 @@ const scrollToBottom = () => {
             </div>
           </div>
           
-          <div class="card mt-4 p-2">
-            <h5 class="card-title">Seções do Documento</h5>
-
-            <div id="div-sessao-abertura">
+        <div class="card mt-4 p-2">
+          <h5 class="card-title">Seções do Documento</h5>
+          <transition-group name="fade" tag="div">
+            <div v-show="store.recuperarVisibilidade('abertura')" 
+                  key="abertura" id="div-sessao-abertura">
               <SecaoDocumento
                   id="secao-abertura"
                   titulo="Abertura"
@@ -300,10 +301,10 @@ const scrollToBottom = () => {
                   v-model="store.roteiroEmEdicao.abertura"
                   @keyup="() => enviarAtualizacaoCampo('abertura')"
                   @blur="() => enviarTerminoEdicaoCampo()"
-                  v-if="store.recuperarVisibilidade('abertura')" 
-                  /> 
+              /> 
             </div>
-            <SecaoDocumento
+          </transition-group>
+          <SecaoDocumento
                 id="atas"
                 titulo="Atas"
                 :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
@@ -429,5 +430,12 @@ const scrollToBottom = () => {
   border-radius: 4px;
   white-space: pre-wrap;
   word-wrap: break-word;
+}
+
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.5s;
+}
+.fade-enter, .fade-leave-to /* .fade-leave-active in <2.1.8 */ {
+  opacity: 0;
 }
 </style>

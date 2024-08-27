@@ -23,11 +23,6 @@ const adicionarSecaoAvulsa = () => {
 const removerSecaoAvulsa = (index: number) => {
   secaoAvulsa.value.splice(index, 1);
 };
-
-const limparSecaoAvulsa = () => {
-  secaoAvulsa.value = [];
-};
-
 </script>
 
 <template>

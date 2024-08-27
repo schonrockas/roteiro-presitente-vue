@@ -24,6 +24,7 @@ declare module 'vue' {
     BSpinner: typeof import('bootstrap-vue-next')['BSpinner']
     BToastOrchestrator: typeof import('bootstrap-vue-next')['BToastOrchestrator']
     CollapseWrapper: typeof import('./src/components/CollapseWrapper.vue')['default']
+    copy: typeof import('./src/components/VisibilidadeElemento copy.vue')['default']
     Header: typeof import('./src/components/Header.vue')['default']
     InputEditavel: typeof import('./src/components/InputEditavel.vue')['default']
     InputLink: typeof import('./src/components/InputLink.vue')['default']
@@ -34,7 +35,10 @@ declare module 'vue' {
     RouterView: typeof import('vue-router')['RouterView']
     SecaoAvulsa: typeof import('./src/components/SecaoAvulsa.vue')['default']
     SecaoDocumento: typeof import('./src/components/SecaoDocumento.vue')['default']
+    TransitionWrapper: typeof import('./src/components/TransitionWrapper.vue')['default']
     VisibilidadeElemento: typeof import('./src/components/VisibilidadeElemento.vue')['default']
+    VisibilidadeElementoWraper: typeof import('./src/components/VisibilidadeElementoWraper.vue')['default']
+    VisibilidadeElementoWrapper: typeof import('./src/components/VisibilidadeElementoWrapper.vue')['default']
   }
   export interface ComponentCustomProperties {
     vBToggle: typeof import('bootstrap-vue-next')['vBToggle']
