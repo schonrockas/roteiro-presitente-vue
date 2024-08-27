@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue';
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import VisibilidadeElementoWrapper from './VisibilidadeElementoWrapper.vue';
+import LinkMenuLateral from './LinkMenuLateral.vue';
 
 const store = useRoteiroStore();
 const key = ref(0);
 
-const alternarVisibilidade = (item: string) => {
-  store.alternarVisibilidade(item);
-  key.value++;
-};
+watch(() => store.roteiroEmEdicao, () => {
+  console.log('Roteiro em edição mudou');
+  console.log(store.roteiroEmEdicao.visibilidadeComponentes);
+  key.value += 1;
+});
 
 </script>
 
@@ -42,7 +45,7 @@ const alternarVisibilidade = (item: string) => {
           <div v-if="store.roteiroEmEdicao.categoriaOrgao">
             <li class="nav-item sub-title flex-container">
               <LinkMenuLateral id="botao-link-abertura" titulo="Abertura" ancora="div-sessao-abertura" />
-              <VisibilidadeElemento id="abertura" titulo="Abertura" />
+              <VisibilidadeElementoWrapper id="abertura" titulo="Abertura"/>
             </li>
             <div v-if="store.roteiroEmEdicao.ordemDia.length > 0">
               <div v-for="(sessao, indexSessao) in store.roteiroEmEdicao.ordemDia" :key="indexSessao">
@@ -50,14 +53,13 @@ const alternarVisibilidade = (item: string) => {
                   <div v-for="(proposicao, indexProposicao) in subsessao.proposicoes">
                     <li class="nav-item sub-title flex-container">
                       <LinkMenuLateral id="" :titulo="`${proposicao.tituloFormatado}`" :ancora="`div-proposicao-${proposicao.codProposicao}`" />
-                      <VisibilidadeElemento :id="`proposicao-${proposicao.codProposicao}`"/>
+                      <VisibilidadeElementoWrapper :id="`proposicao-${proposicao.codProposicao}`"/>
                     </li>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-
         </ul>
       </div>
     </div>

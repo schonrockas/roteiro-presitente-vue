@@ -34,8 +34,11 @@ declare module 'vue' {
     MenuRoteiro: typeof import('./src/components/MenuRoteiro.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SecaoAvulsa: typeof import('./src/components/SecaoAvulsa.vue')['default']
     SecaoDocumento: typeof import('./src/components/SecaoDocumento.vue')['default']
+    TransitionWrapper: typeof import('./src/components/TransitionWrapper.vue')['default']
     VisibilidadeElemento: typeof import('./src/components/VisibilidadeElemento.vue')['default']
+    VisibilidadeElementoWrapper: typeof import('./src/components/VisibilidadeElementoWrapper.vue')['default']
   }
   export interface ComponentCustomProperties {
     vBToggle: typeof import('bootstrap-vue-next')['vBToggle']

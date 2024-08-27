@@ -14,6 +14,7 @@ import WebSocketService from "@/services/websocketService";
 import IndexingUtils from "@/utils/indexing";
 import VisualizadorPDF from "../pdf/VisualizadorPDF.vue";
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import InputEditavel from "@/components/InputEditavel.vue";
 import arquivoService from '@/services/arquivoService';
 
 
@@ -203,6 +204,11 @@ const enviarTerminoEdicaoCampo = () => {
 };
 
 const showModal = ref<boolean>(false);
+const formattedJson = computed(() => JSON.stringify(store.roteiroEmEdicao, null, 2));
+
+watch(() => store.roteiroEmEdicao, () => {
+    console.log('store.roteiroEmEdicao changed');
+}, { deep: true });
 
 const atualizarOrdemDia = async () => {
   processandoMenuLateral.value = true;
@@ -239,6 +245,20 @@ onBeforeUnmount(() => {
   WebSocketService.disconnect();
 });
 
+
+const scrollToTop = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+};
+
+const scrollToBottom = () => {
+  window.scrollTo({
+    top: document.body.scrollHeight,
+    behavior: 'smooth'
+  });
+};
 </script>
 
 <template>
@@ -270,10 +290,11 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <div class="card mt-4 p-2">
-            <h5 class="card-title">Seções do Documento</h5>
-
-            <div id="div-sessao-abertura">
+        <div class="card mt-4 p-2">
+          <h5 class="card-title">Seções do Documento</h5>
+          <transition-group name="fade" tag="div">
+            <div v-show="store.recuperarVisibilidade('abertura')"
+                  key="abertura" id="div-sessao-abertura">
               <SecaoDocumento
                   id="secao-abertura"
                   titulo="Abertura"
@@ -282,10 +303,10 @@ onBeforeUnmount(() => {
                   v-model="store.roteiroEmEdicao.abertura"
                   @keyup="() => enviarAtualizacaoCampo('abertura')"
                   @blur="() => enviarTerminoEdicaoCampo()"
-                  v-if="store.recuperarVisibilidade('abertura')" 
-                  /> 
+              />
             </div>
-            <SecaoDocumento
+          </transition-group>
+          <SecaoDocumento
                 id="atas"
                 titulo="Atas"
                 :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
@@ -335,6 +356,8 @@ onBeforeUnmount(() => {
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @blur="enviarTerminoEdicaoCampo"/>
             
+            <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa" />
+
             <div class="card mt-4">
               <div class="card-body">
                 <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>
@@ -345,6 +368,14 @@ onBeforeUnmount(() => {
                   <BFormRadio v-model="store.roteiroEmEdicao.tipoCancelamento"
                               name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
                               :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mt-4">
+              <div class="card-body">
+                <div class="json-viewer">
+                  <pre>{{ formattedJson }}</pre>
                 </div>
               </div>
             </div>
@@ -394,5 +425,21 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-  
+.json-viewer {
+  margin-top: 20px;
+  padding: 10px;
+  background-color: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.5s;
+}
+.fade-enter, .fade-leave-to /* .fade-leave-active in <2.1.8 */ {
+  opacity: 0;
+}
+
 </style>

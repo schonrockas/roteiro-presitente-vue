@@ -12,7 +12,6 @@ const props = withDefaults(defineProps<MenuRoteiroProps>(), {
   processando: false
 });
 
-
 const emit = defineEmits(['salvar', 'gerarPdf', 'atualizarOrdemDia']);
 </script>
 
