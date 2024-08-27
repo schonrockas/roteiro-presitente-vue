@@ -130,6 +130,7 @@ import { ref } from 'vue';
         tipo: TipoProcedimental;
         roteiro: RoteiroProcedimental;
         codArquivoAutenticado: number;
+        votacoesNominal: Procedimental[];
     }
 
     export type Proposicao = {
@@ -261,6 +262,8 @@ import { ref } from 'vue';
             this.ordemDia = ordemDiaExterno;
             return this.ordemDia;
            }
+
+
 
             for(const [indexSessaoExterna, sessaoExterna] of ordemDiaExterno.entries()){
                 for(const [indexSubsessao, subsessao] of sessaoExterna.subsessao.entries()){

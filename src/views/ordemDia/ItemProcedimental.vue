@@ -12,12 +12,12 @@ const emit = defineEmits(['blur']);
 <template >
    <CollapseWrapper
         v-for="(procedimental, index) in procedimentais"
-        :collapse-id="`collapse-${procedimental?.idItemPastaPlenario}-${index}`"
+        :collapse-id="`collapse-${procedimental?.codArquivoAutenticado}-${index}`"
         :label="procedimental?.descricao">
         <template #conteudo>
           <div class="collapse-content">
             <SecaoDocumento 
-                :id="`encaminhamento-${procedimental?.descricao}`"
+                :id="`encaminhamento-${procedimental?.codArquivoAutenticado}`"
                 titulo="Encaminhamento"
                 v-model="procedimental.roteiro.encaminhamento"
                 @blur="emit('blur')"
@@ -25,11 +25,16 @@ const emit = defineEmits(['blur']);
             />
             
             <SecaoDocumento 
-                :id="`votacao-${procedimental?.descricao}`"
+                :id="`votacao-${procedimental?.codArquivoAutenticado}`"
                 titulo="Votação"
                 v-model="procedimental.roteiro.votacao"
                 @blur="emit('blur')"
                 
+            />
+            <ItemProcedimental
+               v-if="procedimental.votacoesNominal"
+               v-model="procedimental.votacoesNominal"
+              @blur="emit('blur')"
             />
          </div>
         </template>
