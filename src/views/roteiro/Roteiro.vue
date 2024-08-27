@@ -370,14 +370,6 @@ const scrollToBottom = () => {
               </div>
             </div>
 
-            <div class="card mt-4">
-              <div class="card-body">
-                <div class="json-viewer">
-                  <pre>{{ formattedJson }}</pre> 
-                </div>
-              </div>
-            </div>
-
             <div class="card mt-4" v-if="store.roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Cancelamento">
               <div class="card-body">
                 <h5 class="card-title">Motivo</h5>
