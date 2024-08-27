@@ -9,11 +9,12 @@ export const useRoteiroStore = defineStore('roteiro', () => {
   const roteiroEmEdicao = reactive<Roteiro>(new Roteiro());
 
   function alternarVisibilidade(item: string) {
-      roteiroEmEdicao.visibilidadeComponentes.set(item, !recuperarVisibilidade(item));
+      roteiroEmEdicao.visibilidadeComponentes.push({'elemento': item, 'visivel': !recuperarVisibilidade(item)});
   }
 
   function recuperarVisibilidade(item: string) {
-    return (roteiroEmEdicao.visibilidadeComponentes.get(item) === undefined) ? true : roteiroEmEdicao.visibilidadeComponentes.get(item);
+    const componente = roteiroEmEdicao.visibilidadeComponentes.find(c => c.elemento === item);
+    return componente ? componente.visivel : true;
   }
 
   function $reset() {
@@ -21,8 +22,6 @@ export const useRoteiroStore = defineStore('roteiro', () => {
   }
 
   const isEdicao = computed(() => {return roteiroEmEdicao.codRoteiroPresidente !== null && roteiroEmEdicao.codRoteiroPresidente !== undefined});
-
-  
 
   return {
     isEdicao,

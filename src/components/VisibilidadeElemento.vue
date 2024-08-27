@@ -1,35 +1,48 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-
-const store = useRoteiroStore();
-
-const alternarVisibilidade = (item: string) => {
-  store.alternarVisibilidade(item);
-};
+import { computed } from 'vue';
 
 export interface VisibilidadeElementoProps {
-  id: string,
-  titulo?: string,
-  placeholder?: string,
-  ancora?: string,
+  id: string;
+  titulo?: string;
+  placeholder?: string;
+  ancora?: string;
+  visibilidadeComponentes: { elemento: string, visivel: boolean }[];
 }
 
-const props = withDefaults(defineProps<VisibilidadeElementoProps>(),
-  {
-    placeholder: `Edição da seção do documento`,
-  }
-);
+const props = withDefaults(defineProps<VisibilidadeElementoProps>(), {
+  placeholder: `Controle de visibilidade do elemento`,
+});
 
-const emit = defineEmits(['keyup', 'blur']);
+const visibilidade = computed({
+  get: () => {
+    if (!props.visibilidadeComponentes) return true;
+    const componente = props.visibilidadeComponentes.find(c => c.elemento === props.id);
+    return componente ? componente.visivel : true;
+  },
+  set: (newValue) => {
+    if (!props.visibilidadeComponentes) return;
+    const componente = props.visibilidadeComponentes.find(c => c.elemento === props.id);
+    if (componente) {
+      componente.visivel = newValue;
+    } else {
+      props.visibilidadeComponentes.push({ elemento: props.id, visivel: newValue });
+    }
+  },
+});
 
+const alternarVisibilidade = () => {
+  visibilidade.value = !visibilidade.value;
+};
 </script>
 
 <template>
-  <font-awesome-icon @click="alternarVisibilidade(props.id)"
-    :icon="['fa', store.recuperarVisibilidade(props.id) ? 'eye' : 'eye-slash']" alt="Controle de visão"
+  <font-awesome-icon
+    @click="alternarVisibilidade"
+    :icon="['fa', visibilidade ? 'eye' : 'eye-slash']"
+    alt="Controle de visão"
     title="Mostrar/Esconder Componente"
-    :class="['icon-eye', store.recuperarVisibilidade(props.id) ? 'visivel' : 'oculto']" />
+    :class="['icon-eye', visibilidade ? 'visivel' : 'oculto']"
+  />
 </template>
 
 <style scoped>

@@ -1,0 +1,23 @@
+<script setup lang="ts">
+import { defineProps } from 'vue';
+import VisibilidadeElemento from './VisibilidadeElemento.vue';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
+
+const store = useRoteiroStore();
+
+const props = defineProps({
+  id: {
+    type: String,
+    default: '',
+  },
+  titulo: String,
+});
+</script>
+
+<template>
+  <VisibilidadeElemento
+    :id="props.id"
+    :titulo="props.titulo"
+    :visibilidade-componentes="store.roteiroEmEdicao.visibilidadeComponentes"
+  />
+</template>
