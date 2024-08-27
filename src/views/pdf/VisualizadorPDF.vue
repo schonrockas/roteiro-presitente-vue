@@ -14,14 +14,16 @@ const props = defineProps<VisualizadorPdfProps>();
 const pdfSource = ref<string | null>(null);
 const processando = ref(false);
 
-const downloadPDF = () => {
+
+const downloadPDF = async () => {
   if (pdfSource.value) {
-    arquivoService.baixarArquivo(`${props.roteiroEmEdicao.apelido} - roteiro.pdf`, 
-        pdfSource.value);
+   /* arquivoService.baixarArquivo(`${props.roteiroEmEdicao.apelido} - roteiro.pdf`, 
+        pdfSource.value);*/
+    emit('download', {conteudo: pdfSource.value, titulo: 'roteiro.pdf'})    
   }
 };
 
-const emit = defineEmits(['error']);
+const emit = defineEmits(['error', 'download']);
 
 const gerarPDF = async () => {
   try {
@@ -36,6 +38,9 @@ const gerarPDF = async () => {
     const blob = new Blob([response.data], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
     pdfSource.value = url;
+    
+   /*arquivoService.baixarArquivo(`${props.roteiroEmEdicao.apelido} - roteiro.pdf`, 
+    pdfSource.value);*/
   } catch {
     emit('error');
   } finally {
@@ -67,9 +72,9 @@ onMounted(async () => {
 
 <style scoped>
 .pdf-container {
-    width: 100%; /* Aumenta a largura para 100% */
+    width: 100%; 
     height: 100%;
-    overflow-y: auto; /* Apenas rolagem vertical permitida */
+    overflow-y: auto; 
 }
 
 .vue-pdf-embed {

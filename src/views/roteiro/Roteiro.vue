@@ -14,6 +14,8 @@ import WebSocketService from "@/services/websocketService";
 import IndexingUtils from "@/utils/indexing";
 import VisualizadorPDF from "../pdf/VisualizadorPDF.vue";
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import arquivoService from '@/services/arquivoService';
+
 
 const store = useRoteiroStore();
 
@@ -383,7 +385,8 @@ onBeforeUnmount(() => {
                      @atualizar-ordem-dia="atualizarOrdemDia"
                      :processando="processandoMenuLateral" />
         <b-modal v-model="showModal" size="xl" title="Visualizar PDF" hide-footer>
-            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao"/>
+            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao" @download="(arquivo) => {arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo)}"/>
+
         </b-modal>
       </div>
     </div>
