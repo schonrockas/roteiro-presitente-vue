@@ -202,11 +202,6 @@ const enviarTerminoEdicaoCampo = () => {
 };
 
 const showModal = ref<boolean>(false);
-const formattedJson = computed(() => JSON.stringify(store.roteiroEmEdicao, null, 2));
-
-watch(() => store.roteiroEmEdicao, () => {
-    console.log('store.roteiroEmEdicao changed'); 
-}, { deep: true }); 
 
 const atualizarOrdemDia = async () => {
   processandoMenuLateral.value = true;
@@ -366,14 +361,6 @@ const scrollToBottom = () => {
                   <BFormRadio v-model="store.roteiroEmEdicao.tipoCancelamento"
                               name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
                               :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
-                </div>
-              </div>
-            </div>
-
-            <div class="card mt-4">
-              <div class="card-body">
-                <div class="json-viewer">
-                  <pre>{{ formattedJson }}</pre> 
                 </div>
               </div>
             </div>
