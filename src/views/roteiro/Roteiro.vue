@@ -202,11 +202,6 @@ const enviarTerminoEdicaoCampo = () => {
 };
 
 const showModal = ref<boolean>(false);
-const formattedJson = computed(() => JSON.stringify(store.roteiroEmEdicao, null, 2));
-
-watch(() => store.roteiroEmEdicao, () => {
-    console.log('store.roteiroEmEdicao changed'); 
-}, { deep: true }); 
 
 const atualizarOrdemDia = async () => {
   processandoMenuLateral.value = true;
