@@ -38,16 +38,6 @@ import { ref } from 'vue';
         dataReuniaoFormatada: string;
     }
 
-    // export interface Proposicao {
-    //     id: number;
-    //     siglaProposicao: string;
-    //     numero: number;
-    //     ano: number;
-    //     titulo: string;
-    //     ementa: string;
-    //     incluirEmentaNoRequerimento: boolean;
-    // }
-
     export interface Autor {
         ideCadastro:number
         nomeParlamentar: string  | undefined;
@@ -129,7 +119,7 @@ import { ref } from 'vue';
         descSituacao: string;
         tipo: TipoProcedimental;
         roteiro: RoteiroProcedimental;
-        codArquivoAutenticado: number;
+        codArquivoAutenticado: string;
         votacoesNominal: Procedimental[];
     }
 
@@ -145,8 +135,13 @@ import { ref } from 'vue';
         subTitulo: string;
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
-        procedimentais?: {[key:string] : Procedimental[]}
+        procedimentais?: Map<string, Procedimental[]>
     }
+    export interface Secao {
+        titulo: string;
+        valor: string;
+    }
+      
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;
@@ -166,7 +161,7 @@ import { ref } from 'vue';
         motivoCancelamento: string | null = null;
         tipoCancelamento : string | null = null;
         visibilidadeComponentes = ref<{ elemento: string, visivel: boolean }[]>([]) ;
-        secaoAvulsa = ref<{ titulo: string, valor: string }[]>([]);
+        secaoAvulsa: Secao[] = [];
 
         readonly sessaoRascunho = "Rascunho";
 
