@@ -230,6 +230,8 @@ const adicionarProposicao = () => {
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, indexProposicao, 'votacao', proposicao.roteiro.votacao)"
                     @blur="emit('blur')"/>
 
+                <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa" :localizacao="`ordemDia-${proposicao.codProposicao}`" />
+
                 <ItemProcedimental
                       class="mt-4" 
                       v-if=" proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.DESTAQUE]" 

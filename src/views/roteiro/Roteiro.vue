@@ -329,8 +329,7 @@ onBeforeUnmount(() => {
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @blur="enviarTerminoEdicaoCampo"/>
             
-            <SecaoAvulsa
-                  @blur="() => enviarTerminoEdicaoCampo()"
+            <SecaoAvulsa @blur="() => enviarTerminoEdicaoCampo()"
                   @keyup="(campo) => enviarAtualizacaoCampo(campo)" 
                   :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa" />
 

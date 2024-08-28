@@ -5,24 +5,38 @@ import { useEstadoEdicaoSimultanea } from '@/composables/useEstadoEdicaoSimultan
 interface Secao {
   titulo: string;
   valor: string;
+  localizacao: string;
 }
 
 interface SecaoAvulsaProps {
-  secaoAvulsa: Secao[]
+  secaoAvulsa: Secao[];  
+  localizacao: string;
+
 }
 
 const props = defineProps<SecaoAvulsaProps>();
+const localizacao = (props.localizacao) ? props.localizacao : 'roteiro';
 
 const secaoAvulsa = toRef(props, 'secaoAvulsa'); // Transformando a propriedade em uma referência reativa
 
 const adicionarSecaoAvulsa = () => {
-  const index = secaoAvulsa.value.length + 1;
+  const secoesFiltradas = filtrarSecoesAvulsas(localizacao);
+  const index = secoesFiltradas.length + 1;
+
   const titulo = `Titulo ${index} (clique para editar)`;
-  secaoAvulsa.value.push({ titulo, valor: '' });
+  secaoAvulsa.value.push({ titulo, valor: '', localizacao: localizacao });
 };
 
 const removerSecaoAvulsa = (index: number) => {
-  secaoAvulsa.value.splice(index, 1);
+  const secoesFiltradas = filtrarSecoesAvulsas(localizacao);
+  const secaoIndex = secaoAvulsa.value.indexOf(secoesFiltradas[index]);
+  if (secaoIndex !== -1) {
+    secaoAvulsa.value.splice(secaoIndex, 1);
+  }
+};
+
+const filtrarSecoesAvulsas = (localizacao: string) => {
+  return secaoAvulsa.value.filter(campo => campo.localizacao === localizacao);
 };
 
 const disabled = ref(false);
@@ -42,12 +56,16 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
         <h5 class="card-title">Seções Avulsas</h5>
       </div>
       <div class="col-6 d-flex justify-content-end">
-        <button @click="adicionarSecaoAvulsa" class="btn btn-primary btn-sm">
-          Adicionar Seção
+        <button @click="adicionarSecaoAvulsa" class="btn btn-success btn-sm">
+          <font-awesome-icon icon="fa-plus" />
         </button>
       </div>
     </div>
-    <div v-for="(campo, index) in secaoAvulsa" :key="index" class="mb-3">
+    <hr class="mt-2 mb-3">
+    <div v-if="filtrarSecoesAvulsas(localizacao).length === 0" class="alert alert-info">
+      Nenhuma seção avulsa cadastrada
+    </div>
+    <div v-for="(campo, index) in filtrarSecoesAvulsas(localizacao)" :key="index" class="mb-3">
       <div class="card mt-4">
         <div class="card-body div-custom-fields">
           <div class="d-flex justify-content-between align-items-center col-11 mb-2">
