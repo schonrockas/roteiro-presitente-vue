@@ -12,6 +12,8 @@ declare module 'vue' {
     BCard: typeof import('bootstrap-vue-next')['BCard']
     BCardHeader: typeof import('bootstrap-vue-next')['BCardHeader']
     BCollapse: typeof import('bootstrap-vue-next')['BCollapse']
+    BContainer: typeof import('bootstrap-vue-next')['BContainer']
+    BForm: typeof import('bootstrap-vue-next')['BForm']
     BFormGroup: typeof import('bootstrap-vue-next')['BFormGroup']
     BFormInput: typeof import('bootstrap-vue-next')['BFormInput']
     BFormInvalidFeedback: typeof import('bootstrap-vue-next')['BFormInvalidFeedback']
@@ -24,7 +26,6 @@ declare module 'vue' {
     BSpinner: typeof import('bootstrap-vue-next')['BSpinner']
     BToastOrchestrator: typeof import('bootstrap-vue-next')['BToastOrchestrator']
     CollapseWrapper: typeof import('./src/components/CollapseWrapper.vue')['default']
-    copy: typeof import('./src/components/VisibilidadeElemento copy.vue')['default']
     Header: typeof import('./src/components/Header.vue')['default']
     InputEditavel: typeof import('./src/components/InputEditavel.vue')['default']
     InputLink: typeof import('./src/components/InputLink.vue')['default']
@@ -37,7 +38,6 @@ declare module 'vue' {
     SecaoDocumento: typeof import('./src/components/SecaoDocumento.vue')['default']
     TransitionWrapper: typeof import('./src/components/TransitionWrapper.vue')['default']
     VisibilidadeElemento: typeof import('./src/components/VisibilidadeElemento.vue')['default']
-    VisibilidadeElementoWraper: typeof import('./src/components/VisibilidadeElementoWraper.vue')['default']
     VisibilidadeElementoWrapper: typeof import('./src/components/VisibilidadeElementoWrapper.vue')['default']
   }
   export interface ComponentCustomProperties {

@@ -354,7 +354,7 @@ const scrollToBottom = () => {
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @blur="enviarTerminoEdicaoCampo"/>
             
-            <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa" />
+            <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa"/>
 
             <div class="card mt-4">
               <div class="card-body">
