@@ -15,6 +15,10 @@ import IndexingUtils from "@/utils/indexing";
 import VisualizadorPDF from "../pdf/VisualizadorPDF.vue";
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import InputEditavel from "@/components/InputEditavel.vue";
+import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
+import ItemProcedimental from "../ordemDia/ItemProcedimental.vue";
+import arquivoService from '@/services/arquivoService';
+
 
 const store = useRoteiroStore();
 
@@ -87,12 +91,15 @@ const formatarMotivoCancelamento = () => {
   }
 }
 
-const salvar = () => {
+const salvar = (showMessage: boolean) => {
   processandoMenuLateral.value = true;
-  axios.put("/v1/roteiros", store.roteiroEmEdicao)
+  return axios.put("/v1/roteiros", store.roteiroEmEdicao)
     .then(({data}) => {
       if(!isEdicao.value){
         router.push(`/${data}`);
+      }
+      if(showMessage){
+        msg.showSuccess("Roteiro salvo com sucesso");
       }
     })
     .catch((error) => {
@@ -117,26 +124,15 @@ const topicoOrdemDia = computed(
   () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia/atualizar`
 );
 
+const {estadoSecoesRoteiro,
+  resetarEstadoSecoesRoteiro ,
+  resetarEstadoSecoesOrdemDia,
+  adicionarMensagemEdicaoRoteiro,
+  adicionarMensagemEdicaoOrdemDia } = useEstadoEdicaoSimultanea();
+
 
 const contador = ref(0);
 const emEdicao = ref(false);
-
-const estadoSecoesRoteiro = ref(new Map<string, dadosEdicao>());
-const estadoSecoesOrdemDia = ref(new Map<number, Map<string, dadosEdicao>>());
-
-const resetarEstadoSecoesRoteiro = () => {
-  for(const key of estadoSecoesRoteiro.value.keys()){
-      estadoSecoesRoteiro.value.set(key, {emEdicao: false, msgEdicao: ''});
-    }
-}
-
-const resetarEstadoSecoesOrdemDia = () => {
-  for (const [outerKey, innerMap] of estadoSecoesOrdemDia.value.entries()) {
-      for (const [innerKey, innerValue] of innerMap.entries()) {
-          innerMap.set(innerKey, {emEdicao: false, msgEdicao: ''});
-      }
-    }
-}
 
 watch(contador, (novoValor) => {
   if(emEdicao.value && novoValor >= 5){
@@ -147,16 +143,19 @@ watch(contador, (novoValor) => {
   }
 });
 
-const mensagemEdicao = '%s está editando esta seção do documento.';
-
 const handleMensagemRoteiro = (message) => {
   if(message.sessionId !== sessionId.value){
     let keys = Object.keys(message.campoValor);
     contador.value = 0;
     emEdicao.value = true;
     for(let k of keys){
-      store.roteiroEmEdicao[k] = message.campoValor[k];
-      estadoSecoesRoteiro.value.set(k, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
+      if(store.roteiroEmEdicao.hasOwnProperty(k)){
+        store.roteiroEmEdicao[k] = message.campoValor[k];
+      } else {
+        //TODO mudar para map.
+        store.roteiroEmEdicao.secaoAvulsa.filter(item => item.titulo === k)
+      }
+      adicionarMensagemEdicaoRoteiro(k, message.sessionId);
     }
   }
 };
@@ -171,14 +170,9 @@ const handleMensagemOrdemDia = (message) => {
                                     [message.indexSubsessao].proposicoes
                                     [message.indexProposicao].roteiro
                                     [k] = message.campoValor[k];
-      let indexUnico = IndexingUtils.calcularIndexUnico(message.indexSessao, message.indexSubsessao, message.indexProposicao);
-      let estadoCampos = estadoSecoesOrdemDia.value.get(indexUnico);
-      if(!estadoCampos){
-        estadoCampos = new Map();
-        estadoSecoesOrdemDia.value.set(indexUnico, estadoCampos);
-      }                         
-      estadoCampos.set(k, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
+      adicionarMensagemEdicaoOrdemDia(k, message);
     }
+
   }
 }
 
@@ -197,7 +191,7 @@ const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
 
 const enviarTerminoEdicaoCampo = () => {
   if(isEdicao.value){
-    salvar();
+    salvar(false);
   }
 };
 
@@ -223,13 +217,17 @@ onMounted(() => {
     obterRoteiroParaEdicao();
     const codRoteiro = props.codRoteiroPresidente;
     store.roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
-    sessionId.value = WebSocketService
-      .connect(codRoteiro, handleMensagemRoteiro, handleMensagemOrdemDia);
-    setInterval(() => {
-      if(emEdicao.value){
-        contador.value += 1;
-      }
-    }, 1000);
+    if(codRoteiro){
+
+      sessionId.value = WebSocketService
+        .connect(codRoteiro, handleMensagemRoteiro, handleMensagemOrdemDia);
+
+      setInterval(() => {
+        if(emEdicao.value){
+          contador.value += 1;
+        }
+      }, 1000);
+    }
   }
 });
 
@@ -268,21 +266,21 @@ onBeforeUnmount(() => {
                                  v-model="reuniaoSelecionada" />
             </div>
           </div>
-          
+
         <div class="card mt-4 p-2">
           <h5 class="card-title">Seções do Documento</h5>
           <transition-group name="fade" tag="div">
-            <div v-show="store.recuperarVisibilidade('abertura')" 
+            <div v-show="store.recuperarVisibilidade('abertura')"
                   key="abertura" id="div-sessao-abertura">
               <SecaoDocumento
-                  id="secao-abertura"
+                  id="abertura"
                   titulo="Abertura"
                   :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
                   :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
                   v-model="store.roteiroEmEdicao.abertura"
                   @keyup="() => enviarAtualizacaoCampo('abertura')"
                   @blur="() => enviarTerminoEdicaoCampo()"
-              /> 
+              />
             </div>
           </transition-group>
           <SecaoDocumento
@@ -330,12 +328,12 @@ onBeforeUnmount(() => {
 
           <OrdemDia
               :processando-ordem-dia="processandoOrdemDia"
-              :estado-edicao="estadoSecoesOrdemDia"
-              :mensagem-edicao="mensagemEdicao"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @blur="enviarTerminoEdicaoCampo"/>
             
-            <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa"/>
+            <SecaoAvulsa @blur="() => enviarTerminoEdicaoCampo()"
+                  @keyup="(campo) => enviarAtualizacaoCampo(campo)"
+                  :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa" />
 
             <div class="card mt-4">
               <div class="card-body">
@@ -382,12 +380,13 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="col-3">
-        <MenuRoteiro @salvar="salvar" 
+        <MenuRoteiro @salvar="() => salvar(true)"
                      @gerar-pdf="() => showModal = true" 
                      @atualizar-ordem-dia="atualizarOrdemDia"
                      :processando="processandoMenuLateral" />
-        <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
-            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao"/>
+        <b-modal v-model="showModal" size="xl" title="Visualizar PDF" hide-footer>
+            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao" @download="(arquivo) => {arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo)}"/>
+
         </b-modal>
       </div>
     </div>

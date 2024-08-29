@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { toRef } from 'vue';
+import { ref, toRef } from 'vue';
+import { useEstadoEdicaoSimultanea } from '@/composables/useEstadoEdicaoSimultanea';
 
 interface Secao {
   titulo: string;
@@ -8,8 +9,9 @@ interface Secao {
 }
 
 interface SecaoAvulsaProps {
-  secaoAvulsa: Secao[];
+  secaoAvulsa: Secao[];  
   localizacao: string;
+
 }
 
 const props = defineProps<SecaoAvulsaProps>();
@@ -36,6 +38,13 @@ const removerSecaoAvulsa = (index: number) => {
 const filtrarSecoesAvulsas = (localizacao: string) => {
   return secaoAvulsa.value.filter(campo => campo.localizacao === localizacao);
 };
+
+const disabled = ref(false);
+
+const emit = defineEmits(['keyup', 'blur']);
+
+const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
+
 </script>
 
 <template>
@@ -62,8 +71,20 @@ const filtrarSecoesAvulsas = (localizacao: string) => {
           <div class="d-flex justify-content-between align-items-center col-11 mb-2">
             <InputEditavel v-model="campo.titulo" />
           </div>
-          <textarea v-model="campo.valor" placeholder="Valor" class="form-control"></textarea>
-          <button @click="removerSecaoAvulsa(index)" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2">
+          <BFormGroup
+            :invalid-feedback="estadoSecoesRoteiro.get(campo.titulo)?.msgEdicao"
+            :state="!estadoSecoesRoteiro.get(campo.titulo)?.emEdicao"
+            class="mb-0"
+          >
+            <textarea v-model="campo.valor" 
+                      placeholder="Valor" 
+                      :disabled="disabled"
+                      @keyup="emit('keyup', campo.titulo)"
+                      @blur="emit('blur')"
+                      class="form-control"></textarea>
+          </BFormGroup>
+          <button @click="removerSecaoAvulsa(index)" 
+              class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2">
             <font-awesome-icon :icon="['fas', 'trash-can']" />
           </button>
         </div>
