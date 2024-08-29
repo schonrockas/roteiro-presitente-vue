@@ -46,6 +46,10 @@ class WebSocketService {
         }
     }
 
+    isConnected(){
+        return this.client.connected;
+    }
+
     sendMessage(topic, message) {
         const destination =  `/app/${topic}`;
         const payload = JSON.stringify(message);

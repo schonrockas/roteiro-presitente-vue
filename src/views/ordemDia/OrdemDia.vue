@@ -9,6 +9,7 @@ import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import { SelectOption } from "@/components/AutocompleteAsync.vue";
 import { BButton, BCol, BRow } from "bootstrap-vue-next";
 import axios from "@/plugins/axios";
+import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
 
 const store = useRoteiroStore();
 
@@ -18,8 +19,6 @@ export type dadosEdicao = {
 }
 
 export interface OrdemDiaProps {
-    mensagemEdicao: string,
-    estadoEdicao: Map<number, Map<string, dadosEdicao>>,
     processandoOrdemDia: boolean
 }
 
@@ -36,6 +35,8 @@ const procesando = ref(false);
 watch(() => props.processandoOrdemDia, (novoValor) => {
   procesando.value = novoValor;
 });
+
+const {estadoSecoesOrdemDia} = useEstadoEdicaoSimultanea();
 
 const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, 
             indexProposicao, nomeCampo, valor) => {
@@ -107,225 +108,135 @@ const adicionarProposicao = () => {
                 <p>{{proposicao.sinopse}}</p>
 
                 <ItemProcedimental 
-                  v-if="sessoes[indexSessao]
-                        .subsessao[indexSubsessao]
-                        .proposicoes[indexProposicao].procedimentais 
-                      && sessoes[indexSessao]
-                        .subsessao[indexSubsessao]
-                        .proposicoes[indexProposicao]
-                        .procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
-                      v-model="sessoes[indexSessao]
-                        .subsessao[indexSubsessao]
-                        .proposicoes[indexProposicao]
-                        .procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
+                  v-if="proposicao.procedimentais 
+                      && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
+                      v-model="proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
                     @blur="emit('blur')"/>
                     
                 <SecaoDocumento
                     :id="`parecerDoRelator-${proposicao.codProposicao}`"
                     titulo="Leitura do Parecer"
-                    :msg-edicao="estadoEdicao
+                    :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('parecerDoRelator')?.msgEdicao"
-                    :em-edicao="estadoEdicao
+                    :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('parecerDoRelator')?.emEdicao"
-                    v-model="sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao]
-                            .roteiro.parecerDoRelator"
+                    v-model="proposicao.roteiro.parecerDoRelator"
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'parecerDoRelator', sessoes[indexSessao]
-                              .subsessao[indexSubsessao]
-                              .proposicoes[indexProposicao]
-                              .roteiro.parecerDoRelator)"
+                                      'parecerDoRelator',proposicao.roteiro.parecerDoRelator)"
                     @blur="emit('blur')"/>
 
                 <ItemProcedimental 
                   class="mt-4"
-                  v-if="sessoes[indexSessao]
-                        .subsessao[indexSubsessao]
-                        .proposicoes[indexProposicao].procedimentais 
-                      && sessoes[indexSessao]
-                        .subsessao[indexSubsessao]
-                        .proposicoes[indexProposicao]
-                        .procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
-                      v-model="sessoes[indexSessao]
-                        .subsessao[indexSubsessao]
-                        .proposicoes[indexProposicao]
-                        .procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
-                    @blur="emit('blur')"/>
+                  v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
+                  v-model="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
+                  @blur="emit('blur')"/>
 
               
                 <SecaoDocumento
                     id="discussao"
                     titulo="Discussão"
-                    :msg-edicao="estadoEdicao
+                    :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('discussao')?.msgEdicao"
-                    :em-edicao="estadoEdicao
+                    :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('discussao')?.emEdicao"
-                    v-model="sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao]
-                            .roteiro.discussao" 
+                    v-model="proposicao.roteiro.discussao" 
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'discussao', sessoes[indexSessao]
-                              .subsessao[indexSubsessao]
-                              .proposicoes[indexProposicao]
-                              .roteiro.discussao)"
-                  @blur="emit('blur')" />
+                                      'discussao', proposicao.roteiro.discussao)"
+                    @blur="emit('blur')" />
 
 
                   <ItemProcedimental
                       class="mt-4" 
-                      v-if="sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao].procedimentais 
-                          && sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao]
-                            .procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
-                          v-model="sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao]
-                            .procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
+                      v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
+                      v-model="proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
                       @blur="emit('blur')" />
 
                 <SecaoDocumento
                     id="replicaRelator"
                     titulo="Réplica do Relator"
-                    :msg-edicao="estadoEdicao
+                    :msg-edicao="estadoSecoesOrdemDia
                                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"
-                    :em-edicao="estadoEdicao
+                    :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"
-                    v-model="sessoes[indexSessao]
-                          .subsessao[indexSubsessao]
-                          .proposicoes[indexProposicao]
-                          .roteiro.replica"
+                    v-model="proposicao.roteiro.replica"
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'replica', sessoes[indexSessao]
-                              .subsessao[indexSubsessao]
-                              .proposicoes[indexProposicao]
-                              .roteiro.replica)"
+                                      'replica', proposicao.roteiro.replica)"
                               @blur="emit('blur')"/>
 
                 <SecaoDocumento
                     id="anuncioVotacao"
                     titulo="Anúncio da Votação"
-                    :msg-edicao="estadoEdicao
+                    :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.msgEdicao"
-                    :em-edicao="estadoEdicao
+                    :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.emEdicao"
-                    v-model="sessoes[indexSessao]
-                          .subsessao[indexSubsessao]
-                          .proposicoes[indexProposicao]
-                          .roteiro.anuncioVotacao"
+                    v-model="proposicao.roteiro.anuncioVotacao"
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'anuncioVotacao', sessoes[indexSessao]
-                              .subsessao[indexSubsessao]
-                              .proposicoes[indexProposicao]
-                              .roteiro.anuncioVotacao)" 
+                                      'anuncioVotacao', proposicao.roteiro.anuncioVotacao)" 
                     @blur="emit('blur')"/>
 
                   <ItemProcedimental
                       class="mt-4" 
-                      v-if="sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao].procedimentais 
-                          && sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao]
-                            .procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
-                          v-model="sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao]
-                            .procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
-                  @blur="emit('blur')" />
+                      v-if="proposicao.procedimentais 
+                          && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
+                          v-model="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
+                      @blur="emit('blur')" />
 
                 <SecaoDocumento
                     id="encaminhamento"
                     titulo="Encaminhamento"
-                    :msg-edicao="estadoEdicao
+                    :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.msgEdicao"
-                    :em-edicao="estadoEdicao
+                    :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.emEdicao"
-                    v-model="sessoes[indexSessao].subsessao[indexSubsessao]
-                  .proposicoes[indexProposicao].roteiro.andamento"
+                    v-model="proposicao.roteiro.andamento"
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'andamento', sessoes[indexSessao]
-                              .subsessao[indexSubsessao]
-                              .proposicoes[indexProposicao]
-                              .roteiro.andamento)" 
+                                      'andamento', proposicao.roteiro.andamento)" 
                     @blur="emit('blur')"/>
 
                   <ItemProcedimental
                       class="mt-4" 
-                      v-if="sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao].procedimentais 
-                          && sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao]
-                            .procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
-                          v-model="sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao]
-                            .procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
+                      v-if="proposicao.procedimentais 
+                          && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
+                          v-model="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
                     @blur="emit('blur')"/>
 
                 <SecaoDocumento
                     id="bancada"
                     titulo="Orientação de bancada"
-                    :msg-edicao="estadoEdicao
+                    :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')?.msgEdicao"
-                    :em-edicao="estadoEdicao
+                    :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')?.emEdicao"
-                    v-model="sessoes[indexSessao]
-                    .subsessao[indexSubsessao]
-                    .proposicoes[indexProposicao].roteiro.bancada"
+                    v-model="proposicao.roteiro.bancada"
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
-                                      'bancada', sessoes[indexSessao]
-                              .subsessao[indexSubsessao]
-                              .proposicoes[indexProposicao]
-                              .roteiro.bancada)"
+                                      'bancada', proposicao.roteiro.bancada)"
                     @blur="emit('blur')" />
 
                 <SecaoDocumento
                     id="votacao"
                     titulo="Votação"
-                    :msg-edicao="estadoEdicao
+                    :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.msgEdicao"
-                    :em-edicao="estadoEdicao
+                    :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.emEdicao"
-                    v-model="sessoes[indexSessao]
-                      .subsessao[indexSubsessao]
-                      .proposicoes[indexProposicao]
-                      .roteiro.votacao"
-                    @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
-                                      indexProposicao, 
-                                      'votacao', sessoes[indexSessao]
-                                        .subsessao[indexSubsessao]
-                                        .proposicoes[indexProposicao]
-                                        .roteiro.votacao)"
-                      @blur="emit('blur')"/>
+                    v-model="proposicao.roteiro.votacao"
+                    @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, indexProposicao, 'votacao', proposicao.roteiro.votacao)"
+                    @blur="emit('blur')"/>
+
+                <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa" :localizacao="`ordemDia-${proposicao.codProposicao}`" />
 
                 <ItemProcedimental
                       class="mt-4" 
-                      v-if="sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao].procedimentais 
-                          && sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao]
-                            .procedimentais[TipoProcedimental.DESTAQUE]" 
-                          v-model="sessoes[indexSessao]
-                            .subsessao[indexSubsessao]
-                            .proposicoes[indexProposicao]
-                            .procedimentais[TipoProcedimental.DESTAQUE]" 
-                    @blur="emit('blur')"/>      
+                      v-if=" proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.DESTAQUE]" 
+                      v-model="proposicao.procedimentais[TipoProcedimental.DESTAQUE]" 
+                      @blur="emit('blur')"/>      
               </div>
             </template>
           </CollapseWrapper>
