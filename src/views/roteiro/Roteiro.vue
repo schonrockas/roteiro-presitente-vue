@@ -16,6 +16,8 @@ import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import InputEditavel from "@/components/InputEditavel.vue";
 import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
 import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
+import arquivoService from '@/services/arquivoService';
+
 
 const store = useRoteiroStore();
 
@@ -130,8 +132,8 @@ const topicoSecaoAvulsa = computed(
   () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/secaoAvulsa/atualizar`
 );
 
-const {estadoSecoesRoteiro, 
-  resetarEstadoSecoesRoteiro , 
+const {estadoSecoesRoteiro,
+  resetarEstadoSecoesRoteiro ,
   resetarEstadoSecoesOrdemDia,
   adicionarMensagemEdicaoRoteiro,
   adicionarMensagemEdicaoOrdemDia } = useEstadoEdicaoSimultanea();
@@ -204,6 +206,7 @@ const handleMensagemOrdemDia = (message) => {
                                     [k] = message.campoValor[k];
       adicionarMensagemEdicaoOrdemDia(k, message);
     }
+    
   }
 }
 
@@ -306,11 +309,11 @@ onBeforeUnmount(() => {
                                  v-model="reuniaoSelecionada" />
             </div>
           </div>
-          
+
         <div class="card mt-4 p-2">
           <h5 class="card-title">Seções do Documento</h5>
           <transition-group name="fade" tag="div">
-            <div v-show="store.recuperarVisibilidade('abertura')" 
+            <div v-show="store.recuperarVisibilidade('abertura')"
                   key="abertura" id="div-sessao-abertura">
               <SecaoDocumento
                   id="abertura"
@@ -320,7 +323,7 @@ onBeforeUnmount(() => {
                   v-model="store.roteiroEmEdicao.abertura"
                   @keyup="() => enviarAtualizacaoCampo('abertura')"
                   @blur="() => enviarTerminoEdicaoCampo()"
-              /> 
+              />
             </div>
           </transition-group>
           <SecaoDocumento
@@ -423,12 +426,13 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="col-3">
-        <MenuRoteiro @salvar="() => salvar(true)" 
+        <MenuRoteiro @salvar="() => salvar(true)"
                      @gerar-pdf="() => showModal = true" 
                      @atualizar-ordem-dia="atualizarOrdemDia"
                      :processando="processandoMenuLateral" />
-        <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
-            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao"/>
+        <b-modal v-model="showModal" size="xl" title="Visualizar PDF" hide-footer>
+            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao" @download="(arquivo) => {arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo)}"/>
+
         </b-modal>
       </div>
     </div>
