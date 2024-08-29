@@ -10,7 +10,8 @@ class WebSocketService {
         this.client = new Client();
     }
 
-    connect(codRoteiroPresidente: number, handleMsgRoteiroCampo, handleMsgOrdemdia) {
+    connect(codRoteiroPresidente: number, handleMsgRoteiroCampo, handleMsgOrdemdia, 
+            handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa) {
         const sessionId = uuidv4();
         this.client.configure({
             webSocketFactory: () => new sockjs(`${import.meta.env.VITE_API_ROTEIRO_BACKEND}/ws`, [], {
@@ -24,6 +25,12 @@ class WebSocketService {
                 });
                 this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/ordemDia/atualizar`, message => {
                     handleMsgOrdemdia(JSON.parse(message.body));
+                });
+                this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/secaoAvulsa/atualizar`, message => {
+                    handleMensagemSecaoAvulsa(JSON.parse(message.body));
+                });
+                this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/ordemDia/secaoAvulsa/atualizar`, message => {
+                    handleMensagemOrdemDiaSecaoAvulsa(JSON.parse(message.body));
                 });
             },
             onStompError: (frame) => {

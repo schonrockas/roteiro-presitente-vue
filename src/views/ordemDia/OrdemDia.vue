@@ -7,7 +7,7 @@ import IndexingUtils from "@/utils/indexing";
 import ItemProcedimental from "./ItemProcedimental.vue";
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import { SelectOption } from "@/components/AutocompleteAsync.vue";
-import { BButton, BCol, BRow } from "bootstrap-vue-next";
+import { BButton } from "bootstrap-vue-next";
 import axios from "@/plugins/axios";
 import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
 
@@ -28,7 +28,7 @@ const sessoes = computed(() => store.roteiroEmEdicao.ordemDia);
 const proposicaoSelecionada = ref<SelectOption>();
 const exibirSelectProposicao = ref(false);
 
-const emit = defineEmits(['mudancaOrdemDia', 'blur']);
+const emit = defineEmits(['mudancaOrdemDia', 'blur', 'mudancaSecaoAvulsa']);
 
 const procesando = ref(false);
 
@@ -46,6 +46,18 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
       'indexProposicao': indexProposicao,
       [nomeCampo] : valor
     });
+}
+
+const emitirMudancaSecaoAvulsa = (indexSessao, indexSubsessao, 
+      indexProposicao, codigoSecao, titulo, valor) => {
+        emit('mudancaSecaoAvulsa', {
+            'indexSessao': indexSessao,
+            'indexSubsessao': indexSubsessao,
+            'indexProposicao': indexProposicao,
+            codigoSecao,
+            titulo,
+            valor
+          });
 }
 
 const adicionarProposicao = () => {
@@ -230,7 +242,13 @@ const adicionarProposicao = () => {
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, indexProposicao, 'votacao', proposicao.roteiro.votacao)"
                     @blur="emit('blur')"/>
 
-                <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa" :localizacao="`ordemDia-${proposicao.codProposicao}`" />
+                <SecaoAvulsa 
+                    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, codigo, 
+                                        proposicao.secaoAvulsa[codigo]?.titulo, 
+                                        proposicao.secaoAvulsa[codigo]?.valor)"
+                    v-model="proposicao.secaoAvulsa" />
 
                 <ItemProcedimental
                       class="mt-4" 

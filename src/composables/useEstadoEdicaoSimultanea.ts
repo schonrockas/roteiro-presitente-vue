@@ -21,7 +21,11 @@ export function useEstadoEdicaoSimultanea() {
       }
       
       const resetarEstadoSecoesOrdemDia = () => {
-        for (const [outerKey, innerMap] of estadoSecoesOrdemDia.value.entries()) {
+        resetarMapOfMap(estadoSecoesOrdemDia);
+      }
+
+      const resetarMapOfMap = (mapOfMap) => {
+        for (const [outerKey, innerMap] of mapOfMap.value.entries()) {
             for (const [innerKey, innerValue] of innerMap.entries()) {
                 innerMap.set(innerKey, {emEdicao: false, msgEdicao: ''});
             }
@@ -66,7 +70,6 @@ export function useEstadoEdicaoSimultanea() {
         estadoSecoesOrdemDia,
         resetarEstadoSecoesRoteiro,
         resetarEstadoSecoesOrdemDia,
-        // resetarEstadoSecoesProcedimentais,
         adicionarMensagemEdicaoRoteiro,
         adicionarMensagemEdicaoOrdemDia,
         adicionarMensagemEdicaoProcedimentais

@@ -1,49 +1,32 @@
 <script setup lang="ts">
-import { ref, toRef } from 'vue';
-import { useEstadoEdicaoSimultanea } from '@/composables/useEstadoEdicaoSimultanea';
+import { dadosEdicao } from '@/composables/useEstadoEdicaoSimultanea';
+import { SecaoAvulsa } from '@/models/roteiro';
+import { v4 as uuidv4 } from 'uuid';
+import InputEditavel from './InputEditavel.vue';
 
-interface Secao {
-  titulo: string;
-  valor: string;
-  localizacao: string;
-}
-
-interface SecaoAvulsaProps {
-  secaoAvulsa: Secao[];  
-  localizacao: string;
-
+export interface SecaoAvulsaProps {
+  estadoEdicao: Map<string, dadosEdicao>
 }
 
 const props = defineProps<SecaoAvulsaProps>();
-const localizacao = (props.localizacao) ? props.localizacao : 'roteiro';
 
-const secaoAvulsa = toRef(props, 'secaoAvulsa'); // Transformando a propriedade em uma referência reativa
+const secoesAvulsas = defineModel<{[key:string] : SecaoAvulsa}>();
 
 const adicionarSecaoAvulsa = () => {
-  const secoesFiltradas = filtrarSecoesAvulsas(localizacao);
-  const index = secoesFiltradas.length + 1;
-
-  const titulo = `Titulo ${index} (clique para editar)`;
-  secaoAvulsa.value.push({ titulo, valor: '', localizacao: localizacao });
-};
-
-const removerSecaoAvulsa = (index: number) => {
-  const secoesFiltradas = filtrarSecoesAvulsas(localizacao);
-  const secaoIndex = secaoAvulsa.value.indexOf(secoesFiltradas[index]);
-  if (secaoIndex !== -1) {
-    secaoAvulsa.value.splice(secaoIndex, 1);
+  if(secoesAvulsas.value){
+    const titulo = `Titulo (clique para editar)`;
+    let uuid = uuidv4();
+    secoesAvulsas.value[uuid] = {titulo: titulo, valor: ''};
   }
 };
 
-const filtrarSecoesAvulsas = (localizacao: string) => {
-  return secaoAvulsa.value.filter(campo => campo.localizacao === localizacao);
+const removerSecaoAvulsa = (key: string) => {
+  if(secoesAvulsas.value){
+    delete secoesAvulsas.value[key];
+  }
 };
 
-const disabled = ref(false);
-
 const emit = defineEmits(['keyup', 'blur']);
-
-const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 </script>
 
@@ -62,28 +45,30 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
       </div>
     </div>
     <hr class="mt-2 mb-3">
-    <div v-if="filtrarSecoesAvulsas(localizacao).length === 0" class="alert alert-info">
+    <div v-if="secoesAvulsas && Object.keys(secoesAvulsas).length == 0" class="alert alert-info">
       Nenhuma seção avulsa cadastrada
     </div>
-    <div v-for="(campo, index) in filtrarSecoesAvulsas(localizacao)" :key="index" class="mb-3">
+    <div v-for="[key, campo] in new Map(Object.entries(secoesAvulsas))" :key="key" class="mb-3">
       <div class="card mt-4">
         <div class="card-body div-custom-fields">
           <div class="d-flex justify-content-between align-items-center col-11 mb-2">
-            <InputEditavel v-model="campo.titulo" />
+            <InputEditavel v-model="campo.titulo"
+                           @keyup="emit('keyup', key)" 
+                           :disabled="estadoEdicao?.get(key)?.emEdicao"/>
           </div>
           <BFormGroup
-            :invalid-feedback="estadoSecoesRoteiro.get(campo.titulo)?.msgEdicao"
-            :state="!estadoSecoesRoteiro.get(campo.titulo)?.emEdicao"
+            :invalid-feedback="estadoEdicao?.get(key)?.msgEdicao"
+            :state="!estadoEdicao?.get(key)?.emEdicao"
             class="mb-0"
           >
             <textarea v-model="campo.valor" 
-                      placeholder="Valor" 
-                      :disabled="disabled"
-                      @keyup="emit('keyup', campo.titulo)"
+                      placeholder="Valor"
+                      :disabled="estadoEdicao?.get(key)?.emEdicao"
+                      @keyup="emit('keyup', key)"
                       @blur="emit('blur')"
                       class="form-control"></textarea>
           </BFormGroup>
-          <button @click="removerSecaoAvulsa(index)" 
+          <button @click="removerSecaoAvulsa(key)" 
               class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2">
             <font-awesome-icon :icon="['fas', 'trash-can']" />
           </button>

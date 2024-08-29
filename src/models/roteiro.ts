@@ -123,6 +123,11 @@ import { ref } from 'vue';
         votacoesNominal: Procedimental[];
     }
 
+    export type SecaoAvulsa = {
+        titulo: string;
+        valor: string;
+    }
+
     export type Proposicao = {
         nomeAutor: string;
         prefixoAutor: string;
@@ -135,13 +140,10 @@ import { ref } from 'vue';
         subTitulo: string;
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
-        procedimentais?: Map<string, Procedimental[]>
+        procedimentais?:  {[key:string] : Procedimental[]};
+        secaoAvulsa?: {[key:string] : SecaoAvulsa};
     }
-    export interface Secao {
-        titulo: string;
-        valor: string;
-    }
-      
+
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;
@@ -161,7 +163,7 @@ import { ref } from 'vue';
         motivoCancelamento: string | null = null;
         tipoCancelamento : string | null = null;
         visibilidadeComponentes = ref<{ elemento: string, visivel: boolean }[]>([]) ;
-        secaoAvulsa: Secao[] = [];
+        secaoAvulsa: {[key:string] : SecaoAvulsa} = {};
 
         readonly sessaoRascunho = "Rascunho";
 
