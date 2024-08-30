@@ -14,15 +14,6 @@ const props = defineProps<VisualizadorPdfProps>();
 const pdfSource = ref<string | null>(null);
 const processando = ref(false);
 
-
-const downloadPDF = async () => {
-  if (pdfSource.value) {
-   /* arquivoService.baixarArquivo(`${props.roteiroEmEdicao.apelido} - roteiro.pdf`, 
-        pdfSource.value);*/
-    emit('download', {conteudo: pdfSource.value, titulo: 'roteiro.pdf'})    
-  }
-};
-
 const emit = defineEmits(['error', 'download']);
 
 const gerarPDF = async () => {
@@ -39,8 +30,8 @@ const gerarPDF = async () => {
     const url = URL.createObjectURL(blob);
     pdfSource.value = url;
     
-   /*arquivoService.baixarArquivo(`${props.roteiroEmEdicao.apelido} - roteiro.pdf`, 
-    pdfSource.value);*/
+   arquivoService.baixarArquivo(`${props.roteiroEmEdicao.apelido} - roteiro.pdf`, 
+    pdfSource.value);
   } catch {
     emit('error');
   } finally {
@@ -63,10 +54,6 @@ onMounted(async () => {
             :source="pdfSource"
             style="width:100%; height:60vh; overflow-y:auto;"
         />
-        <div class="mt-2 d-flex justify-content-center">
-            <button @click="downloadPDF" class="btn btn-success" 
-                :disabled="processando">Baixar PDF</button>
-        </div>
     </div>
 </template>
 

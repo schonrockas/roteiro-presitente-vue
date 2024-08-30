@@ -464,7 +464,7 @@ onBeforeUnmount(() => {
                      @gerar-pdf="() => showModal = true" 
                      @atualizar-ordem-dia="atualizarOrdemDia"
                      :processando="processandoMenuLateral" />
-        <b-modal v-model="showModal" size="xl" title="Visualizar PDF" hide-footer>
+        <b-modal v-model="showModal" size="xl" title="Visualizar PDF" ok-only>
             <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao" @download="(arquivo) => {arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo)}"/>
 
         </b-modal>
