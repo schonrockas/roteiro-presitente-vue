@@ -268,6 +268,9 @@ import { ref } from 'vue';
                         const proposicaoExistente = proposicoesMap.get(proposicaoExterna.codProposicao);
                         if(proposicaoExistente){
                             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
+                            if(proposicaoExistente.secaoAvulsa){
+                                proposicaoExterna.secaoAvulsa = proposicaoExistente.secaoAvulsa;
+                            }
                             if(proposicaoExistente.procedimentais && Object.keys(proposicaoExistente.procedimentais).length > 0){
                                 //TODO merge procedimentais
                                 proposicaoExterna.procedimentais = proposicaoExistente.procedimentais;
