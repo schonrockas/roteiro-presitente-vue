@@ -28,7 +28,7 @@ const sessoes = computed(() => store.roteiroEmEdicao.ordemDia);
 const proposicaoSelecionada = ref<SelectOption>();
 const exibirSelectProposicao = ref(false);
 
-const emit = defineEmits(['mudancaOrdemDia', 'blur', 'mudancaSecaoAvulsa']);
+const emit = defineEmits(['mudancaOrdemDia', 'blur', 'mudancaSecaoAvulsa', 'mudancaProcedimental']);
 
 const procesando = ref(false);
 
@@ -58,6 +58,15 @@ const emitirMudancaSecaoAvulsa = (indexSessao, indexSubsessao,
             titulo,
             valor
           });
+}
+
+const emitirMudancaProcedimental = (indexSessao, indexSubsessao, 
+                          indexProposicao, indexProcedimental, tipoProcedimental, 
+                          nomeCampo, valor) => {
+        emit('mudancaProcedimental', {
+          indexSessao, indexSubsessao, indexProposicao,indexProcedimental, tipoProcedimental, 
+          [nomeCampo] : valor
+        });
 }
 
 const adicionarProposicao = () => {
@@ -123,6 +132,9 @@ const adicionarProposicao = () => {
                   v-if="proposicao.procedimentais 
                       && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
                       v-model="proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
+                    @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
+                                        campoValor.indexProcedimental,  TipoProcedimental.RETIRADA_PAUTA, 
+                                        campoValor.campo, campoValor.valor)"
                     @blur="emit('blur')"/>
                     
                 <SecaoDocumento
@@ -142,6 +154,9 @@ const adicionarProposicao = () => {
                   class="mt-4"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
                   v-model="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
+                  @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
+                                        campoValor.indexProcedimental,  TipoProcedimental.ADIAMENTO_DISCUSSAO, 
+                                        campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')"/>
 
               
@@ -163,6 +178,9 @@ const adicionarProposicao = () => {
                       class="mt-4" 
                       v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
                       v-model="proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
+                      @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
+                                        campoValor.indexProcedimental,  TipoProcedimental.ENCERRAMENTO_DISCUSSAO, 
+                                        campoValor.campo, campoValor.valor)"
                       @blur="emit('blur')" />
 
                 <SecaoDocumento
@@ -196,6 +214,9 @@ const adicionarProposicao = () => {
                       v-if="proposicao.procedimentais 
                           && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
                           v-model="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
+                          @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
+                                        campoValor.indexProcedimental,  TipoProcedimental.ADIAMENTO_VOTACAO, 
+                                        campoValor.campo, campoValor.valor)"
                       @blur="emit('blur')" />
 
                 <SecaoDocumento
@@ -216,6 +237,9 @@ const adicionarProposicao = () => {
                       v-if="proposicao.procedimentais 
                           && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
                           v-model="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
+                      @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
+                                    campoValor.indexProcedimental,  TipoProcedimental.VOTACAO_NOMINAL, 
+                                    campoValor.campo, campoValor.valor)"
                     @blur="emit('blur')"/>
 
                 <SecaoDocumento
@@ -254,6 +278,9 @@ const adicionarProposicao = () => {
                       class="mt-4" 
                       v-if=" proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.DESTAQUE]" 
                       v-model="proposicao.procedimentais[TipoProcedimental.DESTAQUE]" 
+                      @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
+                                    campoValor.indexProcedimental,  TipoProcedimental.DESTAQUE, 
+                                    campoValor.campo, campoValor.valor)"
                       @blur="emit('blur')"/>      
               </div>
             </template>

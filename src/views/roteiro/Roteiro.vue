@@ -17,6 +17,7 @@ import InputEditavel from "@/components/InputEditavel.vue";
 import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
 import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
 import arquivoService from '@/services/arquivoService';
+import { TipoProcedimental } from '../../models/roteiro';
 
 
 const store = useRoteiroStore();
@@ -132,11 +133,17 @@ const topicoSecaoAvulsa = computed(
   () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/secaoAvulsa/atualizar`
 );
 
+const topicoProcedimental = computed(
+  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/procedimentais/atualizar`
+)
+
 const {estadoSecoesRoteiro,
   resetarEstadoSecoesRoteiro ,
   resetarEstadoSecoesOrdemDia,
+  resetarEstadoSecoesProcedimentais,
   adicionarMensagemEdicaoRoteiro,
-  adicionarMensagemEdicaoOrdemDia } = useEstadoEdicaoSimultanea();
+  adicionarMensagemEdicaoOrdemDia,
+  adicionarMensagemEdicaoProcedimentais } = useEstadoEdicaoSimultanea();
 
 
 const contador = ref(0);
@@ -148,6 +155,7 @@ watch(contador, (novoValor) => {
     emEdicao.value = false;
     resetarEstadoSecoesRoteiro();
     resetarEstadoSecoesOrdemDia();
+    resetarEstadoSecoesProcedimentais();
   }
 });
 
@@ -206,7 +214,6 @@ const handleMensagemOrdemDia = (message) => {
                                     [k] = message.campoValor[k];
       adicionarMensagemEdicaoOrdemDia(k, message);
     }
-    
   }
 }
 
@@ -230,6 +237,32 @@ const handleMensagemOrdemDiaSecaoAvulsa = (message) => {
     }
   }
 }
+
+const enviarAtualizacaoProcedimental = (message) => {
+  if(isEdicao.value){
+    WebSocketService.sendMessage(topicoProcedimental.value, message);
+  }
+}
+const handleMensagemProcedimental = (message) => {
+  if(message.sessionId !== sessionId.value){
+    contador.value = 0;
+    emEdicao.value = true;
+    const proposicao = store.roteiroEmEdicao.ordemDia[message.indexSessao].subsessao
+                                  [message.indexSubsessao].proposicoes
+                                  [message.indexProposicao];
+    if(proposicao.procedimentais){
+      const procedimental = proposicao.procedimentais[message.tipoProcedimental][message.indexProcedimental];
+      let key = Object.keys(message.campoValor);
+      for(let k of key){
+        procedimental.roteiro[k] = message.campoValor[k];
+        adicionarMensagemEdicaoProcedimentais(message.sessionId, 
+          procedimental.codArquivoAutenticado, k);
+      }
+    }
+  }
+}
+
+
 //----- FIM lógica websocket. ------
 const enviarTerminoEdicaoCampo = () => {
   if(isEdicao.value){
@@ -263,7 +296,7 @@ onMounted(() => {
 
       sessionId.value = WebSocketService
         .connect(codRoteiro, handleMensagemRoteiro, handleMensagemOrdemDia, 
-                  handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa);
+                  handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, handleMensagemProcedimental);
 
       setInterval(() => {
         if(emEdicao.value){
@@ -288,7 +321,7 @@ onBeforeUnmount(() => {
     </div>
     <div v-else class="row">
       <div class="col-9 mt-4 overflow-y-auto menu-items">
-        <InputEditavel class="mb-4" v-model="store.roteiroEmEdicao.apelido"/>
+        <InputEditavel class="mb-4" v-model="store.roteiroEmEdicao.apelido" @keyup="() => enviarAtualizacaoCampo('apelido')"/>
         <div class="card">
           <div class="card-body">
             <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>
@@ -373,6 +406,7 @@ onBeforeUnmount(() => {
               :processando-ordem-dia="processandoOrdemDia"
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
+              @mudanca-procedimental="enviarAtualizacaoProcedimental"
               @blur="enviarTerminoEdicaoCampo" />
             
             <SecaoAvulsa

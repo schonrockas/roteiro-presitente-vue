@@ -9,7 +9,7 @@ export type dadosEdicao = {
  
 const estadoSecoesRoteiro = ref(new Map<string, dadosEdicao>());
 const estadoSecoesOrdemDia = ref(new Map<number, Map<string, dadosEdicao>>());
-// const estadoSecoesProcedimentais = ref(new Map<string, Map<string, dadosEdicao>>());
+const estadoSecoesProcedimentais = ref(new Map<string, Map<string, dadosEdicao>>());
 const mensagemEdicao = '%s está editando esta seção do documento.';
 
 export function useEstadoEdicaoSimultanea() {
@@ -24,6 +24,10 @@ export function useEstadoEdicaoSimultanea() {
         resetarMapOfMap(estadoSecoesOrdemDia);
       }
 
+      const resetarEstadoSecoesProcedimentais = () => {
+        resetarMapOfMap(estadoSecoesProcedimentais);
+      }
+
       const resetarMapOfMap = (mapOfMap) => {
         for (const [outerKey, innerMap] of mapOfMap.value.entries()) {
             for (const [innerKey, innerValue] of innerMap.entries()) {
@@ -31,14 +35,6 @@ export function useEstadoEdicaoSimultanea() {
             }
           }
       }
-
-      // const resetarEstadoSecoesProcedimentais = () => {
-      //   for (const [outerKey, innerMap] of estadoSecoesProcedimentais.value.entries()) {
-      //       for (const [innerKey, innerValue] of innerMap.entries()) {
-      //           innerMap.set(innerKey, {emEdicao: false, msgEdicao: ''});
-      //       }
-      //     }
-      // }
 
       const adicionarMensagemEdicaoRoteiro = (campo : string, sessionIdRemetente: string) => {
           estadoSecoesRoteiro.value.set(campo, 
@@ -55,21 +51,24 @@ export function useEstadoEdicaoSimultanea() {
           estadoCampos.set(campo, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
       }
 
-      const adicionarMensagemEdicaoProcedimentais = (campo : string, message) => {
-        let estadoCampos = estadoSecoesOrdemDia.value.get(message.codArquivoAutenticado);
+      const adicionarMensagemEdicaoProcedimentais = (sessionId: string, codArquivoAutenticado: string, campo: string ) => {
+        let estadoCampos = estadoSecoesProcedimentais.value.get(codArquivoAutenticado);
         if(!estadoCampos){
           estadoCampos = new Map();
-          estadoSecoesOrdemDia.value.set(message.codArquivoAutenticado, estadoCampos);
+          estadoSecoesProcedimentais.value.set(codArquivoAutenticado, estadoCampos);
         }                         
         estadoCampos.set(campo, {emEdicao: true, 
-          msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
+          msgEdicao: mensagemEdicao.replace('%s', sessionId)});
       }
+
 
       return {
         estadoSecoesRoteiro,
         estadoSecoesOrdemDia,
+        estadoSecoesProcedimentais,
         resetarEstadoSecoesRoteiro,
         resetarEstadoSecoesOrdemDia,
+        resetarEstadoSecoesProcedimentais,
         adicionarMensagemEdicaoRoteiro,
         adicionarMensagemEdicaoOrdemDia,
         adicionarMensagemEdicaoProcedimentais

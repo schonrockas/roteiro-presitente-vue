@@ -3,10 +3,18 @@ import { Procedimental } from '@/models/roteiro';
 import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import { defineModel } from 'vue';
+import { useEstadoEdicaoSimultanea } from '@/composables/useEstadoEdicaoSimultanea';
 
 const procedimentais = defineModel<Procedimental[]>();
 
-const emit = defineEmits(['blur']);
+const emit = defineEmits(['blur', 'mudancaItemProcedimental']);
+
+const emitirAtualizacao = (indexProcedimental,campo, valor) => {
+  emit('mudancaItemProcedimental', {indexProcedimental, campo, valor});
+}
+
+const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
+
 
 </script>
 <template >
@@ -16,10 +24,16 @@ const emit = defineEmits(['blur']);
         :label="procedimental?.descricao">
         <template #conteudo>
           <div class="collapse-content">
-            <SecaoDocumento 
+            <SecaoDocumento
                 :id="`encaminhamento-${procedimental?.codArquivoAutenticado}`"
                 titulo="Encaminhamento"
                 v-model="procedimental.roteiro.encaminhamento"
+                :msg-edicao="estadoSecoesProcedimentais
+                    .get(procedimental?.codArquivoAutenticado)?.get('encaminhamento')?.msgEdicao"
+                :em-edicao="estadoSecoesProcedimentais
+                    .get(procedimental?.codArquivoAutenticado)?.get('encaminhamento')?.emEdicao"
+                @keyup="() => emitirAtualizacao(index, 'encaminhamento', 
+                                procedimental.roteiro.encaminhamento)"
                 @blur="emit('blur')"
                
             />
@@ -28,6 +42,12 @@ const emit = defineEmits(['blur']);
                 :id="`votacao-${procedimental?.codArquivoAutenticado}`"
                 titulo="Votação"
                 v-model="procedimental.roteiro.votacao"
+                :msg-edicao="estadoSecoesProcedimentais
+                    .get(procedimental?.codArquivoAutenticado)?.get('votacao')?.msgEdicao"
+                :em-edicao="estadoSecoesProcedimentais
+                    .get(procedimental?.codArquivoAutenticado)?.get('votacao')?.emEdicao"
+                @keyup="() => emitirAtualizacao(index, 'votacao', 
+                                procedimental.roteiro.votacao)"
                 @blur="emit('blur')"
                 
             />
