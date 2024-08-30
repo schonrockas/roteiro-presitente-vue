@@ -243,6 +243,7 @@ const enviarAtualizacaoProcedimental = (message) => {
     WebSocketService.sendMessage(topicoProcedimental.value, message);
   }
 }
+
 const handleMensagemProcedimental = (message) => {
   if(message.sessionId !== sessionId.value){
     contador.value = 0;
@@ -261,7 +262,6 @@ const handleMensagemProcedimental = (message) => {
     }
   }
 }
-
 
 //----- FIM lógica websocket. ------
 const enviarTerminoEdicaoCampo = () => {
