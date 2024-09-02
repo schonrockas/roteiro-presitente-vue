@@ -70,7 +70,7 @@ watch(() => store.roteiroEmEdicao, () => {
                         </li>
                         <li class="nav-item sub-title flex-container">
                           <VisibilidadeElementoWrapper :id="`discussao-${proposicao.codProposicao}`"/>
-                          <LinkMenuLateral id="" :titulo="`Discução`" :ancora="`discussao-${proposicao.codProposicao}`" />
+                          <LinkMenuLateral id="" :titulo="`Discussão`" :ancora="`discussao-${proposicao.codProposicao}`" />
                         </li>
                         <li class="nav-item sub-title flex-container">
                           <VisibilidadeElementoWrapper :id="`anuncioVotacao-${proposicao.codProposicao}`"/>
