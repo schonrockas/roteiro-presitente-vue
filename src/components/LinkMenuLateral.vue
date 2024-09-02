@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import 'animate.css';
-
-const roteiroStore = useRoteiroStore();
-
-const alternarVisibilidade = (item: string) => {
-  roteiroStore.alternarVisibilidade(item);
-};
 
 const scrollToElement = (elementId: string | undefined) => {
   if (elementId) {

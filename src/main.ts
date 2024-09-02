@@ -15,6 +15,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import {
     faChevronDown,
+    faChevronUp,
     faChevronRight,
     faCirclePlus,
     faFilePdf,
@@ -30,7 +31,7 @@ import VueMultiselect from 'vue-multiselect';
 
 const app = createApp(App);
 
-library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, 
+library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronUp,
     faChevronRight, faEye, faEyeSlash, faPlus, faMinus);
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
