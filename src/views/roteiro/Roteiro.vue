@@ -6,15 +6,19 @@ import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/mode
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import axios from "@/plugins/axios";
 import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from "@/models/textoPadraoEnum";
-import OrdemDia, { dadosEdicao } from "@/views/ordemDia/OrdemDia.vue";
+import OrdemDia from "@/views/ordemDia/OrdemDia.vue";
 import { useCustomToast } from "@/utils/messageToast";
 import InputLink from "@/components/InputLink.vue";
 import { useRoute, useRouter } from "vue-router";
 import WebSocketService from "@/services/websocketService";
-import IndexingUtils from "@/utils/indexing";
 import VisualizadorPDF from "../pdf/VisualizadorPDF.vue";
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import InputEditavel from "@/components/InputEditavel.vue";
+import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
+import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
+import arquivoService from '@/services/arquivoService';
+import { TipoProcedimental } from '../../models/roteiro';
+
 
 const store = useRoteiroStore();
 
@@ -33,6 +37,10 @@ const router = useRouter();
 const processandoMenuLateral = ref(false);
 const processandoObterRoteiro = ref(false);
 const processandoOrdemDia = ref(false);
+
+const isEdicao = computed(() => {
+  return !!route.params.codRoteiroPresidente
+});
 
 const obterRoteiroParaEdicao = () => {
   processandoObterRoteiro.value = true;
@@ -88,12 +96,15 @@ const formatarMotivoCancelamento = () => {
   }
 }
 
-const salvar = () => {
+const salvar = (showMessage: boolean) => {
   processandoMenuLateral.value = true;
   axios.put("/v1/roteiros", store.roteiroEmEdicao)
     .then(({data}) => {
       if(!isEdicao.value){
         router.push(`/${data}`);
+      }
+      if(showMessage){
+        msg.showSuccess("Roteiro salvo com sucesso");
       }
     })
     .catch((error) => {
@@ -106,9 +117,6 @@ const salvar = () => {
 // Comunicação web socket
 const sessionId = ref<string|null>(null);
 
-const isEdicao = computed(() => {
-  return !!route.params.codRoteiroPresidente
-});
 
 const topicoRoteiroCampo = computed(
   () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/atualizar`
@@ -118,26 +126,29 @@ const topicoOrdemDia = computed(
   () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia/atualizar`
 );
 
+const topicoSecaoAvulsaOrdemDia = computed(
+  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia/secaoAvulsa/atualizar`
+);
+
+const topicoSecaoAvulsa = computed(
+  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/secaoAvulsa/atualizar`
+);
+
+const topicoProcedimental = computed(
+  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/procedimentais/atualizar`
+)
+
+const {estadoSecoesRoteiro,
+  resetarEstadoSecoesRoteiro ,
+  resetarEstadoSecoesOrdemDia,
+  resetarEstadoSecoesProcedimentais,
+  adicionarMensagemEdicaoRoteiro,
+  adicionarMensagemEdicaoOrdemDia,
+  adicionarMensagemEdicaoProcedimentais } = useEstadoEdicaoSimultanea();
+
 
 const contador = ref(0);
 const emEdicao = ref(false);
-
-const estadoSecoesRoteiro = ref(new Map<string, dadosEdicao>());
-const estadoSecoesOrdemDia = ref(new Map<number, Map<string, dadosEdicao>>());
-
-const resetarEstadoSecoesRoteiro = () => {
-  for(const key of estadoSecoesRoteiro.value.keys()){
-      estadoSecoesRoteiro.value.set(key, {emEdicao: false, msgEdicao: ''});
-    }
-}
-
-const resetarEstadoSecoesOrdemDia = () => {
-  for (const [outerKey, innerMap] of estadoSecoesOrdemDia.value.entries()) {
-      for (const [innerKey, innerValue] of innerMap.entries()) {
-          innerMap.set(innerKey, {emEdicao: false, msgEdicao: ''});
-      }
-    }
-}
 
 watch(contador, (novoValor) => {
   if(emEdicao.value && novoValor >= 5){
@@ -145,10 +156,16 @@ watch(contador, (novoValor) => {
     emEdicao.value = false;
     resetarEstadoSecoesRoteiro();
     resetarEstadoSecoesOrdemDia();
+    resetarEstadoSecoesProcedimentais();
   }
 });
 
-const mensagemEdicao = '%s está editando esta seção do documento.';
+const enviarAtualizacaoCampo = (campo: string) => {
+  if(isEdicao.value){
+      WebSocketService.sendMessage(topicoRoteiroCampo.value,
+            {[campo]: store.roteiroEmEdicao[campo]});
+    }
+};
 
 const handleMensagemRoteiro = (message) => {
   if(message.sessionId !== sessionId.value){
@@ -157,8 +174,32 @@ const handleMensagemRoteiro = (message) => {
     emEdicao.value = true;
     for(let k of keys){
       store.roteiroEmEdicao[k] = message.campoValor[k];
-      estadoSecoesRoteiro.value.set(k, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
+      adicionarMensagemEdicaoRoteiro(k, message.sessionId);
     }
+  }
+};
+
+const enviarAtualizacaoSecaoAvulsa = (codigoSecao: string) => {
+  if(isEdicao.value){
+    WebSocketService.sendMessage(topicoSecaoAvulsa.value, {codigoSecao, 
+      titulo: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].titulo, 
+      valor: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].valor})
+  }
+}
+
+const handleMensagemSecaoAvulsa = (message) => {
+  if(message.sessionId !== sessionId.value){
+    contador.value = 0;
+    emEdicao.value = true;
+    store.roteiroEmEdicao.secaoAvulsa[message.codigoSecao].titulo = message.titulo;
+    store.roteiroEmEdicao.secaoAvulsa[message.codigoSecao].valor = message.valor;
+    adicionarMensagemEdicaoRoteiro(message.codigoSecao, message.sessionId);
+  }
+}
+
+const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
+  if(isEdicao.value){
+      WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
   }
 };
 
@@ -172,33 +213,61 @@ const handleMensagemOrdemDia = (message) => {
                                     [message.indexSubsessao].proposicoes
                                     [message.indexProposicao].roteiro
                                     [k] = message.campoValor[k];
-      let indexUnico = IndexingUtils.calcularIndexUnico(message.indexSessao, message.indexSubsessao, message.indexProposicao);
-      let estadoCampos = estadoSecoesOrdemDia.value.get(indexUnico);
-      if(!estadoCampos){
-        estadoCampos = new Map();
-        estadoSecoesOrdemDia.value.set(indexUnico, estadoCampos);
-      }                         
-      estadoCampos.set(k, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
+      adicionarMensagemEdicaoOrdemDia(k, message);
     }
   }
 }
 
-const enviarAtualizacaoCampo = (campo: string) => {
+const enviarAtualizacaoSecaoAvulsaOrdemDia = (msgSecaoAvulsaOrdemDia) => {
   if(isEdicao.value){
-      WebSocketService.sendMessage(topicoRoteiroCampo.value,
-            {[campo]: store.roteiroEmEdicao[campo]});
-    }
-};
-
-const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
-  if(isEdicao.value){
-      WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
+    WebSocketService.sendMessage(topicoSecaoAvulsaOrdemDia.value, msgSecaoAvulsaOrdemDia);
   }
-};
+}
 
+const handleMensagemOrdemDiaSecaoAvulsa = (message) => {
+  if(message.sessionId !== sessionId.value){
+    contador.value = 0;
+    emEdicao.value = true;
+    const proposicao = store.roteiroEmEdicao.ordemDia[message.indexSessao].subsessao
+                                  [message.indexSubsessao].proposicoes
+                                  [message.indexProposicao];
+    if(proposicao.secaoAvulsa){
+      proposicao.secaoAvulsa[message.codigoSecao].titulo = message.titulo;
+      proposicao.secaoAvulsa[message.codigoSecao].valor = message.valor;
+      adicionarMensagemEdicaoOrdemDia(message.codigoSecao, message);
+    }
+  }
+}
+
+const enviarAtualizacaoProcedimental = (message) => {
+  if(isEdicao.value){
+    WebSocketService.sendMessage(topicoProcedimental.value, message);
+  }
+}
+
+const handleMensagemProcedimental = (message) => {
+  if(message.sessionId !== sessionId.value){
+    contador.value = 0;
+    emEdicao.value = true;
+    const proposicao = store.roteiroEmEdicao.ordemDia[message.indexSessao].subsessao
+                                  [message.indexSubsessao].proposicoes
+                                  [message.indexProposicao];
+    if(proposicao.procedimentais){
+      const procedimental = proposicao.procedimentais[message.tipoProcedimental][message.indexProcedimental];
+      let key = Object.keys(message.campoValor);
+      for(let k of key){
+        procedimental.roteiro[k] = message.campoValor[k];
+        adicionarMensagemEdicaoProcedimentais(message.sessionId, 
+          procedimental.codArquivoAutenticado, k);
+      }
+    }
+  }
+}
+
+//----- FIM lógica websocket. ------
 const enviarTerminoEdicaoCampo = () => {
   if(isEdicao.value){
-    salvar();
+    salvar(false);
   }
 };
 
@@ -224,13 +293,18 @@ onMounted(() => {
     obterRoteiroParaEdicao();
     const codRoteiro = props.codRoteiroPresidente;
     store.roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
-    sessionId.value = WebSocketService
-      .connect(codRoteiro, handleMensagemRoteiro, handleMensagemOrdemDia);
-    setInterval(() => {
-      if(emEdicao.value){
-        contador.value += 1;
-      }
-    }, 1000);
+    if(codRoteiro){
+
+      sessionId.value = WebSocketService
+        .connect(codRoteiro, handleMensagemRoteiro, handleMensagemOrdemDia, 
+                  handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, handleMensagemProcedimental);
+
+      setInterval(() => {
+        if(emEdicao.value){
+          contador.value += 1;
+        }
+      }, 1000);
+    }
   }
 });
 
@@ -248,7 +322,7 @@ onBeforeUnmount(() => {
     </div>
     <div v-else class="row">
       <div class="col-9 mt-4 overflow-y-auto menu-items">
-        <InputEditavel class="mb-4" v-model="store.roteiroEmEdicao.apelido"/>
+        <InputEditavel class="mb-4" v-model="store.roteiroEmEdicao.apelido" @keyup="() => enviarAtualizacaoCampo('apelido')"/>
         <div class="card">
           <div class="card-body">
             <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>
@@ -269,21 +343,21 @@ onBeforeUnmount(() => {
                                  v-model="reuniaoSelecionada" />
             </div>
           </div>
-          
+
         <div class="card mt-4 p-2">
           <h5 class="card-title">Seções do Documento</h5>
           <transition-group name="fade" tag="div">
-            <div v-show="store.recuperarVisibilidade('abertura')" 
+            <div v-show="store.recuperarVisibilidade('abertura')"
                   key="abertura" id="div-sessao-abertura">
               <SecaoDocumento
-                  id="secao-abertura"
+                  id="abertura"
                   titulo="Abertura"
                   :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
                   :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
                   v-model="store.roteiroEmEdicao.abertura"
                   @keyup="() => enviarAtualizacaoCampo('abertura')"
                   @blur="() => enviarTerminoEdicaoCampo()"
-              /> 
+              />
             </div>
           </transition-group>
           <SecaoDocumento
@@ -329,14 +403,18 @@ onBeforeUnmount(() => {
               </div>
             </div>
 
-          <OrdemDia
+            <OrdemDia
               :processando-ordem-dia="processandoOrdemDia"
-              :estado-edicao="estadoSecoesOrdemDia"
-              :mensagem-edicao="mensagemEdicao"
+              @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
-              @blur="enviarTerminoEdicaoCampo"/>
+              @mudanca-procedimental="enviarAtualizacaoProcedimental"
+              @blur="enviarTerminoEdicaoCampo" />
             
-            <SecaoAvulsa :secao-avulsa="store.roteiroEmEdicao.secaoAvulsa"/>
+            <SecaoAvulsa
+                  :estado-edicao="estadoSecoesRoteiro"
+                  @blur="() => enviarTerminoEdicaoCampo()"
+                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  v-model="store.roteiroEmEdicao.secaoAvulsa" />
 
             <div class="card mt-4">
               <div class="card-body">
@@ -383,12 +461,13 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="col-3">
-        <MenuRoteiro @salvar="salvar" 
+        <MenuRoteiro @salvar="() => salvar(true)"
                      @gerar-pdf="() => showModal = true" 
                      @atualizar-ordem-dia="atualizarOrdemDia"
                      :processando="processandoMenuLateral" />
-        <b-modal v-model="showModal" size="lg" title="Visualizar PDF" hide-footer>
-            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao"/>
+        <b-modal v-model="showModal" size="xl" title="Visualizar PDF" ok-only>
+            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao" @download="(arquivo) => {arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo)}"/>
+
         </b-modal>
       </div>
     </div>

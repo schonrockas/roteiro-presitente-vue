@@ -38,16 +38,6 @@ import { ref } from 'vue';
         dataReuniaoFormatada: string;
     }
 
-    // export interface Proposicao {
-    //     id: number;
-    //     siglaProposicao: string;
-    //     numero: number;
-    //     ano: number;
-    //     titulo: string;
-    //     ementa: string;
-    //     incluirEmentaNoRequerimento: boolean;
-    // }
-
     export interface Autor {
         ideCadastro:number
         nomeParlamentar: string  | undefined;
@@ -129,8 +119,13 @@ import { ref } from 'vue';
         descSituacao: string;
         tipo: TipoProcedimental;
         roteiro: RoteiroProcedimental;
-        codArquivoAutenticado: number;
+        codArquivoAutenticado: string;
         votacoesNominal: Procedimental[];
+    }
+
+    export type SecaoAvulsa = {
+        titulo: string;
+        valor: string;
     }
 
     export type Proposicao = {
@@ -145,8 +140,10 @@ import { ref } from 'vue';
         subTitulo: string;
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
-        procedimentais?: {[key:string] : Procedimental[]}
+        procedimentais?:  {[key:string] : Procedimental[]};
+        secaoAvulsa?: {[key:string] : SecaoAvulsa};
     }
+
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;
@@ -166,7 +163,7 @@ import { ref } from 'vue';
         motivoCancelamento: string | null = null;
         tipoCancelamento : string | null = null;
         visibilidadeComponentes = ref<{ elemento: string, visivel: boolean }[]>([]) ;
-        secaoAvulsa = ref<{ titulo: string, valor: string }[]>([]);
+        secaoAvulsa: {[key:string] : SecaoAvulsa} = {};
 
         readonly sessaoRascunho = "Rascunho";
 
@@ -271,6 +268,9 @@ import { ref } from 'vue';
                         const proposicaoExistente = proposicoesMap.get(proposicaoExterna.codProposicao);
                         if(proposicaoExistente){
                             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
+                            if(proposicaoExistente.secaoAvulsa){
+                                proposicaoExterna.secaoAvulsa = proposicaoExistente.secaoAvulsa;
+                            }
                             if(proposicaoExistente.procedimentais && Object.keys(proposicaoExistente.procedimentais).length > 0){
                                 //TODO merge procedimentais
                                 proposicaoExterna.procedimentais = proposicaoExistente.procedimentais;

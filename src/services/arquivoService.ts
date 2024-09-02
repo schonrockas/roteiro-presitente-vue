@@ -1,12 +1,11 @@
 export default {
-    async baixarArquivo(nomeArquivo: string, conteudo: string) {
-        const element = window.document.createElement('a')
-        element.setAttribute('href', conteudo)
-        element.setAttribute('download', nomeArquivo)
-        element.style.display = 'none'
-        window.document.body.appendChild(element)
-        element.click()
-        window.document.body.removeChild(element)
+    baixarArquivo(nomeArquivo: string, conteudo: string) {
+      const downloadLink = window.document.createElement('a');
+      downloadLink.setAttribute('href', conteudo);
+      downloadLink.setAttribute('download',  'roteiro');
+      window.document.body.appendChild(downloadLink);
+      downloadLink.click();
+      window.document.body.removeChild(downloadLink);
       },
     
       async salvarArquivo(nomeArquivo: string, conteudo: string) {
