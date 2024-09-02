@@ -30,12 +30,20 @@ const gerarPDF = async () => {
     const url = URL.createObjectURL(blob);
     pdfSource.value = url;
     
-   arquivoService.baixarArquivo(`${props.roteiroEmEdicao.apelido} - roteiro.pdf`, 
-    pdfSource.value);
+  
   } catch {
     emit('error');
   } finally {
     processando.value = false;
+  }
+}
+
+const baixarPDF = () => {
+  if (pdfSource.value) {
+    const link = document.createElement('a');
+    link.href = pdfSource.value;
+    link.download = `${props.roteiroEmEdicao.apelido} - roteiro.pdf`;
+    link.click();
   }
 }
 
@@ -54,6 +62,9 @@ onMounted(async () => {
             :source="pdfSource"
             style="width:100%; height:60vh; overflow-y:auto;"
         />
+        <div class="d-flex justify-content-center mt-3" v-if="pdfSource && !processando">
+            <button class="btn btn-primary" @click="baixarPDF">Baixar PDF</button>
+        </div>
     </div>
 </template>
 
@@ -65,8 +76,8 @@ onMounted(async () => {
 }
 
 .vue-pdf-embed {
-    width: 100%; /* Ajusta a largura para 100% do contêiner */
-    height: 100%; /* Ajusta a altura para preencher o contêiner */
-    object-fit: contain; /* Mantém o conteúdo ajustado sem rolagem horizontal */
+    width: 100%; 
+    height: 100%; 
+    object-fit: contain; 
 }
 </style>

@@ -69,8 +69,8 @@ import { ref } from 'vue';
     }
 
     export enum TipoEncerramento {
-        Encerramento = "encerramento",
-        Cancelamento = "cancelamento"
+        Encerramento = "Encerramento",
+        Cancelamento = "Cancelamento"
     }
 
     export type Sessao = {
