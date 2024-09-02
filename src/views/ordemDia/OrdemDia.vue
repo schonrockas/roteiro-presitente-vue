@@ -121,6 +121,7 @@ const adicionarProposicao = () => {
                     @blur="emit('blur')"/>
                     
                 <SecaoDocumento
+                    v-show="store.recuperarVisibilidade('parecerDoRelator-' + proposicao.codProposicao)"
                     :id="`parecerDoRelator-${proposicao.codProposicao}`"
                     titulo="Leitura do Parecer"
                     :msg-edicao="estadoEdicao
@@ -156,7 +157,8 @@ const adicionarProposicao = () => {
 
               
                 <SecaoDocumento
-                    id="discussao"
+                    v-show="store.recuperarVisibilidade('discussao-' + proposicao.codProposicao)"
+                    :id="`discussao-${proposicao.codProposicao}`"
                     titulo="Discussão"
                     :msg-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('discussao')?.msgEdicao"
@@ -191,7 +193,8 @@ const adicionarProposicao = () => {
                       @blur="emit('blur')" />
 
                 <SecaoDocumento
-                    id="replicaRelator"
+                    v-show="store.recuperarVisibilidade('replica-' + proposicao.codProposicao)"
+                    :id="`replica-${proposicao.codProposicao}`"
                     titulo="Réplica do Relator"
                     :msg-edicao="estadoEdicao
                                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"
@@ -210,7 +213,8 @@ const adicionarProposicao = () => {
                               @blur="emit('blur')"/>
 
                 <SecaoDocumento
-                    id="anuncioVotacao"
+                    v-show="store.recuperarVisibilidade('anuncioVotacao-' + proposicao.codProposicao)"
+                    :id="`anuncioVotacao-${proposicao.codProposicao}`"
                     titulo="Anúncio da Votação"
                     :msg-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.msgEdicao"
@@ -244,7 +248,8 @@ const adicionarProposicao = () => {
                   @blur="emit('blur')" />
 
                 <SecaoDocumento
-                    id="encaminhamento"
+                    v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)"
+                    :id="`encaminhamento-${proposicao.codProposicao}`"
                     titulo="Encaminhamento"
                     :msg-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.msgEdicao"
@@ -276,7 +281,8 @@ const adicionarProposicao = () => {
                     @blur="emit('blur')"/>
 
                 <SecaoDocumento
-                    id="bancada"
+                    v-show="store.recuperarVisibilidade('orientacaoBancada-' + proposicao.codProposicao)"
+                    :id="`orientacaoBancada-${proposicao.codProposicao}`"
                     titulo="Orientação de bancada"
                     :msg-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')?.msgEdicao"
@@ -294,7 +300,8 @@ const adicionarProposicao = () => {
                     @blur="emit('blur')" />
 
                 <SecaoDocumento
-                    id="votacao"
+                    v-show="store.recuperarVisibilidade('votacao-' + proposicao.codProposicao)"
+                    :id="`votacao-${proposicao.codProposicao}`"
                     titulo="Votação"
                     :msg-edicao="estadoEdicao
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.msgEdicao"

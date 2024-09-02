@@ -71,6 +71,7 @@ const atualizarReuniao = async () => {
     }
 }
 
+
 watch(() => store.roteiroEmEdicao.tipoCancelamento, (novoValor) => {
   if(novoValor === TipoEncerramento.Encerramento && !isEdicao){
     store.roteiroEmEdicao.encerramento = TextoPadrao.Encerramento;

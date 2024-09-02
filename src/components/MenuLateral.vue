@@ -3,9 +3,12 @@ import { ref, watch, computed } from 'vue';
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import VisibilidadeElementoWrapper from './VisibilidadeElementoWrapper.vue';
 import LinkMenuLateral from './LinkMenuLateral.vue';
+import Collapse from './LinkGroup.vue';
+import LinkGroup from './LinkGroup.vue';
 
 const store = useRoteiroStore();
 const key = ref(0);
+const isSectionOpen = ref(false); 
 
 watch(() => store.roteiroEmEdicao, () => {
   console.log('Roteiro em edição mudou');
@@ -42,18 +45,55 @@ watch(() => store.roteiroEmEdicao, () => {
           <li class="mt-3 text-center ">
             <hr>
           </li>
+
           <div v-if="store.roteiroEmEdicao.categoriaOrgao">
             <li class="nav-item sub-title flex-container">
-              <LinkMenuLateral id="botao-link-abertura" titulo="Abertura" ancora="div-sessao-abertura" />
-              <VisibilidadeElementoWrapper id="abertura" titulo="Abertura"/>
+              <LinkGroup :enabledCollapse="false">
+                  <VisibilidadeElementoWrapper id="abertura" titulo="Abertura"/>
+                  <LinkMenuLateral id="botao-link-abertura" titulo="Abertura" ancora="div-sessao-abertura" />
+              </LinkGroup>
             </li>
             <div v-if="store.roteiroEmEdicao.ordemDia.length > 0">
               <div v-for="(sessao, indexSessao) in store.roteiroEmEdicao.ordemDia" :key="indexSessao">
                 <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
                   <div v-for="(proposicao, indexProposicao) in subsessao.proposicoes">
                     <li class="nav-item sub-title flex-container">
-                      <LinkMenuLateral id="" :titulo="`${proposicao.tituloFormatado}`" :ancora="`div-proposicao-${proposicao.codProposicao}`" />
-                      <VisibilidadeElementoWrapper :id="`proposicao-${proposicao.codProposicao}`"/>
+                      <LinkGroup :enabledCollapse="true">
+                        <template v-slot:link-pai>
+                          <VisibilidadeElementoWrapper :id="`proposicao-${proposicao.codProposicao}`"/>
+                          <LinkMenuLateral id="" :titulo="`${proposicao.tituloFormatado}`" :ancora="`div-proposicao-${proposicao.codProposicao}`" />
+                        </template>
+                        <ul>
+                        <li class="nav-item sub-title flex-container">
+                          <VisibilidadeElementoWrapper :id="`parecerDoRelator-${proposicao.codProposicao}`"/>
+                          <LinkMenuLateral id="" :titulo="`Parecer do Relator`" :ancora="`parecerDoRelator-${proposicao.codProposicao}`" />
+                        </li>
+                        <li class="nav-item sub-title flex-container">
+                          <VisibilidadeElementoWrapper :id="`discussao-${proposicao.codProposicao}`"/>
+                          <LinkMenuLateral id="" :titulo="`Discução`" :ancora="`discussao-${proposicao.codProposicao}`" />
+                        </li>
+                        <li class="nav-item sub-title flex-container">
+                          <VisibilidadeElementoWrapper :id="`anuncioVotacao-${proposicao.codProposicao}`"/>
+                          <LinkMenuLateral id="" :titulo="`Anúncio de Votação`" :ancora="`anuncioVotacao-${proposicao.codProposicao}`" />
+                        </li>
+                        <li class="nav-item sub-title flex-container">
+                          <VisibilidadeElementoWrapper :id="`encaminhamento-${proposicao.codProposicao}`"/>
+                          <LinkMenuLateral id="" :titulo="`Encaminhamento`" :ancora="`encaminhamento-${proposicao.codProposicao}`" />
+                        </li>
+                        <li class="nav-item sub-title flex-container">
+                          <VisibilidadeElementoWrapper :id="`replica-${proposicao.codProposicao}`"/>
+                          <LinkMenuLateral id="" :titulo="`Réplica do Relator`" :ancora="`replica-${proposicao.codProposicao}`" />
+                        </li>
+                        <li class="nav-item sub-title flex-container">
+                          <VisibilidadeElementoWrapper :id="`orientacaoBancada-${proposicao.codProposicao}`"/>
+                          <LinkMenuLateral id="" :titulo="`Orientação de Bancada`" :ancora="`orientacaoBancada-${proposicao.codProposicao}`" />
+                        </li>
+                        <li class="nav-item sub-title flex-container">
+                          <VisibilidadeElementoWrapper :id="`votacao-${proposicao.codProposicao}`"/>
+                          <LinkMenuLateral id="" :titulo="`Votação`" :ancora="`votacao-${proposicao.codProposicao}`" />
+                        </li>
+                      </ul>
+                      </LinkGroup>
                     </li>
                   </div>
                 </div>
@@ -71,6 +111,14 @@ watch(() => store.roteiroEmEdicao, () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.nav-item.sub-title.flex-container {
+  display: block;
+}
+
+.nav-item.sub-title.flex-container > ul {
+  padding-left: 2em;
 }
 
 .collapse.show {
