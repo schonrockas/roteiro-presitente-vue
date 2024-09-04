@@ -103,10 +103,10 @@ const excluirRoteiro = async (codRoteiroPresidente: number) => {
         </template>
         <template #cell(acao)="data">
           <BButton variant="link" class="rounded-pill p-0" @click="duplicarRoteiro(data.item.codRoteiroPresidente)">
-            <font-awesome-icon icon="fa-solid fa-circle-plus" alt="Botão duplicar roteiro" title="Duplicar" style="color: #38945b;" />
+            <font-awesome-icon :icon="['fa', 'copy']"  alt="Botão duplicar roteiro" title="Duplicar" style="color: #38945b;" />
           </BButton>
           <BButton variant="link" class="rounded-pill p-0 px-1" @click="abrirRoteiro(data.item.codRoteiroPresidente)">
-            <font-awesome-icon :icon="['fas', 'link']" alt="Abrir roteiro" title="Abrir" style="color: #007bff;" />
+            <font-awesome-icon :icon="['fa', 'up-right-from-square']" alt="Abrir roteiro" title="Abrir" style="color: #007bff;" />
           </BButton>
           <BButton variant="link" class="rounded-pill p-0" @click="excluirRoteiro(data.item.codRoteiroPresidente)">
             <font-awesome-icon :icon="['fas', 'trash-can']" alt="Excluir roteiro" title="excluir" style="color: #dc3505;" />
