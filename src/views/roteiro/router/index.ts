@@ -17,5 +17,11 @@ export default [
     name: 'editarRoteiro',
     component: Roteiro,
     props: route => ({codRoteiroPresidente: route.params.codRoteiroPresidente})
-  }
+  },
+  {
+    path: '/apresentacao/:codRoteiroPresidente',
+    name: 'apresentacaoRoteiro',
+    component: Roteiro, //TODO mudar para o componente de apresentação.
+    props: route => ({codRoteiroPresidente: route.params.codRoteiroPresidente})
+  },
 ]
