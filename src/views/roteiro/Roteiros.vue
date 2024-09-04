@@ -109,7 +109,7 @@ const excluirRoteiro = async (codRoteiroPresidente: number) => {
             <font-awesome-icon :icon="['fa', 'up-right-from-square']" alt="Abrir roteiro" title="Abrir" style="color: #007bff;" />
           </BButton>
           <BButton variant="link" class="rounded-pill p-0" @click="excluirRoteiro(data.item.codRoteiroPresidente)">
-            <font-awesome-icon :icon="['fas', 'trash-can']" alt="Excluir roteiro" title="excluir" style="color: #dc3505;" />
+            <font-awesome-icon :icon="['fas', 'trash-can']" alt="Excluir roteiro" title="Excluir" style="color: #dc3505;" />
           </BButton>
         </template>
       </BTable>
