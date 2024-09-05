@@ -16,7 +16,7 @@ const camposTabela: Exclude<TableFieldRaw<RoteiroItemGrid>, string>[] = [
   { key: 'apelidoRoteiro', label: 'Apelido', sortable: false },
   { key: 'codReuniao', label: 'Código Reunião', sortable: false },
   { key: 'codOrgao', label: 'Código Órgão', sortable: false },
-  { key: 'tipoCancelamento', label: 'Tipo Cancelamento', sortable: false },
+  { key: 'tipoCancelamento', label: 'Tipo de Finalização', sortable: false },
   { key: 'acao', label: 'Ação', sortable: false }
 ];
 
