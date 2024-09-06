@@ -18,6 +18,11 @@ import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultan
 import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
 import arquivoService from '@/services/arquivoService';
 import { TipoProcedimental } from '../../models/roteiro';
+import { useRoteiroEdicaoWs } from "@/composables/useRoteiroEdicaoWs";
+import { useSecaoAvulsaWs } from "@/composables/useSecaoAvulsaWs";
+import { useOrdemDiaWs } from "@/composables/useOrdemDiaWs";
+import { useSecaoAvulsaOrdemDiaWs } from '../../composables/useSecaoAvulsaOrdemDiaWs';
+import { useProcedimentalWs } from "@/composables/useProcedimentalWs";
 
 
 const store = useRoteiroStore();
@@ -91,8 +96,7 @@ const formatarMotivoCancelamento = () => {
     store.roteiroEmEdicao.encerramento = TextoCancelamento[store.roteiroEmEdicao.motivoCancelamento];
   }
   if(isEdicao.value){
-    WebSocketService.sendMessage(topicoRoteiroCampo.value,
-      {motivoCancelamento: store.roteiroEmEdicao.motivoCancelamento});
+    enviarAtualizacaoMotivoCancelamento();
   }
 }
 
@@ -115,154 +119,38 @@ const salvar = (showMessage: boolean) => {
 }
 
 // Comunicação web socket
-const sessionId = ref<string|null>(null);
 
 
-const topicoRoteiroCampo = computed(
-  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/atualizar`
-);
+const {estadoSecoesRoteiro, contador,  emEdicao,
+  resetarEstadoSecoesRoteiro, resetarEstadoSecoesOrdemDia,
+  resetarEstadoSecoesProcedimentais
+} = useEstadoEdicaoSimultanea();
 
-const topicoOrdemDia = computed(
-  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia/atualizar`
-);
+const {enviarAtualizacaoCampo, 
+      enviarAtualizacaoMotivoCancelamento,
+      handleMensagemRoteiro} = useRoteiroEdicaoWs();
 
-const topicoSecaoAvulsaOrdemDia = computed(
-  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia/secaoAvulsa/atualizar`
-);
+const {enviarAtualizacaoSecaoAvulsa, 
+  handleMensagemSecaoAvulsa} = useSecaoAvulsaWs();
 
-const topicoSecaoAvulsa = computed(
-  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/secaoAvulsa/atualizar`
-);
+const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia} = useOrdemDiaWs();
 
-const topicoProcedimental = computed(
-  () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/procedimentais/atualizar`
-)
+const {enviarAtualizacaoSecaoAvulsaOrdemDia, 
+  handleMensagemOrdemDiaSecaoAvulsa} = useSecaoAvulsaOrdemDiaWs();
 
-const {estadoSecoesRoteiro,
-  resetarEstadoSecoesRoteiro ,
-  resetarEstadoSecoesOrdemDia,
-  resetarEstadoSecoesProcedimentais,
-  adicionarMensagemEdicaoRoteiro,
-  adicionarMensagemEdicaoOrdemDia,
-  adicionarMensagemEdicaoProcedimentais } = useEstadoEdicaoSimultanea();
-
-
-const contador = ref(0);
-const emEdicao = ref(false);
+const {enviarAtualizacaoProcedimental, 
+  handleMensagemProcedimental} = useProcedimentalWs();
 
 watch(contador, (novoValor) => {
-  if(emEdicao.value && novoValor >= 5){
-    contador.value = 0;
-    emEdicao.value = false;
-    resetarEstadoSecoesRoteiro();
-    resetarEstadoSecoesOrdemDia();
-    resetarEstadoSecoesProcedimentais();
-  }
-});
-
-const enviarAtualizacaoCampo = (campo: string) => {
-  if(isEdicao.value){
-      WebSocketService.sendMessage(topicoRoteiroCampo.value,
-            {[campo]: store.roteiroEmEdicao[campo]});
-    }
-};
-
-const handleMensagemRoteiro = (message) => {
-  if(message.sessionId !== sessionId.value){
-    let keys = Object.keys(message.campoValor);
-    contador.value = 0;
-    emEdicao.value = true;
-    for(let k of keys){
-      store.roteiroEmEdicao[k] = message.campoValor[k];
-      adicionarMensagemEdicaoRoteiro(k, message.sessionId);
-    }
-  }
-};
-
-const enviarAtualizacaoSecaoAvulsa = (codigoSecao: string) => {
-  if(isEdicao.value){
-    WebSocketService.sendMessage(topicoSecaoAvulsa.value, {codigoSecao, 
-      titulo: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].titulo, 
-      valor: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].valor})
-  }
-}
-
-const handleMensagemSecaoAvulsa = (message) => {
-  if(message.sessionId !== sessionId.value){
-    contador.value = 0;
-    emEdicao.value = true;
-    store.roteiroEmEdicao.secaoAvulsa[message.codigoSecao].titulo = message.titulo;
-    store.roteiroEmEdicao.secaoAvulsa[message.codigoSecao].valor = message.valor;
-    adicionarMensagemEdicaoRoteiro(message.codigoSecao, message.sessionId);
-  }
-}
-
-const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
-  if(isEdicao.value){
-      WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
-  }
-};
-
-const handleMensagemOrdemDia = (message) => {
-  if(message.sessionId !== sessionId.value){
-    contador.value = 0;
-    emEdicao.value = true;
-    let key = Object.keys(message.campoValor);
-    for(let k of key){
-      store.roteiroEmEdicao.ordemDia[message.indexSessao].subsessao
-                                    [message.indexSubsessao].proposicoes
-                                    [message.indexProposicao].roteiro
-                                    [k] = message.campoValor[k];
-      adicionarMensagemEdicaoOrdemDia(k, message);
-    }
-  }
-}
-
-const enviarAtualizacaoSecaoAvulsaOrdemDia = (msgSecaoAvulsaOrdemDia) => {
-  if(isEdicao.value){
-    WebSocketService.sendMessage(topicoSecaoAvulsaOrdemDia.value, msgSecaoAvulsaOrdemDia);
-  }
-}
-
-const handleMensagemOrdemDiaSecaoAvulsa = (message) => {
-  if(message.sessionId !== sessionId.value){
-    contador.value = 0;
-    emEdicao.value = true;
-    const proposicao = store.roteiroEmEdicao.ordemDia[message.indexSessao].subsessao
-                                  [message.indexSubsessao].proposicoes
-                                  [message.indexProposicao];
-    if(proposicao.secaoAvulsa){
-      proposicao.secaoAvulsa[message.codigoSecao].titulo = message.titulo;
-      proposicao.secaoAvulsa[message.codigoSecao].valor = message.valor;
-      adicionarMensagemEdicaoOrdemDia(message.codigoSecao, message);
-    }
-  }
-}
-
-const enviarAtualizacaoProcedimental = (message) => {
-  if(isEdicao.value){
-    WebSocketService.sendMessage(topicoProcedimental.value, message);
-  }
-}
-
-const handleMensagemProcedimental = (message) => {
-  if(message.sessionId !== sessionId.value){
-    contador.value = 0;
-    emEdicao.value = true;
-    const proposicao = store.roteiroEmEdicao.ordemDia[message.indexSessao].subsessao
-                                  [message.indexSubsessao].proposicoes
-                                  [message.indexProposicao];
-    if(proposicao.procedimentais){
-      const procedimental = proposicao.procedimentais[message.tipoProcedimental][message.indexProcedimental];
-      let key = Object.keys(message.campoValor);
-      for(let k of key){
-        procedimental.roteiro[k] = message.campoValor[k];
-        adicionarMensagemEdicaoProcedimentais(message.sessionId, 
-          procedimental.codArquivoAutenticado, k);
+      if(emEdicao.value && novoValor >= 5){
+        contador.value = 0;
+        emEdicao.value = false;
+        resetarEstadoSecoesRoteiro();
+        resetarEstadoSecoesOrdemDia();
+        resetarEstadoSecoesProcedimentais();
       }
-    }
-  }
-}
+    });
+
 
 //----- FIM lógica websocket. ------
 const enviarTerminoEdicaoCampo = () => {
@@ -306,18 +194,18 @@ onMounted(() => {
     const codRoteiro = props.codRoteiroPresidente;
     store.roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
     if(codRoteiro){
-
-      sessionId.value = WebSocketService
+      store.sessionId = WebSocketService
         .connect(codRoteiro, 
                   handleMensagemRoteiro,     handleMensagemOrdemDia, 
                   handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
                   handleMensagemProcedimental);
-
       setInterval(() => {
-        if(emEdicao.value){
-          contador.value += 1;
-        }
-      }, 1000);
+          if(emEdicao.value){
+            contador.value += 1;
+            console.log("contador", contador.value);
+          }
+        }, 1000);
+      
     }
   }
 });

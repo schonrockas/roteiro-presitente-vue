@@ -1,7 +1,6 @@
 import { templateRef } from "@vueuse/core";
 import Apresentacao from "../Apresentacao.vue";
 import EmptyLayout from "@/layouts/EmptyLayout.vue";
-import EmptyLayout from "@/layouts/EmptyLayout.vue";
 
 const Roteiro = () => import("../Roteiro.vue");
 const Roteiros = () => import('../Roteiros.vue');
