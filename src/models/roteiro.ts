@@ -91,6 +91,7 @@ import { ref } from 'vue';
         bancada: string;
         discussao: string;
         andamento: string;
+        encerramentoDiscussao: string;
         replica: string;
         ativo: boolean;
         adicionadaManualmente: boolean;
@@ -128,6 +129,40 @@ import { ref } from 'vue';
         valor: string;
     }
 
+
+    export enum TipoOrador{
+        DISCUSSAO = "DISCUSSAO",
+        ENCAMINHAMENTO = "ENCAMINHAMENTO"
+    }
+
+    export type Orador = {
+        codOrgao: number,
+        codProposicao: number,
+        datInscricao: string,
+        dataLista: string,
+        dataUltimaFalaPequenoExpediente: string,
+        idLista: number,
+        ideCadastro: string,
+        indFavoravelProposicao: boolean,
+        jaFalou: boolean,
+        nomeBlocoFederacao: string,
+        nomeLiderenca: string,
+        nomeLista: string,
+        nomeOrador: string,
+        nomeOradorFormatado: string,
+        nomeProposicao: string,
+        nomeTipoLista: TipoOrador,
+        posicao: number,
+        sigPartido: string,
+        sigUF: string,
+        situacao: string,
+        textoAnuncio: string
+    }
+
+    export type OradorPorTipo = {
+        TipoOrador : Orador[]
+    }
+
     export type Proposicao = {
         nomeAutor: string;
         prefixoAutor: string;
@@ -142,6 +177,8 @@ import { ref } from 'vue';
         roteiro: RoteiroProposicao;
         procedimentais?:  {[key:string] : Procedimental[]};
         secaoAvulsa?: {[key:string] : SecaoAvulsa};
+        oradoresDiscussao?: Orador[];
+        oradoresEncaminhamento?: Orador[];
     }
 
     export default class Roteiro{

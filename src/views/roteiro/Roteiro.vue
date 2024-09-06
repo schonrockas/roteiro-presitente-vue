@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch} from "vue";
 import MenuRoteiro from "@/components/MenuRoteiro.vue";
 import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vue";
 import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/models/roteiro";
@@ -286,6 +286,18 @@ const atualizarOrdemDia = async () => {
     processandoOrdemDia.value = false;
   }
 }
+const ordemDiaComponent = useTemplateRef('ordemDia');
+
+const atualizarOradores = async () => {
+  if(ordemDiaComponent.value){
+    processandoMenuLateral.value = true;
+    processandoOrdemDia.value = true;
+    await ordemDiaComponent.value.atualizarOradores();
+    processandoMenuLateral.value = false;
+    processandoOrdemDia.value = false;
+
+  }
+}
 
 //Mounted | Unmounted
 onMounted(() => {
@@ -296,8 +308,10 @@ onMounted(() => {
     if(codRoteiro){
 
       sessionId.value = WebSocketService
-        .connect(codRoteiro, handleMensagemRoteiro, handleMensagemOrdemDia, 
-                  handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, handleMensagemProcedimental);
+        .connect(codRoteiro, 
+                  handleMensagemRoteiro,     handleMensagemOrdemDia, 
+                  handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
+                  handleMensagemProcedimental);
 
       setInterval(() => {
         if(emEdicao.value){
@@ -404,6 +418,7 @@ onBeforeUnmount(() => {
             </div>
 
             <OrdemDia
+              ref="ordemDia"
               :processando-ordem-dia="processandoOrdemDia"
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
@@ -461,13 +476,16 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="col-3">
-        <MenuRoteiro @salvar="() => salvar(true)"
+        <MenuRoteiro :roteiro-em-edicao="store.roteiroEmEdicao"
+                     @salvar="() => salvar(true)"
                      @gerar-pdf="() => showModal = true" 
                      @atualizar-ordem-dia="atualizarOrdemDia"
+                     @atualizar-oradores="atualizarOradores"
                      :processando="processandoMenuLateral" />
         <b-modal v-model="showModal" size="xl" title="Visualizar PDF" hide-footer>
-            <VisualizadorPDF v-if="showModal" :roteiro-em-edicao="store.roteiroEmEdicao" @download="(arquivo) => {arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo)}"/>
-
+            <VisualizadorPDF v-if="showModal" 
+              :roteiro-em-edicao="store.roteiroEmEdicao" 
+              @download="(arquivo) => {arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo)}"/>
         </b-modal>
       </div>
     </div>

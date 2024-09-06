@@ -11,8 +11,6 @@ const key = ref(0);
 const isSectionOpen = ref(false); 
 
 watch(() => store.roteiroEmEdicao, () => {
-  console.log('Roteiro em edição mudou');
-  console.log(store.roteiroEmEdicao.visibilidadeComponentes);
   key.value += 1;
 });
 

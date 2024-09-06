@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {Proposicao, Sessao, TipoProcedimental} from "@/models/roteiro";
+import {OradorPorTipo, Proposicao, Sessao, TipoOrador, TipoProcedimental} from "@/models/roteiro";
 import {computed, ref, watch} from "vue";
 import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
@@ -10,6 +10,7 @@ import { SelectOption } from "@/components/AutocompleteAsync.vue";
 import { BButton } from "bootstrap-vue-next";
 import axios from "@/plugins/axios";
 import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
+import Oradores from "../orador/Oradores.vue";
 
 const store = useRoteiroStore();
 
@@ -34,6 +35,10 @@ const procesando = ref(false);
 
 watch(() => props.processandoOrdemDia, (novoValor) => {
   procesando.value = novoValor;
+});
+
+watch(() => store.roteiroEmEdicao.ordemDia, () => {
+  atualizarOradores();
 });
 
 const {estadoSecoesOrdemDia} = useEstadoEdicaoSimultanea();
@@ -72,7 +77,7 @@ const emitirMudancaProcedimental = (indexSessao, indexSubsessao,
 const adicionarProposicao = () => {
   if(proposicaoSelecionada.value){
     procesando.value = true;
-    axios.get<Proposicao>(`/v1/ordemDia/proposicoes/${proposicaoSelecionada.value.value}`)
+    axios.get<Proposicao>(`/v1/ordemDia/proposicoes/${proposicaoSelecionada.value.value}/orgao/180`)
       .then(({data}) => {
         store.roteiroEmEdicao.adicionarProposicaoRascunho(data);
         proposicaoSelecionada.value = undefined;
@@ -82,6 +87,26 @@ const adicionarProposicao = () => {
       });
   }
 }
+
+const atualizarOradores = () => {
+  const proposicoes = store.roteiroEmEdicao.obterProposicoesMap();
+  const promises = [];
+  for(let proposicao of proposicoes.values()){
+    let promise = axios
+    .get<OradorPorTipo>(`/v1/oradores/orgao/180/proposicao/${proposicao.codProposicao}`)
+    .then(({data}) => {
+      proposicao.oradoresDiscussao = data[TipoOrador.DISCUSSAO];
+      proposicao.oradoresEncaminhamento = data[TipoOrador.ENCAMINHAMENTO];
+    });
+    promises.push(promise);
+    
+  }
+  return Promise.all(promises);
+}
+
+defineExpose({
+  atualizarOradores
+});
 
 </script>
 
@@ -175,6 +200,25 @@ const adicionarProposicao = () => {
                                       'discussao', proposicao.roteiro.discussao)"
                     @blur="emit('blur')" />
 
+                    <Oradores 
+                      v-if="proposicao.oradoresDiscussao && proposicao.oradoresDiscussao.length > 0"
+                      :oradores="proposicao.oradoresDiscussao"
+                    />
+
+                  <SecaoDocumento
+                    v-show="store.recuperarVisibilidade('encerramentoDiscussao-' + proposicao.codProposicao)"
+                    :id="`encerramento-discussao-${proposicao.codProposicao}`"
+                    titulo="Discussão (encerramento)"
+                    :msg-edicao="estadoSecoesOrdemDia
+                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('encerramentoDiscussao')?.msgEdicao"
+                    :em-edicao="estadoSecoesOrdemDia
+                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('encerramentoDiscussao')?.emEdicao"
+                    v-model="proposicao.roteiro.encerramentoDiscussao" 
+                  @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                                      indexProposicao, 
+                                      'encerramentoDiscussao', proposicao.roteiro.discussao)"
+                    @blur="emit('blur')" />
+
 
                   <ItemProcedimental
                       class="mt-4" 
@@ -236,6 +280,11 @@ const adicionarProposicao = () => {
                                       indexProposicao, 
                                       'andamento', proposicao.roteiro.andamento)" 
                     @blur="emit('blur')"/>
+
+                  <Oradores 
+                    v-if="proposicao.oradoresEncaminhamento && proposicao.oradoresEncaminhamento.length > 0"
+                    :oradores="proposicao.oradoresEncaminhamento"
+                  />
 
                   <ItemProcedimental
                       class="mt-4" 

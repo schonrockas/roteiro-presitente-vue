@@ -16,7 +16,7 @@ const camposTabela: Exclude<TableFieldRaw<RoteiroItemGrid>, string>[] = [
   { key: 'apelidoRoteiro', label: 'Apelido', sortable: false },
   { key: 'codReuniao', label: 'Código Reunião', sortable: false },
   { key: 'codOrgao', label: 'Código Órgão', sortable: false },
-  { key: 'tipoCancelamento', label: 'Tipo Cancelamento', sortable: false },
+  { key: 'tipoCancelamento', label: 'Tipo de Finalização', sortable: false },
   { key: 'acao', label: 'Ação', sortable: false }
 ];
 
@@ -102,14 +102,14 @@ const excluirRoteiro = async (codRoteiroPresidente: number) => {
           </div>
         </template>
         <template #cell(acao)="data">
-          <BButton variant="link" class="rounded-pill p-0" @click="duplicarRoteiro(data.item.codRoteiroPresidente)">
-            <font-awesome-icon icon="fa-solid fa-circle-plus" alt="Botão duplicar roteiro" title="Duplicar" style="color: #38945b;" />
+          <BButton variant="link" class="rounded-pill p-0 me-3" @click="duplicarRoteiro(data.item.codRoteiroPresidente)">
+            <font-awesome-icon :icon="['fa', 'copy']"  alt="Botão duplicar roteiro" title="Duplicar" style="color: #38945b;" />
           </BButton>
-          <BButton variant="link" class="rounded-pill p-0 px-1" @click="abrirRoteiro(data.item.codRoteiroPresidente)">
-            <font-awesome-icon :icon="['fas', 'link']" alt="Abrir roteiro" title="Abrir" style="color: #007bff;" />
+          <BButton variant="link" class="rounded-pill p-0 px-1 me-3" @click="abrirRoteiro(data.item.codRoteiroPresidente)">
+            <font-awesome-icon :icon="['fa', 'up-right-from-square']" alt="Abrir roteiro" title="Abrir" style="color: #007bff;" />
           </BButton>
           <BButton variant="link" class="rounded-pill p-0" @click="excluirRoteiro(data.item.codRoteiroPresidente)">
-            <font-awesome-icon :icon="['fas', 'trash-can']" alt="Excluir roteiro" title="excluir" style="color: #dc3505;" />
+            <font-awesome-icon :icon="['fas', 'trash-can']" alt="Excluir roteiro" title="Excluir" style="color: #dc3505;" />
           </BButton>
         </template>
       </BTable>
