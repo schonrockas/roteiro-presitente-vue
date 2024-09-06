@@ -17,7 +17,6 @@ import InputEditavel from "@/components/InputEditavel.vue";
 import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
 import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
 import arquivoService from '@/services/arquivoService';
-import { TipoProcedimental } from '../../models/roteiro';
 import { useRoteiroEdicaoWs } from "@/composables/useRoteiroEdicaoWs";
 import { useSecaoAvulsaWs } from "@/composables/useSecaoAvulsaWs";
 import { useOrdemDiaWs } from "@/composables/useOrdemDiaWs";

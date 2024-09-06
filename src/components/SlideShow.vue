@@ -2,6 +2,10 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import Slide from '@/components/Slide.vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import { useFullscreen } from '@vueuse/core'
+
+const slide = ref<HTMLElement | null>(null);
+const { isFullscreen, enter, exit, toggle } = useFullscreen(slide);
 
 const props = defineProps<{
     slides: { titulo: string; subtitulo?: string; conteudo: string }[]
@@ -25,7 +29,6 @@ const prevSlide = () => {
     }
 };
 
-const isFullscreen = ref(false);
 
 const toggleFullscreen = () => {
   if (!document.fullscreenElement) {
@@ -40,7 +43,7 @@ const toggleFullscreen = () => {
         isFullscreen.value = false;
       });
     }
-  }
+    }
 };
 
 const handleKeyDown = (event: KeyboardEvent) => {
@@ -66,7 +69,7 @@ onUnmounted(() => {
     <button class="nav-button prev" @click="prevSlide">
       <FontAwesomeIcon icon="fa-arrow-left" />
     </button>
-    <div class="slideshow">
+    <div class="slideshow" ref="slide">
       <transition name="slide-fade" mode="out-in">
         <Slide :key="currentSlide" :titulo="props.slides[currentSlide].titulo" 
                :subtitulo="props.slides[currentSlide].subtitulo"
@@ -77,7 +80,7 @@ onUnmounted(() => {
       <FontAwesomeIcon icon="fa-arrow-right" />
     </button>
 
-    <button class="fullscreen-button" @click="toggleFullscreen">
+    <button class="fullscreen-button" @click="toggle">
       <FontAwesomeIcon :icon="isFullscreen ? 'fa-compress' : 'fa-expand'" /> 
     </button>
   </div>
