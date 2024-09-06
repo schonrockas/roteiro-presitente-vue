@@ -12,6 +12,8 @@ declare module 'vue' {
     BCard: typeof import('bootstrap-vue-next')['BCard']
     BCardHeader: typeof import('bootstrap-vue-next')['BCardHeader']
     BCollapse: typeof import('bootstrap-vue-next')['BCollapse']
+    BContainer: typeof import('bootstrap-vue-next')['BContainer']
+    BForm: typeof import('bootstrap-vue-next')['BForm']
     BFormCheckbox: typeof import('bootstrap-vue-next')['BFormCheckbox']
     BFormGroup: typeof import('bootstrap-vue-next')['BFormGroup']
     BFormInput: typeof import('bootstrap-vue-next')['BFormInput']

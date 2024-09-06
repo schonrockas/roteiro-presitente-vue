@@ -12,7 +12,9 @@ export function useOrdemDiaWs(){
     );
 
     const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
-        WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
+        if(store.roteiroEmEdicao.codRoteiroPresidente){
+            WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
+        }
     };
     
     const handleMensagemOrdemDia = (message) => {

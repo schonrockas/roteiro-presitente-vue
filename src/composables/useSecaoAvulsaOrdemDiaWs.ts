@@ -13,7 +13,9 @@ export function useSecaoAvulsaOrdemDiaWs(){
       );
       
     const enviarAtualizacaoSecaoAvulsaOrdemDia = (msgSecaoAvulsaOrdemDia) => {
-        WebSocketService.sendMessage(topicoSecaoAvulsaOrdemDia.value, msgSecaoAvulsaOrdemDia);
+        if(store.roteiroEmEdicao.codRoteiroPresidente){
+            WebSocketService.sendMessage(topicoSecaoAvulsaOrdemDia.value, msgSecaoAvulsaOrdemDia);
+        }
       }
       
     const handleMensagemOrdemDiaSecaoAvulsa = (message) => {

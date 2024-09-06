@@ -12,8 +12,10 @@ export function useProcedimentalWs(){
       );
 
     const enviarAtualizacaoProcedimental = (message) => {
+        if(store.roteiroEmEdicao.codRoteiroPresidente){
           WebSocketService
           .sendMessage(topicoProcedimental.value, message);
+        }
       }
       
     const handleMensagemProcedimental = (message) => {

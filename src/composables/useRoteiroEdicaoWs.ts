@@ -14,8 +14,10 @@ export function useRoteiroEdicaoWs(){
     );
     
     const enviarAtualizacaoCampo = (campo: string) => {
-        WebSocketService.sendMessage(topicoRoteiroCampo.value,
-                {[campo]: store.roteiroEmEdicao[campo]});
+        if(store.roteiroEmEdicao.codRoteiroPresidente){
+            WebSocketService.sendMessage(topicoRoteiroCampo.value,
+                    {[campo]: store.roteiroEmEdicao[campo]});
+        }
     };
 
     const enviarAtualizacaoMotivoCancelamento = () => {

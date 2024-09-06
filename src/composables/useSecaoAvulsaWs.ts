@@ -12,9 +12,11 @@ export function useSecaoAvulsaWs(){
       );
       
     const enviarAtualizacaoSecaoAvulsa = (codigoSecao: string) => {
-        WebSocketService.sendMessage(topicoSecaoAvulsa.value, {codigoSecao, 
-        titulo: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].titulo, 
-        valor: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].valor})
+        if(store.roteiroEmEdicao.codRoteiroPresidente){
+            WebSocketService.sendMessage(topicoSecaoAvulsa.value, {codigoSecao, 
+            titulo: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].titulo, 
+            valor: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].valor});
+        }
       }
       
     const handleMensagemSecaoAvulsa = (message) => {
