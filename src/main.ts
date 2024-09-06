@@ -8,7 +8,6 @@ import 'bootstrap/dist/css/bootstrap.css';
 import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';
 import '@vuepic/vue-datepicker/dist/main.css';
 import 'vue-multiselect/dist/vue-multiselect.css';
-//fa-compress' : 'fa-expand
 import App from './App.vue';
 import router from './router';
 import { library } from '@fortawesome/fontawesome-svg-core';
