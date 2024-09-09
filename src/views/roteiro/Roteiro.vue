@@ -185,7 +185,7 @@ const atualizarOradores = async () => {
 
   }
 }
-
+let intervalId;
 //Mounted | Unmounted
 onMounted(() => {
   if(isEdicao.value){
@@ -198,7 +198,7 @@ onMounted(() => {
                   handleMensagemRoteiro,     handleMensagemOrdemDia, 
                   handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
                   handleMensagemProcedimental);
-      setInterval(() => {
+      intervalId = setInterval(() => {
           if(emEdicao.value){
             contador.value += 1;
             console.log("contador", contador.value);
@@ -212,6 +212,9 @@ onMounted(() => {
 onBeforeUnmount(() => {
   store.$reset();
   WebSocketService.disconnect();
+  if(intervalId){
+    clearInterval(intervalId);
+  }
 });
 
 </script>
