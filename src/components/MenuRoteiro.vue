@@ -8,10 +8,11 @@ import 'vue-pdf-embed/dist/styles/textLayer.css'
 export interface MenuRoteiroProps {
   processando?: boolean,
   roteiroEmEdicao: Roteiro
+  
 }
 
 const props = withDefaults(defineProps<MenuRoteiroProps>(), {
-  processando: false
+  processando: false,
 });
 
 const emit = defineEmits(['salvar', 'gerarPdf', 'atualizarOrdemDia', 'atualizarOradores']);
@@ -63,9 +64,9 @@ const emit = defineEmits(['salvar', 'gerarPdf', 'atualizarOrdemDia', 'atualizarO
         Atualizar Oradores
       </button>
     </div>
+   
   </div>
 </template>
 
 <style scoped>
-
 </style>

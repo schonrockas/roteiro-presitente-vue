@@ -1,8 +1,6 @@
 // import { state } from 'lit-shared-state';
 import {TextoPadrao} from "@/models/textoPadraoEnum";
 import DateUtils from "@/utils/date";
-import { ref } from 'vue';
-
 
     export class Orgao {
         id: number | undefined;
@@ -181,10 +179,18 @@ import { ref } from 'vue';
         oradoresEncaminhamento?: Orador[];
     }
 
+    export type SlideRoteiro = { 
+        titulo: string; 
+        subtitulo?: string; 
+        conteudo: RoteiroKey;
+        indiceOrdemDia?: number;
+        campoOrdemDia?: string;
+    }
+
+    type RoteiroKey = keyof Roteiro;
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;
-        codTipoProposicao: number | null = null;
         destino: Destino | null = null;
         vocativo: string | null = null;
         categoriaOrgao: CategoriaOrgao | null = null;
@@ -192,15 +198,16 @@ import { ref } from 'vue';
         abertura: string;
         linkExpediente: string | null = null;
         atas: string;
-        linkDoc: string;
+        expediente: string;
         inversaoPautas: any[] = [];
         inversaoPautasItems: any[] = [];
         ordemDia: Sessao[] = [];
         encerramento: string;
         motivoCancelamento: string | null = null;
         tipoCancelamento : string | null = null;
-        visibilidadeComponentes = ref<{ elemento: string, visivel: boolean }[]>([]) ;
+        visibilidadeComponentes:{ elemento: string, visivel: boolean }[] = [];
         secaoAvulsa: {[key:string] : SecaoAvulsa} = {};
+        // ordemApresentacao: RoteiroKey[] = [];
 
         readonly sessaoRascunho = "Rascunho";
 
@@ -210,8 +217,10 @@ import { ref } from 'vue';
                 .formatarData(new Date(), 'dd/MM/yyyy hh:mm'));
             this.abertura = TextoPadrao.Abertura;
             this.atas = TextoPadrao.Atas;
-            this.linkDoc = TextoPadrao.Expediente;
+            this.expediente = TextoPadrao.Expediente;
             this.encerramento = TextoPadrao.Encerramento;
+            // this.ordemApresentacao = ["abertura", "atas", "expediente", 
+            //     "ordemDia", "tipoCancelamento"];
         }
 
         buildPlenario(): void {
@@ -297,8 +306,6 @@ import { ref } from 'vue';
             return this.ordemDia;
            }
 
-
-
             for(const [indexSessaoExterna, sessaoExterna] of ordemDiaExterno.entries()){
                 for(const [indexSubsessao, subsessao] of sessaoExterna.subsessao.entries()){
                     subsessao.proposicoes.forEach(proposicaoExterna => {
@@ -331,6 +338,23 @@ import { ref } from 'vue';
            }
 
            return this.ordemDia;
+        }
+
+        obterSlides(): SlideRoteiro[]{
+            //TODO verificar visibilidade componentes
+            let slides: SlideRoteiro[] = [];
+            
+            slides.push({ "titulo": "Abertura", "conteudo": 'abertura'});
+            slides.push({ "titulo": "Atas", "conteudo": 'atas'});
+            slides.push({ "titulo": "Expediente", "conteudo": 'expediente'});
+            // slides.push({ "titulo": "Expediente", "conteudo": 'expediente'});
+            slides.push({ "titulo": "Encerramento", "conteudo": 'encerramento'});
+
+            return slides;
+        }
+
+        obterConteudoSlide(slide : SlideRoteiro): string {
+            return ""
         }
     }
 

@@ -1,18 +1,18 @@
 <script setup lang="ts">
-defineProps<{
-    titulo: string;
-    subtitulo?: string;
-    conteudo: string;
-}>();
+import { SlideRoteiro } from '@/models/roteiro';
+import { onUpdated } from 'vue';
+
+
+defineProps<SlideRoteiro>();
+
+onUpdated(() => console.log("renderizou slide"));
 </script>
 
 <template>
     <div class="slide">
         <h2 class="slide-title">{{ titulo }}</h2>
         <h3 v-if="subtitulo" class="slide-subtitle">{{ subtitulo }}</h3>
-        <div class="slide-content">
-            <p>{{ conteudo }}</p>
-        </div>
+        <div class="slide-content" v-html="conteudo"></div>
     </div>
 </template>
 
@@ -21,6 +21,7 @@ defineProps<{
     text-align: center;
     margin-bottom: 20px;
     text-align: left;
+    word-wrap: break-word;
 }
 
 .slide-title {

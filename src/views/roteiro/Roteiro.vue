@@ -22,9 +22,11 @@ import { useSecaoAvulsaWs } from "@/composables/useSecaoAvulsaWs";
 import { useOrdemDiaWs } from "@/composables/useOrdemDiaWs";
 import { useSecaoAvulsaOrdemDiaWs } from '../../composables/useSecaoAvulsaOrdemDiaWs';
 import { useProcedimentalWs } from "@/composables/useProcedimentalWs";
+import { useHandleApresentacao } from "@/composables/useHandleApresentacao";
 
 
 const store = useRoteiroStore();
+const sessionId = ref('');
 
 export interface RoteiroProps {
   codRoteiroPresidente?: number
@@ -36,6 +38,8 @@ const reuniaoSelecionada = ref<SelectOption>();
 const msg = useCustomToast();
 const route = useRoute();
 const router = useRouter();
+
+
 
 // Cadastro | Edição
 const processandoMenuLateral = ref(false);
@@ -127,28 +131,31 @@ const {estadoSecoesRoteiro, contador,  emEdicao,
 
 const {enviarAtualizacaoCampo, 
       enviarAtualizacaoMotivoCancelamento,
-      handleMensagemRoteiro} = useRoteiroEdicaoWs();
+      handleMensagemRoteiro} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoSecaoAvulsa, 
-  handleMensagemSecaoAvulsa} = useSecaoAvulsaWs();
+  handleMensagemSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
 
-const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia} = useOrdemDiaWs();
+const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoSecaoAvulsaOrdemDia, 
-  handleMensagemOrdemDiaSecaoAvulsa} = useSecaoAvulsaOrdemDiaWs();
+  handleMensagemOrdemDiaSecaoAvulsa} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoProcedimental, 
-  handleMensagemProcedimental} = useProcedimentalWs();
+  handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
+
+const {isApresentando, campoEmApresentacao,handleMensagemApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+
 
 watch(contador, (novoValor) => {
-      if(emEdicao.value && novoValor >= 5){
-        contador.value = 0;
-        emEdicao.value = false;
-        resetarEstadoSecoesRoteiro();
-        resetarEstadoSecoesOrdemDia();
-        resetarEstadoSecoesProcedimentais();
-      }
-    });
+    if(emEdicao.value && novoValor >= 5){
+      contador.value = 0;
+      emEdicao.value = false;
+      resetarEstadoSecoesRoteiro();
+      resetarEstadoSecoesOrdemDia();
+      resetarEstadoSecoesProcedimentais();
+    }
+});
 
 
 //----- FIM lógica websocket. ------
@@ -193,11 +200,11 @@ onMounted(() => {
     const codRoteiro = props.codRoteiroPresidente;
     store.roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
     if(codRoteiro){
-      store.sessionId = WebSocketService
+      sessionId.value = WebSocketService
         .connect(codRoteiro, 
                   handleMensagemRoteiro,     handleMensagemOrdemDia, 
                   handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
-                  handleMensagemProcedimental);
+                  handleMensagemProcedimental, handleMensagemApresentacao);
       intervalId = setInterval(() => {
           if(emEdicao.value){
             contador.value += 1;
@@ -256,6 +263,7 @@ onBeforeUnmount(() => {
               <SecaoDocumento
                   id="abertura"
                   titulo="Abertura"
+                  :is-apresentando="campoEmApresentacao === 'abertura'"
                   :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
                   :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
                   v-model="store.roteiroEmEdicao.abertura"
@@ -267,24 +275,26 @@ onBeforeUnmount(() => {
           <SecaoDocumento
                 id="atas"
                 titulo="Atas"
+                v-model="store.roteiroEmEdicao.atas"
+                :is-apresentando="campoEmApresentacao === 'atas'"
                 :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
-                v-model="store.roteiroEmEdicao.atas"
                 @keyup="() => enviarAtualizacaoCampo('atas')"
                 @blur="() => enviarTerminoEdicaoCampo()"/>
 
             <SecaoDocumento
-                id="secaoExpediente"
+                id="expediente"
                 titulo="Expediente"
                 :row="3"
-                v-model="store.roteiroEmEdicao.linkDoc"
-                :em-edicao="estadoSecoesRoteiro.get('linkDoc')?.emEdicao"
-                :msg-edicao="estadoSecoesRoteiro.get('linkDoc')?.msgEdicao"
-                @keyup="() => enviarAtualizacaoCampo('linkDoc')"
+                v-model="store.roteiroEmEdicao.expediente"
+                :is-apresentando="campoEmApresentacao === 'expediente'"
+                :em-edicao="estadoSecoesRoteiro.get('expediente')?.emEdicao"
+                :msg-edicao="estadoSecoesRoteiro.get('expediente')?.msgEdicao"
+                @keyup="() => enviarAtualizacaoCampo('expediente')"
                 @blur="() => enviarTerminoEdicaoCampo()"/>
 
             <SecaoDocumento
-                id="secaoLinkExpediente"
+                id="linkExpediente"
                 titulo="Link Expediente"
                 :row="1"
                 :esconder-text-area="true"
@@ -351,12 +361,13 @@ onBeforeUnmount(() => {
             </div>
 
             <SecaoDocumento
-                id="secaoEncerramento"
+                id="encerramento"
                 v-if="store.roteiroEmEdicao.tipoCancelamento
                 && (store.roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
                           || (store.roteiroEmEdicao.motivoCancelamento))"
                 :titulo="store.roteiroEmEdicao.tipoCancelamento"
                 :row="3"
+                :is-apresentando="campoEmApresentacao === 'encerramento'"
                 v-model="store.roteiroEmEdicao.encerramento"
                 :em-edicao="estadoSecoesRoteiro.get('encerramento')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('encerramento')?.msgEdicao"
@@ -367,6 +378,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="col-3">
         <MenuRoteiro :roteiro-em-edicao="store.roteiroEmEdicao"
+                     :is-apresentando="isApresentando"
                      @salvar="() => salvar(true)"
                      @gerar-pdf="() => showModal = true" 
                      @atualizar-ordem-dia="atualizarOrdemDia"

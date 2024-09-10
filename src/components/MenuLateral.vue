@@ -5,15 +5,18 @@ import VisibilidadeElementoWrapper from './VisibilidadeElementoWrapper.vue';
 import LinkMenuLateral from './LinkMenuLateral.vue';
 import Collapse from './LinkGroup.vue';
 import LinkGroup from './LinkGroup.vue';
+import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
 
 const store = useRoteiroStore();
 const key = ref(0);
 const isSectionOpen = ref(false); 
 
+const {isApresentando} = useHandleApresentacao(store.roteiroEmEdicao);
+
+
 watch(() => store.roteiroEmEdicao, () => {
   key.value += 1;
 });
-
 </script>
 
 
@@ -45,6 +48,10 @@ watch(() => store.roteiroEmEdicao, () => {
           </li>
 
           <div v-if="store.roteiroEmEdicao.categoriaOrgao">
+            <div class="presentation-status" v-if="isApresentando">
+              <font-awesome-icon class="dot-icon" icon="fa-circle" />
+              <span class="blinking-text">Apresentando</span>
+            </div>
             <li class="nav-item sub-title flex-container">
               <LinkGroup :enabledCollapse="false">
                   <VisibilidadeElementoWrapper id="abertura" titulo="Abertura"/>
@@ -183,5 +190,29 @@ watch(() => store.roteiroEmEdicao, () => {
 .nav-scrollable-container {
   padding-bottom: 100px;
   /* Adjust the value as needed */
+}
+.presentation-status {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+}
+
+.dot-icon {
+  color: red;
+  margin-right: 8px;
+  font-size: 10px; /* Adjust size of the dot */
+  animation: blink 1s steps(2, start) 5;
+}
+
+.blinking-text {
+  color: red;
+  animation: blink 1s steps(2, start) 5;
+}
+
+/* Blinking effect */
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
 }
 </style>
