@@ -2,6 +2,10 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import Slide from '@/components/Slide.vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import { useFullscreen } from '@vueuse/core'
+
+const slide = ref<HTMLElement | null>(null);
+const { isFullscreen, enter, exit, toggle } = useFullscreen(slide);
 
 const props = defineProps<{
     slides: { titulo: string; subtitulo?: string; conteudo: string }[]
@@ -25,7 +29,6 @@ const prevSlide = () => {
     }
 };
 
-const isFullscreen = ref(false);
 
 const toggleFullscreen = () => {
   if (!document.fullscreenElement) {
@@ -40,7 +43,7 @@ const toggleFullscreen = () => {
         isFullscreen.value = false;
       });
     }
-  }
+    }
 };
 
 const handleKeyDown = (event: KeyboardEvent) => {
