@@ -66,21 +66,27 @@ onUnmounted(() => {
 
 <template>
   <div class="slideshow-container" v-if="props.slides && props.slides.length > 0">
-    <button class="nav-button prev" @click="prevSlide">
-      <FontAwesomeIcon icon="fa-arrow-left" />
-    </button>
-    <div class="slideshow" ref="slide">
+    <div class="slideshow">
       <transition name="slide-fade" mode="out-in">
         <Slide :key="currentSlide" :titulo="props.slides[currentSlide].titulo" 
                :subtitulo="props.slides[currentSlide].subtitulo"
                :conteudo="props.slides[currentSlide].conteudo" />
       </transition>
     </div>
-    <button class="nav-button next" @click="nextSlide">
-      <FontAwesomeIcon icon="fa-arrow-right" />
-    </button>
+    
+    <div class="page-indicator">
+      {{ currentSlide + 1 }} / {{ props.slides.length }}
+    </div>
 
-    <button class="fullscreen-button" @click="toggle">
+    <div class="nav-buttons">
+      <button class="nav-button prev" @click="prevSlide">
+        <FontAwesomeIcon icon="fa-arrow-left" />
+      </button>
+      <button class="nav-button next" @click="nextSlide">
+        <FontAwesomeIcon icon="fa-arrow-right" />
+      </button>
+    </div>
+    <button class="fullscreen-button" @click="toggleFullscreen">
       <FontAwesomeIcon :icon="isFullscreen ? 'fa-compress' : 'fa-expand'" /> 
     </button>
   </div>
@@ -91,8 +97,11 @@ onUnmounted(() => {
 
 
 <style scoped>
+
 .slideshow-container {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   align-items: center;
   height: 100vh;
@@ -110,23 +119,24 @@ onUnmounted(() => {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+.nav-buttons {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
 .nav-button {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
   background: none;
   border: none;
   font-size: 2em;
   cursor: pointer;
   user-select: none;
+  margin: 0 10px;
 }
 
-.prev {
-  left: 10px;
-}
-
-.next {
-  right: 10px;
+.page-indicator {
+  margin-top: 10px;
+  font-size: 1.2em;
 }
 
 .slide-fade-enter-active, .slide-fade-leave-active {
