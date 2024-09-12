@@ -14,6 +14,7 @@ import { useFullscreen } from '@vueuse/core';
 import Slide from '@/components/Slide.vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
+import { useOradorWs } from '@/composables/useOradorWs';
 
 
 export interface RoteiroProps {
@@ -43,6 +44,8 @@ const {handleMensagemOrdemDiaSecaoAvulsa} = useSecaoAvulsaOrdemDiaWs(store.rotei
 const {handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
 const {handleMensagemApresentacao, enviarApresentandoMessage} = useHandleApresentacao(store.roteiroEmEdicao);
+
+const {handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
 const obterRoteiroParaEdicao = () => {
   axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
@@ -91,7 +94,8 @@ onMounted(() => {
         .connect(props.codRoteiroPresidente, 
                   handleMensagemRoteiro,     handleMensagemOrdemDia, 
                   handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
-                  handleMensagemProcedimental, handleMensagemApresentacao);
+                  handleMensagemProcedimental, handleMensagemApresentacao, 
+                  handleMessagemOrador);
   obterRoteiroParaEdicao();
   
   
@@ -111,21 +115,32 @@ onUnmounted(() => {
 
 <template>
   <div>
-    <div class="slideshow-container" v-if="slides && slides.length > 0" ref="slideRef">
-      <button class="nav-button prev" @click="prevSlide">
-        <FontAwesomeIcon icon="fa-arrow-left" />
-      </button>
-      <div class="slideshow" >
-        <transition name="slide-fade" mode="out-in">
+    <div class="slideshow-container" v-if="slides && slides.length > 0" >
+      <div class="slideshow" ref="slideRef">
+        <!-- <transition name="slide-fade" mode="out-in"> -->
           <Slide :key="currentSlide" 
                 :titulo="slides[currentSlide].titulo" 
-                :subtitulo="slides[currentSlide].subtitulo"
-                :conteudo="store.roteiroEmEdicao[slides[currentSlide].conteudo]" />
-        </transition>
+                :titulo-sessao="slides[currentSlide].tituloSessao"
+                :titulo-subsessao="slides[currentSlide].tituloSubsessao"
+                :nome-proposicao="slides[currentSlide].nomeProposicao"
+                :ementa="slides[currentSlide].ementa"
+                :label-campo-ordem-dia="slides[currentSlide].labelCampoOrdemDia"
+                :conteudo="store.roteiroEmEdicao.obterConteudoSlide(slides[currentSlide])" />
+        <!-- </transition> -->
       </div>
-      <button class="nav-button next" @click="nextSlide">
-        <FontAwesomeIcon icon="fa-arrow-right" />
-      </button>
+
+      <div class="page-indicator">
+        {{ currentSlide + 1 }} / {{ slides.length }}
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-button prev" @click="prevSlide">
+          <FontAwesomeIcon icon="fa-arrow-left" />
+        </button>
+        <button class="nav-button next" @click="nextSlide">
+          <FontAwesomeIcon icon="fa-arrow-right" />
+        </button>
+      </div>
 
       <button class="fullscreen-button" @click="toggle">
         <FontAwesomeIcon :icon="isFullscreen ? 'fa-compress' : 'fa-expand'" /> 
@@ -140,6 +155,8 @@ onUnmounted(() => {
 <style scoped>
 .slideshow-container {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   align-items: center;
   height: 100vh;
@@ -147,8 +164,8 @@ onUnmounted(() => {
 }
 
 .slideshow {
-  width: 1200px;
-  min-height: 600px;
+  width: 1000px;
+  min-height: 500px;
   height: auto;
   margin: 0 40px;
   border: 1px solid #ccc;
@@ -157,27 +174,28 @@ onUnmounted(() => {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+.nav-buttons {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
 .nav-button {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
   background: none;
   border: none;
   font-size: 2em;
   cursor: pointer;
   user-select: none;
+  margin: 0 10px;
 }
 
-.prev {
-  left: 10px;
-}
-
-.next {
-  right: 10px;
+.page-indicator {
+  margin-top: 10px;
+  font-size: 1.2em;
 }
 
 .slide-fade-enter-active, .slide-fade-leave-active {
-  transition: opacity 0.3s;
+  transition: opacity 0.5s;
 }
 
 .slide-fade-enter, .slide-fade-leave-to {

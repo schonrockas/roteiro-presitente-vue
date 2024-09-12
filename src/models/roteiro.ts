@@ -93,6 +93,8 @@ import DateUtils from "@/utils/date";
         replica: string;
         ativo: boolean;
         adicionadaManualmente: boolean;
+        oradoresDiscussao?: Orador[];
+        oradoresEncaminhamento?: Orador[];
     }
 
     export enum TipoProcedimental {
@@ -154,7 +156,8 @@ import DateUtils from "@/utils/date";
         sigPartido: string,
         sigUF: string,
         situacao: string,
-        textoAnuncio: string
+        textoAnuncio: string,
+        exibirApresentacao?:boolean
     }
 
     export type OradorPorTipo = {
@@ -175,15 +178,20 @@ import DateUtils from "@/utils/date";
         roteiro: RoteiroProposicao;
         procedimentais?:  {[key:string] : Procedimental[]};
         secaoAvulsa?: {[key:string] : SecaoAvulsa};
-        oradoresDiscussao?: Orador[];
-        oradoresEncaminhamento?: Orador[];
+        
     }
 
     export type SlideRoteiro = { 
         titulo: string; 
-        subtitulo?: string; 
+        tituloSessao?: string;
+        tituloSubsessao?: string;
+        nomeProposicao?: string;
+        ementa?: string; 
         conteudo: RoteiroKey;
-        indiceOrdemDia?: number;
+        indiceSessao?: number;
+        indiceSubsessao?:number;
+        indiceProposicao?:number;
+        labelCampoOrdemDia?: string;
         campoOrdemDia?: string;
     }
 
@@ -207,8 +215,7 @@ import DateUtils from "@/utils/date";
         tipoCancelamento : string | null = null;
         visibilidadeComponentes:{ elemento: string, visivel: boolean }[] = [];
         secaoAvulsa: {[key:string] : SecaoAvulsa} = {};
-        // ordemApresentacao: RoteiroKey[] = [];
-
+       
         readonly sessaoRascunho = "Rascunho";
 
         constructor() {
@@ -219,8 +226,6 @@ import DateUtils from "@/utils/date";
             this.atas = TextoPadrao.Atas;
             this.expediente = TextoPadrao.Expediente;
             this.encerramento = TextoPadrao.Encerramento;
-            // this.ordemApresentacao = ["abertura", "atas", "expediente", 
-            //     "ordemDia", "tipoCancelamento"];
         }
 
         buildPlenario(): void {
@@ -347,14 +352,165 @@ import DateUtils from "@/utils/date";
             slides.push({ "titulo": "Abertura", "conteudo": 'abertura'});
             slides.push({ "titulo": "Atas", "conteudo": 'atas'});
             slides.push({ "titulo": "Expediente", "conteudo": 'expediente'});
-            // slides.push({ "titulo": "Expediente", "conteudo": 'expediente'});
+            
+
+            this.ordemDia.forEach((sessao, indexSessao) => {
+                sessao.subsessao.forEach((subsessao, indexSubsessao) => {
+                    const slideOrdemDiaBase = {
+                        "titulo": "Ordem do Dia",
+                        "tituloSessao": `${sessao.letra} - ${sessao.titulo}`,
+                        "tituloSubsessao": subsessao.titulo,
+                        "indiceSessao": indexSessao, 
+                        "indiceSubsessao": indexSubsessao,
+                    }
+                    subsessao.proposicoes.forEach((proposicao, indexProposicao) => {
+                        //TODO configurar ordem de exibição dos campos roteiro.
+                        let autorInfo = `${proposicao.prefixoAutor} ${proposicao.nomeAutor}` 
+                        slides.push({ 
+                            ... slideOrdemDiaBase, 
+                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
+                            "ementa": proposicao.sinopse, 
+                            "conteudo": 'ordemDia',
+                            "indiceProposicao": indexProposicao,
+                            "labelCampoOrdemDia": "Leitura do Parecer",
+                            "campoOrdemDia": "parecerDoRelator"
+                        });
+
+                        slides.push({ 
+                            ... slideOrdemDiaBase, 
+                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
+                            "ementa": autorInfo, 
+                            "conteudo": 'ordemDia',
+                            "indiceProposicao": indexProposicao,
+                            "labelCampoOrdemDia": "Discussão",
+                            "campoOrdemDia": "discussao"
+                        });
+
+                        slides.push({ 
+                            ... slideOrdemDiaBase, 
+                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
+                            "ementa": autorInfo, 
+                            "conteudo": 'ordemDia',
+                            "indiceProposicao": indexProposicao,
+                            "labelCampoOrdemDia": "Réplica do Relator",
+                            "campoOrdemDia": "replica"
+                        });
+
+                        slides.push({ 
+                            ... slideOrdemDiaBase, 
+                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
+                            "ementa": autorInfo, 
+                            "conteudo": 'ordemDia',
+                            "indiceProposicao": indexProposicao,
+                            "labelCampoOrdemDia": "Anúncio da votação",
+                            "campoOrdemDia": "anuncioVotacao"
+                        });
+
+                        slides.push({ 
+                            ... slideOrdemDiaBase, 
+                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
+                            "ementa": autorInfo, 
+                            "conteudo": 'ordemDia',
+                            "indiceProposicao": indexProposicao,
+                            "labelCampoOrdemDia": "Encaminhamento",
+                            "campoOrdemDia": "andamento"
+                        });
+
+                        slides.push({ 
+                            ... slideOrdemDiaBase, 
+                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
+                            "ementa": autorInfo, 
+                            "conteudo": 'ordemDia',
+                            "indiceProposicao": indexProposicao,
+                            "labelCampoOrdemDia": "Orientação de bancada",
+                            "campoOrdemDia": "bancada"
+                        });
+
+                        slides.push({ 
+                            ... slideOrdemDiaBase, 
+                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
+                            "ementa": autorInfo, 
+                            "conteudo": 'ordemDia',
+                            "indiceProposicao": indexProposicao,
+                            "labelCampoOrdemDia": "Votação",
+                            "campoOrdemDia": "votacao"
+                        });
+                    });
+                });
+            });
+            
             slides.push({ "titulo": "Encerramento", "conteudo": 'encerramento'});
 
             return slides;
         }
 
         obterConteudoSlide(slide : SlideRoteiro): string {
-            return ""
+            if(slide.indiceProposicao !== undefined 
+                && slide.indiceSessao !== undefined
+                && slide.indiceSubsessao !== undefined
+                && slide.campoOrdemDia !== undefined){
+                //Ordem do dia
+
+                const proposicao = this.ordemDia[slide.indiceSessao]
+                .subsessao[slide.indiceSubsessao]
+                .proposicoes[slide.indiceProposicao];
+
+                const conteudo = proposicao.roteiro[slide.campoOrdemDia];
+                let oradoresInfo = '';
+                if(slide.campoOrdemDia == 'discussao'){
+                    let oradoresDiscussao = proposicao.roteiro.oradoresDiscussao;
+                    if(oradoresDiscussao && oradoresDiscussao.length > 0){
+                        oradoresInfo = this.formatarExibicaoOradores(oradoresDiscussao);
+                    }
+                    return `${proposicao.roteiro.discussao}</br></br>
+                    ${oradoresInfo}</br>
+                    ${proposicao.roteiro.encerramentoDiscussao}`;
+                }
+
+                if(slide.campoOrdemDia == 'andamento') {
+                    let oradoresEncaminhamento = proposicao.roteiro.oradoresEncaminhamento;
+                    if(oradoresEncaminhamento && oradoresEncaminhamento.length > 0){
+                        oradoresInfo = this.formatarExibicaoOradores(oradoresEncaminhamento);
+                    }
+                    return `${proposicao.roteiro.andamento}</br></br>
+                            ${oradoresInfo}</br>`;
+                }
+
+                return conteudo;
+            }
+
+            return this[slide.conteudo] || "";
+           
+        }
+
+        formatarExibicaoOradores(oradores : Orador[]) : string{
+            let oradoresInfo = '';
+            for(let orador of oradores){
+                if(orador.exibirApresentacao){
+                    oradoresInfo += `${orador.textoAnuncio} ${orador.jaFalou ? ':falou' : ''}`;
+                    oradoresInfo += '</br>';
+                }
+            }
+            return oradoresInfo;
+        }
+
+        atualizarExibicaoOrador(idOrador: string, exibirApresentacao: boolean, jaFalou: boolean){
+            let proposicoes = this.obterProposicoesMap();
+            for(let proposicao of proposicoes.values()){
+                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, proposicao.roteiro.oradoresDiscussao);
+                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, proposicao.roteiro.oradoresEncaminhamento);
+            }
+        }
+
+        atualizarOrador(idOrador: string, exibirApresentacao: boolean, jaFalou: boolean, oradores?: Orador[] ){
+            if(oradores){
+                for(let orador of oradores){
+                    if(orador.ideCadastro === idOrador){
+                        orador.exibirApresentacao = exibirApresentacao;
+                        orador.jaFalou = jaFalou;
+                    }
+                }
+            }
         }
     }
 

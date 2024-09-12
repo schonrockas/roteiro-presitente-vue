@@ -29,7 +29,6 @@ export function useHandleApresentacao(roteiro: Roteiro){
     }
 
     const handleMensagemApresentacao = (message: ApresentacaoMessage) => {
-        console.log("mensagem apresentação", message);
         campoEmApresentacao.value = message.campoEmApresentacao
     }
 

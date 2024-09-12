@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { SlideRoteiro } from '@/models/roteiro';
-import { onUpdated } from 'vue';
-
 
 defineProps<SlideRoteiro>();
 
-onUpdated(() => console.log("renderizou slide"));
 </script>
 
 <template>
     <div class="slide">
         <h2 class="slide-title">{{ titulo }}</h2>
-        <h3 v-if="subtitulo" class="slide-subtitle">{{ subtitulo }}</h3>
+        <h2 v-if="tituloSessao" class="titulo-sessao">{{ tituloSessao }} </h2>
+        <h4 v-if="tituloSubsessao" class="titulo-subsessao"><strong>{{ tituloSubsessao }}</strong></h4>
+        <h4 v-if="nomeProposicao" class="nome-proposicao"><strong>{{ nomeProposicao }}</strong></h4>
+        <p  v-if="ementa">{{ ementa }}</p>
+        <h3 v-if="labelCampoOrdemDia"><strong>{{ labelCampoOrdemDia }}</strong></h3>
         <div class="slide-content" v-html="conteudo"></div>
     </div>
 </template>
@@ -20,6 +21,7 @@ onUpdated(() => console.log("renderizou slide"));
 .slide {
     text-align: center;
     margin-bottom: 20px;
+    padding: 20px;
     text-align: left;
     word-wrap: break-word;
 }
@@ -30,15 +32,27 @@ onUpdated(() => console.log("renderizou slide"));
     margin-bottom: 10px;
 }
 
-.slide-subtitle {
-    font-size: 1.2em;
-    color: #666;
-    text-align: center;
-    margin-bottom: 20px;
+.titulo-sessao {
+    font-size: 1.5em;
+    text-align: left;
+    margin-bottom: 10px;
+}
+
+.titulo-subsessao {
+    font-size: 1.0em;
+    text-align: left;
+    color: #ff4d4d;
+    margin-bottom: 10px;
+}
+
+.nome-proposicao {
+    text-align: left;
+    font-size: 1.25em;
+    text-decoration: underline;
 }
 
 .slide-content {
-    padding-top: 20px;
+    /* padding-top: 20px; */
     font-size: 1.2em;
     line-height: 1.5;
     text-align: justify;

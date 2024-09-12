@@ -23,6 +23,7 @@ import { useOrdemDiaWs } from "@/composables/useOrdemDiaWs";
 import { useSecaoAvulsaOrdemDiaWs } from '../../composables/useSecaoAvulsaOrdemDiaWs';
 import { useProcedimentalWs } from "@/composables/useProcedimentalWs";
 import { useHandleApresentacao } from "@/composables/useHandleApresentacao";
+import { useOradorWs } from "@/composables/useOradorWs";
 
 
 const store = useRoteiroStore();
@@ -146,6 +147,8 @@ const {enviarAtualizacaoProcedimental,
 
 const {isApresentando, campoEmApresentacao,handleMensagemApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
+const {handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
+
 
 watch(contador, (novoValor) => {
     if(emEdicao.value && novoValor >= 5){
@@ -204,7 +207,7 @@ onMounted(() => {
         .connect(codRoteiro, 
                   handleMensagemRoteiro,     handleMensagemOrdemDia, 
                   handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
-                  handleMensagemProcedimental, handleMensagemApresentacao);
+                  handleMensagemProcedimental, handleMensagemApresentacao, handleMessagemOrador);
       intervalId = setInterval(() => {
           if(emEdicao.value){
             contador.value += 1;
