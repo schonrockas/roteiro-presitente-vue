@@ -146,6 +146,7 @@ defineExpose({
           <span class="text-danger"><Strong>{{subsessao.titulo}}</Strong></span>
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
                           :collapse-id="`collapse-${proposicao.codProposicao}`"
+                          v-model="store.visibilidadeColapsos['proposicao-' + proposicao.codProposicao]"
                           :label="proposicao.tituloFormatado" 
                           :id="`div-proposicao-${proposicao.codProposicao}`"
                           v-show="store.recuperarVisibilidade('proposicao-' + proposicao.codProposicao)">

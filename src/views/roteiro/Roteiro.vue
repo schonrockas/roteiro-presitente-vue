@@ -275,16 +275,20 @@ onBeforeUnmount(() => {
               />
             </div>
           </transition-group>
-          <SecaoDocumento
-                id="atas"
-                titulo="Atas"
+          <div v-show="store.recuperarVisibilidade('atas')"
+          key="atas" id="div-sessao-atas">
+              <SecaoDocumento
+                    id="atas"
+                    titulo="Atas"
                 v-model="store.roteiroEmEdicao.atas"
                 :is-apresentando="campoEmApresentacao === 'atas'"
-                :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
-                :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
-                @keyup="() => enviarAtualizacaoCampo('atas')"
-                @blur="() => enviarTerminoEdicaoCampo()"/>
-
+                    :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
+                    :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
+                        @keyup="() => enviarAtualizacaoCampo('atas')"
+                    @blur="() => enviarTerminoEdicaoCampo()"/>
+        </div>
+        <div v-show="store.recuperarVisibilidade('expediente')"
+            key="expediente" id="div-sessao-expediente">
             <SecaoDocumento
                 id="expediente"
                 titulo="Expediente"
@@ -295,7 +299,9 @@ onBeforeUnmount(() => {
                 :msg-edicao="estadoSecoesRoteiro.get('expediente')?.msgEdicao"
                 @keyup="() => enviarAtualizacaoCampo('expediente')"
                 @blur="() => enviarTerminoEdicaoCampo()"/>
-
+         </div>
+         <div v-show="store.recuperarVisibilidade('linkExpediente')"
+            key="linkExpediente" id="div-sessao-linkExpediente">
             <SecaoDocumento
                 id="linkExpediente"
                 titulo="Link Expediente"
@@ -312,6 +318,7 @@ onBeforeUnmount(() => {
                   ></InputLink>
                 </template>
             </SecaoDocumento>
+          </div>
 
             <div class="card mt-4 p-2" v-if="store.roteiroEmEdicao.reuniao && store.roteiroEmEdicao.inversaoPautas.length > 0">
               <h5 class="card-title">Inversão de pauta</h5>
@@ -326,16 +333,19 @@ onBeforeUnmount(() => {
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @mudanca-procedimental="enviarAtualizacaoProcedimental"
-              @blur="enviarTerminoEdicaoCampo" />
-            
+              @blur="enviarTerminoEdicaoCampo" />              
+      
             <SecaoAvulsa
                   :estado-edicao="estadoSecoesRoteiro"
                   @blur="() => enviarTerminoEdicaoCampo()"
                   @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
                   v-model="store.roteiroEmEdicao.secaoAvulsa" />
-
+                 
+          <div v-show="store.recuperarVisibilidade('finalizacao')"
+              key="finalizacao" id="div-sessao-finalizacao">
             <div class="card mt-4">
               <div class="card-body">
+                
                 <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>
                 <div>
                   <BFormRadio v-model="store.roteiroEmEdicao.tipoCancelamento"
@@ -344,7 +354,7 @@ onBeforeUnmount(() => {
                   <BFormRadio v-model="store.roteiroEmEdicao.tipoCancelamento"
                               name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
                               :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
-                </div>
+                  </div>                
               </div>
             </div>
 
@@ -378,6 +388,7 @@ onBeforeUnmount(() => {
                 @keyup="() => enviarAtualizacaoCampo('encerramento')"/>
           </div>
         </div>
+      </div>
       </div>
       <div class="col-3">
         <MenuRoteiro :roteiro-em-edicao="store.roteiroEmEdicao"
