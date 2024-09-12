@@ -1,6 +1,6 @@
 import Roteiro from '@/models/roteiro';
 import { defineStore } from 'pinia';
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 export const useRoteiroStore = defineStore('roteiro', () => {
 
@@ -26,6 +26,8 @@ export const useRoteiroStore = defineStore('roteiro', () => {
     return visibilidadeColapsos[id] = visivel; // Atualiza o estado de visibilidade do colapso
   };
 
+  const sessionId = ref('');
+
   function alternarVisibilidade(item: string) {
     const componente = roteiroEmEdicao.visibilidadeComponentes.find(c => c.elemento === item);
 
@@ -50,6 +52,7 @@ export const useRoteiroStore = defineStore('roteiro', () => {
   });
 
   return {
+    sessionId,
     isEdicao,
     $reset,
     exibicoes,

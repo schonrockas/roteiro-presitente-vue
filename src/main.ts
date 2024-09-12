@@ -8,7 +8,6 @@ import 'bootstrap/dist/css/bootstrap.css';
 import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';
 import '@vuepic/vue-datepicker/dist/main.css';
 import 'vue-multiselect/dist/vue-multiselect.css';
-
 import App from './App.vue';
 import router from './router';
 import { library } from '@fortawesome/fontawesome-svg-core';
@@ -25,6 +24,10 @@ import {
     faEyeSlash,
     faPlus,
     faMinus,
+    faCompress,
+    faExpand,
+    faArrowRight,
+    faArrowLeft,
     faUpRightFromSquare,
     faCopy
 } from '@fortawesome/free-solid-svg-icons';
@@ -34,7 +37,7 @@ import VueMultiselect from 'vue-multiselect';
 const app = createApp(App);
 
 library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronUp,
-    faChevronRight, faEye, faEyeSlash, faPlus, faMinus, faUpRightFromSquare, faCopy);
+    faChevronRight, faEye, faEyeSlash, faPlus, faMinus, faCompress, faExpand, faArrowRight, faArrowLeft,faChevronRight, faEye, faEyeSlash, faPlus, faMinus, faUpRightFromSquare, faCopy);
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 

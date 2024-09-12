@@ -11,9 +11,11 @@ const estadoSecoesRoteiro = ref(new Map<string, dadosEdicao>());
 const estadoSecoesOrdemDia = ref(new Map<number, Map<string, dadosEdicao>>());
 const estadoSecoesProcedimentais = ref(new Map<string, Map<string, dadosEdicao>>());
 const mensagemEdicao = '%s está editando esta seção do documento.';
+const contador = ref(0);
+const emEdicao = ref(false);
 
 export function useEstadoEdicaoSimultanea() {
-    
+      
       const resetarEstadoSecoesRoteiro = () => {
         for(const key of estadoSecoesRoteiro.value.keys()){
             estadoSecoesRoteiro.value.set(key, {emEdicao: false, msgEdicao: ''});
@@ -63,6 +65,8 @@ export function useEstadoEdicaoSimultanea() {
 
 
       return {
+        contador,
+        emEdicao,
         estadoSecoesRoteiro,
         estadoSecoesOrdemDia,
         estadoSecoesProcedimentais,

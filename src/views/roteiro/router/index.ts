@@ -1,3 +1,7 @@
+import { templateRef } from "@vueuse/core";
+import Apresentacao from "../Apresentacao.vue";
+import EmptyLayout from "@/layouts/EmptyLayout.vue";
+
 const Roteiro = () => import("../Roteiro.vue");
 const Roteiros = () => import('../Roteiros.vue');
 
@@ -21,7 +25,8 @@ export default [
   {
     path: '/apresentacao/:codRoteiroPresidente',
     name: 'apresentacaoRoteiro',
-    component: Roteiro, //TODO mudar para o componente de apresentação.
-    props: route => ({codRoteiroPresidente: route.params.codRoteiroPresidente})
+    component: Apresentacao,
+    meta: { layout: EmptyLayout }, // Defina o layout vazio
+    props: route => ({ codRoteiroPresidente: route.params.codRoteiroPresidente })
   },
 ]
