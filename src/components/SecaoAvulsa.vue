@@ -3,6 +3,7 @@ import { dadosEdicao } from '@/composables/useEstadoEdicaoSimultanea';
 import { SecaoAvulsa } from '@/models/roteiro';
 import { v4 as uuidv4 } from 'uuid';
 import InputEditavel from './InputEditavel.vue';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 export interface SecaoAvulsaProps {
   estadoEdicao: Map<string, dadosEdicao>
@@ -11,12 +12,14 @@ export interface SecaoAvulsaProps {
 const props = defineProps<SecaoAvulsaProps>();
 
 const secoesAvulsas = defineModel<{[key:string] : SecaoAvulsa}>();
+const store = useRoteiroStore();
 
 const adicionarSecaoAvulsa = () => {
   if(secoesAvulsas.value){
     const titulo = `Titulo (clique para editar)`;
     let uuid = uuidv4();
     secoesAvulsas.value[uuid] = {titulo: titulo, valor: ''};
+    store.adicionarSecaoAvulsaMenu({ uuid, titulo });
   }
 };
 
@@ -52,6 +55,7 @@ const emit = defineEmits(['keyup', 'blur']);
       <div class="card mt-4">
         <div class="card-body div-custom-fields">
           <div class="d-flex justify-content-between align-items-center col-11 mb-2">
+            
             <InputEditavel v-model="campo.titulo"
                            @keyup="emit('keyup', key)" 
                            :disabled="estadoEdicao?.get(key)?.emEdicao"/>
