@@ -193,6 +193,7 @@ import DateUtils from "@/utils/date";
         indiceProposicao?:number;
         labelCampoOrdemDia?: string;
         campoOrdemDia?: string;
+        codProposicao?: number;
     }
 
     type RoteiroKey = keyof Roteiro;
@@ -373,7 +374,8 @@ import DateUtils from "@/utils/date";
                             "conteudo": 'ordemDia',
                             "indiceProposicao": indexProposicao,
                             "labelCampoOrdemDia": "Leitura do Parecer",
-                            "campoOrdemDia": "parecerDoRelator"
+                            "campoOrdemDia": "parecerDoRelator",
+                            "codProposicao": proposicao.codProposicao
                         });
 
                         slides.push({ 
@@ -383,7 +385,8 @@ import DateUtils from "@/utils/date";
                             "conteudo": 'ordemDia',
                             "indiceProposicao": indexProposicao,
                             "labelCampoOrdemDia": "Discussão",
-                            "campoOrdemDia": "discussao"
+                            "campoOrdemDia": "discussao",
+                            "codProposicao": proposicao.codProposicao
                         });
 
                         slides.push({ 
@@ -393,7 +396,8 @@ import DateUtils from "@/utils/date";
                             "conteudo": 'ordemDia',
                             "indiceProposicao": indexProposicao,
                             "labelCampoOrdemDia": "Réplica do Relator",
-                            "campoOrdemDia": "replica"
+                            "campoOrdemDia": "replica",
+                            "codProposicao": proposicao.codProposicao
                         });
 
                         slides.push({ 
@@ -403,7 +407,8 @@ import DateUtils from "@/utils/date";
                             "conteudo": 'ordemDia',
                             "indiceProposicao": indexProposicao,
                             "labelCampoOrdemDia": "Anúncio da votação",
-                            "campoOrdemDia": "anuncioVotacao"
+                            "campoOrdemDia": "anuncioVotacao",
+                            "codProposicao": proposicao.codProposicao
                         });
 
                         slides.push({ 
@@ -413,7 +418,8 @@ import DateUtils from "@/utils/date";
                             "conteudo": 'ordemDia',
                             "indiceProposicao": indexProposicao,
                             "labelCampoOrdemDia": "Encaminhamento",
-                            "campoOrdemDia": "andamento"
+                            "campoOrdemDia": "andamento",
+                            "codProposicao": proposicao.codProposicao
                         });
 
                         slides.push({ 
@@ -423,7 +429,8 @@ import DateUtils from "@/utils/date";
                             "conteudo": 'ordemDia',
                             "indiceProposicao": indexProposicao,
                             "labelCampoOrdemDia": "Orientação de bancada",
-                            "campoOrdemDia": "bancada"
+                            "campoOrdemDia": "bancada",
+                            "codProposicao": proposicao.codProposicao
                         });
 
                         slides.push({ 
@@ -433,7 +440,8 @@ import DateUtils from "@/utils/date";
                             "conteudo": 'ordemDia',
                             "indiceProposicao": indexProposicao,
                             "labelCampoOrdemDia": "Votação",
-                            "campoOrdemDia": "votacao"
+                            "campoOrdemDia": "votacao",
+                            "codProposicao": proposicao.codProposicao
                         });
                     });
                 });

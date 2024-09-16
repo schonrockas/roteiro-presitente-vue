@@ -2,7 +2,7 @@
 import Roteiro, { SlideRoteiro } from '@/models/roteiro';
 import axios from '@/plugins/axios';
 import { useCustomToast } from '@/utils/messageToast';
-import { computed, onBeforeMount, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onBeforeMount, onMounted, onUnmounted, ref } from 'vue';
 import { useRoteiroEdicaoWs } from '@/composables/useRoteiroEdicaoWs';
 import { useSecaoAvulsaWs } from '@/composables/useSecaoAvulsaWs';
 import { useOrdemDiaWs } from '@/composables/useOrdemDiaWs';
@@ -48,11 +48,10 @@ const {handleMensagemApresentacao, enviarApresentandoMessage} = useHandleApresen
 const {handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
 const obterRoteiroParaEdicao = () => {
-  axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
+  return axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
     .then(({ data }) => {
       Object.assign(store.roteiroEmEdicao, data);
       slides.value = store.roteiroEmEdicao.obterSlides();
-      enviarApresentandoMessage(slides.value[currentSlide.value]?.conteudo);
     })
     .catch((error) => {
       console.log(error);
@@ -66,7 +65,7 @@ const nextSlide = () => {
     } else {
         currentSlide.value = 0;
     }
-    enviarApresentandoMessage(slides.value[currentSlide.value].conteudo);
+    enviarApresentandoMessage(slides.value[currentSlide.value]);
 };
 
 const prevSlide = () => {
@@ -75,7 +74,7 @@ const prevSlide = () => {
     } else {
         currentSlide.value = slides.value.length - 1;
     }
-    enviarApresentandoMessage(slides.value[currentSlide.value].conteudo);
+    enviarApresentandoMessage(slides.value[currentSlide.value]);
 };
 
 
@@ -87,22 +86,20 @@ const handleKeyDown = (event: KeyboardEvent) => {
   }
 };
 
-
-onMounted(() => {
+onMounted(async () => {
   window.addEventListener('keydown', handleKeyDown);
-  sessionId.value = WebSocketService
+  sessionId.value = await WebSocketService
         .connect(props.codRoteiroPresidente, 
                   handleMensagemRoteiro,     handleMensagemOrdemDia, 
                   handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
                   handleMensagemProcedimental, handleMensagemApresentacao, 
                   handleMessagemOrador);
-  obterRoteiroParaEdicao();
-  
-  
+  await obterRoteiroParaEdicao();
+  enviarApresentandoMessage(slides.value[currentSlide.value]);
 });
 
 onBeforeMount(() => {
-  enviarApresentandoMessage("");
+  enviarApresentandoMessage({});
 });
 
 onUnmounted(() => {

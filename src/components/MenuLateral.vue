@@ -77,13 +77,7 @@ watch(() => store.roteiroEmEdicao, () => {
               </LinkGroup>
             </li>
 
-            <li class="nav-item sub-title flex-container">
-              <LinkGroup :enabledCollapse="false">
-                <VisibilidadeElementoWrapper id="finalizacao" titulo="Tipo de Finalização" />
-                <LinkMenuLateral id="botao-link-finalizacao" titulo="Tipo de Finalização"
-                  ancora="div-sessao-finalizacao" />
-              </LinkGroup>
-            </li>
+            
 
             <div v-if="store.roteiroEmEdicao.ordemDia.length > 0">
               <div v-for="(sessao, indexSessao) in store.roteiroEmEdicao.ordemDia" :key="indexSessao">
@@ -139,6 +133,14 @@ watch(() => store.roteiroEmEdicao, () => {
                 </div>
               </div>
             </div>
+
+            <li class="nav-item sub-title flex-container">
+              <LinkGroup :enabledCollapse="false">
+                <VisibilidadeElementoWrapper id="finalizacao" titulo="Tipo de Finalização" />
+                <LinkMenuLateral id="botao-link-finalizacao" titulo="Tipo de Finalização"
+                  ancora="div-sessao-finalizacao" />
+              </LinkGroup>
+            </li>
           </div>
         </ul>
       </div>

@@ -145,7 +145,8 @@ const {enviarAtualizacaoSecaoAvulsaOrdemDia,
 const {enviarAtualizacaoProcedimental, 
   handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
-const {isApresentando, campoEmApresentacao,handleMensagemApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+const {isApresentando, campoEmApresentacao,handleMensagemApresentacao, 
+  proposicaoEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const {handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
@@ -197,13 +198,13 @@ const atualizarOradores = async () => {
 }
 let intervalId;
 //Mounted | Unmounted
-onMounted(() => {
+onMounted( async () => {
   if(isEdicao.value){
     obterRoteiroParaEdicao();
     const codRoteiro = props.codRoteiroPresidente;
     store.roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
     if(codRoteiro){
-      sessionId.value = WebSocketService
+      sessionId.value = await WebSocketService
         .connect(codRoteiro, 
                   handleMensagemRoteiro,     handleMensagemOrdemDia, 
                   handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 

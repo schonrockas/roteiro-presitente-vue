@@ -64,19 +64,5 @@ watch(() => props.emEdicao, (novoValor) => {
 </template>
 
 <style scoped>
-.screen-sharing-div {
-  border: 2px solid #ff4d4d; /* Reddish border */
-  padding: 10px;
-  position: relative;
-  border-radius: 5px;
-  background-color: #ffe6e6; /* Light red background */
-}
 
-.screen-sharing-icon {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  font-size: 20px;
-  color: #ff4d4d; /* Same reddish color as the border */
-}
 </style>

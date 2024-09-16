@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { watch } from 'vue';
+
 
 export interface CollapseWrapperProps {
-      collapseId: string,
-      label: string
+      collapseId: string;
+      label: string;
+      abrirCollapse?:boolean;
   }
 
   const props = defineProps<CollapseWrapperProps>() ;
@@ -29,9 +32,9 @@ export interface CollapseWrapperProps {
     emit('show', props.collapseId);
   }
 
-/*  watch(() => props.visivel, (novoValor) => {
-  visibilidade.value = novoValor
-});*/
+  watch(() => props.abrirCollapse, (novoValor) => {
+    visivel.value = novoValor;
+  });
 
 
 </script>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {OradorPorTipo, Proposicao, Sessao, TipoOrador, TipoProcedimental} from "@/models/roteiro";
-import {computed, ref, watch} from "vue";
+import {computed, onUpdated, ref, watch} from "vue";
 import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import IndexingUtils from "@/utils/indexing";
@@ -11,13 +11,9 @@ import { BButton } from "bootstrap-vue-next";
 import axios from "@/plugins/axios";
 import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
 import Oradores from "../orador/Oradores.vue";
+import { useHandleApresentacao } from "@/composables/useHandleApresentacao";
 
 const store = useRoteiroStore();
-
-export type dadosEdicao = {
-  emEdicao: boolean,
-  msgEdicao: string
-}
 
 export interface OrdemDiaProps {
     processandoOrdemDia: boolean
@@ -26,19 +22,12 @@ export interface OrdemDiaProps {
 const props = defineProps<OrdemDiaProps>();
 const sessoes = computed(() => store.roteiroEmEdicao.ordemDia);
 
-const proposicaoSelecionada = ref<SelectOption>();
-const exibirSelectProposicao = ref(false);
-
 const emit = defineEmits(['mudancaOrdemDia', 'blur', 'mudancaSecaoAvulsa', 'mudancaProcedimental']);
 
 const procesando = ref(false);
 
 watch(() => props.processandoOrdemDia, (novoValor) => {
   procesando.value = novoValor;
-});
-
-watch(() => store.roteiroEmEdicao.ordemDia, () => {
-  atualizarOradores();
 });
 
 const {estadoSecoesOrdemDia} = useEstadoEdicaoSimultanea();
@@ -74,6 +63,9 @@ const emitirMudancaProcedimental = (indexSessao, indexSubsessao,
         });
 }
 
+const proposicaoSelecionada = ref<SelectOption>();
+const exibirSelectProposicao = ref(false);
+
 const adicionarProposicao = () => {
   if(proposicaoSelecionada.value){
     procesando.value = true;
@@ -87,6 +79,10 @@ const adicionarProposicao = () => {
       });
   }
 }
+
+watch(() => store.roteiroEmEdicao.ordemDia, () => {
+  atualizarOradores();
+});
 
 const atualizarOradores = () => {
   const proposicoes = store.roteiroEmEdicao.obterProposicoesMap();
@@ -107,6 +103,12 @@ const atualizarOradores = () => {
 defineExpose({
   atualizarOradores
 });
+
+const {proposicaoEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+
+onUpdated(() => {
+  console.log("atualizou a ordem do dia");
+})
 
 </script>
 
@@ -147,6 +149,7 @@ defineExpose({
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
                           :collapse-id="`collapse-${proposicao.codProposicao}`"
                           v-model="store.visibilidadeColapsos['proposicao-' + proposicao.codProposicao]"
+                          :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
                           :label="proposicao.tituloFormatado" 
                           :id="`div-proposicao-${proposicao.codProposicao}`"
                           v-show="store.recuperarVisibilidade('proposicao-' + proposicao.codProposicao)">
@@ -172,6 +175,8 @@ defineExpose({
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('parecerDoRelator')?.msgEdicao"
                     :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('parecerDoRelator')?.emEdicao"
+                    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'parecerDoRelator'"  
                     v-model="proposicao.roteiro.parecerDoRelator"
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
@@ -196,6 +201,8 @@ defineExpose({
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('discussao')?.msgEdicao"
                     :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('discussao')?.emEdicao"
+                    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'discussao'"
                     v-model="proposicao.roteiro.discussao" 
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
@@ -207,6 +214,8 @@ defineExpose({
                   :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                   v-if="proposicao.roteiro.oradoresDiscussao && proposicao.roteiro.oradoresDiscussao.length > 0"
                   :oradores="proposicao.roteiro.oradoresDiscussao"
+                  :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'discussao'"
                 />
 
               <SecaoDocumento
@@ -217,6 +226,8 @@ defineExpose({
                 .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('encerramentoDiscussao')?.msgEdicao"
                 :em-edicao="estadoSecoesOrdemDia
                 .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('encerramentoDiscussao')?.emEdicao"
+                :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'discussao'"
                 v-model="proposicao.roteiro.encerramentoDiscussao" 
               @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
@@ -241,6 +252,8 @@ defineExpose({
                                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"
                   :em-edicao="estadoSecoesOrdemDia
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"
+                  :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'replica'"
                   v-model="proposicao.roteiro.replica"
                 @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                     indexProposicao, 
@@ -255,6 +268,8 @@ defineExpose({
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.msgEdicao"
                   :em-edicao="estadoSecoesOrdemDia
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.emEdicao"
+                  :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'anuncioVotacao'"
                   v-model="proposicao.roteiro.anuncioVotacao"
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                     indexProposicao, 
@@ -279,6 +294,8 @@ defineExpose({
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.msgEdicao"
                   :em-edicao="estadoSecoesOrdemDia
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.emEdicao"
+                  :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'andamento'"
                   v-model="proposicao.roteiro.andamento"
                 @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                     indexProposicao, 
@@ -290,6 +307,8 @@ defineExpose({
                 :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                 v-if="proposicao.roteiro.oradoresEncaminhamento && proposicao.roteiro.oradoresEncaminhamento.length > 0"
                 :oradores="proposicao.roteiro.oradoresEncaminhamento"
+                :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'andamento'"
               />
 
               <ItemProcedimental
@@ -310,6 +329,8 @@ defineExpose({
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')?.msgEdicao"
                   :em-edicao="estadoSecoesOrdemDia
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')?.emEdicao"
+                  :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'bancada'"
                   v-model="proposicao.roteiro.bancada"
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                     indexProposicao, 
@@ -324,6 +345,8 @@ defineExpose({
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.msgEdicao"
                   :em-edicao="estadoSecoesOrdemDia
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.emEdicao"
+                  :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'votacao'"
                   v-model="proposicao.roteiro.votacao"
                   @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, indexProposicao, 'votacao', proposicao.roteiro.votacao)"
                   @blur="emit('blur')"/>

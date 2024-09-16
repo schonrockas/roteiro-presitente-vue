@@ -1,15 +1,20 @@
-import Roteiro from "@/models/roteiro";
+import Roteiro, { SlideRoteiro } from "@/models/roteiro";
 import { computed, ref } from "vue";
 import WebSocketService from '@/services/websocketService';
 
+export type ProposicaoEmApresentacao = {
+    codProposicao: number;
+    campoOrdemDia: string;
+}
+
 const campoEmApresentacao = ref< string | null>(null);
+const proposicaoEmApresentacao = ref<ProposicaoEmApresentacao | undefined>(undefined);
 
 export type ApresentacaoMessage = {
     sessionId: string;
     campoEmApresentacao: string;
-    indexSessao: number;
-    indexSubsessao: number;
-    indexProposicao: number;
+    codProposicao: number;
+    campoOrdemDia: string;
 }
 
 export function useHandleApresentacao(roteiro: Roteiro){
@@ -21,14 +26,18 @@ export function useHandleApresentacao(roteiro: Roteiro){
         () => campoEmApresentacao.value !== null && campoEmApresentacao.value.length > 0
     );
 
-    const enviarApresentandoMessage = (campo: string) => {
+    const enviarApresentandoMessage = (conteudoSlide : SlideRoteiro) => {
         if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoApresentacao.value,
-                    {campoEmApresentacao: campo});
+                    {campoEmApresentacao: conteudoSlide.conteudo, 
+                        codProposicao: conteudoSlide.codProposicao,
+                        campoOrdemDia: conteudoSlide.campoOrdemDia});
         }
     }
 
     const handleMensagemApresentacao = (message: ApresentacaoMessage) => {
+        proposicaoEmApresentacao.value = {codProposicao: message.codProposicao, 
+            campoOrdemDia: message.campoOrdemDia}
         campoEmApresentacao.value = message.campoEmApresentacao
     }
 
@@ -36,6 +45,7 @@ export function useHandleApresentacao(roteiro: Roteiro){
     return {
         isApresentando,
         campoEmApresentacao,
+        proposicaoEmApresentacao,
         enviarApresentandoMessage,
         handleMensagemApresentacao
     }

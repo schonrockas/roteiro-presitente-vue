@@ -6,10 +6,14 @@ import { computed } from 'vue';
 
 export interface OradoresProps {
     oradores: Orador[],
-    codRoteiro?: number | null
+    codRoteiro?: number | null,
+    isApresentando?: boolean
 }
 
-const props = defineProps<OradoresProps>();
+const props = withDefaults(defineProps<OradoresProps>(), {
+    isApresentando: false,
+    codRoteiro: null
+});
 
 const fields = [
         { key: 'textoAnuncio', label: 'Oradores' },
@@ -35,9 +39,13 @@ const enviarAtualizacaoExibirOrador = (orador : Orador) => {
     } 
 }
 
+const variante = computed(() => {
+  return props.isApresentando ? 'danger' : 'info';
+})
+
 </script>
 <template>
-    <b-table :items="props.oradores" :fields="fields">
+    <b-table :items="props.oradores" :fields="fields" :variant="variante">
       <template #cell(textoAnuncio)="data">
         {{ data.item.textoAnuncio }}
       </template>
