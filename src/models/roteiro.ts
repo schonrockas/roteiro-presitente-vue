@@ -181,19 +181,32 @@ import DateUtils from "@/utils/date";
         
     }
 
+    export type ProposicaoSlide = {
+        indiceSessao: number;
+        indiceSubsessao:number;
+        indiceProposicao:number;
+        tituloSessao: string;
+        tituloSubsessao: string;
+        codProposicao: number;
+        nomeProposicao: string;
+        ementa: string; 
+        labelCampoOrdemDia: string;
+        campoOrdemDia: string;
+    }
+
+    export type ProcedimentalSlide = {
+        codProcedimental: number;
+        txtProcedimental: string;
+        campoProcedimental: string;
+    }
+
     export type SlideRoteiro = { 
         titulo: string; 
-        tituloSessao?: string;
-        tituloSubsessao?: string;
-        nomeProposicao?: string;
-        ementa?: string; 
         conteudo: RoteiroKey;
-        indiceSessao?: number;
-        indiceSubsessao?:number;
-        indiceProposicao?:number;
-        labelCampoOrdemDia?: string;
-        campoOrdemDia?: string;
-        codProposicao?: number;
+        proposicaoSlide?: ProposicaoSlide;
+        procedimentalSlide?: ProcedimentalSlide;
+        
+
     }
 
     type RoteiroKey = keyof Roteiro;
@@ -357,91 +370,92 @@ import DateUtils from "@/utils/date";
 
             this.ordemDia.forEach((sessao, indexSessao) => {
                 sessao.subsessao.forEach((subsessao, indexSubsessao) => {
-                    const slideOrdemDiaBase = {
+                    const slideBase = {
                         "titulo": "Ordem do Dia",
+                        
+                    }
+                    const slideOrdemDiaBase = {
                         "tituloSessao": `${sessao.letra} - ${sessao.titulo}`,
                         "tituloSubsessao": subsessao.titulo,
                         "indiceSessao": indexSessao, 
                         "indiceSubsessao": indexSubsessao,
                     }
                     subsessao.proposicoes.forEach((proposicao, indexProposicao) => {
-                        //TODO configurar ordem de exibição dos campos roteiro.
-                        let autorInfo = `${proposicao.prefixoAutor} ${proposicao.nomeAutor}` 
-                        slides.push({ 
-                            ... slideOrdemDiaBase, 
+                        let proposicaoBaseSlide= {
+                            ... slideOrdemDiaBase,
                             "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
                             "ementa": proposicao.sinopse, 
-                            "conteudo": 'ordemDia',
                             "indiceProposicao": indexProposicao,
-                            "labelCampoOrdemDia": "Leitura do Parecer",
-                            "campoOrdemDia": "parecerDoRelator",
                             "codProposicao": proposicao.codProposicao
+                        } 
+                        slides.push({ 
+                            ... slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Leitura do Parecer",
+                                "campoOrdemDia": "parecerDoRelator"
+                            }
                         });
 
                         slides.push({ 
-                            ... slideOrdemDiaBase, 
-                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
-                            "ementa": autorInfo, 
+                            ... slideBase,
                             "conteudo": 'ordemDia',
-                            "indiceProposicao": indexProposicao,
-                            "labelCampoOrdemDia": "Discussão",
-                            "campoOrdemDia": "discussao",
-                            "codProposicao": proposicao.codProposicao
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Discussão",
+                                "campoOrdemDia": "discussao",
+                            }
                         });
 
                         slides.push({ 
-                            ... slideOrdemDiaBase, 
-                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
-                            "ementa": autorInfo, 
+                            ... slideBase,
                             "conteudo": 'ordemDia',
-                            "indiceProposicao": indexProposicao,
-                            "labelCampoOrdemDia": "Réplica do Relator",
-                            "campoOrdemDia": "replica",
-                            "codProposicao": proposicao.codProposicao
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Réplica do Relator",
+                                "campoOrdemDia": "replica",
+                            }
                         });
 
                         slides.push({ 
-                            ... slideOrdemDiaBase, 
-                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
-                            "ementa": autorInfo, 
+                            ... slideBase,
                             "conteudo": 'ordemDia',
-                            "indiceProposicao": indexProposicao,
-                            "labelCampoOrdemDia": "Anúncio da votação",
-                            "campoOrdemDia": "anuncioVotacao",
-                            "codProposicao": proposicao.codProposicao
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Anúncio da votação",
+                                "campoOrdemDia": "anuncioVotacao"
+                            }
                         });
 
                         slides.push({ 
-                            ... slideOrdemDiaBase, 
-                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
-                            "ementa": autorInfo, 
+                            ... slideBase,
                             "conteudo": 'ordemDia',
-                            "indiceProposicao": indexProposicao,
-                            "labelCampoOrdemDia": "Encaminhamento",
-                            "campoOrdemDia": "andamento",
-                            "codProposicao": proposicao.codProposicao
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Encaminhamento",
+                                "campoOrdemDia": "andamento",
+                            }
                         });
 
                         slides.push({ 
-                            ... slideOrdemDiaBase, 
-                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
-                            "ementa": autorInfo, 
+                            ... slideBase,
                             "conteudo": 'ordemDia',
-                            "indiceProposicao": indexProposicao,
-                            "labelCampoOrdemDia": "Orientação de bancada",
-                            "campoOrdemDia": "bancada",
-                            "codProposicao": proposicao.codProposicao
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Orientação de bancada",
+                                "campoOrdemDia": "bancada",
+                            }
                         });
 
                         slides.push({ 
-                            ... slideOrdemDiaBase, 
-                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
-                            "ementa": autorInfo, 
+                            ... slideBase,
                             "conteudo": 'ordemDia',
-                            "indiceProposicao": indexProposicao,
-                            "labelCampoOrdemDia": "Votação",
-                            "campoOrdemDia": "votacao",
-                            "codProposicao": proposicao.codProposicao
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Votação",
+                                "campoOrdemDia": "votacao",
+                            }
                         });
                     });
                 });
@@ -453,19 +467,19 @@ import DateUtils from "@/utils/date";
         }
 
         obterConteudoSlide(slide : SlideRoteiro): string {
-            if(slide.indiceProposicao !== undefined 
-                && slide.indiceSessao !== undefined
-                && slide.indiceSubsessao !== undefined
-                && slide.campoOrdemDia !== undefined){
+            if(slide.proposicaoSlide){
                 //Ordem do dia
+                const {indiceSessao, indiceSubsessao, 
+                    indiceProposicao, campoOrdemDia
+                } = slide.proposicaoSlide;
 
-                const proposicao = this.ordemDia[slide.indiceSessao]
-                .subsessao[slide.indiceSubsessao]
-                .proposicoes[slide.indiceProposicao];
+                const proposicao = this.ordemDia[indiceSessao]
+                .subsessao[indiceSubsessao]
+                .proposicoes[indiceProposicao];
 
-                const conteudo = proposicao.roteiro[slide.campoOrdemDia];
+                const conteudo = proposicao.roteiro[campoOrdemDia];
                 let oradoresInfo = '';
-                if(slide.campoOrdemDia == 'discussao'){
+                if(campoOrdemDia == 'discussao'){
                     let oradoresDiscussao = proposicao.roteiro.oradoresDiscussao;
                     if(oradoresDiscussao && oradoresDiscussao.length > 0){
                         oradoresInfo = this.formatarExibicaoOradores(oradoresDiscussao);
@@ -475,7 +489,7 @@ import DateUtils from "@/utils/date";
                     ${proposicao.roteiro.encerramentoDiscussao}`;
                 }
 
-                if(slide.campoOrdemDia == 'andamento') {
+                if(campoOrdemDia == 'andamento') {
                     let oradoresEncaminhamento = proposicao.roteiro.oradoresEncaminhamento;
                     if(oradoresEncaminhamento && oradoresEncaminhamento.length > 0){
                         oradoresInfo = this.formatarExibicaoOradores(oradoresEncaminhamento);

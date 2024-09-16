@@ -30,8 +30,8 @@ export function useHandleApresentacao(roteiro: Roteiro){
         if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoApresentacao.value,
                     {campoEmApresentacao: conteudoSlide.conteudo, 
-                        codProposicao: conteudoSlide.codProposicao,
-                        campoOrdemDia: conteudoSlide.campoOrdemDia});
+                        codProposicao: conteudoSlide.proposicaoSlide?.codProposicao,
+                        campoOrdemDia: conteudoSlide.proposicaoSlide?.campoOrdemDia});
         }
     }
 

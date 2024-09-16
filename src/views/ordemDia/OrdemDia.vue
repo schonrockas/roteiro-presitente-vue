@@ -204,7 +204,7 @@ onUpdated(() => {
                     :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
                                    && proposicaoEmApresentacao.campoOrdemDia === 'discussao'"
                     v-model="proposicao.roteiro.discussao" 
-                  @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                    @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
                                       'discussao', proposicao.roteiro.discussao)"
                     @blur="emit('blur')" />

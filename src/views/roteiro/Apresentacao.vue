@@ -116,13 +116,8 @@ onUnmounted(() => {
       <div class="slideshow" ref="slideRef">
         <!-- <transition name="slide-fade" mode="out-in"> -->
           <Slide :key="currentSlide" 
-                :titulo="slides[currentSlide].titulo" 
-                :titulo-sessao="slides[currentSlide].tituloSessao"
-                :titulo-subsessao="slides[currentSlide].tituloSubsessao"
-                :nome-proposicao="slides[currentSlide].nomeProposicao"
-                :ementa="slides[currentSlide].ementa"
-                :label-campo-ordem-dia="slides[currentSlide].labelCampoOrdemDia"
-                :conteudo="store.roteiroEmEdicao.obterConteudoSlide(slides[currentSlide])" />
+                :slide="slides[currentSlide]"
+                :conteudo="store.roteiroEmEdicao.obterConteudoSlide(slides[currentSlide])"/>
         <!-- </transition> -->
       </div>
 

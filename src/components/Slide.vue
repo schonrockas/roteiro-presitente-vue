@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { SlideRoteiro } from '@/models/roteiro';
 
-defineProps<SlideRoteiro>();
+export interface SlideProps {
+    slide: SlideRoteiro,
+    conteudo: string
+}
+defineProps<SlideProps>();
 
 </script>
 
 <template>
     <div class="slide">
-        <h2 class="slide-title">{{ titulo }}</h2>
-        <h2 v-if="tituloSessao" class="titulo-sessao">{{ tituloSessao }} </h2>
-        <h4 v-if="tituloSubsessao" class="titulo-subsessao"><strong>{{ tituloSubsessao }}</strong></h4>
-        <h4 v-if="nomeProposicao" class="nome-proposicao"><strong>{{ nomeProposicao }}</strong></h4>
-        <p  v-if="ementa">{{ ementa }}</p>
-        <h3 v-if="labelCampoOrdemDia"><strong>{{ labelCampoOrdemDia }}</strong></h3>
+        <h2 class="slide-title">{{ slide.titulo }}</h2>
+        <h2 v-if="slide.proposicaoSlide?.tituloSessao" class="titulo-sessao">{{ slide.proposicaoSlide?.tituloSessao }} </h2>
+        <h4 v-if="slide.proposicaoSlide?.tituloSubsessao" class="titulo-subsessao"><strong>{{ slide.proposicaoSlide?.tituloSubsessao }}</strong></h4>
+        <h4 v-if="slide.proposicaoSlide?.nomeProposicao" class="nome-proposicao"><strong>{{ slide.proposicaoSlide?.nomeProposicao }}</strong></h4>
+        <p  v-if="slide.proposicaoSlide?.ementa">{{ slide.proposicaoSlide?.ementa }}</p>
+        <h3 v-if="slide.proposicaoSlide?.labelCampoOrdemDia"><strong>{{ slide.proposicaoSlide?.labelCampoOrdemDia }}</strong></h3>
         <div class="slide-content" v-html="conteudo"></div>
     </div>
 </template>
