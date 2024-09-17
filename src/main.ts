@@ -30,6 +30,7 @@ import {
     faArrowLeft,
     faUpRightFromSquare,
     faCopy,
+    faArrowDown,
     faCircle
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -40,7 +41,7 @@ const app = createApp(App);
 library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronUp,
     faChevronRight, faEye, faEyeSlash, faPlus, faMinus, faCompress, faExpand, faArrowRight, 
     faArrowLeft,faChevronRight, faEye, faEyeSlash, 
-    faPlus, faMinus, faUpRightFromSquare, faCopy, faCircle);
+    faPlus, faMinus, faUpRightFromSquare, faCopy, faCircle, faArrowDown);
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 

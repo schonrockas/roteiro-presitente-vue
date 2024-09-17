@@ -270,12 +270,35 @@ onBeforeUnmount(() => {
                   :is-apresentando="campoEmApresentacao === 'abertura'"
                   :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
                   :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
-                  v-model="store.roteiroEmEdicao.abertura"
+                  v-model="store.roteiroEmEdicao.abertura" 
                   @keyup="() => enviarAtualizacaoCampo('abertura')"
                   @blur="() => enviarTerminoEdicaoCampo()"
               />
             </div>
           </transition-group>
+
+          <SecaoAvulsa
+                  :estado-edicao="estadoSecoesRoteiro"
+                  @blur="() => enviarTerminoEdicaoCampo()"
+                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  v-model="store.roteiroEmEdicao.secoesAbertura" />
+
+          <SecaoDocumento
+                id="atas"
+                titulo="Atas"
+                :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
+                :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
+                v-model="store.roteiroEmEdicao.atas"
+                @keyup="() => enviarAtualizacaoCampo('atas')"
+                @blur="() => enviarTerminoEdicaoCampo()"/>
+
+                
+          <SecaoAvulsa
+                  :estado-edicao="estadoSecoesRoteiro"
+                  @blur="() => enviarTerminoEdicaoCampo()"
+                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  v-model="store.roteiroEmEdicao.secoesAtas" />
+
           <div v-show="store.recuperarVisibilidade('atas')"
           key="atas" id="div-sessao-atas">
               <SecaoDocumento
@@ -321,6 +344,12 @@ onBeforeUnmount(() => {
             </SecaoDocumento>
           </div>
 
+            <SecaoAvulsa
+                  :estado-edicao="estadoSecoesRoteiro"
+                  @blur="() => enviarTerminoEdicaoCampo()"
+                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  v-model="store.roteiroEmEdicao.secoesLinkExpediente" />
+
             <div class="card mt-4 p-2" v-if="store.roteiroEmEdicao.reuniao && store.roteiroEmEdicao.inversaoPautas.length > 0">
               <h5 class="card-title">Inversão de pauta</h5>
               <div class="card-body">
@@ -336,12 +365,6 @@ onBeforeUnmount(() => {
               @mudanca-procedimental="enviarAtualizacaoProcedimental"
               @blur="enviarTerminoEdicaoCampo" />              
       
-            <SecaoAvulsa
-                  :estado-edicao="estadoSecoesRoteiro"
-                  @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
-                  v-model="store.roteiroEmEdicao.secaoAvulsa" />
-                 
           <div v-show="store.recuperarVisibilidade('finalizacao')"
               key="finalizacao" id="div-sessao-finalizacao">
             <div class="card mt-4">

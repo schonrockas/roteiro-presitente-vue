@@ -84,13 +84,19 @@ import DateUtils from "@/utils/date";
 
     export type RoteiroProposicao = {
         parecerDoRelator: string;
+        secoesParecerDoRelator: SecaoAvulsa[];
         votacao: string;
+        secoesVotacao: SecaoAvulsa[];
         anuncioVotacao: string;
+        secoesAnuncioVotacao: SecaoAvulsa[];
         bancada: string;
+        secoesBancada: SecaoAvulsa[];
         discussao: string;
         andamento: string;
         encerramentoDiscussao: string;
+        secoesEncerramentoDiscussao: SecaoAvulsa[];
         replica: string;
+        secoesReplica: SecaoAvulsa[];
         ativo: boolean;
         adicionadaManualmente: boolean;
         oradoresDiscussao?: Orador[];
@@ -125,6 +131,7 @@ import DateUtils from "@/utils/date";
     }
 
     export type SecaoAvulsa = {
+        uuid: string;
         titulo: string;
         valor: string;
     }
@@ -177,8 +184,8 @@ import DateUtils from "@/utils/date";
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
         procedimentais?:  {[key:string] : Procedimental[]};
-        secaoAvulsa?: {[key:string] : SecaoAvulsa};
-        
+        oradoresDiscussao?: Orador[];
+        oradoresEncaminhamento?: Orador[];
     }
 
     export type ProcedimentalSlide = {
@@ -227,6 +234,10 @@ import DateUtils from "@/utils/date";
         encerramento: string;
         motivoCancelamento: string | null = null;
         tipoCancelamento : string | null = null;
+        secoesAbertura: SecaoAvulsa[] = [];
+        secoesAtas: SecaoAvulsa[] = [];
+        secoesEncerramento: SecaoAvulsa[] = [];
+        secoesLinkExpediente: SecaoAvulsa[] = [];
         visibilidadeComponentes:{ elemento: string, visivel: boolean }[] = [];
         secaoAvulsa: {[key:string] : SecaoAvulsa} = {};
        
