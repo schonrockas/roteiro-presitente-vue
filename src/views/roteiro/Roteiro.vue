@@ -283,21 +283,8 @@ onBeforeUnmount(() => {
                   @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
                   v-model="store.roteiroEmEdicao.secoesAbertura" />
 
-          <SecaoDocumento
-                id="atas"
-                titulo="Atas"
-                :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
-                :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
-                v-model="store.roteiroEmEdicao.atas"
-                @keyup="() => enviarAtualizacaoCampo('atas')"
-                @blur="() => enviarTerminoEdicaoCampo()"/>
-
-                
-          <SecaoAvulsa
-                  :estado-edicao="estadoSecoesRoteiro"
-                  @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
-                  v-model="store.roteiroEmEdicao.secoesAtas" />
+                        
+         
 
           <div v-show="store.recuperarVisibilidade('atas')"
           key="atas" id="div-sessao-atas">
@@ -311,6 +298,11 @@ onBeforeUnmount(() => {
                         @keyup="() => enviarAtualizacaoCampo('atas')"
                     @blur="() => enviarTerminoEdicaoCampo()"/>
         </div>
+        <SecaoAvulsa
+                  :estado-edicao="estadoSecoesRoteiro"
+                  @blur="() => enviarTerminoEdicaoCampo()"
+                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  v-model="store.roteiroEmEdicao.secoesAtas" />
         <div v-show="store.recuperarVisibilidade('expediente')"
             key="expediente" id="div-sessao-expediente">
             <SecaoDocumento
@@ -322,10 +314,8 @@ onBeforeUnmount(() => {
                 :em-edicao="estadoSecoesRoteiro.get('expediente')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('expediente')?.msgEdicao"
                 @keyup="() => enviarAtualizacaoCampo('expediente')"
-                @blur="() => enviarTerminoEdicaoCampo()"/>
-         </div>
-         <div v-show="store.recuperarVisibilidade('linkExpediente')"
-            key="linkExpediente" id="div-sessao-linkExpediente">
+                @blur="() => enviarTerminoEdicaoCampo()"/>        
+        
             <SecaoDocumento
                 id="linkExpediente"
                 titulo="Link Expediente"
