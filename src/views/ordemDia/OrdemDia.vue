@@ -257,19 +257,21 @@ onUpdated(() => {
                                         campoValor.campo, campoValor.valor)"
                       @blur="emit('blur')" />
 
-                <SecaoDocumento
-                    v-show="store.recuperarVisibilidade('replica-' + proposicao.codProposicao)"
-                    :id="`replica-${proposicao.codProposicao}`"
-                    titulo="Réplica do Relator"
-                    :msg-edicao="estadoSecoesOrdemDia
-                                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"
-                    :em-edicao="estadoSecoesOrdemDia
-                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"
-                    v-model="proposicao.roteiro.replica"
-                  @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
-                                      indexProposicao, 
-                                      'replica', proposicao.roteiro.replica)"
-                              @blur="emit('blur')"/>
+                  <SecaoDocumento
+                      v-show="store.recuperarVisibilidade('replica-' + proposicao.codProposicao)"
+                      :id="`replica-${proposicao.codProposicao}`"
+                      titulo="Réplica do Relator"
+                      :msg-edicao="estadoSecoesOrdemDia
+                                      .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"
+                      :em-edicao="estadoSecoesOrdemDia
+                      .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"
+                      :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                      && proposicaoEmApresentacao.campoOrdemDia === 'replica'"
+                      v-model="proposicao.roteiro.replica"
+                      @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                                        indexProposicao, 
+                                        'replica', proposicao.roteiro.replica)"
+                      @blur="emit('blur')"/>
 
                 <SecaoAvulsa 
                     :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
@@ -277,6 +279,7 @@ onUpdated(() => {
                                         indexProposicao, codigo, '', '')"
                     v-model="proposicao.roteiro.secoesReplica" />
 
+               
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('anuncioVotacao-' + proposicao.codProposicao)"
                     :id="`anuncioVotacao-${proposicao.codProposicao}`"
@@ -285,6 +288,8 @@ onUpdated(() => {
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.msgEdicao"
                     :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.emEdicao"
+                    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                    && proposicaoEmApresentacao.campoOrdemDia === 'anuncioVotacao'"
                     v-model="proposicao.roteiro.anuncioVotacao"
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
@@ -307,99 +312,29 @@ onUpdated(() => {
                                         campoValor.campo, campoValor.valor)"
                       @blur="emit('blur')" />
 
-                <SecaoDocumento
-                    v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)"
-                    :id="`encaminhamento-${proposicao.codProposicao}`"
-                    titulo="Encaminhamento"
-                    :msg-edicao="estadoSecoesOrdemDia
-                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.msgEdicao"
-                    :em-edicao="estadoSecoesOrdemDia
-                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.emEdicao"
-                    v-model="proposicao.roteiro.andamento"
-                  @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
-                                      indexProposicao, 
-                                      'andamento', proposicao.roteiro.andamento)" 
-                    @blur="emit('blur')"/>
+                  <SecaoDocumento
+                        v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)"
+                        :id="`encaminhamento-${proposicao.codProposicao}`"
+                        titulo="Encaminhamento"
+                        :msg-edicao="estadoSecoesOrdemDia
+                        .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.msgEdicao"
+                        :em-edicao="estadoSecoesOrdemDia
+                        .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.emEdicao"
+                        :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                        && proposicaoEmApresentacao.campoOrdemDia === 'andamento'"
+                        v-model="proposicao.roteiro.andamento"
+                        @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                                          indexProposicao, 
+                                          'andamento', proposicao.roteiro.andamento)" 
+                       @blur="emit('blur')"/>
 
                   <Oradores 
                     v-if="proposicao.oradoresEncaminhamento && proposicao.oradoresEncaminhamento.length > 0"
                     :oradores="proposicao.oradoresEncaminhamento"
                   />
 
-                  <ItemProcedimental
-                      class="mt-4" 
-                      v-if="proposicao.procedimentais 
-                          && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
-                  v-model="proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
-                  @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
-                                    campoValor.indexProcedimental,  TipoProcedimental.VOTACAO_NOMINAL, 
-                                    campoValor.campo, campoValor.valor)"
-                  @blur="emit('blur')"/>
+                
 
-
-              <SecaoDocumento
-                  v-show="store.recuperarVisibilidade('replica-' + proposicao.codProposicao)"
-                  :id="`replica-${proposicao.codProposicao}`"
-                  titulo="Réplica do Relator"
-                  :msg-edicao="estadoSecoesOrdemDia
-                                  .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"
-                  :em-edicao="estadoSecoesOrdemDia
-                  .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"
-                  :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
-                                   && proposicaoEmApresentacao.campoOrdemDia === 'replica'"
-                  v-model="proposicao.roteiro.replica"
-                @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
-                                    indexProposicao, 
-                                    'replica', proposicao.roteiro.replica)"
-                            @blur="emit('blur')"/>
-
-              <SecaoDocumento
-                  v-show="store.recuperarVisibilidade('anuncioVotacao-' + proposicao.codProposicao)"
-                  :id="`anuncioVotacao-${proposicao.codProposicao}`"
-                  titulo="Anúncio da Votação"
-                  :msg-edicao="estadoSecoesOrdemDia
-                  .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.msgEdicao"
-                  :em-edicao="estadoSecoesOrdemDia
-                  .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.emEdicao"
-                  :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
-                                   && proposicaoEmApresentacao.campoOrdemDia === 'anuncioVotacao'"
-                  v-model="proposicao.roteiro.anuncioVotacao"
-                  @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
-                                    indexProposicao, 
-                                    'anuncioVotacao', proposicao.roteiro.anuncioVotacao)" 
-                  @blur="emit('blur')"/>
-
-                  <SecaoAvulsa 
-                      :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-                      @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
-                                          indexProposicao, codigo, '', '')"
-                      v-model="proposicao.roteiro.secoesVotacao" />
-
-              <ItemProcedimental
-                  class="mt-4" 
-                  v-if="proposicao.procedimentais 
-                      && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
-                      v-model="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
-                      @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
-                                    campoValor.indexProcedimental,  TipoProcedimental.ADIAMENTO_VOTACAO, 
-                                    campoValor.campo, campoValor.valor)"
-                  @blur="emit('blur')" />
-
-              <SecaoDocumento
-                  v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)"
-                  :id="`encaminhamento-${proposicao.codProposicao}`"
-                  titulo="Encaminhamento"
-                  :msg-edicao="estadoSecoesOrdemDia
-                  .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.msgEdicao"
-                  :em-edicao="estadoSecoesOrdemDia
-                  .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.emEdicao"
-                  :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
-                                   && proposicaoEmApresentacao.campoOrdemDia === 'andamento'"
-                  v-model="proposicao.roteiro.andamento"
-                @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
-                                    indexProposicao, 
-                                    'andamento', proposicao.roteiro.andamento)" 
-                  @blur="emit('blur')"/>
 
               <Oradores
                 v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)" 
@@ -410,6 +345,7 @@ onUpdated(() => {
                                    && proposicaoEmApresentacao.campoOrdemDia === 'andamento'"
               />
 
+            
               <ItemProcedimental
                   class="mt-4" 
                   v-if="proposicao.procedimentais 

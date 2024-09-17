@@ -283,66 +283,55 @@ onBeforeUnmount(() => {
                   @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
                   v-model="store.roteiroEmEdicao.secoesAbertura" />
 
-          <SecaoDocumento
-                id="atas"
-                titulo="Atas"
-                :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
-                :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
-                v-model="store.roteiroEmEdicao.atas"
-                @keyup="() => enviarAtualizacaoCampo('atas')"
-                @blur="() => enviarTerminoEdicaoCampo()"/>
-
                 
-          <SecaoAvulsa
-                  :estado-edicao="estadoSecoesRoteiro"
-                  @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
-                  v-model="store.roteiroEmEdicao.secoesAtas" />
-
-          <div v-show="store.recuperarVisibilidade('atas')"
-          key="atas" id="div-sessao-atas">
+          <div v-show="store.recuperarVisibilidade('atas')" key="atas" id="div-sessao-atas">
               <SecaoDocumento
                     id="atas"
                     titulo="Atas"
-                v-model="store.roteiroEmEdicao.atas"
-                :is-apresentando="campoEmApresentacao === 'atas'"
+                    v-model="store.roteiroEmEdicao.atas"
+                    :is-apresentando="campoEmApresentacao === 'atas'"
                     :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
                     :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
                         @keyup="() => enviarAtualizacaoCampo('atas')"
                     @blur="() => enviarTerminoEdicaoCampo()"/>
-        </div>
-        <div v-show="store.recuperarVisibilidade('expediente')"
-            key="expediente" id="div-sessao-expediente">
-            <SecaoDocumento
-                id="expediente"
-                titulo="Expediente"
-                :row="3"
-                v-model="store.roteiroEmEdicao.expediente"
-                :is-apresentando="campoEmApresentacao === 'expediente'"
-                :em-edicao="estadoSecoesRoteiro.get('expediente')?.emEdicao"
-                :msg-edicao="estadoSecoesRoteiro.get('expediente')?.msgEdicao"
-                @keyup="() => enviarAtualizacaoCampo('expediente')"
-                @blur="() => enviarTerminoEdicaoCampo()"/>
-         </div>
-         <div v-show="store.recuperarVisibilidade('linkExpediente')"
-            key="linkExpediente" id="div-sessao-linkExpediente">
-            <SecaoDocumento
-                id="linkExpediente"
-                titulo="Link Expediente"
-                :row="1"
-                :esconder-text-area="true"
-                v-model="store.roteiroEmEdicao.linkExpediente">
-                <template #conteudoSecao>
-                  <InputLink label="Link Expediente"
-                  v-model="store.roteiroEmEdicao.linkExpediente"
-                  :em-edicao="estadoSecoesRoteiro.get('linkExpediente')?.emEdicao"
-                  :msg-edicao="estadoSecoesRoteiro.get('linkExpediente')?.msgEdicao"
-                  @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="() => enviarAtualizacaoCampo('linkExpediente')"
-                  ></InputLink>
-                </template>
-            </SecaoDocumento>
           </div>
+        <SecaoAvulsa
+                  :estado-edicao="estadoSecoesRoteiro"
+                  @blur="() => enviarTerminoEdicaoCampo()"
+                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  v-model="store.roteiroEmEdicao.secoesAtas" />
+          <div v-show="store.recuperarVisibilidade('expediente')"
+              key="expediente" id="div-sessao-expediente">
+              <SecaoDocumento
+                  id="expediente"
+                  titulo="Expediente"
+                  :row="3"
+                  v-model="store.roteiroEmEdicao.expediente"
+                  :is-apresentando="campoEmApresentacao === 'expediente'"
+                  :em-edicao="estadoSecoesRoteiro.get('expediente')?.emEdicao"
+                  :msg-edicao="estadoSecoesRoteiro.get('expediente')?.msgEdicao"
+                  @keyup="() => enviarAtualizacaoCampo('expediente')"
+                  @blur="() => enviarTerminoEdicaoCampo()"/>
+          </div>
+          <div v-show="store.recuperarVisibilidade('linkExpediente')"
+              key="linkExpediente" id="div-sessao-linkExpediente">
+              <SecaoDocumento
+                  id="linkExpediente"
+                  titulo="Link Expediente"
+                  :row="1"
+                  :esconder-text-area="true"
+                  v-model="store.roteiroEmEdicao.linkExpediente">
+                  <template #conteudoSecao>
+                    <InputLink label="Link Expediente"
+                    v-model="store.roteiroEmEdicao.linkExpediente"
+                    :em-edicao="estadoSecoesRoteiro.get('linkExpediente')?.emEdicao"
+                    :msg-edicao="estadoSecoesRoteiro.get('linkExpediente')?.msgEdicao"
+                    @blur="() => enviarTerminoEdicaoCampo()"
+                    @keyup="() => enviarAtualizacaoCampo('linkExpediente')"
+                    ></InputLink>
+                  </template>
+              </SecaoDocumento>
+            </div>
 
             <SecaoAvulsa
                   :estado-edicao="estadoSecoesRoteiro"
