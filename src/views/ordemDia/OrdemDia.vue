@@ -11,6 +11,7 @@ import { BButton } from "bootstrap-vue-next";
 import axios from "@/plugins/axios";
 import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
 import Oradores from "../orador/Oradores.vue";
+import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
 
 const store = useRoteiroStore();
 
@@ -176,6 +177,12 @@ defineExpose({
                                       'parecerDoRelator',proposicao.roteiro.parecerDoRelator)"
                     @blur="emit('blur')"/>
 
+                <SecaoAvulsa 
+                    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, codigo, '', '')"
+                    v-model="proposicao.roteiro.secoesParecerDoRelator" />
+
                 <ItemProcedimental 
                   class="mt-4"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
@@ -195,7 +202,7 @@ defineExpose({
                     :em-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('discussao')?.emEdicao"
                     v-model="proposicao.roteiro.discussao" 
-                  @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                    @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                       indexProposicao, 
                                       'discussao', proposicao.roteiro.discussao)"
                     @blur="emit('blur')" />
@@ -220,6 +227,12 @@ defineExpose({
                     @blur="emit('blur')" />
 
 
+                 <SecaoAvulsa 
+                    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, codigo, '', '')"
+                    v-model="proposicao.roteiro.secoesEncerramentoDiscussao" />
+
                   <ItemProcedimental
                       class="mt-4" 
                       v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
@@ -243,6 +256,12 @@ defineExpose({
                                       'replica', proposicao.roteiro.replica)"
                               @blur="emit('blur')"/>
 
+                <SecaoAvulsa 
+                    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, codigo, '', '')"
+                    v-model="proposicao.roteiro.secoesReplica" />
+
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('anuncioVotacao-' + proposicao.codProposicao)"
                     :id="`anuncioVotacao-${proposicao.codProposicao}`"
@@ -256,6 +275,12 @@ defineExpose({
                                       indexProposicao, 
                                       'anuncioVotacao', proposicao.roteiro.anuncioVotacao)" 
                     @blur="emit('blur')"/>
+
+                  <SecaoAvulsa
+                    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, codigo, '', '')"
+                    v-model="proposicao.roteiro.secoesAnuncioVotacao" />
 
                   <ItemProcedimental
                       class="mt-4" 
@@ -322,13 +347,11 @@ defineExpose({
                     @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, indexProposicao, 'votacao', proposicao.roteiro.votacao)"
                     @blur="emit('blur')"/>
 
-                <SecaoAvulsa 
-                    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
-                                        indexProposicao, codigo, 
-                                        proposicao.secaoAvulsa[codigo]?.titulo, 
-                                        proposicao.secaoAvulsa[codigo]?.valor)"
-                    v-model="proposicao.secaoAvulsa" />
+                    <SecaoAvulsa 
+                      :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                      @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                          indexProposicao, codigo, '', '')"
+                      v-model="proposicao.roteiro.secoesVotacao" />
 
                 <ItemProcedimental
                       class="mt-4" 

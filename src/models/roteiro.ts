@@ -86,13 +86,19 @@ import { ref } from 'vue';
 
     export type RoteiroProposicao = {
         parecerDoRelator: string;
+        secoesParecerDoRelator: SecaoAvulsa[];
         votacao: string;
+        secoesVotacao: SecaoAvulsa[];
         anuncioVotacao: string;
+        secoesAnuncioVotacao: SecaoAvulsa[];
         bancada: string;
+        secoesBancada: SecaoAvulsa[];
         discussao: string;
         andamento: string;
         encerramentoDiscussao: string;
+        secoesEncerramentoDiscussao: SecaoAvulsa[];
         replica: string;
+        secoesReplica: SecaoAvulsa[];
         ativo: boolean;
         adicionadaManualmente: boolean;
     }
@@ -125,6 +131,7 @@ import { ref } from 'vue';
     }
 
     export type SecaoAvulsa = {
+        uuid: string;
         titulo: string;
         valor: string;
     }
@@ -176,7 +183,6 @@ import { ref } from 'vue';
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
         procedimentais?:  {[key:string] : Procedimental[]};
-        secaoAvulsa?: {[key:string] : SecaoAvulsa};
         oradoresDiscussao?: Orador[];
         oradoresEncaminhamento?: Orador[];
     }
@@ -200,7 +206,10 @@ import { ref } from 'vue';
         motivoCancelamento: string | null = null;
         tipoCancelamento : string | null = null;
         visibilidadeComponentes = ref<{ elemento: string, visivel: boolean }[]>([]) ;
-        secaoAvulsa: {[key:string] : SecaoAvulsa} = {};
+        secoesAbertura: SecaoAvulsa[] = [];
+        secoesAtas: SecaoAvulsa[] = [];
+        secoesEncerramento: SecaoAvulsa[] = [];
+        secoesLinkExpediente: SecaoAvulsa[] = [];
 
         readonly sessaoRascunho = "Rascunho";
 

@@ -1,79 +1,87 @@
 <script setup lang="ts">
-import { dadosEdicao } from '@/composables/useEstadoEdicaoSimultanea';
-import { SecaoAvulsa } from '@/models/roteiro';
+import { ref, watch } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import InputEditavel from './InputEditavel.vue';
+import { SecaoAvulsa } from '@/models/roteiro';
+import { dadosEdicao } from '@/composables/useEstadoEdicaoSimultanea';
 
 export interface SecaoAvulsaProps {
-  estadoEdicao: Map<string, dadosEdicao>
+  estadoEdicao: Map<string, dadosEdicao>;
+  modelValue: SecaoAvulsa[];
 }
 
 const props = defineProps<SecaoAvulsaProps>();
+const emit = defineEmits(['update:modelValue', 'keyup', 'blur']);
 
-const secoesAvulsas = defineModel<{[key:string] : SecaoAvulsa}>();
+const secoesAvulsas = ref<SecaoAvulsa[]>(props.modelValue);
+
+watch(secoesAvulsas, (newVal) => {
+  emit('update:modelValue', newVal);
+}, { deep: true });
 
 const adicionarSecaoAvulsa = () => {
-  if(secoesAvulsas.value){
-    const titulo = `Titulo (clique para editar)`;
-    let uuid = uuidv4();
-    secoesAvulsas.value[uuid] = {titulo: titulo, valor: ''};
+  const novaSecao: SecaoAvulsa = {
+    uuid: uuidv4(),
+    titulo: 'Titulo (clique para editar)',
+    valor: ''
+  };
+  if (!secoesAvulsas.value) {
+    secoesAvulsas.value = [];
   }
+  secoesAvulsas.value.push(novaSecao);
 };
 
-const removerSecaoAvulsa = (key: string) => {
-  if(secoesAvulsas.value){
-    delete secoesAvulsas.value[key];
-  }
+const removerSecaoAvulsa = (uuid: string) => {
+  secoesAvulsas.value = secoesAvulsas.value.filter(secao => secao.uuid !== uuid);
 };
-
-const emit = defineEmits(['keyup', 'blur']);
-
 </script>
 
 <template>
   <div class="d-flex justify-content-end mt-4">
+    <button @click="adicionarSecaoAvulsa" class="btn btn-success btn-sm d-flex align-items-center position-relative" title="Adicionar seção avulsa">
+      <font-awesome-icon icon="fa-arrow-left" class="me-2" />
+      <span class="slide-text">Adicionar Seção Avulsa</span>
+    </button>
   </div>
-  <div class="card mt-4 p-2">
-    <div class="row">
-      <div class="col-6">
-        <h5 class="card-title">Seções Avulsas</h5>
-      </div>
-      <div class="col-6 d-flex justify-content-end">
-        <button @click="adicionarSecaoAvulsa" class="btn btn-success btn-sm">
-          <font-awesome-icon icon="fa-plus" />
-        </button>
-      </div>
-    </div>
-    <hr class="mt-2 mb-3">
-    <div v-if="secoesAvulsas && Object.keys(secoesAvulsas).length == 0" class="alert alert-info">
-      Nenhuma seção avulsa cadastrada
-    </div>
-    <div v-for="[key, campo] in new Map(Object.entries(secoesAvulsas))" :key="key" class="mb-3">
-      <div class="card mt-4">
-        <div class="card-body div-custom-fields">
-          <div class="d-flex justify-content-between align-items-center col-11 mb-2">
-            <InputEditavel v-model="campo.titulo"
-                           @keyup="emit('keyup', key)" 
-                           :disabled="estadoEdicao?.get(key)?.emEdicao"/>
-          </div>
-          <BFormGroup
-            :invalid-feedback="estadoEdicao?.get(key)?.msgEdicao"
-            :state="!estadoEdicao?.get(key)?.emEdicao"
-            class="mb-0"
-          >
-            <textarea v-model="campo.valor" 
-                      placeholder="Valor"
-                      :disabled="estadoEdicao?.get(key)?.emEdicao"
-                      @keyup="emit('keyup', key)"
-                      @blur="emit('blur')"
-                      class="form-control"></textarea>
-          </BFormGroup>
-          <button @click="removerSecaoAvulsa(key)" 
-              class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2">
-            <font-awesome-icon :icon="['fas', 'trash-can']" />
-          </button>
+  <div v-for="secao in secoesAvulsas" :key="secao.uuid" class="mb-3">
+    <div class="card mt-4">
+      <div class="card-body div-custom-fields">
+        <div class="d-flex justify-content-between align-items-center col-11 mb-2">
+          <InputEditavel v-model="secao.titulo"
+                         @keyup="emit('keyup', secao.uuid)" 
+                         :disabled="props.estadoEdicao?.get(secao.uuid)?.emEdicao"/>
         </div>
+        <BFormGroup
+          :invalid-feedback="props.estadoEdicao?.get(secao.uuid)?.msgEdicao"
+          :state="!props.estadoEdicao?.get(secao.uuid)?.emEdicao"
+          class="mb-0"
+        >
+          <textarea v-model="secao.valor" 
+                    placeholder="Valor"
+                    :disabled="props.estadoEdicao?.get(secao.uuid)?.emEdicao"
+                    @keyup="emit('keyup', secao.uuid)"
+                    @blur="emit('blur')"
+                    class="form-control"></textarea>
+        </BFormGroup>
+        <button @click="removerSecaoAvulsa(secao.uuid)" 
+            class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2">
+          <font-awesome-icon :icon="['fas', 'trash-can']" />
+        </button>
       </div>
     </div>
   </div>
 </template>
+<style scoped>
+.btn .slide-text {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.5s ease, opacity 0.5s ease;
+  opacity: 0;
+}
+
+.btn:hover .slide-text {
+  max-width: 200px;
+  opacity: 1;
+}
+</style>

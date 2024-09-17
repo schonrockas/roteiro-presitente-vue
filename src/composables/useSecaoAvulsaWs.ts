@@ -14,7 +14,7 @@ export function useSecaoAvulsaWs(){
     const enviarAtualizacaoSecaoAvulsa = (codigoSecao: string) => {
         if(store.roteiroEmEdicao.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoSecaoAvulsa.value, {codigoSecao, 
-            titulo: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].titulo, 
+            titulo: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].titulo,
             valor: store.roteiroEmEdicao.secaoAvulsa[codigoSecao].valor});
         }
       }
