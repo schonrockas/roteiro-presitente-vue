@@ -145,8 +145,7 @@ const {enviarAtualizacaoSecaoAvulsaOrdemDia,
 const {enviarAtualizacaoProcedimental, 
   handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
-const {isApresentando, campoEmApresentacao,handleMensagemApresentacao, 
-  proposicaoEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+const {isApresentando, campoEmApresentacao,handleMensagemApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const {handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
@@ -212,7 +211,6 @@ onMounted( async () => {
       intervalId = setInterval(() => {
           if(emEdicao.value){
             contador.value += 1;
-            console.log("contador", contador.value);
           }
         }, 1000);
       

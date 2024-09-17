@@ -105,11 +105,7 @@ defineExpose({
   atualizarOradores
 });
 
-const {proposicaoEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
-
-onUpdated(() => {
-  console.log("atualizou a ordem do dia");
-})
+const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 </script>
 
@@ -160,9 +156,9 @@ onUpdated(() => {
                 <p>{{proposicao.sinopse}}</p>
 
                 <ItemProcedimental 
-                  v-if="proposicao.procedimentais 
-                      && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
-                      v-model="proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
+                    v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]" 
+                    v-model="proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
+                    :procedimental-em-apresentacao="procedimentalEmApresentacao" 
                     @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                         campoValor.indexProcedimental,  TipoProcedimental.RETIRADA_PAUTA, 
                                         campoValor.campo, campoValor.valor)"
@@ -193,6 +189,7 @@ onUpdated(() => {
                 <ItemProcedimental 
                   class="mt-4"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
+                  :procedimental-em-apresentacao="procedimentalEmApresentacao" 
                   v-model="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]" 
                   @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                         campoValor.indexProcedimental,  TipoProcedimental.ADIAMENTO_DISCUSSAO, 
@@ -250,7 +247,8 @@ onUpdated(() => {
 
                 <ItemProcedimental
                     class="mt-4" 
-                    v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
+                    v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]"
+                    :procedimental-em-apresentacao="procedimentalEmApresentacao"  
                     v-model="proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
                     @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                       campoValor.indexProcedimental,  TipoProcedimental.ENCERRAMENTO_DISCUSSAO, 
@@ -304,10 +302,10 @@ onUpdated(() => {
 
                 <ItemProcedimental
                     class="mt-4" 
-                    v-if="proposicao.procedimentais 
-                        && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
-                        v-model="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
-                        @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
+                    v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]"
+                    :procedimental-em-apresentacao="procedimentalEmApresentacao"  
+                    v-model="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]" 
+                    @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                       campoValor.indexProcedimental,  TipoProcedimental.ADIAMENTO_VOTACAO, 
                                       campoValor.campo, campoValor.valor)"
                     @blur="emit('blur')" />
@@ -340,9 +338,9 @@ onUpdated(() => {
             
                 <ItemProcedimental
                     class="mt-4" 
-                    v-if="proposicao.procedimentais 
-                        && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
-                        v-model="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
+                    v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]"
+                    :procedimental-em-apresentacao="procedimentalEmApresentacao"  
+                    v-model="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]" 
                     @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                   campoValor.indexProcedimental,  TipoProcedimental.VOTACAO_NOMINAL, 
                                   campoValor.campo, campoValor.valor)"
@@ -386,7 +384,8 @@ onUpdated(() => {
 
                 <ItemProcedimental
                       class="mt-4" 
-                      v-if=" proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.DESTAQUE]" 
+                      v-if=" proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
+                      :procedimental-em-apresentacao="procedimentalEmApresentacao"  
                       v-model="proposicao.procedimentais[TipoProcedimental.DESTAQUE]" 
                       @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                     campoValor.indexProcedimental,  TipoProcedimental.DESTAQUE, 
