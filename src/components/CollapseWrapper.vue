@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import {ref} from "vue";
+import { watch } from 'vue';
+
 
 export interface CollapseWrapperProps {
-      collapseId: string,
-      visivel?: boolean,
-      label: string
+      collapseId: string;
+      label: string;
+      abrirCollapse?:boolean;
   }
 
-  const props = withDefaults(defineProps<CollapseWrapperProps>(), {
-    visivel: false
-  });
+  const props = defineProps<CollapseWrapperProps>() ;
 
-  const visibilidade = ref(props.visivel);
+
+  const visivel = defineModel<boolean>({required: true});
+  //const visibilidade = ref(props.visivel);
 
   const emit = defineEmits(['hide','show', 'shown']);
 
@@ -30,6 +31,10 @@ export interface CollapseWrapperProps {
   const collapseAberto = () => {
     emit('show', props.collapseId);
   }
+
+  watch(() => props.abrirCollapse, (novoValor) => {
+    visivel.value = novoValor;
+  });
 
 
 </script>
@@ -52,7 +57,7 @@ export interface CollapseWrapperProps {
       </BCardHeader>
       <BCollapse @show="collapseAberto" @shown="enviarEventoShowFinalizado"
                   @hide="collapseFechado" :id="collapseId" role="tabpanel"
-                 v-model="visibilidade">
+                 v-model="visivel">
         <slot name="conteudo"></slot>
       </BCollapse>
     </BCard>

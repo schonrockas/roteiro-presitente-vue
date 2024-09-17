@@ -1,8 +1,6 @@
 // import { state } from 'lit-shared-state';
 import {TextoPadrao} from "@/models/textoPadraoEnum";
 import DateUtils from "@/utils/date";
-import { ref } from 'vue';
-
 
     export class Orgao {
         id: number | undefined;
@@ -101,6 +99,8 @@ import { ref } from 'vue';
         secoesReplica: SecaoAvulsa[];
         ativo: boolean;
         adicionadaManualmente: boolean;
+        oradoresDiscussao?: Orador[];
+        oradoresEncaminhamento?: Orador[];
     }
 
     export enum TipoProcedimental {
@@ -163,7 +163,8 @@ import { ref } from 'vue';
         sigPartido: string,
         sigUF: string,
         situacao: string,
-        textoAnuncio: string
+        textoAnuncio: string,
+        exibirApresentacao?:boolean
     }
 
     export type OradorPorTipo = {
@@ -187,10 +188,38 @@ import { ref } from 'vue';
         oradoresEncaminhamento?: Orador[];
     }
 
+    export type ProposicaoSlide = {
+        indiceSessao: number;
+        indiceSubsessao:number;
+        indiceProposicao:number;
+        tituloSessao: string;
+        tituloSubsessao: string;
+        codProposicao: number;
+        nomeProposicao: string;
+        ementa: string; 
+        labelCampoOrdemDia: string;
+        campoOrdemDia: string;
+    }
+
+    export type ProcedimentalSlide = {
+        codProcedimental: number;
+        txtProcedimental: string;
+        campoProcedimental: string;
+    }
+
+    export type SlideRoteiro = { 
+        titulo: string; 
+        conteudo: RoteiroKey;
+        proposicaoSlide?: ProposicaoSlide;
+        procedimentalSlide?: ProcedimentalSlide;
+        
+
+    }
+
+    type RoteiroKey = keyof Roteiro;
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;
-        codTipoProposicao: number | null = null;
         destino: Destino | null = null;
         vocativo: string | null = null;
         categoriaOrgao: CategoriaOrgao | null = null;
@@ -198,19 +227,20 @@ import { ref } from 'vue';
         abertura: string;
         linkExpediente: string | null = null;
         atas: string;
-        linkDoc: string;
+        expediente: string;
         inversaoPautas: any[] = [];
         inversaoPautasItems: any[] = [];
         ordemDia: Sessao[] = [];
         encerramento: string;
         motivoCancelamento: string | null = null;
         tipoCancelamento : string | null = null;
-        visibilidadeComponentes = ref<{ elemento: string, visivel: boolean }[]>([]) ;
         secoesAbertura: SecaoAvulsa[] = [];
         secoesAtas: SecaoAvulsa[] = [];
         secoesEncerramento: SecaoAvulsa[] = [];
         secoesLinkExpediente: SecaoAvulsa[] = [];
-
+        visibilidadeComponentes:{ elemento: string, visivel: boolean }[] = [];
+        secaoAvulsa: {[key:string] : SecaoAvulsa} = {};
+       
         readonly sessaoRascunho = "Rascunho";
 
         constructor() {
@@ -219,7 +249,7 @@ import { ref } from 'vue';
                 .formatarData(new Date(), 'dd/MM/yyyy hh:mm'));
             this.abertura = TextoPadrao.Abertura;
             this.atas = TextoPadrao.Atas;
-            this.linkDoc = TextoPadrao.Expediente;
+            this.expediente = TextoPadrao.Expediente;
             this.encerramento = TextoPadrao.Encerramento;
         }
 
@@ -306,8 +336,6 @@ import { ref } from 'vue';
             return this.ordemDia;
            }
 
-
-
             for(const [indexSessaoExterna, sessaoExterna] of ordemDiaExterno.entries()){
                 for(const [indexSubsessao, subsessao] of sessaoExterna.subsessao.entries()){
                     subsessao.proposicoes.forEach(proposicaoExterna => {
@@ -340,6 +368,182 @@ import { ref } from 'vue';
            }
 
            return this.ordemDia;
+        }
+
+        obterSlides(): SlideRoteiro[]{
+            //TODO verificar visibilidade componentes
+            let slides: SlideRoteiro[] = [];
+            
+            slides.push({ "titulo": "Abertura", "conteudo": 'abertura'});
+            slides.push({ "titulo": "Atas", "conteudo": 'atas'});
+            slides.push({ "titulo": "Expediente", "conteudo": 'expediente'});
+            
+
+            this.ordemDia.forEach((sessao, indexSessao) => {
+                sessao.subsessao.forEach((subsessao, indexSubsessao) => {
+                    const slideBase = {
+                        "titulo": "Ordem do Dia",
+                        
+                    }
+                    const slideOrdemDiaBase = {
+                        "tituloSessao": `${sessao.letra} - ${sessao.titulo}`,
+                        "tituloSubsessao": subsessao.titulo,
+                        "indiceSessao": indexSessao, 
+                        "indiceSubsessao": indexSubsessao,
+                    }
+                    subsessao.proposicoes.forEach((proposicao, indexProposicao) => {
+                        let proposicaoBaseSlide= {
+                            ... slideOrdemDiaBase,
+                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
+                            "ementa": proposicao.sinopse, 
+                            "indiceProposicao": indexProposicao,
+                            "codProposicao": proposicao.codProposicao
+                        } 
+                        slides.push({ 
+                            ... slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Leitura do Parecer",
+                                "campoOrdemDia": "parecerDoRelator"
+                            }
+                        });
+
+                        slides.push({ 
+                            ... slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Discussão",
+                                "campoOrdemDia": "discussao",
+                            }
+                        });
+
+                        slides.push({ 
+                            ... slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Réplica do Relator",
+                                "campoOrdemDia": "replica",
+                            }
+                        });
+
+                        slides.push({ 
+                            ... slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Anúncio da votação",
+                                "campoOrdemDia": "anuncioVotacao"
+                            }
+                        });
+
+                        slides.push({ 
+                            ... slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Encaminhamento",
+                                "campoOrdemDia": "andamento",
+                            }
+                        });
+
+                        slides.push({ 
+                            ... slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Orientação de bancada",
+                                "campoOrdemDia": "bancada",
+                            }
+                        });
+
+                        slides.push({ 
+                            ... slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide,
+                                "labelCampoOrdemDia": "Votação",
+                                "campoOrdemDia": "votacao",
+                            }
+                        });
+                    });
+                });
+            });
+            
+            slides.push({ "titulo": "Encerramento", "conteudo": 'encerramento'});
+
+            return slides;
+        }
+
+        obterConteudoSlide(slide : SlideRoteiro): string {
+            if(slide.proposicaoSlide){
+                //Ordem do dia
+                const {indiceSessao, indiceSubsessao, 
+                    indiceProposicao, campoOrdemDia
+                } = slide.proposicaoSlide;
+
+                const proposicao = this.ordemDia[indiceSessao]
+                .subsessao[indiceSubsessao]
+                .proposicoes[indiceProposicao];
+
+                const conteudo = proposicao.roteiro[campoOrdemDia];
+                let oradoresInfo = '';
+                if(campoOrdemDia == 'discussao'){
+                    let oradoresDiscussao = proposicao.roteiro.oradoresDiscussao;
+                    if(oradoresDiscussao && oradoresDiscussao.length > 0){
+                        oradoresInfo = this.formatarExibicaoOradores(oradoresDiscussao);
+                    }
+                    return `${proposicao.roteiro.discussao}</br></br>
+                    ${oradoresInfo}</br>
+                    ${proposicao.roteiro.encerramentoDiscussao}`;
+                }
+
+                if(campoOrdemDia == 'andamento') {
+                    let oradoresEncaminhamento = proposicao.roteiro.oradoresEncaminhamento;
+                    if(oradoresEncaminhamento && oradoresEncaminhamento.length > 0){
+                        oradoresInfo = this.formatarExibicaoOradores(oradoresEncaminhamento);
+                    }
+                    return `${proposicao.roteiro.andamento}</br></br>
+                            ${oradoresInfo}</br>`;
+                }
+
+                return conteudo;
+            }
+
+            return this[slide.conteudo] || "";
+           
+        }
+
+        formatarExibicaoOradores(oradores : Orador[]) : string{
+            let oradoresInfo = '';
+            for(let orador of oradores){
+                if(orador.exibirApresentacao){
+                    oradoresInfo += `${orador.textoAnuncio} ${orador.jaFalou ? ':falou' : ''}`;
+                    oradoresInfo += '</br>';
+                }
+            }
+            return oradoresInfo;
+        }
+
+        atualizarExibicaoOrador(idOrador: string, exibirApresentacao: boolean, jaFalou: boolean){
+            let proposicoes = this.obterProposicoesMap();
+            for(let proposicao of proposicoes.values()){
+                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, proposicao.roteiro.oradoresDiscussao);
+                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, proposicao.roteiro.oradoresEncaminhamento);
+            }
+        }
+
+        atualizarOrador(idOrador: string, exibirApresentacao: boolean, jaFalou: boolean, oradores?: Orador[] ){
+            if(oradores){
+                for(let orador of oradores){
+                    if(orador.ideCadastro === idOrador){
+                        orador.exibirApresentacao = exibirApresentacao;
+                        orador.jaFalou = jaFalou;
+                    }
+                }
+            }
         }
     }
 

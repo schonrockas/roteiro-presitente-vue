@@ -1,37 +1,35 @@
 import Roteiro from "@/models/roteiro";
-import { computed, onMounted, ref } from "vue";
+import { computed, Ref } from 'vue';
 import { useEstadoEdicaoSimultanea } from "./useEstadoEdicaoSimultanea";
 import WebSocketService from '@/services/websocketService';
-import { useRoteiroStore } from "@/stores/useRoteiroStore";
 
 const {emEdicao, contador, adicionarMensagemEdicaoRoteiro} = useEstadoEdicaoSimultanea();
-const store = useRoteiroStore();
 
-export function useRoteiroEdicaoWs(){
+export function useRoteiroEdicaoWs(roteiro: Roteiro, sessionId: Ref<string>){
 
     const topicoRoteiroCampo = computed(
-        () => `roteiroPresidente/${store.roteiroEmEdicao.codRoteiroPresidente}/atualizar`
+        () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/atualizar`
     );
     
     const enviarAtualizacaoCampo = (campo: string) => {
-        if(store.roteiroEmEdicao.codRoteiroPresidente){
+        if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoRoteiroCampo.value,
-                    {[campo]: store.roteiroEmEdicao[campo]});
+                    {[campo]: roteiro[campo]});
         }
     };
 
     const enviarAtualizacaoMotivoCancelamento = () => {
         WebSocketService.sendMessage(topicoRoteiroCampo.value,
-            {motivoCancelamento: store.roteiroEmEdicao.motivoCancelamento});
+            {motivoCancelamento: roteiro?.motivoCancelamento});
     }
       
     const handleMensagemRoteiro = (message) => {
-        if(message.sessionId !== store.sessionId){
+        if(message.sessionId !== sessionId.value){
             let keys = Object.keys(message.campoValor);
             contador.value = 0;
             emEdicao.value = true;
             for(let k of keys){
-                store.roteiroEmEdicao[k] = message.campoValor[k];
+                roteiro[k] = message.campoValor[k];
                 adicionarMensagemEdicaoRoteiro(k, message.sessionId);
             }
         }

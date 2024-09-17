@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import InputEditavel from './InputEditavel.vue';
 import { SecaoAvulsa } from '@/models/roteiro';
 import { dadosEdicao } from '@/composables/useEstadoEdicaoSimultanea';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 export interface SecaoAvulsaProps {
   estadoEdicao: Map<string, dadosEdicao>;

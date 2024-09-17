@@ -4,14 +4,36 @@ import { computed, reactive, ref } from 'vue';
 
 export const useRoteiroStore = defineStore('roteiro', () => {
 
+  
+
   const exibicoes = reactive<{ [key: string]: boolean }>({});
-
   const roteiroEmEdicao = reactive<Roteiro>(new Roteiro());
+  const secoesAvulsasMenu = reactive<{ uuid: string, titulo: string }[]>([]);
+  const visibilidadeColapsos = reactive<Record<string, boolean>>({});
 
-  const sessionId = ref('');
+  function adicionarSecaoAvulsaMenu(secao: { uuid: string, titulo: string }) {
+    secoesAvulsasMenu.push(secao);
+  }
+
+  function removerSecaoAvulsaMenu(uuid: string) {
+    const index = secoesAvulsasMenu.findIndex(secao => secao.uuid === uuid);
+    if (index !== -1) {
+      secoesAvulsasMenu.splice(index, 1);
+    }
+  }
+ 
+  const alterarVisibilidadeMenuLateral = (id: string, visivel: boolean) => {
+    return visibilidadeColapsos[id] = visivel; // Atualiza o estado de visibilidade do colapso
+  };
 
   function alternarVisibilidade(item: string) {
-      roteiroEmEdicao.visibilidadeComponentes.push({'elemento': item, 'visivel': !recuperarVisibilidade(item)});
+    const componente = roteiroEmEdicao.visibilidadeComponentes.find(c => c.elemento === item);
+
+    if (componente) {
+      componente.visivel = !componente.visivel;
+    } else {
+      roteiroEmEdicao.visibilidadeComponentes.push({ elemento: item, visivel: false });
+    }
   }
 
   function recuperarVisibilidade(item: string) {
@@ -23,15 +45,21 @@ export const useRoteiroStore = defineStore('roteiro', () => {
     Object.assign(roteiroEmEdicao, new Roteiro());
   }
 
-  const isEdicao = computed(() => {return roteiroEmEdicao.codRoteiroPresidente !== null && roteiroEmEdicao.codRoteiroPresidente !== undefined});
+  const isEdicao = computed(() => {
+    return roteiroEmEdicao.codRoteiroPresidente !== null && roteiroEmEdicao.codRoteiroPresidente !== undefined;
+  });
 
   return {
-    sessionId,
     isEdicao,
     $reset,
     exibicoes,
     alternarVisibilidade,
     roteiroEmEdicao,
-    recuperarVisibilidade
+    recuperarVisibilidade,
+    secoesAvulsasMenu,
+    adicionarSecaoAvulsaMenu,
+    removerSecaoAvulsaMenu,
+    alterarVisibilidadeMenuLateral,
+    visibilidadeColapsos
   };
 });
