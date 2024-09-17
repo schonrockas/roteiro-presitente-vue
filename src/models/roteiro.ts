@@ -181,6 +181,13 @@ import DateUtils from "@/utils/date";
         
     }
 
+    export type ProcedimentalSlide = {
+        codProcedimental: string;
+        txtProcedimental: string;
+        campoProcedimental: string;
+        labelCampoProcedimental: string;
+    }
+
     export type ProposicaoSlide = {
         indiceSessao: number;
         indiceSubsessao:number;
@@ -190,23 +197,16 @@ import DateUtils from "@/utils/date";
         codProposicao: number;
         nomeProposicao: string;
         ementa: string; 
-        labelCampoOrdemDia: string;
-        campoOrdemDia: string;
+        labelCampoOrdemDia?: string;
+        campoOrdemDia?: string;
+        
     }
 
-    export type ProcedimentalSlide = {
-        codProcedimental: number;
-        txtProcedimental: string;
-        campoProcedimental: string;
-    }
-
-    export type SlideRoteiro = { 
+    export type RoteiroSlide = { 
         titulo: string; 
         conteudo: RoteiroKey;
         proposicaoSlide?: ProposicaoSlide;
         procedimentalSlide?: ProcedimentalSlide;
-        
-
     }
 
     type RoteiroKey = keyof Roteiro;
@@ -359,9 +359,9 @@ import DateUtils from "@/utils/date";
            return this.ordemDia;
         }
 
-        obterSlides(): SlideRoteiro[]{
+        obterSlides(): RoteiroSlide[]{
             //TODO verificar visibilidade componentes
-            let slides: SlideRoteiro[] = [];
+            let slides: RoteiroSlide[] = [];
             
             slides.push({ "titulo": "Abertura", "conteudo": 'abertura'});
             slides.push({ "titulo": "Atas", "conteudo": 'atas'});
@@ -371,8 +371,7 @@ import DateUtils from "@/utils/date";
             this.ordemDia.forEach((sessao, indexSessao) => {
                 sessao.subsessao.forEach((subsessao, indexSubsessao) => {
                     const slideBase = {
-                        "titulo": "Ordem do Dia",
-                        
+                        "titulo": "Ordem do Dia"
                     }
                     const slideOrdemDiaBase = {
                         "tituloSessao": `${sessao.letra} - ${sessao.titulo}`,
@@ -387,6 +386,37 @@ import DateUtils from "@/utils/date";
                             "ementa": proposicao.sinopse, 
                             "indiceProposicao": indexProposicao,
                             "codProposicao": proposicao.codProposicao
+                        }
+                        if(proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]){
+                            //TODO Inserir slide procedimental
+                            for(let retiradaPauta of proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]){
+                                slides.push({
+                                    ... slideBase,
+                                    "conteudo": 'ordemDia',
+                                    proposicaoSlide: {
+                                        ... proposicaoBaseSlide
+                                    },
+                                    procedimentalSlide: {
+                                        codProcedimental: retiradaPauta.codArquivoAutenticado,
+                                        txtProcedimental: retiradaPauta.descricao,
+                                        labelCampoProcedimental: 'Encaminhamento',
+                                        campoProcedimental: 'encaminhamento'
+                                    }
+                                });
+                                slides.push({
+                                    ... slideBase,
+                                    "conteudo": 'ordemDia',
+                                    proposicaoSlide: {
+                                        ... proposicaoBaseSlide
+                                    },
+                                    procedimentalSlide: {
+                                        codProcedimental: retiradaPauta.codArquivoAutenticado,
+                                        txtProcedimental: retiradaPauta.descricao,
+                                        labelCampoProcedimental: 'Votação',
+                                        campoProcedimental: 'votacao'
+                                    }
+                                });
+                            }
                         } 
                         slides.push({ 
                             ... slideBase,
@@ -466,19 +496,25 @@ import DateUtils from "@/utils/date";
             return slides;
         }
 
-        obterConteudoSlide(slide : SlideRoteiro): string {
-            if(slide.proposicaoSlide){
+        obterConteudoSlide(slide : RoteiroSlide): string {
+            if(slide.procedimentalSlide){
+                //TODO resgatar conteudo procedimental
+                
+            }  
+            
+            if(slide.proposicaoSlide && slide.proposicaoSlide.campoOrdemDia){
                 //Ordem do dia
                 const {indiceSessao, indiceSubsessao, 
-                    indiceProposicao, campoOrdemDia
-                } = slide.proposicaoSlide;
+                    indiceProposicao, campoOrdemDia} = slide.proposicaoSlide;
 
                 const proposicao = this.ordemDia[indiceSessao]
                 .subsessao[indiceSubsessao]
                 .proposicoes[indiceProposicao];
 
                 const conteudo = proposicao.roteiro[campoOrdemDia];
+                
                 let oradoresInfo = '';
+
                 if(campoOrdemDia == 'discussao'){
                     let oradoresDiscussao = proposicao.roteiro.oradoresDiscussao;
                     if(oradoresDiscussao && oradoresDiscussao.length > 0){

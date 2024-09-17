@@ -1,4 +1,4 @@
-import Roteiro, { SlideRoteiro } from "@/models/roteiro";
+import Roteiro, { RoteiroSlide } from "@/models/roteiro";
 import { computed, ref } from "vue";
 import WebSocketService from '@/services/websocketService';
 
@@ -26,7 +26,7 @@ export function useHandleApresentacao(roteiro: Roteiro){
         () => campoEmApresentacao.value !== null && campoEmApresentacao.value.length > 0
     );
 
-    const enviarApresentandoMessage = (conteudoSlide : SlideRoteiro) => {
+    const enviarApresentandoMessage = (conteudoSlide : RoteiroSlide) => {
         if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoApresentacao.value,
                     {campoEmApresentacao: conteudoSlide.conteudo, 

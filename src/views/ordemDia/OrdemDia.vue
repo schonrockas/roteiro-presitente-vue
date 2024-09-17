@@ -231,7 +231,7 @@ onUpdated(() => {
                 v-model="proposicao.roteiro.encerramentoDiscussao" 
               @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
                                   indexProposicao, 
-                                  'encerramentoDiscussao', proposicao.roteiro.discussao)"
+                                  'encerramentoDiscussao', proposicao.roteiro.encerramentoDiscussao)"
                 @blur="emit('blur')" />
 
 

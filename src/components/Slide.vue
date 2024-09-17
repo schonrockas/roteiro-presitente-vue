@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { SlideRoteiro } from '@/models/roteiro';
+import { RoteiroSlide } from '@/models/roteiro';
 
 export interface SlideProps {
-    slide: SlideRoteiro,
+    slide: RoteiroSlide,
     conteudo: string
 }
 defineProps<SlideProps>();
@@ -16,7 +16,9 @@ defineProps<SlideProps>();
         <h4 v-if="slide.proposicaoSlide?.tituloSubsessao" class="titulo-subsessao"><strong>{{ slide.proposicaoSlide?.tituloSubsessao }}</strong></h4>
         <h4 v-if="slide.proposicaoSlide?.nomeProposicao" class="nome-proposicao"><strong>{{ slide.proposicaoSlide?.nomeProposicao }}</strong></h4>
         <p  v-if="slide.proposicaoSlide?.ementa">{{ slide.proposicaoSlide?.ementa }}</p>
-        <h3 v-if="slide.proposicaoSlide?.labelCampoOrdemDia"><strong>{{ slide.proposicaoSlide?.labelCampoOrdemDia }}</strong></h3>
+        <h3 v-if="slide.proposicaoSlide?.labelCampoOrdemDia" class="nome-proposicao"><strong>{{ slide.proposicaoSlide?.labelCampoOrdemDia }}</strong></h3>
+        <h3 v-if="slide.procedimentalSlide?.txtProcedimental" class="nome-proposicao"><strong>{{ slide.procedimentalSlide?.txtProcedimental }}</strong></h3>
+        <h4 v-if="slide.procedimentalSlide?.labelCampoProcedimental" class="label-campo"><strong>{{ slide.procedimentalSlide?.labelCampoProcedimental }}</strong></h4>
         <div class="slide-content" v-html="conteudo"></div>
     </div>
 </template>
@@ -48,7 +50,9 @@ defineProps<SlideProps>();
     color: #ff4d4d;
     margin-bottom: 10px;
 }
-
+.label-campo {
+    font-size: 1.25em;
+}
 .nome-proposicao {
     text-align: left;
     font-size: 1.25em;

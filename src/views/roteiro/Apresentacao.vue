@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Roteiro, { SlideRoteiro } from '@/models/roteiro';
+import Roteiro, { RoteiroSlide } from '@/models/roteiro';
 import axios from '@/plugins/axios';
 import { useCustomToast } from '@/utils/messageToast';
 import { computed, nextTick, onBeforeMount, onMounted, onUnmounted, ref } from 'vue';
@@ -29,7 +29,7 @@ const { isFullscreen, toggle } = useFullscreen(slideRef);
 const sessionId = ref('');
 const currentSlide = ref(0);
 const store = useRoteiroStore();
-const slides = ref<SlideRoteiro[]>([]);
+const slides = ref<RoteiroSlide[]>([]);
 
 const msg = useCustomToast();
 
