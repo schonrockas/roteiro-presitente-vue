@@ -68,17 +68,7 @@ watch(() => store.roteiroEmEdicao, () => {
                 <VisibilidadeElementoWrapper id="expediente" titulo="Expediente" />
                 <LinkMenuLateral id="botao-link-expediente" titulo="Expediente" ancora="div-sessao-expediente" />
               </LinkGroup>
-            </li>
-            <li class="nav-item sub-title flex-container">
-              <LinkGroup :enabledCollapse="false">
-                <VisibilidadeElementoWrapper id="linkExpediente" titulo="Link Expediente" />
-                <LinkMenuLateral id="botao-link-linkExpediente" titulo="Link Expediente"
-                  ancora="div-sessao-linkExpediente" />
-              </LinkGroup>
-            </li>
-
-            
-
+            </li>       
             <div v-if="store.roteiroEmEdicao.ordemDia.length > 0">
               <div v-for="(sessao, indexSessao) in store.roteiroEmEdicao.ordemDia" :key="indexSessao">
                 <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
