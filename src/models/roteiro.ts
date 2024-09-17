@@ -183,7 +183,7 @@ import DateUtils from "@/utils/date";
         subTitulo: string;
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
-        procedimentais?:  {[key:string] : Procedimental[]};
+        procedimentais?:  Record<TipoProcedimental, Procedimental[]>;
         oradoresDiscussao?: Orador[];
         oradoresEncaminhamento?: Orador[];
     }
@@ -191,8 +191,8 @@ import DateUtils from "@/utils/date";
     export type ProcedimentalSlide = {
         codProcedimental: string;
         txtProcedimental: string;
-        campoProcedimental: string;
         labelCampoProcedimental: string;
+        campoProcedimental: string;
     }
 
     export type ProposicaoSlide = {
@@ -342,9 +342,10 @@ import DateUtils from "@/utils/date";
                         const proposicaoExistente = proposicoesMap.get(proposicaoExterna.codProposicao);
                         if(proposicaoExistente){
                             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
-                            if(proposicaoExistente.secaoAvulsa){
-                                proposicaoExterna.secaoAvulsa = proposicaoExistente.secaoAvulsa;
-                            }
+                            //TODO corrigir merge secao avulsa
+                            // if(proposicaoExistente.secaoAvulsa){
+                            //     proposicaoExterna.secaoAvulsa = proposicaoExistente.secaoAvulsa;
+                            // }
                             if(proposicaoExistente.procedimentais && Object.keys(proposicaoExistente.procedimentais).length > 0){
                                 //TODO merge procedimentais
                                 proposicaoExterna.procedimentais = proposicaoExistente.procedimentais;
@@ -411,7 +412,7 @@ import DateUtils from "@/utils/date";
                                         codProcedimental: retiradaPauta.codArquivoAutenticado,
                                         txtProcedimental: retiradaPauta.descricao,
                                         labelCampoProcedimental: 'Encaminhamento',
-                                        campoProcedimental: 'encaminhamento'
+                                        conteudo: 'encaminhamento'
                                     }
                                 });
                                 slides.push({
@@ -424,7 +425,7 @@ import DateUtils from "@/utils/date";
                                         codProcedimental: retiradaPauta.codArquivoAutenticado,
                                         txtProcedimental: retiradaPauta.descricao,
                                         labelCampoProcedimental: 'Votação',
-                                        campoProcedimental: 'votacao'
+                                        conteudo: 'votacao'
                                     }
                                 });
                             }
