@@ -4,13 +4,13 @@ import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import VisibilidadeElementoWrapper from './VisibilidadeElementoWrapper.vue';
 import LinkMenuLateral from './LinkMenuLateral.vue';
 import LinkGroup from './LinkGroup.vue';
-import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
+// import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
 
 const store = useRoteiroStore();
 const key = ref(0);
 const isSectionOpen = ref(false);
 
-const {isApresentando} = useHandleApresentacao(store.roteiroEmEdicao);
+// const {isApresentando} = useHandleApresentacao(store.roteiroEmEdicao);
 
 watch(() => store.roteiroEmEdicao, () => {
   key.value += 1;
@@ -47,10 +47,10 @@ watch(() => store.roteiroEmEdicao, () => {
           </li>
 
           <div v-if="store.roteiroEmEdicao.categoriaOrgao">
-            <div class="presentation-status" v-if="isApresentando">
+            <!-- <div class="presentation-status" v-if="isApresentando">
               <font-awesome-icon class="dot-icon" icon="fa-circle" />
               <span class="blinking-text">Apresentando</span>
-            </div>
+            </div> -->
             <li class="nav-item sub-title flex-container">
               <LinkGroup :enabledCollapse="false">
                 <VisibilidadeElementoWrapper id="abertura" titulo="Abertura" />

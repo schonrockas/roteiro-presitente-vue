@@ -1,6 +1,7 @@
 // import { state } from 'lit-shared-state';
 import {TextoPadrao} from "@/models/textoPadraoEnum";
 import DateUtils from "@/utils/date";
+import { RoteiroSlide } from "./slideFactory";
 
     export class Orgao {
         id: number | undefined;
@@ -109,6 +110,7 @@ import DateUtils from "@/utils/date";
         ENCERRAMENTO_DISCUSSAO = "ENCERRAMENTO DA DISCUSSÃO",
         ADIAMENTO_VOTACAO = "ADIAMENTO DA VOTAÇÃO",
         VOTACAO_NOMINAL = "VOTAÇÃO NOMINAL",
+        VOTACAO_NOMINAL_PROCEDIMENTAL ="VOTAÇÃO NOMINAL PROCEDIMENTAL",
         DESTAQUE = "DESTAQUE",
         INVERSAO_PAUTA = "INVERSÃO DE PAUTA"
     }
@@ -128,6 +130,7 @@ import DateUtils from "@/utils/date";
         roteiro: RoteiroProcedimental;
         codArquivoAutenticado: string;
         votacoesNominal: Procedimental[];
+        labelVotacao: string;
     }
 
     export type SecaoAvulsa = {
@@ -183,40 +186,12 @@ import DateUtils from "@/utils/date";
         subTitulo: string;
         tituloFormatado: string;
         roteiro: RoteiroProposicao;
-        procedimentais?:  {[key:string] : Procedimental[]};
+        procedimentais?:  Record<TipoProcedimental, Procedimental[]>;
         oradoresDiscussao?: Orador[];
         oradoresEncaminhamento?: Orador[];
     }
 
-    export type ProposicaoSlide = {
-        indiceSessao: number;
-        indiceSubsessao:number;
-        indiceProposicao:number;
-        tituloSessao: string;
-        tituloSubsessao: string;
-        codProposicao: number;
-        nomeProposicao: string;
-        ementa: string; 
-        labelCampoOrdemDia: string;
-        campoOrdemDia: string;
-    }
 
-    export type ProcedimentalSlide = {
-        codProcedimental: number;
-        txtProcedimental: string;
-        campoProcedimental: string;
-    }
-
-    export type SlideRoteiro = { 
-        titulo: string; 
-        conteudo: RoteiroKey;
-        proposicaoSlide?: ProposicaoSlide;
-        procedimentalSlide?: ProcedimentalSlide;
-        
-
-    }
-
-    type RoteiroKey = keyof Roteiro;
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;
@@ -342,9 +317,10 @@ import DateUtils from "@/utils/date";
                         const proposicaoExistente = proposicoesMap.get(proposicaoExterna.codProposicao);
                         if(proposicaoExistente){
                             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
-                            if(proposicaoExistente.secaoAvulsa){
-                                proposicaoExterna.secaoAvulsa = proposicaoExistente.secaoAvulsa;
-                            }
+                            //TODO corrigir merge secao avulsa
+                            // if(proposicaoExistente.secaoAvulsa){
+                            //     proposicaoExterna.secaoAvulsa = proposicaoExistente.secaoAvulsa;
+                            // }
                             if(proposicaoExistente.procedimentais && Object.keys(proposicaoExistente.procedimentais).length > 0){
                                 //TODO merge procedimentais
                                 proposicaoExterna.procedimentais = proposicaoExistente.procedimentais;
@@ -370,126 +346,58 @@ import DateUtils from "@/utils/date";
            return this.ordemDia;
         }
 
-        obterSlides(): SlideRoteiro[]{
-            //TODO verificar visibilidade componentes
-            let slides: SlideRoteiro[] = [];
+        obterConteudoSlide(slide : RoteiroSlide): string {
+
+            if(slide.votacaoNominalSlide && slide.proposicaoSlide){
+                const {indiceSessao, indiceSubsessao, 
+                    indiceProposicao} = slide.proposicaoSlide;
+
+                const {tipoProcedimental, tipoProcedimentalPai, campoProcedimental, 
+                    indiceProcedimental, indiceProcedimentalPai} = slide.votacaoNominalSlide;
+
+                const proposicao = this.ordemDia[indiceSessao]
+                    .subsessao[indiceSubsessao]
+                    .proposicoes[indiceProposicao];
+
+                if(proposicao.procedimentais){
+                    const procedimentaisPai = proposicao.procedimentais[tipoProcedimentalPai];
+                    return procedimentaisPai[indiceProcedimentalPai].votacoesNominal[indiceProcedimental].roteiro[campoProcedimental];
+                }
+
+                return "";
+            }
+
+            if(slide.procedimentalSlide && slide.proposicaoSlide){
+                const {indiceSessao, indiceSubsessao, 
+                    indiceProposicao} = slide.proposicaoSlide;
+
+                const {tipoProcedimental, campoProcedimental, indiceProcedimental} = slide.procedimentalSlide;
+
+                const proposicao = this.ordemDia[indiceSessao]
+                    .subsessao[indiceSubsessao]
+                    .proposicoes[indiceProposicao];
+
+                if(proposicao.procedimentais){
+                    const procedimental = proposicao.procedimentais[tipoProcedimental];
+                    return procedimental[indiceProcedimental].roteiro[campoProcedimental];
+                }
+               
+                return "";
+            }  
             
-            slides.push({ "titulo": "Abertura", "conteudo": 'abertura'});
-            slides.push({ "titulo": "Atas", "conteudo": 'atas'});
-            slides.push({ "titulo": "Expediente", "conteudo": 'expediente'});
-            
-
-            this.ordemDia.forEach((sessao, indexSessao) => {
-                sessao.subsessao.forEach((subsessao, indexSubsessao) => {
-                    const slideBase = {
-                        "titulo": "Ordem do Dia",
-                        
-                    }
-                    const slideOrdemDiaBase = {
-                        "tituloSessao": `${sessao.letra} - ${sessao.titulo}`,
-                        "tituloSubsessao": subsessao.titulo,
-                        "indiceSessao": indexSessao, 
-                        "indiceSubsessao": indexSubsessao,
-                    }
-                    subsessao.proposicoes.forEach((proposicao, indexProposicao) => {
-                        let proposicaoBaseSlide= {
-                            ... slideOrdemDiaBase,
-                            "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
-                            "ementa": proposicao.sinopse, 
-                            "indiceProposicao": indexProposicao,
-                            "codProposicao": proposicao.codProposicao
-                        } 
-                        slides.push({ 
-                            ... slideBase,
-                            "conteudo": 'ordemDia',
-                            proposicaoSlide: {
-                                ... proposicaoBaseSlide,
-                                "labelCampoOrdemDia": "Leitura do Parecer",
-                                "campoOrdemDia": "parecerDoRelator"
-                            }
-                        });
-
-                        slides.push({ 
-                            ... slideBase,
-                            "conteudo": 'ordemDia',
-                            proposicaoSlide: {
-                                ... proposicaoBaseSlide,
-                                "labelCampoOrdemDia": "Discussão",
-                                "campoOrdemDia": "discussao",
-                            }
-                        });
-
-                        slides.push({ 
-                            ... slideBase,
-                            "conteudo": 'ordemDia',
-                            proposicaoSlide: {
-                                ... proposicaoBaseSlide,
-                                "labelCampoOrdemDia": "Réplica do Relator",
-                                "campoOrdemDia": "replica",
-                            }
-                        });
-
-                        slides.push({ 
-                            ... slideBase,
-                            "conteudo": 'ordemDia',
-                            proposicaoSlide: {
-                                ... proposicaoBaseSlide,
-                                "labelCampoOrdemDia": "Anúncio da votação",
-                                "campoOrdemDia": "anuncioVotacao"
-                            }
-                        });
-
-                        slides.push({ 
-                            ... slideBase,
-                            "conteudo": 'ordemDia',
-                            proposicaoSlide: {
-                                ... proposicaoBaseSlide,
-                                "labelCampoOrdemDia": "Encaminhamento",
-                                "campoOrdemDia": "andamento",
-                            }
-                        });
-
-                        slides.push({ 
-                            ... slideBase,
-                            "conteudo": 'ordemDia',
-                            proposicaoSlide: {
-                                ... proposicaoBaseSlide,
-                                "labelCampoOrdemDia": "Orientação de bancada",
-                                "campoOrdemDia": "bancada",
-                            }
-                        });
-
-                        slides.push({ 
-                            ... slideBase,
-                            "conteudo": 'ordemDia',
-                            proposicaoSlide: {
-                                ... proposicaoBaseSlide,
-                                "labelCampoOrdemDia": "Votação",
-                                "campoOrdemDia": "votacao",
-                            }
-                        });
-                    });
-                });
-            });
-            
-            slides.push({ "titulo": "Encerramento", "conteudo": 'encerramento'});
-
-            return slides;
-        }
-
-        obterConteudoSlide(slide : SlideRoteiro): string {
-            if(slide.proposicaoSlide){
+            if(slide.proposicaoSlide && slide.proposicaoSlide.campoOrdemDia){
                 //Ordem do dia
                 const {indiceSessao, indiceSubsessao, 
-                    indiceProposicao, campoOrdemDia
-                } = slide.proposicaoSlide;
+                    indiceProposicao, campoOrdemDia} = slide.proposicaoSlide;
 
                 const proposicao = this.ordemDia[indiceSessao]
                 .subsessao[indiceSubsessao]
                 .proposicoes[indiceProposicao];
 
                 const conteudo = proposicao.roteiro[campoOrdemDia];
+                
                 let oradoresInfo = '';
+
                 if(campoOrdemDia == 'discussao'){
                     let oradoresDiscussao = proposicao.roteiro.oradoresDiscussao;
                     if(oradoresDiscussao && oradoresDiscussao.length > 0){

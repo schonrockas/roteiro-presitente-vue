@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Roteiro, { SlideRoteiro } from '@/models/roteiro';
+import Roteiro from '@/models/roteiro';
 import axios from '@/plugins/axios';
 import { useCustomToast } from '@/utils/messageToast';
 import { computed, nextTick, onBeforeMount, onMounted, onUnmounted, ref } from 'vue';
@@ -15,6 +15,7 @@ import Slide from '@/components/Slide.vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
 import { useOradorWs } from '@/composables/useOradorWs';
+import { RoteiroSlide, slideFactory } from '@/models/slideFactory';
 
 
 export interface RoteiroProps {
@@ -29,7 +30,7 @@ const { isFullscreen, toggle } = useFullscreen(slideRef);
 const sessionId = ref('');
 const currentSlide = ref(0);
 const store = useRoteiroStore();
-const slides = ref<SlideRoteiro[]>([]);
+const slides = ref<RoteiroSlide[]>([]);
 
 const msg = useCustomToast();
 
@@ -51,10 +52,9 @@ const obterRoteiroParaEdicao = () => {
   return axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
     .then(({ data }) => {
       Object.assign(store.roteiroEmEdicao, data);
-      slides.value = store.roteiroEmEdicao.obterSlides();
+      slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
     })
     .catch((error) => {
-      console.log(error);
       msg.showError("Erro interno ao tentar obter o roteiro");
     });
 }
@@ -112,8 +112,8 @@ onUnmounted(() => {
 
 <template>
   <div>
-    <div class="slideshow-container" v-if="slides && slides.length > 0" >
-      <div class="slideshow" ref="slideRef">
+    <div class="slideshow-container" v-if="slides && slides.length > 0" ref="slideRef">
+      <div class="slideshow" >
         <!-- <transition name="slide-fade" mode="out-in"> -->
           <Slide :key="currentSlide" 
                 :slide="slides[currentSlide]"
