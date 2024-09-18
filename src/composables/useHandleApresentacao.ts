@@ -11,7 +11,6 @@ export type ProposicaoEmApresentacao = {
 export type ProcedimentalEmApresentacao = {
     codProcedimental: string;
     campoProcedimental: string;
-    codProcedimentalVotacaoNominal: string;
 }
 
 const campoEmApresentacao = ref< string | null>(null);
@@ -25,7 +24,6 @@ export type ApresentacaoMessage = {
     campoOrdemDia: string;
     codProcedimental: string;
     campoProcedimental: string;
-    codProcedimentalVotacaoNominal: string;
 }
 
 export function useHandleApresentacao(roteiro?: Roteiro | null){
@@ -57,7 +55,6 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         procedimentalEmApresentacao.value = {
             codProcedimental: message.codProcedimental,
             campoProcedimental: message.campoProcedimental,
-            codProcedimentalVotacaoNominal: message.codProcedimentalVotacaoNominal
         }
         proposicaoEmApresentacao.value = {codProposicao: message.codProposicao, 
             campoOrdemDia: message.campoOrdemDia}

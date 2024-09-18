@@ -130,6 +130,7 @@ import { RoteiroSlide } from "./slideFactory";
         roteiro: RoteiroProcedimental;
         codArquivoAutenticado: string;
         votacoesNominal: Procedimental[];
+        labelVotacao: string;
     }
 
     export type SecaoAvulsa = {

@@ -209,57 +209,8 @@ class SlideFactory {
                     },
                     procedimentalSlide: {
                         ... procedimentalSlideBase,
-                        labelCampoProcedimental: 'Votação',
+                        labelCampoProcedimental: procedimental.labelVotacao,
                         campoProcedimental: 'votacao'
-                    }
-                });
-
-                this.buildVotacaoNominalProcedimental(slideBase, proposicaoBaseSlide, procedimental, index);
-            }
-        }
-    }
-
-    buildVotacaoNominalProcedimental(slideBase, proposicaoBaseSlide, 
-        procedimental : Procedimental, indexProcedimentalPai: number){
-
-        if(procedimental.votacoesNominal && procedimental.votacoesNominal.length > 0){
-            for(const [indexVotNominal, votacaoNominal] of procedimental.votacoesNominal.entries()){
-                const procedimentalSlideBase = {
-                    txtProcedimental: votacaoNominal.descricao,
-                    tipoProcedimentalPai: procedimental.tipo,
-                    txtProcedimentalPai: procedimental.descricao,
-                    indiceProcedimentalPai: indexProcedimentalPai,
-                    codProcedimental: procedimental.codArquivoAutenticado,
-                    codProcedimentalVotacaoNominal: votacaoNominal.codArquivoAutenticado
-                }
-
-                this.slides.push({
-                    ... slideBase,
-                    "conteudo": 'ordemDia',
-                    proposicaoSlide: {
-                        ... proposicaoBaseSlide
-                    },
-                    votacaoNominalSlide: {
-                        ... procedimentalSlideBase,
-                        tipoProcedimental: TipoProcedimental.VOTACAO_NOMINAL_PROCEDIMENTAL,
-                        labelCampoProcedimental: 'Encaminhamento',
-                        campoProcedimental: 'encaminhamento',
-                        indiceProcedimental: indexVotNominal
-                    }
-                });
-
-                this.slides.push({
-                    ... slideBase,
-                    "conteudo": 'ordemDia',
-                    proposicaoSlide: {
-                        ... proposicaoBaseSlide
-                    },
-                    votacaoNominalSlide: {
-                        ... procedimentalSlideBase,
-                        tipoProcedimental: TipoProcedimental.VOTACAO_NOMINAL_PROCEDIMENTAL,
-                        labelCampoProcedimental: 'Votação',
-                        campoProcedimental: 'votacao',
-                        indiceProcedimental: indexVotNominal
                     }
                 });
             }
