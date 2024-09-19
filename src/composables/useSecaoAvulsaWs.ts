@@ -65,6 +65,7 @@ export function useSecaoAvulsaWs(roteiro: Roteiro, sessionId: Ref<string>){
     }
 
     return {
+        topicoSecaoAvulsa,
         topicoSecaoAvulsaExcluir,
         enviarAtualizacaoSecaoAvulsa,
         enviarExclusaoSecaoAvulsa,

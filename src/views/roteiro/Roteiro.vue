@@ -132,23 +132,25 @@ const {estadoSecoesRoteiro, contador,  emEdicao,
 
 const {enviarAtualizacaoCampo, 
       enviarAtualizacaoMotivoCancelamento,
-      handleMensagemRoteiro} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
+      handleMensagemRoteiro, topicoRoteiroCampo} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoSecaoAvulsa, 
   handleMensagemSecaoAvulsa, topicoSecaoAvulsaExcluir, 
-  handleExclusaoSecaoAvulsa, enviarExclusaoSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
+  handleExclusaoSecaoAvulsa, enviarExclusaoSecaoAvulsa, topicoSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
 
-const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia, 
+        topicoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoSecaoAvulsaOrdemDia, 
-  handleMensagemOrdemDiaSecaoAvulsa} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+  handleMensagemOrdemDiaSecaoAvulsa, topicoSecaoAvulsaOrdemDia} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoProcedimental, 
-  handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
+  handleMensagemProcedimental, topicoProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
-const {isApresentando, campoEmApresentacao,handleMensagemApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+const {isApresentando, campoEmApresentacao,
+  handleMensagemApresentacao, topicoApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
-const {handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
+const {handleMessagemOrador, topicoOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
 
 watch(contador, (novoValor) => {
@@ -204,13 +206,15 @@ onMounted( async () => {
     const codRoteiro = props.codRoteiroPresidente;
     store.roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
     if(codRoteiro){
-      sessionId.value = await WebSocketService
-        .connect(codRoteiro, 
-                  handleMensagemRoteiro,     handleMensagemOrdemDia, 
-                  handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
-                  handleMensagemProcedimental, handleMensagemApresentacao, handleMessagemOrador);
-      
-      WebSocketService.subscribe(topicoSecaoAvulsaExcluir.value, handleExclusaoSecaoAvulsa)
+      sessionId.value = await WebSocketService.connect();
+      WebSocketService.subscribe(topicoRoteiroCampo.value, handleMensagemRoteiro);
+      WebSocketService.subscribe(topicoOrdemDia.value, handleMensagemOrdemDia);
+      WebSocketService.subscribe(topicoSecaoAvulsa.value, handleMensagemSecaoAvulsa);
+      WebSocketService.subscribe(topicoSecaoAvulsaOrdemDia.value, handleMensagemOrdemDiaSecaoAvulsa);
+      WebSocketService.subscribe(topicoProcedimental.value, handleMensagemProcedimental);
+      WebSocketService.subscribe(topicoApresentacao.value, handleMensagemApresentacao);
+      WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
+      WebSocketService.subscribe(topicoSecaoAvulsaExcluir.value, handleExclusaoSecaoAvulsa);
       
       intervalId = setInterval(() => {
           if(emEdicao.value){

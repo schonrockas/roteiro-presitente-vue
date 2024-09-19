@@ -63,6 +63,7 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
 
 
     return {
+        topicoApresentacao,
         isApresentando,
         campoEmApresentacao,
         proposicaoEmApresentacao,

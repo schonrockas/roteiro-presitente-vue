@@ -33,6 +33,7 @@ export function useSecaoAvulsaOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String
     }
 
     return {
+        topicoSecaoAvulsaOrdemDia,
         enviarAtualizacaoSecaoAvulsaOrdemDia,
         handleMensagemOrdemDiaSecaoAvulsa
     }
