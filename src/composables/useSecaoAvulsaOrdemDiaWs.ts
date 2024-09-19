@@ -74,7 +74,6 @@ export function useSecaoAvulsaOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String
 
     const enviarExclusaoSecaoAvulsaOrdemDia = (message: SecaoAvulsaExclusaoMessage) => {
         if(roteiro?.codRoteiroPresidente){
-            console.log("mensagem exclusao secao", message);
             WebSocketService.sendMessage(topicoExclusaoSecaoAvulsaOrdemDia.value, message);
         }
     }
