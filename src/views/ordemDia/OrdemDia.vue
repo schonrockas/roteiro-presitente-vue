@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import {OradorPorTipo, Proposicao, Sessao, TipoOrador, TipoProcedimental} from "@/models/roteiro";
-import {computed, onUpdated, ref, watch} from "vue";
+import {OradorPorTipo, Proposicao, TipoOrador, TipoProcedimental, TipoSecaoAvulsaOrdemDia} from "@/models/roteiro";
+import {computed, ref, watch} from "vue";
 import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
 import IndexingUtils from "@/utils/indexing";
@@ -11,8 +11,9 @@ import { BButton } from "bootstrap-vue-next";
 import axios from "@/plugins/axios";
 import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
 import Oradores from "../orador/Oradores.vue";
-import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
 import { useHandleApresentacao } from "@/composables/useHandleApresentacao";
+import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
+
 
 const store = useRoteiroStore();
 
@@ -23,7 +24,8 @@ export interface OrdemDiaProps {
 const props = defineProps<OrdemDiaProps>();
 const sessoes = computed(() => store.roteiroEmEdicao.ordemDia);
 
-const emit = defineEmits(['mudancaOrdemDia', 'blur', 'mudancaSecaoAvulsa', 'mudancaProcedimental']);
+const emit = defineEmits(['mudancaOrdemDia', 'blur', 'mudancaSecaoAvulsa', 
+  'exclusaoSecaoAvulsa', 'mudancaProcedimental']);
 
 const procesando = ref(false);
 
@@ -43,16 +45,29 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao,
     });
 }
 
-const emitirMudancaSecaoAvulsa = (indexSessao, indexSubsessao, 
-      indexProposicao, codigoSecao, titulo, valor) => {
+const emitirMudancaSecaoAvulsa = (indexSessao: number, indexSubsessao:number, 
+      indexProposicao:number,codigoSecao:string, titulo:string, valor:string, 
+      tipoSecaoAvulsa:TipoSecaoAvulsaOrdemDia) => {
         emit('mudancaSecaoAvulsa', {
             'indexSessao': indexSessao,
             'indexSubsessao': indexSubsessao,
             'indexProposicao': indexProposicao,
             codigoSecao,
             titulo,
-            valor
+            valor,
+            tipoSecaoAvulsa
           });
+}
+
+const emitirExclusaoSecaoAvulsa = (indexSessao: number, indexSubsessao:number, 
+      indexProposicao:number, indexSecao:number, tipoSecaoAvulsa:TipoSecaoAvulsaOrdemDia) => {
+        emit('exclusaoSecaoAvulsa', {
+          indexSessao,
+          indexSubsessao,
+          indexProposicao,
+          indexSecao,
+          tipoSecaoAvulsa
+        });
 }
 
 const emitirMudancaProcedimental = (indexSessao, indexSubsessao, 
@@ -145,7 +160,6 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
           <span class="text-danger"><Strong>{{subsessao.titulo}}</Strong></span>
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
                           :collapse-id="`collapse-${proposicao.codProposicao}`"
-                          v-model="store.visibilidadeColapsos['proposicao-' + proposicao.codProposicao]"
                           :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
                           :label="proposicao.tituloFormatado" 
                           :id="`div-proposicao-${proposicao.codProposicao}`"
@@ -182,8 +196,10 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <SecaoAvulsa 
                     :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
-                                        indexProposicao, codigo, '', '')"
+                    @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, secao.uuid, secao.titulo, secao.valor, 'secoesParecerDoRelator')"
+                    @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao, 
+                                              indexProposicao, indiceSecao, 'secoesParecerDoRelator')"
                     v-model="proposicao.roteiro.secoesParecerDoRelator" />
 
                 <ItemProcedimental 
@@ -241,8 +257,10 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <SecaoAvulsa 
                   :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-                  @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
-                                      indexProposicao, codigo, '', '')"
+                  @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, secao.uuid, secao.titulo, secao.valor, 'secoesEncerramentoDiscussao')"
+                  @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao, 
+                                              indexProposicao, indiceSecao, 'secoesEncerramentoDiscussao')"
                   v-model="proposicao.roteiro.secoesEncerramentoDiscussao" />
 
                 <ItemProcedimental
@@ -273,9 +291,11 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <SecaoAvulsa 
                     :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
-                                        indexProposicao, codigo, '', '')"
-                    v-model="proposicao.roteiro.secoesReplica" />
+                     @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, secao.uuid, secao.titulo, secao.valor, 'secoesReplica')"
+                     @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao, 
+                                              indexProposicao, indiceSecao, 'secoesReplica')"
+                     v-model="proposicao.roteiro.secoesReplica" />
 
                
                 <SecaoDocumento
@@ -296,8 +316,10 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <SecaoAvulsa
                   :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-                  @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
-                                      indexProposicao, codigo, '', '')"
+                  @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, secao.uuid, secao.titulo, secao.valor, 'secoesAnuncioVotacao')"
+                  @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao, 
+                                              indexProposicao, indiceSecao, 'secoesAnuncioVotacao')"
                   v-model="proposicao.roteiro.secoesAnuncioVotacao" />
 
                 <ItemProcedimental
@@ -380,6 +402,11 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <SecaoAvulsa 
                     :estado-edicao="estadoSecoesOrdemDia
                       .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                    @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, secao.uuid, secao.titulo, secao.valor, 
+                                        'secoesVotacao')"
+                    @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao, 
+                                              indexProposicao, indiceSecao, 'secoesVotacao')"
                     v-model="proposicao.roteiro.secoesVotacao" />
 
                 <ItemProcedimental

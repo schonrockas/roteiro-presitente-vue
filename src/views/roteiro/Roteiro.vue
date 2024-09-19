@@ -142,7 +142,9 @@ const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia,
         topicoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoSecaoAvulsaOrdemDia, 
-  handleMensagemOrdemDiaSecaoAvulsa, topicoSecaoAvulsaOrdemDia} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+  handleMensagemOrdemDiaSecaoAvulsa, topicoSecaoAvulsaOrdemDia,
+  topicoExclusaoSecaoAvulsaOrdemDia, handleExcluirSecaoOrdemDia,
+  enviarExclusaoSecaoAvulsaOrdemDia} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoProcedimental, 
   handleMensagemProcedimental, topicoProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
@@ -206,6 +208,7 @@ onMounted( async () => {
     const codRoteiro = props.codRoteiroPresidente;
     store.roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
     if(codRoteiro){
+
       sessionId.value = await WebSocketService.connect();
       WebSocketService.subscribe(topicoRoteiroCampo.value, handleMensagemRoteiro);
       WebSocketService.subscribe(topicoOrdemDia.value, handleMensagemOrdemDia);
@@ -215,6 +218,7 @@ onMounted( async () => {
       WebSocketService.subscribe(topicoApresentacao.value, handleMensagemApresentacao);
       WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
       WebSocketService.subscribe(topicoSecaoAvulsaExcluir.value, handleExclusaoSecaoAvulsa);
+      WebSocketService.subscribe(topicoExclusaoSecaoAvulsaOrdemDia.value, handleExcluirSecaoOrdemDia);
       
       intervalId = setInterval(() => {
           if(emEdicao.value){
@@ -361,6 +365,7 @@ onBeforeUnmount(() => {
               ref="ordemDia"
               :processando-ordem-dia="processandoOrdemDia"
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
+              @exclusao-secao-avulsa="enviarExclusaoSecaoAvulsaOrdemDia"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @mudanca-procedimental="enviarAtualizacaoProcedimental"
               @blur="enviarTerminoEdicaoCampo" />              

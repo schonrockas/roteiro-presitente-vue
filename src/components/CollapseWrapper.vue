@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { onUpdated, ref, watch } from 'vue';
 
 
 export interface CollapseWrapperProps {
@@ -11,8 +11,7 @@ export interface CollapseWrapperProps {
   const props = defineProps<CollapseWrapperProps>() ;
 
 
-  const visivel = defineModel<boolean>({required: true});
-  //const visibilidade = ref(props.visivel);
+  const visivel = ref<boolean>(false);
 
   const emit = defineEmits(['hide','show', 'shown']);
 
@@ -35,6 +34,10 @@ export interface CollapseWrapperProps {
   watch(() => props.abrirCollapse, (novoValor) => {
     visivel.value = novoValor;
   });
+
+  onUpdated(() => {
+    console.log("collapse proposicao renderizado");
+  })
 
 
 </script>

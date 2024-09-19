@@ -83,6 +83,10 @@ import { RoteiroSlide } from "./slideFactory";
         proposicoes: Proposicao[];
     }
 
+    export type TipoSecaoAvulsaOrdemDia = 'secoesParecerDoRelator' | 'secoesVotacao'
+                                        | 'secoesAnuncioVotacao' | 'secoesBancada' 
+                                        | 'secoesEncerramentoDiscussao' | 'secoesReplica';
+
     export type RoteiroProposicao = {
         parecerDoRelator: string;
         secoesParecerDoRelator: SecaoAvulsa[];
