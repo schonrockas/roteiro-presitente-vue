@@ -135,7 +135,8 @@ const {enviarAtualizacaoCampo,
       handleMensagemRoteiro} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoSecaoAvulsa, 
-  handleMensagemSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
+  handleMensagemSecaoAvulsa, topicoSecaoAvulsaExcluir, 
+  handleExclusaoSecaoAvulsa, enviarExclusaoSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
 
 const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
@@ -208,6 +209,9 @@ onMounted( async () => {
                   handleMensagemRoteiro,     handleMensagemOrdemDia, 
                   handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
                   handleMensagemProcedimental, handleMensagemApresentacao, handleMessagemOrador);
+      
+      WebSocketService.subscribe(topicoSecaoAvulsaExcluir.value, handleExclusaoSecaoAvulsa)
+      
       intervalId = setInterval(() => {
           if(emEdicao.value){
             contador.value += 1;
@@ -278,7 +282,8 @@ onBeforeUnmount(() => {
           <SecaoAvulsa
                   :estado-edicao="estadoSecoesRoteiro"
                   @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAbertura')" 
+                  @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesAbertura')"
                   v-model="store.roteiroEmEdicao.secoesAbertura" />
 
                 
@@ -293,11 +298,14 @@ onBeforeUnmount(() => {
                         @keyup="() => enviarAtualizacaoCampo('atas')"
                     @blur="() => enviarTerminoEdicaoCampo()"/>
           </div>
+
         <SecaoAvulsa
                   :estado-edicao="estadoSecoesRoteiro"
                   @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAtas')" 
+                  @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesAtas')"
                   v-model="store.roteiroEmEdicao.secoesAtas" />
+
           <div v-show="store.recuperarVisibilidade('expediente')"
               key="expediente" id="div-sessao-expediente">
               <SecaoDocumento
@@ -334,7 +342,8 @@ onBeforeUnmount(() => {
             <SecaoAvulsa
                   :estado-edicao="estadoSecoesRoteiro"
                   @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesLinkExpediente')" 
+                  @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesLinkExpediente')"
                   v-model="store.roteiroEmEdicao.secoesLinkExpediente" />
 
             <div class="card mt-4 p-2" v-if="store.roteiroEmEdicao.reuniao && store.roteiroEmEdicao.inversaoPautas.length > 0">

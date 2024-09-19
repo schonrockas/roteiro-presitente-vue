@@ -191,6 +191,8 @@ import { RoteiroSlide } from "./slideFactory";
         oradoresEncaminhamento?: Orador[];
     }
 
+    export type TipoSecaoAvulsaRoteiro = 'secoesAbertura' | 'secoesAtas' 
+                | 'secoesEncerramento' | 'secoesLinkExpediente';
 
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
@@ -214,7 +216,6 @@ import { RoteiroSlide } from "./slideFactory";
         secoesEncerramento: SecaoAvulsa[] = [];
         secoesLinkExpediente: SecaoAvulsa[] = [];
         visibilidadeComponentes:{ elemento: string, visivel: boolean }[] = [];
-        secaoAvulsa: {[key:string] : SecaoAvulsa} = {};
        
         readonly sessaoRascunho = "Rascunho";
 
@@ -452,6 +453,21 @@ import { RoteiroSlide } from "./slideFactory";
                     }
                 }
             }
+        }
+
+        atualizarSecaoAvulsa(secaoAvulsa: SecaoAvulsa, tipo:TipoSecaoAvulsaRoteiro){
+            const secaoExistente = this[tipo].filter(secao => secao.uuid === secaoAvulsa.uuid);
+
+            if(secaoExistente.length > 0){
+                secaoExistente[0].titulo = secaoAvulsa.titulo;
+                secaoExistente[0].valor = secaoAvulsa.valor;
+            } else {
+                this[tipo].push(secaoAvulsa);
+            }
+        }
+
+        removerSecaoAvulsa(indexSecao: number, tipo: TipoSecaoAvulsaRoteiro){
+            this[tipo].splice(indexSecao, 1);
         }
     }
 
