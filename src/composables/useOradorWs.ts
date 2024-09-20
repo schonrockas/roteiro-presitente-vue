@@ -1,4 +1,4 @@
-import { Ref } from "vue";
+import { computed, Ref } from "vue";
 import Roteiro from "@/models/roteiro";
 
 export type OradorMessage = {
@@ -9,6 +9,10 @@ export type OradorMessage = {
 }
 
 export function useOradorWs(roteiro: Roteiro, sessionId: Ref<string>){
+
+    const topicoOrador = computed(
+        () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/orador/exibir`
+    );
     
     const handleMessagemOrador = (message: OradorMessage) => {
         if(message.sessionId !== sessionId.value){
@@ -20,6 +24,7 @@ export function useOradorWs(roteiro: Roteiro, sessionId: Ref<string>){
 
 
     return {
+        topicoOrador,
         handleMessagemOrador
     }
 }

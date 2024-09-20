@@ -4,7 +4,6 @@ import { v4 as uuidv4 } from 'uuid';
 import InputEditavel from './InputEditavel.vue';
 import { SecaoAvulsa } from '@/models/roteiro';
 import { dadosEdicao } from '@/composables/useEstadoEdicaoSimultanea';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 export interface SecaoAvulsaProps {
   estadoEdicao: Map<string, dadosEdicao>;
@@ -14,7 +13,16 @@ export interface SecaoAvulsaProps {
 const store = useRoteiroStore();
 
 const props = defineProps<SecaoAvulsaProps>();
-const emit = defineEmits(['update:modelValue', 'keyup', 'blur']);
+
+export interface secaoAvulsaEmits {
+  (event: 'update:modelValue', payload: SecaoAvulsa[]) : void;
+  (event: 'keyup', payload: SecaoAvulsa) : void;
+  (event: 'blur') : void;
+  (event: 'remove', payload: number) : void;
+  
+}
+
+const emit = defineEmits<secaoAvulsaEmits>();
 
 const secoesAvulsas = ref<SecaoAvulsa[]>(props.modelValue);
 
@@ -31,11 +39,17 @@ const adicionarSecaoAvulsa = () => {
   if (!secoesAvulsas.value) {
     secoesAvulsas.value = [];
   }
+  emit('keyup', novaSecao)
   secoesAvulsas.value.push(novaSecao);
 };
 
 const removerSecaoAvulsa = (uuid: string) => {
-  secoesAvulsas.value = secoesAvulsas.value.filter(secao => secao.uuid !== uuid);
+  for(const [index, secao] of secoesAvulsas.value.entries()){
+    if(secao.uuid === uuid){
+      secoesAvulsas.value.splice(index, 1);
+      emit('remove', index);
+    }
+  }  
 };
 </script>
 
@@ -63,7 +77,7 @@ const removerSecaoAvulsa = (uuid: string) => {
           <textarea v-model="secao.valor" 
                     placeholder="Valor"
                     :disabled="props.estadoEdicao?.get(secao.uuid)?.emEdicao"
-                    @keyup="emit('keyup', secao.uuid)"
+                    @keyup="emit('keyup', secao)"
                     @blur="emit('blur')"
                     class="form-control">
           </textarea>

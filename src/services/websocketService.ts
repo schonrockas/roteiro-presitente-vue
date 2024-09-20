@@ -10,9 +10,7 @@ class WebSocketService {
         this.client = new Client();
     }
 
-    connect(codRoteiroPresidente: number, handleMsgRoteiroCampo, handleMsgOrdemdia, 
-            handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
-            handleMensagemProcedimental, handleMensagemApresentacao, handleMensagemOrador) : Promise<string> {
+    connect() : Promise<string> {
         return new Promise((resolve, reject) => {
             const sessionId = uuidv4();
 
@@ -23,27 +21,6 @@ class WebSocketService {
                     }
                 }),
                 onConnect: () => {
-                    this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/atualizar`, message => {
-                        handleMsgRoteiroCampo(JSON.parse(message.body));
-                    });
-                    this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/ordemDia/atualizar`, message => {
-                        handleMsgOrdemdia(JSON.parse(message.body));
-                    });
-                    this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/secaoAvulsa/atualizar`, message => {
-                        handleMensagemSecaoAvulsa(JSON.parse(message.body));
-                    });
-                    this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/ordemDia/secaoAvulsa/atualizar`, message => {
-                        handleMensagemOrdemDiaSecaoAvulsa(JSON.parse(message.body));
-                    });
-                    this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/procedimentais/atualizar`, message => {
-                        handleMensagemProcedimental(JSON.parse(message.body));
-                    });
-                    this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/apresentacao`, message => {
-                        handleMensagemApresentacao(JSON.parse(message.body));
-                    });
-                    this.client.subscribe(`/topic/roteiroPresidente/${codRoteiroPresidente}/orador/exibir`, message => {
-                        handleMensagemOrador(JSON.parse(message.body));
-                    });
                     resolve(sessionId);
                 },
                 onStompError: (frame) => {
@@ -78,6 +55,12 @@ class WebSocketService {
         const destination =  `/app/${topic}`;
         const payload = JSON.stringify(message);
         this.client.publish({ destination: destination,  body: payload });
+    }
+
+    subscribe(topico: string,handleCallback){
+        this.client.subscribe(`/topic/${topico}`, message => {
+            handleCallback(JSON.parse(message.body));
+        });
     }
 }
 

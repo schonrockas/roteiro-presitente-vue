@@ -6,6 +6,7 @@ import Roteiro from "@/models/roteiro";
 const {emEdicao, contador, adicionarMensagemEdicaoOrdemDia} = useEstadoEdicaoSimultanea();
 
 export function useOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String>){
+
     const topicoOrdemDia = computed(
         () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/ordemDia/atualizar`
     );
@@ -32,6 +33,7 @@ export function useOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String>){
     };
 
     return {
+        topicoOrdemDia,
         enviarAtualizacaoOrdemDia,
         handleMensagemOrdemDia
     }

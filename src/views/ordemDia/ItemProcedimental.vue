@@ -2,7 +2,7 @@
 import { Procedimental } from '@/models/roteiro';
 import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
-import { defineModel } from 'vue';
+import { defineModel, watch } from 'vue';
 import { useEstadoEdicaoSimultanea } from '@/composables/useEstadoEdicaoSimultanea';
 import { ProcedimentalEmApresentacao } from '@/composables/useHandleApresentacao';
 
@@ -10,7 +10,7 @@ export interface ItemProcedimentalProps {
   procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
 }
 
-defineProps<ItemProcedimentalProps>();
+const props = defineProps<ItemProcedimentalProps>();
 
 const procedimentais = defineModel<Procedimental[]>();
 
@@ -21,6 +21,7 @@ const emitirAtualizacao = (indexProcedimental,campo, valor) => {
 }
 
 const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
+
 
 </script>
 <template >
@@ -35,8 +36,7 @@ const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
                 :id="`encaminhamento-${procedimental?.codArquivoAutenticado}`"
                 titulo="Encaminhamento"
                 v-model="procedimental.roteiro.encaminhamento"
-                :is-apresentando=" !procedimentalEmApresentacao?.codProcedimentalVotacaoNominal
-                                    && procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado 
+                :is-apresentando=" procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado 
                                    && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
                 :msg-edicao="estadoSecoesProcedimentais
                     .get(procedimental?.codArquivoAutenticado)?.get('encaminhamento')?.msgEdicao"
@@ -50,10 +50,9 @@ const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
             
             <SecaoDocumento 
                 :id="`votacao-${procedimental?.codArquivoAutenticado}`"
-                titulo="Votação"
+                :titulo="procedimental.labelVotacao"
                 v-model="procedimental.roteiro.votacao"
-                :is-apresentando=" !procedimentalEmApresentacao?.codProcedimentalVotacaoNominal
-                                   && procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado 
+                :is-apresentando=" procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado 
                                    && procedimentalEmApresentacao.campoProcedimental === 'votacao'"
                 :msg-edicao="estadoSecoesProcedimentais
                     .get(procedimental?.codArquivoAutenticado)?.get('votacao')?.msgEdicao"
@@ -64,13 +63,8 @@ const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
                 @blur="emit('blur')"
                 
             />
-            <ItemProcedimental
-               v-if="procedimental.votacoesNominal"
-               :procedimental-em-apresentacao="{codProcedimental: procedimentalEmApresentacao?.codProcedimentalVotacaoNominal, 
-                campoProcedimental: procedimentalEmApresentacao?.campoProcedimental}"  
-               v-model="procedimental.votacoesNominal"
-              @blur="emit('blur')"
-            />
+           
+          
          </div>
         </template>
     </CollapseWrapper>

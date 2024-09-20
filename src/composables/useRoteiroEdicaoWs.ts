@@ -36,6 +36,7 @@ export function useRoteiroEdicaoWs(roteiro: Roteiro, sessionId: Ref<string>){
     };
 
     return {
+        topicoRoteiroCampo,
         enviarAtualizacaoCampo,
         enviarAtualizacaoMotivoCancelamento,
         handleMensagemRoteiro
