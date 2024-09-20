@@ -34,19 +34,19 @@ const slides = ref<RoteiroSlide[]>([]);
 
 const msg = useCustomToast();
 
-const {handleMensagemRoteiro} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
+const {topicoRoteiroCampo, handleMensagemRoteiro} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
 
-const {handleMensagemSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
+const {topicoSecaoAvulsa, handleMensagemSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
 
-const {handleMensagemOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+const {topicoOrdemDia, handleMensagemOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
-const {handleMensagemOrdemDiaSecaoAvulsa} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+const {topicoSecaoAvulsaOrdemDia, handleMensagemOrdemDiaSecaoAvulsa} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
-const {handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
+const {topicoProcedimental, handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
-const {handleMensagemApresentacao, enviarApresentandoMessage} = useHandleApresentacao(store.roteiroEmEdicao);
+const {topicoApresentacao, handleMensagemApresentacao, enviarApresentandoMessage} = useHandleApresentacao(store.roteiroEmEdicao);
 
-const {handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
+const {topicoOrador, handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
 const obterRoteiroParaEdicao = () => {
   return axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
@@ -88,13 +88,15 @@ const handleKeyDown = (event: KeyboardEvent) => {
 
 onMounted(async () => {
   window.addEventListener('keydown', handleKeyDown);
-  sessionId.value = await WebSocketService
-        .connect(props.codRoteiroPresidente, 
-                  handleMensagemRoteiro,     handleMensagemOrdemDia, 
-                  handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
-                  handleMensagemProcedimental, handleMensagemApresentacao, 
-                  handleMessagemOrador);
   await obterRoteiroParaEdicao();
+  sessionId.value = await WebSocketService.connect();
+  WebSocketService.subscribe(topicoRoteiroCampo.value, handleMensagemRoteiro);
+  WebSocketService.subscribe(topicoOrdemDia.value, handleMensagemOrdemDia);
+  WebSocketService.subscribe(topicoSecaoAvulsa.value, handleMensagemSecaoAvulsa);
+  WebSocketService.subscribe(topicoSecaoAvulsaOrdemDia.value, handleMensagemOrdemDiaSecaoAvulsa);
+  WebSocketService.subscribe(topicoProcedimental.value, handleMensagemProcedimental);
+  WebSocketService.subscribe(topicoApresentacao.value, handleMensagemApresentacao);
+  WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
   enviarApresentandoMessage(slides.value[currentSlide.value]);
 });
 

@@ -132,22 +132,27 @@ const {estadoSecoesRoteiro, contador,  emEdicao,
 
 const {enviarAtualizacaoCampo, 
       enviarAtualizacaoMotivoCancelamento,
-      handleMensagemRoteiro} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
+      handleMensagemRoteiro, topicoRoteiroCampo} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoSecaoAvulsa, 
-  handleMensagemSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
+  handleMensagemSecaoAvulsa, topicoSecaoAvulsaExcluir, 
+  handleExclusaoSecaoAvulsa, enviarExclusaoSecaoAvulsa, topicoSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
 
-const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia, 
+        topicoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoSecaoAvulsaOrdemDia, 
-  handleMensagemOrdemDiaSecaoAvulsa} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+  handleMensagemOrdemDiaSecaoAvulsa, topicoSecaoAvulsaOrdemDia,
+  topicoExclusaoSecaoAvulsaOrdemDia, handleExcluirSecaoOrdemDia,
+  enviarExclusaoSecaoAvulsaOrdemDia} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoProcedimental, 
-  handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
+  handleMensagemProcedimental, topicoProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
-const {isApresentando, campoEmApresentacao,handleMensagemApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+const {isApresentando, campoEmApresentacao,
+  handleMensagemApresentacao, topicoApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
-const {handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
+const {handleMessagemOrador, topicoOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
 
 watch(contador, (novoValor) => {
@@ -203,11 +208,18 @@ onMounted( async () => {
     const codRoteiro = props.codRoteiroPresidente;
     store.roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
     if(codRoteiro){
-      sessionId.value = await WebSocketService
-        .connect(codRoteiro, 
-                  handleMensagemRoteiro,     handleMensagemOrdemDia, 
-                  handleMensagemSecaoAvulsa, handleMensagemOrdemDiaSecaoAvulsa, 
-                  handleMensagemProcedimental, handleMensagemApresentacao, handleMessagemOrador);
+
+      sessionId.value = await WebSocketService.connect();
+      WebSocketService.subscribe(topicoRoteiroCampo.value, handleMensagemRoteiro);
+      WebSocketService.subscribe(topicoOrdemDia.value, handleMensagemOrdemDia);
+      WebSocketService.subscribe(topicoSecaoAvulsa.value, handleMensagemSecaoAvulsa);
+      WebSocketService.subscribe(topicoSecaoAvulsaOrdemDia.value, handleMensagemOrdemDiaSecaoAvulsa);
+      WebSocketService.subscribe(topicoProcedimental.value, handleMensagemProcedimental);
+      WebSocketService.subscribe(topicoApresentacao.value, handleMensagemApresentacao);
+      WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
+      WebSocketService.subscribe(topicoSecaoAvulsaExcluir.value, handleExclusaoSecaoAvulsa);
+      WebSocketService.subscribe(topicoExclusaoSecaoAvulsaOrdemDia.value, handleExcluirSecaoOrdemDia);
+      
       intervalId = setInterval(() => {
           if(emEdicao.value){
             contador.value += 1;
@@ -278,7 +290,8 @@ onBeforeUnmount(() => {
           <SecaoAvulsa
                   :estado-edicao="estadoSecoesRoteiro"
                   @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAbertura')" 
+                  @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesAbertura')"
                   v-model="store.roteiroEmEdicao.secoesAbertura" />
 
                 
@@ -293,11 +306,14 @@ onBeforeUnmount(() => {
                         @keyup="() => enviarAtualizacaoCampo('atas')"
                     @blur="() => enviarTerminoEdicaoCampo()"/>
           </div>
+
         <SecaoAvulsa
                   :estado-edicao="estadoSecoesRoteiro"
                   @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAtas')" 
+                  @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesAtas')"
                   v-model="store.roteiroEmEdicao.secoesAtas" />
+
           <div v-show="store.recuperarVisibilidade('expediente')"
               key="expediente" id="div-sessao-expediente">
               <SecaoDocumento
@@ -334,7 +350,8 @@ onBeforeUnmount(() => {
             <SecaoAvulsa
                   :estado-edicao="estadoSecoesRoteiro"
                   @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesLinkExpediente')" 
+                  @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesLinkExpediente')"
                   v-model="store.roteiroEmEdicao.secoesLinkExpediente" />
 
             <div class="card mt-4 p-2" v-if="store.roteiroEmEdicao.reuniao && store.roteiroEmEdicao.inversaoPautas.length > 0">
@@ -348,6 +365,7 @@ onBeforeUnmount(() => {
               ref="ordemDia"
               :processando-ordem-dia="processandoOrdemDia"
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
+              @exclusao-secao-avulsa="enviarExclusaoSecaoAvulsaOrdemDia"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @mudanca-procedimental="enviarAtualizacaoProcedimental"
               @blur="enviarTerminoEdicaoCampo" />       

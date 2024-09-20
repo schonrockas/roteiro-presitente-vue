@@ -37,6 +37,7 @@ export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
     }
 
     return {
+        topicoProcedimental,
         enviarAtualizacaoProcedimental,
         handleMensagemProcedimental
     }
