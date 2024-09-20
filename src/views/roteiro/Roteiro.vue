@@ -368,14 +368,14 @@ onBeforeUnmount(() => {
               @exclusao-secao-avulsa="enviarExclusaoSecaoAvulsaOrdemDia"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @mudanca-procedimental="enviarAtualizacaoProcedimental"
-              @blur="enviarTerminoEdicaoCampo" />              
-      
+              @blur="enviarTerminoEdicaoCampo" />       
+              
+             
           <div v-show="store.recuperarVisibilidade('finalizacao')"
               key="finalizacao" id="div-sessao-finalizacao">
-            <div class="card mt-4">
-              <div class="card-body">
-                
-                <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>
+            <div class="card mt-4">              
+              <div class="card-body">                
+                <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>               
                 <div>
                   <BFormRadio v-model="store.roteiroEmEdicao.tipoCancelamento"
                               name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
@@ -416,6 +416,12 @@ onBeforeUnmount(() => {
                 @blur="() => enviarTerminoEdicaoCampo()"
                 @keyup="() => enviarAtualizacaoCampo('encerramento')"/>
           </div>
+          <SecaoAvulsa
+                  :estado-edicao="estadoSecoesRoteiro"
+                  @blur="() => enviarTerminoEdicaoCampo()"
+                  @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
+                  v-model="store.roteiroEmEdicao.secoesEncerramento" />
+      
         </div>
       </div>
       </div>
