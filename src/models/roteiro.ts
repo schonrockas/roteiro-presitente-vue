@@ -85,23 +85,24 @@ import { RoteiroSlide } from "./slideFactory";
 
     export type RoteiroProposicao = {
         parecerDoRelator: string;
-        secoesParecerDoRelator: SecaoAvulsa[];
         votacao: string;
-        secoesVotacao: SecaoAvulsa[];
         anuncioVotacao: string;
-        secoesAnuncioVotacao: SecaoAvulsa[];
         bancada: string;
-        secoesBancada: SecaoAvulsa[];
         discussao: string;
         andamento: string;
         encerramentoDiscussao: string;
-        secoesEncerramentoDiscussao: SecaoAvulsa[];
         replica: string;
-        secoesReplica: SecaoAvulsa[];
         ativo: boolean;
-        adicionadaManualmente: boolean;
         oradoresDiscussao?: Orador[];
         oradoresEncaminhamento?: Orador[];
+        adicionadaManualmente: boolean;
+        secoesReplica: SecaoAvulsa[];
+        secoesAnuncioVotacao: SecaoAvulsa[];
+        secoesVotacao: SecaoAvulsa[];
+        secoesBancada: SecaoAvulsa[];
+        secoesParecerDoRelator: SecaoAvulsa[];
+        secoesEncerramentoDiscussao: SecaoAvulsa[];
+        secoesEncaminhamento: SecaoAvulsa[];
     }
 
     export enum TipoProcedimental {

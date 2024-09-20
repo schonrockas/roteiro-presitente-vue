@@ -11,6 +11,8 @@ export interface SecaoAvulsaProps {
   modelValue: SecaoAvulsa[];
 }
 
+const store = useRoteiroStore();
+
 const props = defineProps<SecaoAvulsaProps>();
 const emit = defineEmits(['update:modelValue', 'keyup', 'blur']);
 
@@ -45,24 +47,27 @@ const removerSecaoAvulsa = (uuid: string) => {
     </button>
   </div>
   <div v-for="secao in secoesAvulsas" :key="secao.uuid" class="mb-3">
-    <div class="card mt-4">
-      <div class="card-body div-custom-fields">
+    <div class="row mt-4" :id="`${secao.uuid}`" v-show="store.recuperarVisibilidade(secao.uuid)">
+      <div class="col-xs-12 col-md-12 position-relative">
         <div class="d-flex justify-content-between align-items-center col-11 mb-2">
-          <InputEditavel v-model="secao.titulo"
+          <InputEditavel v-model="secao.titulo" textClass="h5"
                          @keyup="emit('keyup', secao.uuid)" 
                          :disabled="props.estadoEdicao?.get(secao.uuid)?.emEdicao"/>
         </div>
+
         <BFormGroup
           :invalid-feedback="props.estadoEdicao?.get(secao.uuid)?.msgEdicao"
           :state="!props.estadoEdicao?.get(secao.uuid)?.emEdicao"
-          class="mb-0"
-        >
+          class="mb-0">
+
           <textarea v-model="secao.valor" 
                     placeholder="Valor"
                     :disabled="props.estadoEdicao?.get(secao.uuid)?.emEdicao"
                     @keyup="emit('keyup', secao.uuid)"
                     @blur="emit('blur')"
-                    class="form-control"></textarea>
+                    class="form-control">
+          </textarea>
+
         </BFormGroup>
         <button @click="removerSecaoAvulsa(secao.uuid)" 
             class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2">
@@ -84,5 +89,9 @@ const removerSecaoAvulsa = (uuid: string) => {
 .btn:hover .slide-text {
   max-width: 200px;
   opacity: 1;
+}
+
+.position-relative {
+  position: relative;
 }
 </style>

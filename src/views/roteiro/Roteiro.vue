@@ -280,8 +280,8 @@ onBeforeUnmount(() => {
                   @blur="() => enviarTerminoEdicaoCampo()"
                   @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo)" 
                   v-model="store.roteiroEmEdicao.secoesAbertura" />
+                  
 
-                
           <div v-show="store.recuperarVisibilidade('atas')" key="atas" id="div-sessao-atas">
               <SecaoDocumento
                     id="atas"
