@@ -14,8 +14,6 @@ const scrollToElement = async (elementId: string | undefined) => {
     store.alterarVisibilidadeMenuLateral(parentId, true);  
     await nextTick();   
   }
-  //store.alterarVisibilidade(elementId, true);
-  
   const element = document.getElementById(elementId);
     if (element) {
       setTimeout(() => {
@@ -50,7 +48,6 @@ const emit = defineEmits(['keyup', 'blur']);
 </template>
 
 <style scoped>
-/* Animação de tremida */
 @keyframes shake {
 
   0%,
@@ -74,7 +71,6 @@ const emit = defineEmits(['keyup', 'blur']);
   }
 }
 
-/* Classe que aplica a animação */
 .shake {
   animation: shake 0.5s ease-in-out;
 }
