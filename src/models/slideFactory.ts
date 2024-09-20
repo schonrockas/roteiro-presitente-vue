@@ -48,29 +48,33 @@ class SlideFactory {
             this.slides.push({ "titulo": "Abertura", "conteudo": 'abertura'});
         }
         
-        for(const [index, secoesAbertura] of roteiro.secoesAbertura.entries()){
-            if(roteiro.recuperarVisibilidade(secoesAbertura.uuid)){
-                this.slides.push({
-                    "titulo": secoesAbertura.titulo, 
-                    "conteudo": 'secoesAbertura', 
-                    "indiceSecaoAvulsa": index,
-                    uuidSecaoAvulsa: secoesAbertura.uuid
-                });
+        if(roteiro.secoesAbertura){
+            for(const [index, secoesAbertura] of roteiro.secoesAbertura.entries()){
+                if(roteiro.recuperarVisibilidade(secoesAbertura.uuid)){
+                    this.slides.push({
+                        "titulo": secoesAbertura.titulo, 
+                        "conteudo": 'secoesAbertura', 
+                        "indiceSecaoAvulsa": index,
+                        uuidSecaoAvulsa: secoesAbertura.uuid
+                    });
+                }
+                
             }
-            
         }
         
         if(roteiro.recuperarVisibilidade('atas')){
             this.slides.push({ "titulo": "Atas", "conteudo": 'atas'});
         }
 
-        for(const [index, secoesAtas] of roteiro.secoesAtas.entries()){
-            if(roteiro.recuperarVisibilidade(secoesAtas.uuid)){
-                this.slides.push({
-                    "titulo": secoesAtas.titulo, 
-                    "conteudo": 'secoesAtas', "indiceSecaoAvulsa": index, 
-                    uuidSecaoAvulsa: secoesAtas.uuid
-                });
+        if(roteiro.secoesAtas){
+            for(const [index, secoesAtas] of roteiro.secoesAtas.entries()){
+                if(roteiro.recuperarVisibilidade(secoesAtas.uuid)){
+                    this.slides.push({
+                        "titulo": secoesAtas.titulo, 
+                        "conteudo": 'secoesAtas', "indiceSecaoAvulsa": index, 
+                        uuidSecaoAvulsa: secoesAtas.uuid
+                    });
+                }
             }
         }
 
@@ -78,14 +82,16 @@ class SlideFactory {
             this.slides.push({ "titulo": "Expediente", "conteudo": 'expediente'});
         }
 
-        for(const [index, secao] of roteiro.secoesLinkExpediente.entries()){
-            if(roteiro.recuperarVisibilidade(secao.uuid)){
-                this.slides.push({
-                    "titulo": secao.titulo, 
-                    "conteudo": 'secoesLinkExpediente', 
-                    "indiceSecaoAvulsa": index,
-                    uuidSecaoAvulsa: secao.uuid
-                });
+        if(roteiro.secoesLinkExpediente){
+            for(const [index, secao] of roteiro.secoesLinkExpediente.entries()){
+                if(roteiro.recuperarVisibilidade(secao.uuid)){
+                    this.slides.push({
+                        "titulo": secao.titulo, 
+                        "conteudo": 'secoesLinkExpediente', 
+                        "indiceSecaoAvulsa": index,
+                        uuidSecaoAvulsa: secao.uuid
+                    });
+                }
             }
         }
         

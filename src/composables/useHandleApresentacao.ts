@@ -40,7 +40,7 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     const enviarApresentandoMessage = (conteudoSlide : RoteiroSlide) => {
         if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoApresentacao.value,
-                    {campoEmApresentacao: conteudoSlide.conteudo, 
+                    {   campoEmApresentacao: conteudoSlide.conteudo, 
                         codProposicao: conteudoSlide.proposicaoSlide?.codProposicao,
                         campoOrdemDia: conteudoSlide.proposicaoSlide?.campoOrdemDia,
                         codProcedimental: conteudoSlide.procedimentalSlide?.codProcedimental,
