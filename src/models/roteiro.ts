@@ -352,26 +352,6 @@ import { RoteiroSlide } from "./slideFactory";
         }
 
         obterConteudoSlide(slide : RoteiroSlide): string {
-
-            if(slide.votacaoNominalSlide && slide.proposicaoSlide){
-                const {indiceSessao, indiceSubsessao, 
-                    indiceProposicao} = slide.proposicaoSlide;
-
-                const {tipoProcedimental, tipoProcedimentalPai, campoProcedimental, 
-                    indiceProcedimental, indiceProcedimentalPai} = slide.votacaoNominalSlide;
-
-                const proposicao = this.ordemDia[indiceSessao]
-                    .subsessao[indiceSubsessao]
-                    .proposicoes[indiceProposicao];
-
-                if(proposicao.procedimentais){
-                    const procedimentaisPai = proposicao.procedimentais[tipoProcedimentalPai];
-                    return procedimentaisPai[indiceProcedimentalPai].votacoesNominal[indiceProcedimental].roteiro[campoProcedimental];
-                }
-
-                return "";
-            }
-
             if(slide.procedimentalSlide && slide.proposicaoSlide){
                 const {indiceSessao, indiceSubsessao, 
                     indiceProposicao} = slide.proposicaoSlide;
@@ -425,6 +405,10 @@ import { RoteiroSlide } from "./slideFactory";
                 return conteudo;
             }
 
+            if(slide.indiceSecaoAvulsa !== null && slide.indiceSecaoAvulsa !== undefined){
+                return this[slide.conteudo as TipoSecaoAvulsaRoteiro][slide.indiceSecaoAvulsa].valor;
+            }
+
             return this[slide.conteudo] || "";
            
         }
@@ -472,6 +456,11 @@ import { RoteiroSlide } from "./slideFactory";
 
         removerSecaoAvulsa(indexSecao: number, tipo: TipoSecaoAvulsaRoteiro){
             this[tipo].splice(indexSecao, 1);
+        }
+
+        recuperarVisibilidade(identificador: string): boolean {
+            const componente = this.visibilidadeComponentes.find(c => c.elemento === identificador);
+            return componente ? componente.visivel : true;
         }
     }
 

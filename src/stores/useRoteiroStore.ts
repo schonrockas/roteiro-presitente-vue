@@ -36,9 +36,8 @@ export const useRoteiroStore = defineStore('roteiro', () => {
     }
   }
 
-  function recuperarVisibilidade(item: string) {
-    const componente = roteiroEmEdicao.visibilidadeComponentes.find(c => c.elemento === item);
-    return componente ? componente.visivel : true;
+  function recuperarVisibilidade(item: string) : boolean{
+      return roteiroEmEdicao.recuperarVisibilidade(item);
   }
 
   function $reset() {
