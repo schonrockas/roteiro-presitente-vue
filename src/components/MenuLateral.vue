@@ -48,35 +48,30 @@ watch(() => store.roteiroEmEdicao, () => {
 
           <div v-if="store.roteiroEmEdicao.categoriaOrgao">
             <li class="nav-item sub-title flex-container">
-              <LinkGroup :enabledCollapse="true">
-                <template v-slot:link-pai>
+              <LinkGroup :enabledCollapse="false">
                   <VisibilidadeElementoWrapper id="abertura" titulo="Abertura" />
                   <LinkMenuLateral id="botao-link-abertura" titulo="Abertura" ancora="div-sessao-abertura" />
-                </template>
-                <ul>
-                  <div v-if="store.roteiroEmEdicao.secoesAbertura.length > 0">
-                    <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAbertura" :key="indexSecao">
-                      <li class="nav-item sub-title flex-container">
-                        <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                          <div>
-                            <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                            <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                          </div>
-                          <small class="secao-avulsa-label">(Seção Avulsa)</small>
-                       </div>
-                      </li>
-                    </div>
-                  </div>
-                </ul>
               </LinkGroup>
+              <div v-if="store.roteiroEmEdicao.secoesAbertura.length > 0">
+                <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAbertura" :key="indexSecao">
+                  <li class="nav-item sub-title flex-container">
+                    <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
+                      <div>
+                        <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
+                        <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
+                      </div>
+                      <small class="secao-avulsa-label">(Seção Avulsa)</small>
+                    </div>
+                  </li>
+                </div>
+              </div>
             </li>
             <li class="nav-item sub-title flex-container">
-              <LinkGroup :enabledCollapse="true">
-                <template v-slot:link-pai>
+              <LinkGroup :enabledCollapse="false">
                 <VisibilidadeElementoWrapper id="atas" titulo="Atas" />
                 <LinkMenuLateral id="botao-link-atas" titulo="Atas" ancora="div-sessao-atas" />
-              </template>
-              <ul>
+              </LinkGroup>
+              </li>
                 <div v-if="store.roteiroEmEdicao.secoesAtas.length > 0">
                 <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAtas" :key="indexSecao">
                     <li class="nav-item sub-title flex-container">
@@ -90,9 +85,6 @@ watch(() => store.roteiroEmEdicao, () => {
                     </li>
                 </div>
                 </div>
-              </ul>
-          </LinkGroup>
-            </li>
             <li class="nav-item sub-title flex-container">
               <LinkGroup :enabledCollapse="false">
                 <VisibilidadeElementoWrapper id="expediente" titulo="Expediente" />
