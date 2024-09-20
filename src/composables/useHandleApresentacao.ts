@@ -41,12 +41,8 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
                     {campoEmApresentacao: conteudoSlide.conteudo, 
                         codProposicao: conteudoSlide.proposicaoSlide?.codProposicao,
                         campoOrdemDia: conteudoSlide.proposicaoSlide?.campoOrdemDia,
-                        codProcedimental: conteudoSlide.procedimentalSlide ? conteudoSlide.procedimentalSlide.codProcedimental
-                                                                            : conteudoSlide.votacaoNominalSlide?.codProcedimental,
-                        campoProcedimental: conteudoSlide.procedimentalSlide ? conteudoSlide.procedimentalSlide.campoProcedimental
-                                                                             : conteudoSlide.votacaoNominalSlide?.campoProcedimental,
-                        codProcedimentalVotacaoNominal: conteudoSlide.votacaoNominalSlide?.codProcedimentalVotacaoNominal
-
+                        codProcedimental: conteudoSlide.procedimentalSlide?.codProcedimental,
+                        campoProcedimental: conteudoSlide.procedimentalSlide?.campoProcedimental
                     });
         }
     }

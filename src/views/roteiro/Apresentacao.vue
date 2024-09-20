@@ -48,15 +48,15 @@ const {topicoApresentacao, handleMensagemApresentacao, enviarApresentandoMessage
 
 const {topicoOrador, handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
-const obterRoteiroParaEdicao = () => {
-  return axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
-    .then(({ data }) => {
-      Object.assign(store.roteiroEmEdicao, data);
-      slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
-    })
-    .catch((error) => {
-      msg.showError("Erro interno ao tentar obter o roteiro");
-    });
+const obterRoteiroParaEdicao = async () => {
+  try {
+    const {data} = await axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`);
+    Object.assign(store.roteiroEmEdicao, data);
+    slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
+  } catch (error){
+    console.log(error)
+    msg.showError("Erro interno ao tentar obter o roteiro");
+  }
 }
 
 const nextSlide = () => {

@@ -85,7 +85,7 @@ import { RoteiroSlide } from "./slideFactory";
 
     export type TipoSecaoAvulsaOrdemDia = 'secoesParecerDoRelator' | 'secoesVotacao'
                                         | 'secoesAnuncioVotacao' | 'secoesBancada' 
-                                        | 'secoesEncerramentoDiscussao' | 'secoesReplica';
+                                        | 'secoesEncerramentoDiscussao' | 'secoesReplica' | 'secoesEncaminhamento';
 
     export type RoteiroProposicao = {
         parecerDoRelator: string;
@@ -381,6 +381,11 @@ import { RoteiroSlide } from "./slideFactory";
                 .proposicoes[indiceProposicao];
 
                 const conteudo = proposicao.roteiro[campoOrdemDia];
+
+                if(slide.indiceSecaoAvulsa !== null && slide.indiceSecaoAvulsa !== undefined){
+                    return proposicao.roteiro[campoOrdemDia as TipoSecaoAvulsaOrdemDia]
+                            [slide.indiceSecaoAvulsa].valor;
+                }
                 
                 let oradoresInfo = '';
 
