@@ -1,5 +1,4 @@
-import { useRoteiroStore } from "@/stores/useRoteiroStore";
-import Roteiro, { Procedimental, Proposicao, TipoProcedimental, TipoSecaoAvulsaOrdemDia } from "./roteiro";
+import Roteiro, { Proposicao, TipoProcedimental, TipoSecaoAvulsaOrdemDia } from "./roteiro";
 type RoteiroKey = keyof Roteiro;
 
 export type ProcedimentalSlide = {
@@ -30,6 +29,7 @@ export type RoteiroSlide = {
     proposicaoSlide?: ProposicaoSlide;
     procedimentalSlide?: ProcedimentalSlide;
     indiceSecaoAvulsa?: number;
+    uuidSecaoAvulsa?: string;
     
 }
 
@@ -49,7 +49,15 @@ class SlideFactory {
         }
         
         for(const [index, secoesAbertura] of roteiro.secoesAbertura.entries()){
-            this.slides.push({"titulo": secoesAbertura.titulo, "conteudo": 'secoesAbertura', "indiceSecaoAvulsa": index});
+            if(roteiro.recuperarVisibilidade(secoesAbertura.uuid)){
+                this.slides.push({
+                    "titulo": secoesAbertura.titulo, 
+                    "conteudo": 'secoesAbertura', 
+                    "indiceSecaoAvulsa": index,
+                    uuidSecaoAvulsa: secoesAbertura.uuid
+                });
+            }
+            
         }
         
         if(roteiro.recuperarVisibilidade('atas')){
@@ -57,8 +65,13 @@ class SlideFactory {
         }
 
         for(const [index, secoesAtas] of roteiro.secoesAtas.entries()){
-            this.slides.push({"titulo": secoesAtas.titulo, 
-                "conteudo": 'secoesAtas', "indiceSecaoAvulsa": index});
+            if(roteiro.recuperarVisibilidade(secoesAtas.uuid)){
+                this.slides.push({
+                    "titulo": secoesAtas.titulo, 
+                    "conteudo": 'secoesAtas', "indiceSecaoAvulsa": index, 
+                    uuidSecaoAvulsa: secoesAtas.uuid
+                });
+            }
         }
 
         if(roteiro.recuperarVisibilidade('expediente')){
@@ -66,7 +79,14 @@ class SlideFactory {
         }
 
         for(const [index, secao] of roteiro.secoesLinkExpediente.entries()){
-            this.slides.push({"titulo": secao.titulo, "conteudo": 'secoesLinkExpediente', "indiceSecaoAvulsa": index});
+            if(roteiro.recuperarVisibilidade(secao.uuid)){
+                this.slides.push({
+                    "titulo": secao.titulo, 
+                    "conteudo": 'secoesLinkExpediente', 
+                    "indiceSecaoAvulsa": index,
+                    uuidSecaoAvulsa: secao.uuid
+                });
+            }
         }
         
         this.buildOrdemDiaSlides(roteiro);
@@ -264,11 +284,11 @@ class SlideFactory {
                         ... slideBase,
                         "conteudo": 'ordemDia',
                         indiceSecaoAvulsa: index,
+                        uuidSecaoAvulsa: secoes.uuid,
                         proposicaoSlide: {
                             ... proposicaoBaseSlide,
                             "labelCampoOrdemDia": secoes.titulo,
-                            campoOrdemDia: campoSecaoAvulsa,
-                        
+                            campoOrdemDia: campoSecaoAvulsa
                         }
                     });
                 }

@@ -14,6 +14,7 @@ export type ProcedimentalEmApresentacao = {
 }
 
 const campoEmApresentacao = ref< string | null>(null);
+const secaoAvulsaEmApresentacao = ref<string | undefined>();
 const proposicaoEmApresentacao = ref<ProposicaoEmApresentacao | undefined>(undefined);
 const procedimentalEmApresentacao = ref<ProcedimentalEmApresentacao | undefined>(undefined);
 
@@ -24,6 +25,7 @@ export type ApresentacaoMessage = {
     campoOrdemDia: string;
     codProcedimental: string;
     campoProcedimental: string;
+    codSecaoAvulsa?: string;
 }
 
 export function useHandleApresentacao(roteiro?: Roteiro | null){
@@ -42,19 +44,26 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
                         codProposicao: conteudoSlide.proposicaoSlide?.codProposicao,
                         campoOrdemDia: conteudoSlide.proposicaoSlide?.campoOrdemDia,
                         codProcedimental: conteudoSlide.procedimentalSlide?.codProcedimental,
-                        campoProcedimental: conteudoSlide.procedimentalSlide?.campoProcedimental
+                        campoProcedimental: conteudoSlide.procedimentalSlide?.campoProcedimental,
+                        codSecaoAvulsa: conteudoSlide.uuidSecaoAvulsa
                     });
         }
     }
 
     const handleMensagemApresentacao = (message: ApresentacaoMessage) => {
+
         procedimentalEmApresentacao.value = {
             codProcedimental: message.codProcedimental,
             campoProcedimental: message.campoProcedimental,
-        }
-        proposicaoEmApresentacao.value = {codProposicao: message.codProposicao, 
-            campoOrdemDia: message.campoOrdemDia}
-        campoEmApresentacao.value = message.campoEmApresentacao
+        };
+        
+        proposicaoEmApresentacao.value = {
+            codProposicao: message.codProposicao, 
+            campoOrdemDia: message.campoOrdemDia
+        };
+
+        campoEmApresentacao.value = message.campoEmApresentacao;
+        secaoAvulsaEmApresentacao.value = message.codSecaoAvulsa;
     }
 
 
@@ -65,6 +74,7 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         proposicaoEmApresentacao,
         procedimentalEmApresentacao,
         enviarApresentandoMessage,
-        handleMensagemApresentacao
+        handleMensagemApresentacao,
+        secaoAvulsaEmApresentacao
     }
 }

@@ -116,11 +116,9 @@ onUnmounted(() => {
   <div>
     <div class="slideshow-container" v-if="slides && slides.length > 0" ref="slideRef">
       <div class="slideshow" >
-        <!-- <transition name="slide-fade" mode="out-in"> -->
-          <Slide :key="currentSlide" 
-                :slide="slides[currentSlide]"
-                :conteudo="store.roteiroEmEdicao.obterConteudoSlide(slides[currentSlide])"/>
-        <!-- </transition> -->
+        <Slide :key="currentSlide" 
+               :slide="slides[currentSlide]"
+               :conteudo="store.roteiroEmEdicao.obterConteudoSlide(slides[currentSlide])"/>
       </div>
 
       <div class="page-indicator">
