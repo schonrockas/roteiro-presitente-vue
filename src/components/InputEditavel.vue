@@ -3,12 +3,14 @@
 import { ref, watch, nextTick, defineModel } from 'vue';
 
 export interface InputEditavelProps {
-    disabled?: boolean
+    disabled?: boolean,
+    textClass?: string
 }
 
-const props = withDefaults(defineProps<InputEditavelProps>(),
-    {disabled: false}
-);
+const props = withDefaults(defineProps<InputEditavelProps>(), {
+    disabled: false,
+    textClass: ''
+});
 
 const isEditando = ref(false);
 const textoEditavel = defineModel<string>({ required: true });
@@ -20,7 +22,7 @@ const toggleEdicao = () => {
 
 watch(isEditando, async (newVal) => {
     if (newVal) {
-        await nextTick(); // Espera até que o DOM seja atualizado
+        await nextTick();
         const inputElement = inputRef.value?.$refs?.input || inputRef.value?.$el?.querySelector('input');
         if (inputElement) {
             inputElement.focus();
@@ -33,7 +35,7 @@ watch(isEditando, async (newVal) => {
 <template>
     <div class="input-container">
         <BFormInput
-            class="label input-editavel border-transparent"
+            :class="['label', 'input-editavel', 'border-transparent', props.textClass]"
             v-if="isEditando"
             v-model="textoEditavel"
             @blur="toggleEdicao"
@@ -41,7 +43,7 @@ watch(isEditando, async (newVal) => {
             :disabled="disabled"
             ref="inputRef"
         />
-        <span v-else @click="toggleEdicao" class="label input-editavel"> {{ textoEditavel }}</span>
+        <span v-else @click="toggleEdicao" :class="['label', 'input-editavel', props.textClass]"> {{ textoEditavel }}</span>
     </div>
 </template>
 
@@ -61,4 +63,10 @@ watch(isEditando, async (newVal) => {
 .border-transparent {
     border-color: transparent !important;
 }
+.h5{
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}   
 </style>

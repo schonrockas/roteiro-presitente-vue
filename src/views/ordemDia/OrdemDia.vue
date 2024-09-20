@@ -265,7 +265,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <ItemProcedimental
                     class="mt-4" 
-                    v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]"
+                    v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
                     :procedimental-em-apresentacao="procedimentalEmApresentacao"  
                     v-model="proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]" 
                     @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
@@ -348,6 +348,12 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                                         'andamento', proposicao.roteiro.andamento)" 
                       @blur="emit('blur')"/>
 
+                <SecaoAvulsa 
+                    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, codigo, '', '')"
+                    v-model="proposicao.roteiro.secoesEncaminhamento" />
+
                 <Oradores
                   v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)" 
                   :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
@@ -383,6 +389,12 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                                       indexProposicao, 
                                       'bancada', proposicao.roteiro.bancada)"
                     @blur="emit('blur')" />
+
+                <SecaoAvulsa 
+                    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
+                                        indexProposicao, codigo, '', '')"
+                    v-model="proposicao.roteiro.secoesBancada" />
 
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('votacao-' + proposicao.codProposicao)"

@@ -293,8 +293,8 @@ onBeforeUnmount(() => {
                   @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAbertura')" 
                   @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesAbertura')"
                   v-model="store.roteiroEmEdicao.secoesAbertura" />
+                  
 
-                
           <div v-show="store.recuperarVisibilidade('atas')" key="atas" id="div-sessao-atas">
               <SecaoDocumento
                     id="atas"
