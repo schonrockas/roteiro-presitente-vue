@@ -5,6 +5,8 @@ import InputEditavel from './InputEditavel.vue';
 import { SecaoAvulsa } from '@/models/roteiro';
 import { dadosEdicao } from '@/composables/useEstadoEdicaoSimultanea';
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import { SecaoAvulsaExclusaoMessage } from '../composables/useSecaoAvulsaOrdemDiaWs';
+import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
 
 export interface SecaoAvulsaProps {
   estadoEdicao: Map<string, dadosEdicao>;
@@ -52,6 +54,8 @@ const removerSecaoAvulsa = (uuid: string) => {
     }
   }  
 };
+
+const {secaoAvulsaEmApresentacao} = useHandleApresentacao();
 </script>
 
 <template>
@@ -62,11 +66,12 @@ const removerSecaoAvulsa = (uuid: string) => {
     </button>
   </div>
   <div v-for="secao in secoesAvulsas" :key="secao.uuid" class="mb-3">
-    <div class="row mt-4" :id="`${secao.uuid}`" v-show="store.recuperarVisibilidade(secao.uuid)">
+    <div class="row mt-4" :id="`${secao.uuid}`" :class="{'screen-sharing-div': secaoAvulsaEmApresentacao === secao.uuid}" 
+    v-show="store.recuperarVisibilidade(secao.uuid)">
       <div class="col-xs-12 col-md-12 position-relative">
         <div class="d-flex justify-content-between align-items-center col-11 mb-2">
           <InputEditavel v-model="secao.titulo" textClass="h5"
-                         @keyup="emit('keyup', secao.uuid)" 
+                         @keyup="emit('keyup', secao)" 
                          :disabled="props.estadoEdicao?.get(secao.uuid)?.emEdicao"/>
         </div>
 

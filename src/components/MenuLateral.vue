@@ -72,7 +72,7 @@ watch(() => store.roteiroEmEdicao, () => {
                 <LinkMenuLateral id="botao-link-atas" titulo="Atas" ancora="div-sessao-atas" />
               </LinkGroup>
               </li>
-                <div v-if="store.roteiroEmEdicao.secoesAtas.length > 0">
+                <div v-if="store.roteiroEmEdicao.secoesAtas && store.roteiroEmEdicao.secoesAtas.length > 0">
                 <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAtas" :key="indexSecao">
                     <li class="nav-item sub-title flex-container">
                       <div class="secao-avulsa-container d-flex justify-content-between align-items-center">

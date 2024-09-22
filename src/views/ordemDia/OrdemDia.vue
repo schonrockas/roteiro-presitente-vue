@@ -14,7 +14,6 @@ import Oradores from "../orador/Oradores.vue";
 import { useHandleApresentacao } from "@/composables/useHandleApresentacao";
 import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
 
-
 const store = useRoteiroStore();
 
 export interface OrdemDiaProps {

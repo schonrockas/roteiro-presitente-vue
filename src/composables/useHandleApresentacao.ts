@@ -14,6 +14,7 @@ export type ProcedimentalEmApresentacao = {
 }
 
 const campoEmApresentacao = ref< string | null>(null);
+const secaoAvulsaEmApresentacao = ref<string | undefined>();
 const proposicaoEmApresentacao = ref<ProposicaoEmApresentacao | undefined>(undefined);
 const procedimentalEmApresentacao = ref<ProcedimentalEmApresentacao | undefined>(undefined);
 
@@ -24,6 +25,7 @@ export type ApresentacaoMessage = {
     campoOrdemDia: string;
     codProcedimental: string;
     campoProcedimental: string;
+    codSecaoAvulsa?: string;
 }
 
 export function useHandleApresentacao(roteiro?: Roteiro | null){
@@ -38,27 +40,30 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     const enviarApresentandoMessage = (conteudoSlide : RoteiroSlide) => {
         if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoApresentacao.value,
-                    {campoEmApresentacao: conteudoSlide.conteudo, 
+                    {   campoEmApresentacao: conteudoSlide.conteudo, 
                         codProposicao: conteudoSlide.proposicaoSlide?.codProposicao,
                         campoOrdemDia: conteudoSlide.proposicaoSlide?.campoOrdemDia,
-                        codProcedimental: conteudoSlide.procedimentalSlide ? conteudoSlide.procedimentalSlide.codProcedimental
-                                                                            : conteudoSlide.votacaoNominalSlide?.codProcedimental,
-                        campoProcedimental: conteudoSlide.procedimentalSlide ? conteudoSlide.procedimentalSlide.campoProcedimental
-                                                                             : conteudoSlide.votacaoNominalSlide?.campoProcedimental,
-                        codProcedimentalVotacaoNominal: conteudoSlide.votacaoNominalSlide?.codProcedimentalVotacaoNominal
-
+                        codProcedimental: conteudoSlide.procedimentalSlide?.codProcedimental,
+                        campoProcedimental: conteudoSlide.procedimentalSlide?.campoProcedimental,
+                        codSecaoAvulsa: conteudoSlide.uuidSecaoAvulsa
                     });
         }
     }
 
     const handleMensagemApresentacao = (message: ApresentacaoMessage) => {
+
         procedimentalEmApresentacao.value = {
             codProcedimental: message.codProcedimental,
             campoProcedimental: message.campoProcedimental,
-        }
-        proposicaoEmApresentacao.value = {codProposicao: message.codProposicao, 
-            campoOrdemDia: message.campoOrdemDia}
-        campoEmApresentacao.value = message.campoEmApresentacao
+        };
+        
+        proposicaoEmApresentacao.value = {
+            codProposicao: message.codProposicao, 
+            campoOrdemDia: message.campoOrdemDia
+        };
+
+        campoEmApresentacao.value = message.campoEmApresentacao;
+        secaoAvulsaEmApresentacao.value = message.codSecaoAvulsa;
     }
 
 
@@ -69,6 +74,7 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         proposicaoEmApresentacao,
         procedimentalEmApresentacao,
         enviarApresentandoMessage,
-        handleMensagemApresentacao
+        handleMensagemApresentacao,
+        secaoAvulsaEmApresentacao
     }
 }
