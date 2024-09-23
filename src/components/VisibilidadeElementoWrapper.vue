@@ -11,6 +11,10 @@ const props = defineProps({
     default: '',
   },
   titulo: String,
+  isApresentando: {
+    type: Boolean,
+    default: false
+  }
 });
 </script>
 
@@ -19,5 +23,6 @@ const props = defineProps({
     :id="props.id"
     :titulo="props.titulo"
     :visibilidade-componentes="store.roteiroEmEdicao.visibilidadeComponentes"
+    :is-apresentando="isApresentando"
   />
 </template>

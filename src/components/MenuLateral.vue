@@ -4,11 +4,17 @@ import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import VisibilidadeElementoWrapper from './VisibilidadeElementoWrapper.vue';
 import LinkMenuLateral from './LinkMenuLateral.vue';
 import LinkGroup from './LinkGroup.vue';
+import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
 // import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
 
 const store = useRoteiroStore();
 const key = ref(0);
 const isSectionOpen = ref(false);
+const {
+      campoEmApresentacao , 
+      secaoAvulsaEmApresentacao, 
+      proposicaoEmApresentacao
+} = useHandleApresentacao(store.roteiroEmEdicao);
 
 // const {isApresentando} = useHandleApresentacao(store.roteiroEmEdicao);
 
@@ -16,9 +22,6 @@ watch(() => store.roteiroEmEdicao, () => {
   key.value += 1;
 });
 </script>
-
-
-
 
 <template>
   <div :key="key"></div>
@@ -48,8 +51,10 @@ watch(() => store.roteiroEmEdicao, () => {
 
           <div v-if="store.roteiroEmEdicao.categoriaOrgao">
             <li class="nav-item sub-title flex-container">
-                <LinkGroup :enabledCollapse="false">
-                    <VisibilidadeElementoWrapper id="abertura" titulo="Abertura" />
+                <LinkGroup :enabledCollapse="false" :is-apresentando="campoEmApresentacao === 'abertura'">
+                    <VisibilidadeElementoWrapper id="abertura" 
+                       titulo="Abertura" 
+                      :is-apresentando="campoEmApresentacao === 'abertura'"/>
                     <LinkMenuLateral id="botao-link-abertura" titulo="Abertura" ancora="div-sessao-abertura" />
                 </LinkGroup>
             </li>

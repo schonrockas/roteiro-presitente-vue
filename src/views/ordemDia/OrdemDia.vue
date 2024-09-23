@@ -158,7 +158,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
         <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
           <span class="text-danger"><Strong>{{subsessao.titulo}}</Strong></span>
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
-                          :collapse-id="`collapse-${proposicao.codProposicao}`"
+                          :collapse-id="`proposicao-${proposicao.codProposicao}`"
                           :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
                           :label="proposicao.tituloFormatado" 
                           :id="`div-proposicao-${proposicao.codProposicao}`"

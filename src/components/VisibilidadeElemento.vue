@@ -7,10 +7,12 @@ export interface VisibilidadeElementoProps {
   placeholder?: string;
   ancora?: string;
   visibilidadeComponentes: { elemento: string, visivel: boolean }[];
+  isApresentando?: boolean
 }
 
 const props = withDefaults(defineProps<VisibilidadeElementoProps>(), {
   placeholder: `Controle de visibilidade do elemento`,
+  isApresentando: false
 });
 
 const visibilidade = computed({
@@ -41,11 +43,14 @@ const alternarVisibilidade = () => {
     :icon="['fa', visibilidade ? 'eye' : 'eye-slash']"
     alt="Controle de visão"
     title="Mostrar/Esconder Componente"
-    :class="['icon-eye', visibilidade ? 'visivel' : 'oculto']"
+    :class="['icon-eye', visibilidade && !isApresentando? 'visivel' : 'oculto', isApresentando ? 'apresentando' : 'visivel']"
   />
 </template>
 
 <style scoped>
+.apresentando {
+  color: #ff4d4d;
+}
 .visivel {
   color: green;
 }

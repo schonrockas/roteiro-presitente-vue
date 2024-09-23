@@ -3,6 +3,7 @@ import { ref } from 'vue';
 
 const props = defineProps<{
   enabledCollapse: boolean;
+  isApresentando?: boolean;
 }>();
 
 const isCollapsed = ref(true);
@@ -13,7 +14,7 @@ const toggleCollapse = () => {
 </script>
 
 <template>
-  <div>
+  <div :class="{'screen-sharing-div': isApresentando}">
     <div class="collapse-header">
       <div class="">
         <slot name="link-pai" v-if="enabledCollapse"></slot> 
