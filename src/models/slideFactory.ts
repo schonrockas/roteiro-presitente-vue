@@ -100,6 +100,19 @@ class SlideFactory {
         if(roteiro.recuperarVisibilidade('encerramento')){
             this.slides.push({ "titulo": "Encerramento", "conteudo": 'encerramento'});
         }
+
+        if(roteiro.secoesEncerramento){
+            for(const [index, secao] of roteiro.secoesEncerramento.entries()){
+                if(roteiro.recuperarVisibilidade(secao.uuid)){
+                    this.slides.push({
+                        "titulo": secao.titulo, 
+                        "conteudo": 'secoesLinkExpediente', 
+                        "indiceSecaoAvulsa": index,
+                        uuidSecaoAvulsa: secao.uuid
+                    });
+                }
+            }
+        }
         
         return this.slides;
     }

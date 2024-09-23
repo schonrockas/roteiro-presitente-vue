@@ -1,31 +1,8 @@
 <script setup lang="ts">
 import 'animate.css';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { nextTick } from 'vue';
+import { useScrollToElement } from "@/composables/useScrollToElement";
 
-const store = useRoteiroStore();
-
-const scrollToElement = async (elementId: string | undefined) => {
-  if (elementId) {
-   
-    const parentId = `proposicao-` + elementId.split("-")[1];  
-   
-  if (parentId) {
-    store.alterarVisibilidadeMenuLateral(parentId, true);  
-    await nextTick();   
-  }
-  const element = document.getElementById(elementId);
-    if (element) {
-      setTimeout(() => {
-        element.scrollIntoView({ behavior: 'smooth' });
-        element.classList.add('animate__animated', 'animate__shakeY');
-      }, 500);
-      setTimeout(() => {
-        element.classList.remove('animate__animated', 'animate__shakeY');
-      }, 6000);
-    }
-  }
-};
+const {scrollToElement} = useScrollToElement();
 
 export interface LinkMenuLateralProps {
   id: string,

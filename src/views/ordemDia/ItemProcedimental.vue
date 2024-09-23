@@ -2,9 +2,10 @@
 import { Procedimental } from '@/models/roteiro';
 import CollapseWrapper from "@/components/CollapseWrapper.vue";
 import SecaoDocumento from "@/components/SecaoDocumento.vue";
-import { defineModel, watch } from 'vue';
+import { defineModel, ref, watch } from 'vue';
 import { useEstadoEdicaoSimultanea } from '@/composables/useEstadoEdicaoSimultanea';
 import { ProcedimentalEmApresentacao } from '@/composables/useHandleApresentacao';
+import { useScrollToElement } from '@/composables/useScrollToElement';
 
 export interface ItemProcedimentalProps {
   procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
@@ -22,6 +23,14 @@ const emitirAtualizacao = (indexProcedimental,campo, valor) => {
 
 const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
 
+const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
+  const {scrollToElement} = useScrollToElement();
+
+watch(() => props.procedimentalEmApresentacao, (novoValor) => {
+  if(novoValor){
+    scrollToElement(`proc-${novoValor?.campoProcedimental}-${novoValor?.codProcedimental}`, false);
+  }
+});
 
 </script>
 <template >
@@ -29,11 +38,13 @@ const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
         v-for="(procedimental, index) in procedimentais"
         :collapse-id="`collapse-${procedimental?.codArquivoAutenticado}-${index}`"
         :abrir-collapse="procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado"
+        v-model="visibilidadesProcedimentais[procedimental?.codArquivoAutenticado]"
         :label="procedimental?.descricao">
         <template #conteudo>
           <div class="collapse-content">
             <SecaoDocumento
                 :id="`encaminhamento-${procedimental?.codArquivoAutenticado}`"
+                :ancora="`proc-encaminhamento-${procedimental?.codArquivoAutenticado}`"
                 titulo="Encaminhamento"
                 v-model="procedimental.roteiro.encaminhamento"
                 :is-apresentando=" procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado 
@@ -50,6 +61,7 @@ const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
             
             <SecaoDocumento 
                 :id="`votacao-${procedimental?.codArquivoAutenticado}`"
+                :ancora="`proc-votacao-${procedimental?.codArquivoAutenticado}`"
                 :titulo="procedimental.labelVotacao"
                 v-model="procedimental.roteiro.votacao"
                 :is-apresentando=" procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado 
