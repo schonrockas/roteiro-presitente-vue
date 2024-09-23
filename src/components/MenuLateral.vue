@@ -65,7 +65,8 @@ watch(() => store.roteiroEmEdicao, () => {
                     <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
                       <div>
                         <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                        <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
+                        <LinkMenuLateral id="" :titulo="`${secao.titulo}`" 
+                            :ancora="`${secao.uuid}`" />
                       </div>
                       <small class="secao-avulsa-label">(Seção Avulsa)</small>
                     </div>
@@ -183,7 +184,7 @@ watch(() => store.roteiroEmEdicao, () => {
                           <li class="nav-item sub-title flex-container requerimentos-container">
                             <VisibilidadeElementoWrapper :id="`encaminhamento-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Encaminhamento`"
-                              :ancora="`proposicao-encaminhamento-${proposicao.codProposicao}`" />
+                              :ancora="`proposicao-andamento-${proposicao.codProposicao}`" />
                           </li>
                           <div v-if="proposicao.roteiro.secoesEncaminhamento != null">
                             <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesEncaminhamento" :key="indexSecao">
@@ -217,9 +218,9 @@ watch(() => store.roteiroEmEdicao, () => {
                             </div>
                           </div>
                           <li class="nav-item sub-title flex-container requerimentos-container">
-                            <VisibilidadeElementoWrapper :id="`orientacaoBancada-${proposicao.codProposicao}`" />
+                            <VisibilidadeElementoWrapper :id="`bancada-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Orientação de Bancada`"
-                              :ancora="`proposicao-orientacaoBancada-${proposicao.codProposicao}`" />
+                              :ancora="`proposicao-bancada-${proposicao.codProposicao}`" />
                           </li>
                           <div v-if="proposicao.roteiro.secoesBancada != null">
                             <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesBancada" :key="indexSecao">

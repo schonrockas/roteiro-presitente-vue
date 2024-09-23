@@ -151,14 +151,22 @@ const {enviarAtualizacaoProcedimental,
   handleMensagemProcedimental, topicoProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
 const {isApresentando, campoEmApresentacao,
-  handleMensagemApresentacao, topicoApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+  handleMensagemApresentacao, topicoApresentacao, secaoAvulsaEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const {handleMessagemOrador, topicoOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
 const {scrollToElement} = useScrollToElement();
 
 watch(campoEmApresentacao, (novoValor) => {
-  scrollToElement(`div-secao-${novoValor}`, false);
+  if(novoValor){
+   scrollToElement(`div-secao-${novoValor}`, false);
+  }
+});
+
+watch(secaoAvulsaEmApresentacao, (novoValor) => {
+  if(novoValor){
+    scrollToElement(novoValor, false);
+  }
 });
 
 

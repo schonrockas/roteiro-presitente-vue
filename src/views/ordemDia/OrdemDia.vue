@@ -348,8 +348,8 @@ watch(proposicaoEmApresentacao, (novoValor) => {
 
                 <SecaoDocumento
                       v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)"
-                      :id="`encaminhamento-${proposicao.codProposicao}`"
-                      :ancora="`proposicao-encaminhamento-${proposicao.codProposicao}`"
+                      :id="`andamento-${proposicao.codProposicao}`"
+                      :ancora="`proposicao-andamento-${proposicao.codProposicao}`"
                       titulo="Encaminhamento"
                       :msg-edicao="estadoSecoesOrdemDia
                       .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.msgEdicao"
@@ -391,8 +391,8 @@ watch(proposicaoEmApresentacao, (novoValor) => {
 
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('orientacaoBancada-' + proposicao.codProposicao)"
-                    :id="`orientacaoBancada-${proposicao.codProposicao}`"
-                    :ancora="`proposicao-orientacaoBancada-${proposicao.codProposicao}`"
+                    :id="`bancada-${proposicao.codProposicao}`"
+                    :ancora="`proposicao-bancada-${proposicao.codProposicao}`"
                     titulo="Orientação de bancada"
                     :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')?.msgEdicao"

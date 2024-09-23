@@ -7,7 +7,7 @@ export function useScrollToElement() {
 
     const scrollToElement = async (elementId: string | undefined, isAnimate = true) => {
         if (elementId) {
-         
+
             const codigoProposicao = elementId.split("-")[2];  
          
             if (elementId.includes('proposicao')) {
