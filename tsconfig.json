@@ -41,6 +41,6 @@
       ],
     }
   },
-  "include": ["src/**/*.ts",  "src/**/*.vue", "localize.ts", "localize.ts","node_modules/vuex", "test/**/*.ts"],
-  "exclude": [],
+  "include": ["src/**/*.ts",  "src/**/*.vue", "localize.ts", "localize.ts","node_modules/vuex"],
+  "exclude": ["test/**/*.ts"],
 }
