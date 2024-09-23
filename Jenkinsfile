@@ -50,8 +50,8 @@ pipeline {
                 }
             }
             steps {
-                sh "npm run ${RUN_TARGET}"
                 sh "npm run test:run"
+                sh "npm run ${RUN_TARGET}"
             }
         }
         stage('Imagem Docker') {
