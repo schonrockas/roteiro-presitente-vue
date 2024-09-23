@@ -15,7 +15,7 @@ const toggleCollapse = () => {
 <template>
   <div>
     <div class="collapse-header">
-      <div class="left-content">
+      <div class="">
         <slot name="link-pai" v-if="enabledCollapse"></slot> 
         <slot v-if="!enabledCollapse"></slot>
       </div>
@@ -28,7 +28,7 @@ const toggleCollapse = () => {
         </span>
       </button>
     </div>
-    <div v-if="!isCollapsed" class="collapse-content">
+    <div v-if="!isCollapsed">
       <slot></slot>
     </div>
   </div>
@@ -44,6 +44,8 @@ const toggleCollapse = () => {
   border: 1px solid #dee2e6;
   border-radius: 5px;
   cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .left-content {
@@ -62,9 +64,15 @@ const toggleCollapse = () => {
   font-size: 1.2em;
   cursor: pointer;
 }
-
 .collapse-content {
   padding-left: 20px; /* Indentação para o conteúdo colapsado */
   margin-top: 10px;
+}
+.collapse-header:hover{
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+.debug {
+  border: 2px solid red; 
 }
 </style>
