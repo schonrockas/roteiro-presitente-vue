@@ -21,7 +21,7 @@ pipeline {
                     def isSnapshot = VERSAO.contains('SNAPSHOT')
                     echo isSnapshot.toString()
 
-                    DOCKER_TAG = "${GIT_COMMIT.take(7)}-${ENVIRONMENT}"
+                    DOCKER_TAG = "${GIT_COMMIT.take(7)}"
                     
                     if (env.ENVIRONMENT == 'TESTE') {                                                
                         RUN_TARGET = "build-tes"
@@ -50,6 +50,7 @@ pipeline {
                 }
             }
             steps {
+                sh "npm run test"
                 sh "npm run ${RUN_TARGET}"
             }
         }
