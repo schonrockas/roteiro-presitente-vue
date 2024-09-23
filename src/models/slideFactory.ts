@@ -106,7 +106,7 @@ class SlideFactory {
                 if(roteiro.recuperarVisibilidade(secao.uuid)){
                     this.slides.push({
                         "titulo": secao.titulo, 
-                        "conteudo": 'secoesLinkExpediente', 
+                        "conteudo": 'secoesEncerramento', 
                         "indiceSecaoAvulsa": index,
                         uuidSecaoAvulsa: secao.uuid
                     });
