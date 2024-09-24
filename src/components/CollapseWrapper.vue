@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { onUpdated, ref, watch } from 'vue';
 
 
 export interface CollapseWrapperProps {
@@ -11,7 +11,7 @@ export interface CollapseWrapperProps {
   const props = defineProps<CollapseWrapperProps>() ;
 
 
-  const visivel = ref<boolean>(false);
+  const visivel = defineModel<boolean>();
 
   const emit = defineEmits(['hide','show', 'shown']);
 

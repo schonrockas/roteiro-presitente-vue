@@ -9,7 +9,7 @@ import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
 
 const store = useRoteiroStore();
 const key = ref(0);
-const isSectionOpen = ref(false);
+
 const {
       campoEmApresentacao , 
       secaoAvulsaEmApresentacao, 
@@ -72,7 +72,8 @@ watch(() => store.roteiroEmEdicao, () => {
             <li class="nav-item sub-title flex-container">
               <LinkGroup :enabledCollapse="false" :is-apresentando="campoEmApresentacao === 'atas'">
                 <VisibilidadeElementoWrapper id="atas" titulo="Atas" />
-                <LinkMenuLateral id="botao-link-atas" titulo="Atas" ancora="div-sessao-atas" />
+                <LinkMenuLateral id="botao-link-atas" titulo="Atas" 
+                ancora="div-secao-atas" />
               </LinkGroup>
             </li>
             <div v-if="store.roteiroEmEdicao.secoesAtas && store.roteiroEmEdicao.secoesAtas.length > 0">
@@ -91,9 +92,24 @@ watch(() => store.roteiroEmEdicao, () => {
             <li class="nav-item sub-title flex-container">
               <LinkGroup :enabledCollapse="false" :is-apresentando="campoEmApresentacao === 'expediente'">
                 <VisibilidadeElementoWrapper id="expediente" titulo="Expediente" />
-                <LinkMenuLateral id="botao-link-expediente" titulo="Expediente" ancora="div-sessao-expediente" />
+                <LinkMenuLateral id="botao-link-expediente" titulo="Expediente" 
+                  ancora="div-secao-expediente" />
               </LinkGroup>
-            </li>       
+            </li>
+            <div v-if="store.roteiroEmEdicao.secoesLinkExpediente && store.roteiroEmEdicao.secoesLinkExpediente.length > 0">
+                <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesLinkExpediente" :key="indexSecao">
+                    <li class="nav-item sub-title flex-container">
+                      <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
+                        <div>
+                          <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
+                          <LinkMenuLateral id="" :titulo="`${secao.titulo}`" 
+                          :ancora="`${secao.uuid}`" />
+                        </div>
+                        <small class="secao-avulsa-label">(Seção Avulsa)</small>
+                      </div>
+                    </li>
+                </div>
+             </div>       
             <div v-if="store.roteiroEmEdicao.ordemDia.length > 0">
               <div v-for="(sessao, indexSessao) in store.roteiroEmEdicao.ordemDia" :key="indexSessao">
                 <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
@@ -109,7 +125,7 @@ watch(() => store.roteiroEmEdicao, () => {
                           <li class="nav-item sub-title flex-container requerimentos-container">
                               <VisibilidadeElementoWrapper :id="`parecerDoRelator-${proposicao.codProposicao}`" />
                               <LinkMenuLateral id="" :titulo="`Parecer do Relator`"
-                                :ancora="`parecerDoRelator-${proposicao.codProposicao}`"/>
+                                :ancora="`proposicao-parecerDoRelator-${proposicao.codProposicao}`"/>
                           </li>
                             <div v-if="proposicao.roteiro.secoesParecerDoRelator != null">
                               <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesParecerDoRelator" :key="indexSecao">
@@ -127,7 +143,7 @@ watch(() => store.roteiroEmEdicao, () => {
                           <li class="nav-item sub-title flex-container requerimentos-container">
                             <VisibilidadeElementoWrapper :id="`discussao-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Discussão`"
-                              :ancora="`discussao-${proposicao.codProposicao}`"/>
+                              :ancora="`proposicao-discussao-${proposicao.codProposicao}`"/>
                           </li>
                             <div v-if="proposicao.roteiro.secoesEncerramentoDiscussao != null">
                               <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesEncerramentoDiscussao" :key="indexSecao">
@@ -145,7 +161,7 @@ watch(() => store.roteiroEmEdicao, () => {
                           <li class="nav-item sub-title flex-container requerimentos-container">
                             <VisibilidadeElementoWrapper :id="`anuncioVotacao-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Anúncio de Votação`"
-                              :ancora="`anuncioVotacao-${proposicao.codProposicao}`" />
+                              :ancora="`proposicao-anuncioVotacao-${proposicao.codProposicao}`" />
                           </li>
                             <div v-if="proposicao.roteiro.secoesAnuncioVotacao != null">
                               <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesAnuncioVotacao" :key="indexSecao">
@@ -163,7 +179,7 @@ watch(() => store.roteiroEmEdicao, () => {
                           <li class="nav-item sub-title flex-container requerimentos-container">
                             <VisibilidadeElementoWrapper :id="`encaminhamento-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Encaminhamento`"
-                              :ancora="`encaminhamento-${proposicao.codProposicao}`" />
+                              :ancora="`proposicao-andamento-${proposicao.codProposicao}`" />
                           </li>
                           <div v-if="proposicao.roteiro.secoesEncaminhamento != null">
                             <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesEncaminhamento" :key="indexSecao">
@@ -181,7 +197,7 @@ watch(() => store.roteiroEmEdicao, () => {
                           <li class="nav-item sub-title flex-container requerimentos-container">
                             <VisibilidadeElementoWrapper :id="`replica-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Réplica do Relator`"
-                              :ancora="`replica-${proposicao.codProposicao}`"/>
+                              :ancora="`proposicao-replica-${proposicao.codProposicao}`"/>
                           </li>
                           <div v-if="proposicao.roteiro.secoesReplica != null">
                             <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesReplica" :key="indexSecao">
@@ -197,9 +213,9 @@ watch(() => store.roteiroEmEdicao, () => {
                             </div>
                           </div>
                           <li class="nav-item sub-title flex-container requerimentos-container">
-                            <VisibilidadeElementoWrapper :id="`orientacaoBancada-${proposicao.codProposicao}`" />
+                            <VisibilidadeElementoWrapper :id="`bancada-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Orientação de Bancada`"
-                              :ancora="`orientacaoBancada-${proposicao.codProposicao}`" />
+                              :ancora="`proposicao-bancada-${proposicao.codProposicao}`" />
                           </li>
                           <div v-if="proposicao.roteiro.secoesBancada != null">
                             <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesBancada" :key="indexSecao">
@@ -217,7 +233,7 @@ watch(() => store.roteiroEmEdicao, () => {
                           <li class="nav-item sub-title flex-container requerimentos-container">
                             <VisibilidadeElementoWrapper :id="`votacao-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Votação`"
-                              :ancora="`votacao-${proposicao.codProposicao}`" />
+                              :ancora="`proposicao-votacao-${proposicao.codProposicao}`" />
                           </li>
                           <div v-if="proposicao.roteiro.secoesVotacao != null">
                             <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesVotacao" :key="indexSecao">
@@ -242,11 +258,28 @@ watch(() => store.roteiroEmEdicao, () => {
 
             <li class="nav-item sub-title flex-container">
               <LinkGroup :enabledCollapse="false">
-                <VisibilidadeElementoWrapper id="finalizacao" titulo="Tipo de Finalização" />
+                <VisibilidadeElementoWrapper id="encerramento" titulo="Tipo de Finalização" />
                 <LinkMenuLateral id="botao-link-finalizacao" titulo="Tipo de Finalização"
-                  ancora="div-sessao-finalizacao" />
+                  ancora="div-secao-encerramento" />
               </LinkGroup>
             </li>
+
+            <div v-if="store.roteiroEmEdicao.secoesEncerramento && store.roteiroEmEdicao.secoesEncerramento.length > 0">
+                <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesEncerramento" :key="indexSecao">
+                    <li class="nav-item sub-title flex-container">
+                      <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
+                        <div>
+                          <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
+                          <LinkMenuLateral id="" :titulo="`${secao.titulo}`" 
+                          :ancora="`${secao.uuid}`" />
+                        </div>
+                        <small class="secao-avulsa-label">(Seção Avulsa)</small>
+                      </div>
+                    </li>
+                </div>
+             </div>
+
+            
           </div>
         </ul>
       </div>

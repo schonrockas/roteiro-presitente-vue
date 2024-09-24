@@ -71,7 +71,7 @@ const {secaoAvulsaEmApresentacao} = useHandleApresentacao();
   </div>
   <div v-for="secao in secoesAvulsas" :key="secao.uuid" class="mb-3">
     <div class="row mt-4" :id="`${secao.uuid}`" :class="{'screen-sharing-div': secaoAvulsaEmApresentacao === secao.uuid}" 
-    v-show="store.recuperarVisibilidade(secao.uuid)">
+        v-show="store.recuperarVisibilidade(secao.uuid)">
       <div class="col-xs-12 col-md-12 position-relative">
         <div class="d-flex justify-content-between align-items-center col-11 mb-2">
           <InputEditavel v-model="secao.titulo" textClass="h5"
