@@ -118,16 +118,12 @@
 .label:hover {
     color: #000;
 }
-.apresentando {
-    color: #ff4d4d !important;
-}
 .screen-sharing-div {
     border: 2px solid #ff4d4d;
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 10px;
-    background-color: #f8f9fa;
     border-radius: 5px;
     cursor: pointer;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -148,6 +144,10 @@
     right: 10px;
     font-size: 20px;
     color: #ff4d4d; /* Same reddish color as the border */
+}
+
+.screen-sharing-div .icon-eye {
+    color: #ff4d4d !important;/* Same reddish color as the border */
 }
 
 body {

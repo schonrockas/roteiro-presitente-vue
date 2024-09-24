@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import {ref, watch} from 'vue';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import VisibilidadeElementoWrapper from './VisibilidadeElementoWrapper.vue';
 import LinkMenuLateral from './LinkMenuLateral.vue';
 import LinkGroup from './LinkGroup.vue';
-import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 // import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
 
 const store = useRoteiroStore();
@@ -52,47 +52,51 @@ watch(() => store.roteiroEmEdicao, () => {
           <div v-if="store.roteiroEmEdicao.categoriaOrgao">
             <li class="nav-item sub-title flex-container">
                 <LinkGroup :enabledCollapse="false" :is-apresentando="campoEmApresentacao === 'abertura'">
-                    <VisibilidadeElementoWrapper id="abertura"  titulo="Abertura" :is-apresentando="campoEmApresentacao === 'abertura'"/>
-                    <LinkMenuLateral id="botao-link-abertura"  titulo="Abertura"  ancora="div-sessao-abertura" :is-apresentando="campoEmApresentacao === 'abertura'"/>
+                    <VisibilidadeElementoWrapper id="abertura" 
+                       titulo="Abertura" />
+                    <LinkMenuLateral id="botao-link-abertura" titulo="Abertura"
+                        ancora="div-secao-abertura" :is-apresentando="campoEmApresentacao === 'abertura'"/>
                 </LinkGroup>
             </li>
             <div v-if="store.roteiroEmEdicao.secoesAbertura && store.roteiroEmEdicao.secoesAbertura.length > 0">
-                <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAbertura" :key="indexSecao">
-                  <li class="nav-item sub-title flex-container">
-                    <div :class="['d-flex justify-content-between align-items-center', secaoAvulsaEmApresentacao === secao.uuid ? 'screen-sharing-div' : 'secao-avulsa-container']">
-                      <div>
-                        <VisibilidadeElementoWrapper :id="`${secao.uuid}`" :is-apresentando="secaoAvulsaEmApresentacao === secao.uuid" />
-                        <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" :is-apresentando="secaoAvulsaEmApresentacao === secao.uuid" />
-                      </div>
-                      <small class="secao-avulsa-label">(Seção Avulsa)</small>
+              <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAbertura" :key="indexSecao">
+                <li class="nav-item sub-title flex-container">
+                  <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
+                    <div>
+                      <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
+                      <LinkMenuLateral id="" :titulo="`${secao.titulo}`"
+                          :ancora="`${secao.uuid}`" />
                     </div>
-                  </li>
-                </div>
+                    <small class="secao-avulsa-label">(Seção Avulsa)</small>
+                  </div>
+                </li>
+              </div>
             </div>
             <li class="nav-item sub-title flex-container">
               <LinkGroup :enabledCollapse="false" :is-apresentando="campoEmApresentacao === 'atas'">
                 <VisibilidadeElementoWrapper id="atas" titulo="Atas" />
-                <LinkMenuLateral id="botao-link-atas" titulo="Atas" 
+                <LinkMenuLateral id="botao-link-atas" titulo="Atas" :is-apresentando="campoEmApresentacao === 'atas'"
                 ancora="div-secao-atas" />
               </LinkGroup>
             </li>
             <div v-if="store.roteiroEmEdicao.secoesAtas && store.roteiroEmEdicao.secoesAtas.length > 0">
-                <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAtas" :key="indexSecao">
+              <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAtas" :key="indexSecao">
                   <li class="nav-item sub-title flex-container">
-                    <div :class="['d-flex justify-content-between align-items-center', secaoAvulsaEmApresentacao === secao.uuid ? 'screen-sharing-div' : 'secao-avulsa-container']">
+                    <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
                       <div>
-                        <VisibilidadeElementoWrapper :id="`${secao.uuid}`" :is-apresentando="secaoAvulsaEmApresentacao === secao.uuid" />
-                        <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" :is-apresentando="secaoAvulsaEmApresentacao === secao.uuid" />
+                        <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
+                        <LinkMenuLateral id="" :titulo="`${secao.titulo}`"
+                        :ancora="`${secao.uuid}`" />
                       </div>
                       <small class="secao-avulsa-label">(Seção Avulsa)</small>
                     </div>
                   </li>
-                </div>
+              </div>
             </div>
             <li class="nav-item sub-title flex-container">
               <LinkGroup :enabledCollapse="false" :is-apresentando="campoEmApresentacao === 'expediente'">
                 <VisibilidadeElementoWrapper id="expediente" titulo="Expediente" />
-                <LinkMenuLateral id="botao-link-expediente" titulo="Expediente" 
+                <LinkMenuLateral id="botao-link-expediente" titulo="Expediente" :is-apresentando="campoEmApresentacao === 'expediente'"
                   ancora="div-secao-expediente" />
               </LinkGroup>
             </li>
@@ -109,7 +113,7 @@ watch(() => store.roteiroEmEdicao, () => {
                       </div>
                     </li>
                 </div>
-             </div>       
+            </div>
             <div v-if="store.roteiroEmEdicao.ordemDia.length > 0">
               <div v-for="(sessao, indexSessao) in store.roteiroEmEdicao.ordemDia" :key="indexSessao">
                 <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">

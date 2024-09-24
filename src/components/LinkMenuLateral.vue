@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import 'animate.css';
-import { useScrollToElement } from "@/composables/useScrollToElement";
+import {useScrollToElement} from '@/composables/useScrollToElement';
 
 const {scrollToElement} = useScrollToElement();
 
@@ -14,15 +14,14 @@ export interface LinkMenuLateralProps {
 
 const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
   placeholder: `Abrir Link`,
+  isApresentando: false
 });
 
 const emit = defineEmits(['keyup', 'blur']);
 </script>
 
 <template>
-  <a @click.prevent="scrollToElement(props.ancora)" 
-     :class="['btn btn-link', props.isApresentando ? 'apresentando' : '']" 
-     :id="`${props.id}`">
+  <a @click.prevent="scrollToElement(props.ancora)" class="btn btn-link" :id="`${props.id}`" >
     {{ props.titulo || props.placeholder }}
   </a>
 </template>

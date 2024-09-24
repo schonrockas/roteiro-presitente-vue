@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { v4 as uuidv4 } from 'uuid';
+import {ref, watch} from 'vue';
+import {v4 as uuidv4} from 'uuid';
 import InputEditavel from './InputEditavel.vue';
-import { SecaoAvulsa } from '@/models/roteiro';
-import { dadosEdicao } from '@/composables/useEstadoEdicaoSimultanea';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { SecaoAvulsaExclusaoMessage } from '../composables/useSecaoAvulsaOrdemDiaWs';
-import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
+import {SecaoAvulsa} from '@/models/roteiro';
+import {dadosEdicao} from '@/composables/useEstadoEdicaoSimultanea';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 
 export interface SecaoAvulsaProps {
   estadoEdicao: Map<string, dadosEdicao>;
