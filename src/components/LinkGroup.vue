@@ -28,6 +28,9 @@ const toggleCollapse = () => {
         </span>
       </button>
     </div>
+    <div v-if="!isCollapsed">
+      <slot></slot>
+    </div>
 </template>
 
 <style scoped>
