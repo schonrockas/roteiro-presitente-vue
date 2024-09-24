@@ -119,35 +119,35 @@
     color: #000;
 }
 .screen-sharing-div {
-    border: 2px solid #ff4d4d;
+    border: 2px solid #ff4d4d; /* Reddish border */
+    padding: 10px;
+    position: relative;
+    border-radius: 5px;
+    background-color: #ffe6e6; /* Light red background */
+    color: red !important;
+    cursor:pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px;
-    border-radius: 5px;
-    cursor: pointer;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    background-color: #ffe6e6;
-    color: red !important;
 }
-
 
 .screen-sharing-div:hover{
     transform: translateY(-5px);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
-  
+
 .screen-sharing-icon {
     position: absolute;
     top: 10px;
     right: 10px;
     font-size: 20px;
-    color: #ff4d4d; /* Same reddish color as the border */
+    color: #ff4d4d;
 }
 
 .screen-sharing-div .icon-eye {
-    color: #ff4d4d !important;/* Same reddish color as the border */
+    color: #ff4d4d !important;
 }
 
 body {
