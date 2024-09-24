@@ -119,23 +119,19 @@
     color: #000;
 }
 .screen-sharing-div {
-    border: 2px solid #ff4d4d; /* Reddish border */
+    border: 2px solid #ff4d4d !important; /* Reddish border */
     padding: 10px;
     position: relative;
     border-radius: 5px;
-    background-color: #ffe6e6; /* Light red background */
+    background-color: #ffe6e6 !important; /* Light red background */
     color: red !important;
     cursor:pointer;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     display: flex;
     justify-content: space-between;
     align-items: center;
-}
-
-.screen-sharing-div:hover{
     transform: translateY(-5px);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
 .screen-sharing-icon {
