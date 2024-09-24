@@ -31,7 +31,9 @@ import {
     faUpRightFromSquare,
     faCopy,
     faArrowDown,
-    faCircle
+    faCircle,
+    faDesktop,
+    faTv,
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
@@ -41,7 +43,7 @@ const app = createApp(App);
 library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronUp,
     faChevronRight, faEye, faEyeSlash, faPlus, faMinus, faCompress, faExpand, faArrowRight, 
     faArrowLeft,faChevronRight, faEye, faEyeSlash, 
-    faPlus, faMinus, faUpRightFromSquare, faCopy, faCircle, faArrowDown);
+    faPlus, faMinus, faUpRightFromSquare, faCopy, faCircle, faArrowDown, faDesktop, faTv);
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 
