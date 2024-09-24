@@ -13,7 +13,6 @@ import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea
 import Oradores from '../orador/Oradores.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
-import {useScrollToElement} from '@/composables/useScrollToElement';
 
 const store = useRoteiroStore();
 
@@ -121,15 +120,6 @@ defineExpose({
 });
 
 const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
-const {scrollToElement} = useScrollToElement();
-
-watch(proposicaoEmApresentacao, (novoValor) => {
-  if(novoValor){
-    scrollToElement(`proposicao-${novoValor?.campoOrdemDia}-${novoValor?.codProposicao}`, false);
-  }
-});
-
-
 
 </script>
 

@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { Procedimental } from '@/models/roteiro';
-import CollapseWrapper from "@/components/CollapseWrapper.vue";
-import SecaoDocumento from "@/components/SecaoDocumento.vue";
-import { defineModel, ref, watch } from 'vue';
-import { useEstadoEdicaoSimultanea } from '@/composables/useEstadoEdicaoSimultanea';
-import { ProcedimentalEmApresentacao } from '@/composables/useHandleApresentacao';
-import { useScrollToElement } from '@/composables/useScrollToElement';
+import {Procedimental} from '@/models/roteiro';
+import CollapseWrapper from '@/components/CollapseWrapper.vue';
+import SecaoDocumento from '@/components/SecaoDocumento.vue';
+import {defineModel, ref} from 'vue';
+import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
+import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 
 export interface ItemProcedimentalProps {
   procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
@@ -24,13 +23,6 @@ const emitirAtualizacao = (indexProcedimental,campo, valor) => {
 const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
 
 const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
-  const {scrollToElement} = useScrollToElement();
-
-watch(() => props.procedimentalEmApresentacao, (novoValor) => {
-  if(novoValor){
-    scrollToElement(`proc-${novoValor?.campoProcedimental}-${novoValor?.codProcedimental}`, false);
-  }
-});
 
 </script>
 <template >

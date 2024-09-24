@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref, watch} from 'vue';
+import {nextTick, ref, watch} from 'vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import VisibilidadeElementoWrapper from './VisibilidadeElementoWrapper.vue';
 import LinkMenuLateral from './LinkMenuLateral.vue';
@@ -7,7 +7,7 @@ import LinkGroup from './LinkGroup.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
-// import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
+import {useScrollToElement} from '@/composables/useScrollToElement';
 
 const store = useRoteiroStore();
 const key = ref(0);
@@ -18,10 +18,30 @@ const {
       proposicaoEmApresentacao
 } = useHandleApresentacao(store.roteiroEmEdicao);
 
-// const {isApresentando} = useHandleApresentacao(store.roteiroEmEdicao);
 
 watch(() => store.roteiroEmEdicao, () => {
   key.value += 1;
+});
+
+const {scrollToElement} = useScrollToElement();
+
+watch(campoEmApresentacao, (novoValor) => {
+  if(novoValor){
+    scrollToElement("item-"+campoEmApresentacao.value, false);
+  }
+});
+
+watch(secaoAvulsaEmApresentacao, (novoValor) => {
+  if(novoValor){
+    scrollToElement("item-"+secaoAvulsaEmApresentacao.value, false);
+  }
+});
+
+watch(proposicaoEmApresentacao, async (novoValor) => {
+  if(novoValor){
+    await nextTick();
+    scrollToElement("item-"+proposicaoEmApresentacao.value?.codProposicao+"-"+proposicaoEmApresentacao.value?.campoOrdemDia, false);
+  }
 });
 </script>
 
@@ -105,12 +125,14 @@ watch(() => store.roteiroEmEdicao, () => {
                         </template>
 
                         <ul>
-                          <li class="nav-item sub-title flex-container requerimentos-container"
+                          <li :id="`item-${proposicao?.codProposicao}-parecerDoRelator`"
+                              class="nav-item sub-title flex-container requerimentos-container"
                               :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                       && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'}">
                               <VisibilidadeElementoWrapper :id="`parecerDoRelator-${proposicao.codProposicao}`" />
                               <LinkMenuLateral id="" :titulo="`Parecer do Relator`"
-                                :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'"
+                                :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                                && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'"
                                 :ancora="`proposicao-parecerDoRelator-${proposicao.codProposicao}`"/>
                           </li>
 
@@ -119,10 +141,15 @@ watch(() => store.roteiroEmEdicao, () => {
                             :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                           ></ItemSecaoAvulsaNavegacao>
 
-                          <li class="nav-item sub-title flex-container requerimentos-container">
+                          <li :id="`item-${proposicao?.codProposicao}-discussao`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'discussao'}">
                             <VisibilidadeElementoWrapper :id="`discussao-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Discussão`"
-                              :ancora="`proposicao-discussao-${proposicao.codProposicao}`"/>
+                              :ancora="`proposicao-discussao-${proposicao.codProposicao}`"
+                              :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                && proposicaoEmApresentacao.campoOrdemDia == 'discussao'"/>
                           </li>
 
                           <ItemSecaoAvulsaNavegacao
@@ -130,32 +157,15 @@ watch(() => store.roteiroEmEdicao, () => {
                             :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                           ></ItemSecaoAvulsaNavegacao>
 
-                          <li class="nav-item sub-title flex-container requerimentos-container">
-                            <VisibilidadeElementoWrapper :id="`anuncioVotacao-${proposicao.codProposicao}`" />
-                            <LinkMenuLateral id="" :titulo="`Anúncio de Votação`"
-                              :ancora="`proposicao-anuncioVotacao-${proposicao.codProposicao}`" />
-                          </li>
-
-                          <ItemSecaoAvulsaNavegacao
-                            :secoes-avulsas="proposicao.roteiro.secoesAnuncioVotacao"
-                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
-                          ></ItemSecaoAvulsaNavegacao>
-
-                          <li class="nav-item sub-title flex-container requerimentos-container">
-                            <VisibilidadeElementoWrapper :id="`encaminhamento-${proposicao.codProposicao}`" />
-                            <LinkMenuLateral id="" :titulo="`Encaminhamento`"
-                              :ancora="`proposicao-andamento-${proposicao.codProposicao}`" />
-                          </li>
-
-                          <ItemSecaoAvulsaNavegacao
-                            :secoes-avulsas="proposicao.roteiro.secoesEncaminhamento"
-                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
-                          ></ItemSecaoAvulsaNavegacao>
-
-                          <li class="nav-item sub-title flex-container requerimentos-container">
+                          <li :id="`item-${proposicao?.codProposicao}-replica`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'replica'}">
                             <VisibilidadeElementoWrapper :id="`replica-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Réplica do Relator`"
-                              :ancora="`proposicao-replica-${proposicao.codProposicao}`"/>
+                                             :ancora="`proposicao-replica-${proposicao.codProposicao}`"
+                                             :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                                              && proposicaoEmApresentacao.campoOrdemDia == 'replica'"/>
                           </li>
 
                           <ItemSecaoAvulsaNavegacao
@@ -163,10 +173,49 @@ watch(() => store.roteiroEmEdicao, () => {
                             :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                           ></ItemSecaoAvulsaNavegacao>
 
-                          <li class="nav-item sub-title flex-container requerimentos-container">
+                          <li :id="`item-${proposicao?.codProposicao}-anuncioVotacao`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'anuncioVotacao'}">
+                            <VisibilidadeElementoWrapper :id="`anuncioVotacao-${proposicao.codProposicao}`" />
+                            <LinkMenuLateral id="" :titulo="`Anúncio de Votação`"
+                              :ancora="`proposicao-anuncioVotacao-${proposicao.codProposicao}`"
+                              :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                              && proposicaoEmApresentacao.campoOrdemDia == 'anuncioVotacao'"/>
+                          </li>
+
+                          <ItemSecaoAvulsaNavegacao
+                            :secoes-avulsas="proposicao.roteiro.secoesAnuncioVotacao"
+                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                          ></ItemSecaoAvulsaNavegacao>
+
+                          <li :id="`item-${proposicao?.codProposicao}-andamento`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'andamento'}">
+                            <VisibilidadeElementoWrapper :id="`encaminhamento-${proposicao.codProposicao}`" />
+                            <LinkMenuLateral id="" :titulo="`Encaminhamento`"
+                              :ancora="`proposicao-andamento-${proposicao.codProposicao}`"
+                              :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                              && proposicaoEmApresentacao.campoOrdemDia == 'andamento'"/>
+                          </li>
+
+                          <ItemSecaoAvulsaNavegacao
+                            :secoes-avulsas="proposicao.roteiro.secoesEncaminhamento"
+                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                          ></ItemSecaoAvulsaNavegacao>
+
+
+
+                          <li :id="`item-${proposicao?.codProposicao}-bancada`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'bancada'}">
                             <VisibilidadeElementoWrapper :id="`bancada-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Orientação de Bancada`"
-                              :ancora="`proposicao-bancada-${proposicao.codProposicao}`" />
+                              :ancora="`proposicao-bancada-${proposicao.codProposicao}`"
+                              :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                && proposicaoEmApresentacao.campoOrdemDia == 'bancada'"/>
                           </li>
 
                           <ItemSecaoAvulsaNavegacao
@@ -174,10 +223,15 @@ watch(() => store.roteiroEmEdicao, () => {
                             :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                           ></ItemSecaoAvulsaNavegacao>
 
-                          <li class="nav-item sub-title flex-container requerimentos-container">
+                          <li :id="`item-${proposicao?.codProposicao}-votacao`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'votacao'}">
                             <VisibilidadeElementoWrapper :id="`votacao-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Votação`"
-                              :ancora="`proposicao-votacao-${proposicao.codProposicao}`" />
+                              :ancora="`proposicao-votacao-${proposicao.codProposicao}`"
+                              :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                && proposicaoEmApresentacao.campoOrdemDia == 'votacao'"/>
                           </li>
 
                           <ItemSecaoAvulsaNavegacao
@@ -194,7 +248,7 @@ watch(() => store.roteiroEmEdicao, () => {
             </div>
 
             <ItemMenuNavegacao titulo="Tipo de Finalização"
-                               id="encerramento"
+                               id="andamento"
                                ancora="div-secao-encerramento"
                                :enableCollapse="false"
                                :is-apresentando="campoEmApresentacao === 'encerramento'"

@@ -1,30 +1,30 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch} from "vue";
-import MenuRoteiro from "@/components/MenuRoteiro.vue";
-import AutocompleteAsync, {SelectOption} from "@/components/AutocompleteAsync.vue";
-import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from "@/models/roteiro";
-import SecaoDocumento from "@/components/SecaoDocumento.vue";
-import axios from "@/plugins/axios";
-import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from "@/models/textoPadraoEnum";
-import OrdemDia from "@/views/ordemDia/OrdemDia.vue";
-import { useCustomToast } from "@/utils/messageToast";
-import InputLink from "@/components/InputLink.vue";
-import { useRoute, useRouter } from "vue-router";
-import WebSocketService from "@/services/websocketService";
-import VisualizadorPDF from "../pdf/VisualizadorPDF.vue";
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import InputEditavel from "@/components/InputEditavel.vue";
-import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
-import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
+import {computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch} from 'vue';
+import MenuRoteiro from '@/components/MenuRoteiro.vue';
+import AutocompleteAsync, {SelectOption} from '@/components/AutocompleteAsync.vue';
+import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from '@/models/roteiro';
+import SecaoDocumento from '@/components/SecaoDocumento.vue';
+import axios from '@/plugins/axios';
+import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from '@/models/textoPadraoEnum';
+import OrdemDia from '@/views/ordemDia/OrdemDia.vue';
+import {useCustomToast} from '@/utils/messageToast';
+import InputLink from '@/components/InputLink.vue';
+import {useRoute, useRouter} from 'vue-router';
+import WebSocketService from '@/services/websocketService';
+import VisualizadorPDF from '../pdf/VisualizadorPDF.vue';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import InputEditavel from '@/components/InputEditavel.vue';
+import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
+import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import arquivoService from '@/services/arquivoService';
-import { useRoteiroEdicaoWs } from "@/composables/useRoteiroEdicaoWs";
-import { useSecaoAvulsaWs } from "@/composables/useSecaoAvulsaWs";
-import { useOrdemDiaWs } from "@/composables/useOrdemDiaWs";
-import { useSecaoAvulsaOrdemDiaWs } from '../../composables/useSecaoAvulsaOrdemDiaWs';
-import { useProcedimentalWs } from "@/composables/useProcedimentalWs";
-import { useHandleApresentacao } from "@/composables/useHandleApresentacao";
-import { useOradorWs } from "@/composables/useOradorWs";
-import { useScrollToElement } from "@/composables/useScrollToElement";
+import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
+import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
+import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
+import {useSecaoAvulsaOrdemDiaWs} from '../../composables/useSecaoAvulsaOrdemDiaWs';
+import {useProcedimentalWs} from '@/composables/useProcedimentalWs';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import {useOradorWs} from '@/composables/useOradorWs';
+import {useScrollToElement} from '@/composables/useScrollToElement';
 
 
 const store = useRoteiroStore();
@@ -157,19 +157,6 @@ const {handleMessagemOrador, topicoOrador} = useOradorWs(store.roteiroEmEdicao, 
 
 const {scrollToElement} = useScrollToElement();
 
-watch(campoEmApresentacao, (novoValor) => {
-  if(novoValor){
-   scrollToElement(`div-secao-${novoValor}`, false);
-  }
-});
-
-watch(secaoAvulsaEmApresentacao, (novoValor) => {
-  if(novoValor){
-    scrollToElement(novoValor, false);
-  }
-});
-
-
 watch(contador, (novoValor) => {
     if(emEdicao.value && novoValor >= 5){
       contador.value = 0;
@@ -286,24 +273,19 @@ onBeforeUnmount(() => {
 
         <div class="card mt-4 p-2">
           <h5 class="card-title">Seções do Documento</h5>
-          <transition-group name="fade" tag="div">
-            <!-- <div v-show="store.recuperarVisibilidade('abertura')"
-                  key="abertura" id="div-sessao-abertura"> -->
-              <SecaoDocumento
-                  v-show="store.recuperarVisibilidade('abertura')"
-                  key="abertura"
-                  id="abertura"
-                  ancora="div-secao-abertura"
-                  titulo="Abertura"
-                  :is-apresentando="campoEmApresentacao === 'abertura'"
-                  :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
-                  :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
-                  v-model="store.roteiroEmEdicao.abertura" 
-                  @keyup="() => enviarAtualizacaoCampo('abertura')"
-                  @blur="() => enviarTerminoEdicaoCampo()"
-              />
-            <!-- </div> -->
-          </transition-group>
+          <SecaoDocumento
+              v-show="store.recuperarVisibilidade('abertura')"
+              key="abertura"
+              id="abertura"
+              ancora="div-secao-abertura"
+              titulo="Abertura"
+              :is-apresentando="campoEmApresentacao === 'abertura'"
+              :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
+              :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
+              v-model="store.roteiroEmEdicao.abertura"
+              @keyup="() => enviarAtualizacaoCampo('abertura')"
+              @blur="() => enviarTerminoEdicaoCampo()"
+          />
 
           <SecaoAvulsa
                   :estado-edicao="estadoSecoesRoteiro"

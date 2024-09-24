@@ -17,7 +17,7 @@ const props = withDefaults( defineProps<ItemSecaoAvulsaNavegacaoProps>(), {
 <template>
   <div v-if="secoesAvulsas && secoesAvulsas.length > 0">
     <div v-for="(secao, indexSecao) in secoesAvulsas" :key="indexSecao">
-      <div class="nav-item sub-title flex-container" >
+      <div class="nav-item sub-title flex-container" :id="`item-${secao.uuid}`">
         <div :class="{'screen-sharing-div': secao.uuid == codSecaoEmApresentacao}"
              class="secao-avulsa-container d-flex justify-content-between align-items-center">
           <div >

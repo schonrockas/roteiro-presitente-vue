@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<ItemMenuNavegacaoProps>(), {
 </script>
 
 <template>
-  <li class="nav-item sub-title flex-container">
+  <li class="nav-item sub-title flex-container" :id="`item-${id}`">
     <LinkGroup :enabledCollapse="enableCollapse" :is-apresentando="isApresentando">
       <VisibilidadeElementoWrapper :id="id"
                                    :titulo="titulo" />
