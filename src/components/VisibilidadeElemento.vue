@@ -48,9 +48,6 @@ const alternarVisibilidade = () => {
 </template>
 
 <style scoped>
-.apresentando {
-  color: #ff4d4d;
-}
 .visivel {
   color: green;
 }

@@ -52,46 +52,44 @@ watch(() => store.roteiroEmEdicao, () => {
           <div v-if="store.roteiroEmEdicao.categoriaOrgao">
             <li class="nav-item sub-title flex-container">
                 <LinkGroup :enabledCollapse="false" :is-apresentando="campoEmApresentacao === 'abertura'">
-                    <VisibilidadeElementoWrapper id="abertura" 
-                       titulo="Abertura" 
-                      :is-apresentando="campoEmApresentacao === 'abertura'"/>
-                    <LinkMenuLateral id="botao-link-abertura" titulo="Abertura" ancora="div-sessao-abertura" />
+                    <VisibilidadeElementoWrapper id="abertura"  titulo="Abertura" :is-apresentando="campoEmApresentacao === 'abertura'"/>
+                    <LinkMenuLateral id="botao-link-abertura"  titulo="Abertura"  ancora="div-sessao-abertura" :is-apresentando="campoEmApresentacao === 'abertura'"/>
                 </LinkGroup>
             </li>
-              <div v-if="store.roteiroEmEdicao.secoesAbertura && store.roteiroEmEdicao.secoesAbertura.length > 0">
+            <div v-if="store.roteiroEmEdicao.secoesAbertura && store.roteiroEmEdicao.secoesAbertura.length > 0">
                 <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAbertura" :key="indexSecao">
                   <li class="nav-item sub-title flex-container">
-                    <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
+                    <div :class="['d-flex justify-content-between align-items-center', secaoAvulsaEmApresentacao === secao.uuid ? 'screen-sharing-div' : 'secao-avulsa-container']">
                       <div>
-                        <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                        <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
+                        <VisibilidadeElementoWrapper :id="`${secao.uuid}`" :is-apresentando="secaoAvulsaEmApresentacao === secao.uuid" />
+                        <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" :is-apresentando="secaoAvulsaEmApresentacao === secao.uuid" />
                       </div>
                       <small class="secao-avulsa-label">(Seção Avulsa)</small>
                     </div>
                   </li>
                 </div>
-              </div>
+            </div>
             <li class="nav-item sub-title flex-container">
-              <LinkGroup :enabledCollapse="false">
+              <LinkGroup :enabledCollapse="false" :is-apresentando="campoEmApresentacao === 'atas'">
                 <VisibilidadeElementoWrapper id="atas" titulo="Atas" />
                 <LinkMenuLateral id="botao-link-atas" titulo="Atas" ancora="div-sessao-atas" />
               </LinkGroup>
-              </li>
-                <div v-if="store.roteiroEmEdicao.secoesAtas && store.roteiroEmEdicao.secoesAtas.length > 0">
+            </li>
+            <div v-if="store.roteiroEmEdicao.secoesAtas && store.roteiroEmEdicao.secoesAtas.length > 0">
                 <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAtas" :key="indexSecao">
-                    <li class="nav-item sub-title flex-container">
-                      <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                        <div>
-                          <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                          <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                        </div>
-                        <small class="secao-avulsa-label">(Seção Avulsa)</small>
+                  <li class="nav-item sub-title flex-container">
+                    <div :class="['d-flex justify-content-between align-items-center', secaoAvulsaEmApresentacao === secao.uuid ? 'screen-sharing-div' : 'secao-avulsa-container']">
+                      <div>
+                        <VisibilidadeElementoWrapper :id="`${secao.uuid}`" :is-apresentando="secaoAvulsaEmApresentacao === secao.uuid" />
+                        <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" :is-apresentando="secaoAvulsaEmApresentacao === secao.uuid" />
                       </div>
-                    </li>
+                      <small class="secao-avulsa-label">(Seção Avulsa)</small>
+                    </div>
+                  </li>
                 </div>
-                </div>
+            </div>
             <li class="nav-item sub-title flex-container">
-              <LinkGroup :enabledCollapse="false">
+              <LinkGroup :enabledCollapse="false" :is-apresentando="campoEmApresentacao === 'expediente'">
                 <VisibilidadeElementoWrapper id="expediente" titulo="Expediente" />
                 <LinkMenuLateral id="botao-link-expediente" titulo="Expediente" ancora="div-sessao-expediente" />
               </LinkGroup>

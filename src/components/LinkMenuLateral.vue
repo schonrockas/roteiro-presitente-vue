@@ -32,6 +32,7 @@ export interface LinkMenuLateralProps {
   titulo?: string,
   placeholder?: string,
   ancora?: string,
+  isApresentando?: boolean
 }
 
 const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
@@ -42,7 +43,9 @@ const emit = defineEmits(['keyup', 'blur']);
 </script>
 
 <template>
-  <a @click.prevent="scrollToElement(props.ancora)" class="btn btn-link" :id="`${props.id}`">
+  <a @click.prevent="scrollToElement(props.ancora)" 
+     :class="['btn btn-link', props.isApresentando ? 'apresentando' : '']" 
+     :id="`${props.id}`">
     {{ props.titulo || props.placeholder }}
   </a>
 </template>

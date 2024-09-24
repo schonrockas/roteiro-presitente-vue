@@ -14,8 +14,7 @@ const toggleCollapse = () => {
 </script>
 
 <template>
-  <div :class="{'screen-sharing-div': isApresentando}">
-    <div class="collapse-header">
+    <div :class="isApresentando ? 'screen-sharing-div' : 'collapse-header'">
       <div class="">
         <slot name="link-pai" v-if="enabledCollapse"></slot> 
         <slot v-if="!enabledCollapse"></slot>
@@ -32,7 +31,7 @@ const toggleCollapse = () => {
     <div v-if="!isCollapsed">
       <slot></slot>
     </div>
-  </div>
+  <!-- </div> -->
 </template>
 
 <style scoped>
