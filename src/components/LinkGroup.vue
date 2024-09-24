@@ -28,7 +28,7 @@ const toggleCollapse = () => {
         </span>
       </button>
     </div>
-    <div v-if="!isCollapsed">
+    <div v-if="!isCollapsed" :class="{'screen-sharing-div': isApresentando}">
       <slot></slot>
     </div>
 </template>
