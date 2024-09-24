@@ -14,7 +14,6 @@ package-lock.json
 src/build.ts
 /.idea/.gitignore
 /.idea/compiler.xml
-/components.d.ts
 /.idea/dataSources.xml
 /.idea/encodings.xml
 /.idea/jarRepositories.xml
