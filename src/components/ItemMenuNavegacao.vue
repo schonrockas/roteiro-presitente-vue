@@ -20,8 +20,6 @@ const props = withDefaults(defineProps<ItemMenuNavegacaoProps>(), {
 <template>
   <li class="nav-item sub-title flex-container">
     <LinkGroup :enabledCollapse="enableCollapse" :is-apresentando="isApresentando">
-      <slot name="link-pai" v-if="enableCollapse"></slot>
-      <slot v-if="!enableCollapse"></slot>
       <VisibilidadeElementoWrapper :id="id"
                                    :titulo="titulo" />
       <LinkMenuLateral :id="`botao-link-${id}`" :titulo="titulo"

@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import {OradorPorTipo, Proposicao, TipoOrador, TipoProcedimental, TipoSecaoAvulsaOrdemDia} from "@/models/roteiro";
-import {computed, ref, watch} from "vue";
-import CollapseWrapper from "@/components/CollapseWrapper.vue";
-import SecaoDocumento from "@/components/SecaoDocumento.vue";
-import IndexingUtils from "@/utils/indexing";
-import ItemProcedimental from "./ItemProcedimental.vue";
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { SelectOption } from "@/components/AutocompleteAsync.vue";
-import { BButton } from "bootstrap-vue-next";
-import axios from "@/plugins/axios";
-import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
-import Oradores from "../orador/Oradores.vue";
-import { useHandleApresentacao } from "@/composables/useHandleApresentacao";
-import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
-import { useScrollToElement } from "@/composables/useScrollToElement";
+import {OradorPorTipo, Proposicao, TipoOrador, TipoProcedimental, TipoSecaoAvulsaOrdemDia} from '@/models/roteiro';
+import {computed, ref, watch} from 'vue';
+import CollapseWrapper from '@/components/CollapseWrapper.vue';
+import SecaoDocumento from '@/components/SecaoDocumento.vue';
+import IndexingUtils from '@/utils/indexing';
+import ItemProcedimental from './ItemProcedimental.vue';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {SelectOption} from '@/components/AutocompleteAsync.vue';
+import {BButton} from 'bootstrap-vue-next';
+import axios from '@/plugins/axios';
+import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
+import Oradores from '../orador/Oradores.vue';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
+import {useScrollToElement} from '@/composables/useScrollToElement';
 
 const store = useRoteiroStore();
 
@@ -122,6 +122,7 @@ defineExpose({
 
 const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 const {scrollToElement} = useScrollToElement();
+
 watch(proposicaoEmApresentacao, (novoValor) => {
   if(novoValor){
     scrollToElement(`proposicao-${novoValor?.campoOrdemDia}-${novoValor?.codProposicao}`, false);

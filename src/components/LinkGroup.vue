@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import {ref} from 'vue';
+import {ref, watch} from 'vue';
 
 const props = defineProps<{
   enabledCollapse: boolean;
   isApresentando?: boolean;
+  abrirCollapse?: boolean;
 }>();
 
 const isCollapsed = ref(true);
@@ -11,6 +12,12 @@ const isCollapsed = ref(true);
 const toggleCollapse = () => {
   isCollapsed.value = !isCollapsed.value;
 };
+
+watch(() => props.abrirCollapse, (newValue) => {
+  if(newValue !== undefined){
+    isCollapsed.value = !newValue;
+  }
+});
 </script>
 
 <template>

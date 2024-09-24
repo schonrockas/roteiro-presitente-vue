@@ -118,6 +118,9 @@
 .label:hover {
     color: #000;
 }
+.apresentando {
+    color: #ff4d4d !important;
+}
 .screen-sharing-div {
     border: 2px solid #ff4d4d !important; /* Reddish border */
     padding: 10px;

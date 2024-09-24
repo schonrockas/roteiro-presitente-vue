@@ -94,17 +94,23 @@ watch(() => store.roteiroEmEdicao, () => {
                   <div v-for="(proposicao, indexProposicao) in subsessao.proposicoes">
 
                     <li class="nav-item sub-title flex-container">
-                      <LinkGroup :enabledCollapse="true">
+                      <LinkGroup :enabledCollapse="true"
+                                 :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao">
                         <template v-slot:link-pai>
                           <VisibilidadeElementoWrapper :id="`proposicao-${proposicao.codProposicao}`" />
-                          <LinkMenuLateral id="" :titulo="`${proposicao.tituloFormatado}`"
-                            :ancora="`div-proposicao-${proposicao.codProposicao}`"/>
+                          <LinkMenuLateral id=""
+                                           :titulo="`${proposicao.tituloFormatado}`"
+                                           :ancora="`div-proposicao-${proposicao.codProposicao}`"
+                                           />
                         </template>
-                        <ul>
 
-                          <li class="nav-item sub-title flex-container requerimentos-container">
+                        <ul>
+                          <li class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'}">
                               <VisibilidadeElementoWrapper :id="`parecerDoRelator-${proposicao.codProposicao}`" />
                               <LinkMenuLateral id="" :titulo="`Parecer do Relator`"
+                                :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'"
                                 :ancora="`proposicao-parecerDoRelator-${proposicao.codProposicao}`"/>
                           </li>
 
