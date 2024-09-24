@@ -40,7 +40,7 @@ watch(() => props.emEdicao, (novoValor) => {
   <div class="row mt-3" :class="{'screen-sharing-div': isApresentando}" :id="ancora">
     <div class="col-xs-12 col-md-12">
       <h5 class="card-title" v-if="props.titulo">{{props.titulo}}</h5>
-      <font-awesome-icon v-if="isApresentando" :icon="['fa', 'eye']" class="screen-sharing-icon " />
+      <font-awesome-icon v-if="isApresentando" :icon="['fa', 'desktop']" class="screen-sharing-icon " />
       
       <BFormGroup
         :label-for="props.id"
