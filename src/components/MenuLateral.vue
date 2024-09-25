@@ -103,6 +103,13 @@ watch(proposicaoEmApresentacao, async (novoValor) => {
                                :is-apresentando="campoEmApresentacao === 'expediente'"
             />
 
+            <ItemMenuNavegacao titulo="Link Expediente"
+                               id="linkExpediente"
+                               ancora="div-secao-linkExpediente"
+                               :enableCollapse="false"
+                               :is-apresentando="campoEmApresentacao === 'expediente'"
+            />
+
             <ItemSecaoAvulsaNavegacao
               :secoes-avulsas="store.roteiroEmEdicao.secoesLinkExpediente"
               :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
