@@ -113,7 +113,8 @@ const handleVisibilidadeApresentacao = (mensagem: MensagemVisibilidade) => {
         || slide.uuidSecaoAvulsa == mensagem.idCampo
         || (slide.proposicaoSlide?.campoOrdemDia == nomeCampoOrdemDia &&slide.proposicaoSlide?.codProposicao == codProposicao))
       && !mensagem.isVisivel) {
-      slides.value.splice(index, 1)
+      slides.value.splice(index, 1);
+      enviarApresentandoMessage(slides.value[currentSlide.value]);
     }
   });
 
