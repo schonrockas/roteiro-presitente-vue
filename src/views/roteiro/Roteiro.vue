@@ -20,12 +20,11 @@ import arquivoService from '@/services/arquivoService';
 import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
-import {useSecaoAvulsaOrdemDiaWs} from '../../composables/useSecaoAvulsaOrdemDiaWs';
+import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useProcedimentalWs} from '@/composables/useProcedimentalWs';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
-import {useScrollToElement} from '@/composables/useScrollToElement';
-
+import {useVisibilidade} from '@/composables/useVisibilidadeWs';
 
 const store = useRoteiroStore();
 const sessionId = ref('');
@@ -128,7 +127,7 @@ const salvar = (showMessage: boolean) => {
 
 const {estadoSecoesRoteiro, contador,  emEdicao,
   resetarEstadoSecoesRoteiro, resetarEstadoSecoesOrdemDia,
-  resetarEstadoSecoesProcedimentais
+  resetarEstadoSecoesProcedimentais, setarSessionId
 } = useEstadoEdicaoSimultanea();
 
 const {enviarAtualizacaoCampo, 
@@ -142,9 +141,8 @@ const {enviarAtualizacaoSecaoAvulsa,
 const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia, 
         topicoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
-const {enviarAtualizacaoSecaoAvulsaOrdemDia, 
-  handleMensagemOrdemDiaSecaoAvulsa, topicoSecaoAvulsaOrdemDia,
-  topicoExclusaoSecaoAvulsaOrdemDia, handleExcluirSecaoOrdemDia,
+const {enviarAtualizacaoSecaoAvulsaOrdemDia,  handleMensagemOrdemDiaSecaoAvulsa,
+  topicoSecaoAvulsaOrdemDia, topicoExclusaoSecaoAvulsaOrdemDia, handleExcluirSecaoOrdemDia,
   enviarExclusaoSecaoAvulsaOrdemDia} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoProcedimental, 
@@ -155,7 +153,8 @@ const {isApresentando, campoEmApresentacao,
 
 const {handleMessagemOrador, topicoOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
-const {scrollToElement} = useScrollToElement();
+const {topicoVisibilidade, handleMensagemVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
+
 
 watch(contador, (novoValor) => {
     if(emEdicao.value && novoValor >= 5){
@@ -212,6 +211,7 @@ onMounted( async () => {
     if(codRoteiro){
 
       sessionId.value = await WebSocketService.connect();
+      setarSessionId(sessionId.value);
       WebSocketService.subscribe(topicoRoteiroCampo.value, handleMensagemRoteiro);
       WebSocketService.subscribe(topicoOrdemDia.value, handleMensagemOrdemDia);
       WebSocketService.subscribe(topicoSecaoAvulsa.value, handleMensagemSecaoAvulsa);
@@ -221,7 +221,7 @@ onMounted( async () => {
       WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
       WebSocketService.subscribe(topicoSecaoAvulsaExcluir.value, handleExclusaoSecaoAvulsa);
       WebSocketService.subscribe(topicoExclusaoSecaoAvulsaOrdemDia.value, handleExcluirSecaoOrdemDia);
-      
+      WebSocketService.subscribe(topicoVisibilidade.value, handleMensagemVisibilidade);
       intervalId = setInterval(() => {
           if(emEdicao.value){
             contador.value += 1;

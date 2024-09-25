@@ -1,9 +1,9 @@
 // import { state } from 'lit-shared-state';
-import {TextoPadrao} from "@/models/textoPadraoEnum";
-import DateUtils from "@/utils/date";
-import { RoteiroSlide } from "./slideFactory";
+import {TextoPadrao} from '@/models/textoPadraoEnum';
+import DateUtils from '@/utils/date';
+import {RoteiroSlide} from './slideFactory';
 
-    export class Orgao {
+export class Orgao {
         id: number | undefined;
         idOrgaoPai: number | undefined;
         tipoOrgao: number | undefined;
@@ -465,6 +465,20 @@ import { RoteiroSlide } from "./slideFactory";
         }
 
         recuperarVisibilidade(identificador: string): boolean {
+            const componente = this.visibilidadeComponentes.find(c => c.elemento === identificador);
+            return componente ? componente.visivel : true;
+        }
+
+        setVisibilidadeComponente(identificador: string, visivel: boolean) {
+            const componente = this.visibilidadeComponentes.find(c => c.elemento === identificador);
+            if (componente) {
+                componente.visivel = visivel;
+            } else {
+                this.visibilidadeComponentes.push({ elemento: identificador, visivel: visivel });
+            }
+        }
+
+        getVisibilidadeComponente(identificador: string): boolean {
             const componente = this.visibilidadeComponentes.find(c => c.elemento === identificador);
             return componente ? componente.visivel : true;
         }

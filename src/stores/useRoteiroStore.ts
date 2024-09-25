@@ -1,10 +1,8 @@
 import Roteiro from '@/models/roteiro';
-import { defineStore } from 'pinia';
-import { computed, reactive, ref } from 'vue';
+import {defineStore} from 'pinia';
+import {computed, reactive} from 'vue';
 
 export const useRoteiroStore = defineStore('roteiro', () => {
-
-  
 
   const exibicoes = reactive<{ [key: string]: boolean }>({});
   const roteiroEmEdicao = reactive<Roteiro>(new Roteiro());
@@ -45,7 +43,8 @@ export const useRoteiroStore = defineStore('roteiro', () => {
   }
 
   const isEdicao = computed(() => {
-    return roteiroEmEdicao.codRoteiroPresidente !== null && roteiroEmEdicao.codRoteiroPresidente !== undefined;
+    return roteiroEmEdicao.codRoteiroPresidente !== null
+      && roteiroEmEdicao.codRoteiroPresidente !== undefined;
   });
 
   return {
