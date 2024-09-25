@@ -100,16 +100,18 @@ const handleVisibilidadeApresentacao = (mensagem: MensagemVisibilidade) => {
     return;
   }
 
-  let codProposicaoString = mensagem.idCampo.split("-")[1];
+  let campoOrdemDia = mensagem.idCampo.split("-");
   let codProposicao = 0;
-  if(codProposicaoString){
-    codProposicao = parseInt(codProposicaoString);
+  let nomeCampoOrdemDia = '';
+  if(campoOrdemDia[1]){
+    nomeCampoOrdemDia = campoOrdemDia[0]
+    codProposicao = parseInt(campoOrdemDia[1]);
   }
 
   slides.value.forEach((slide, index) => {
     if((slide.conteudo == mensagem.idCampo
         || slide.uuidSecaoAvulsa == mensagem.idCampo
-        || slide.proposicaoSlide?.codProposicao == codProposicao)
+        || (slide.proposicaoSlide?.campoOrdemDia == nomeCampoOrdemDia &&slide.proposicaoSlide?.codProposicao == codProposicao))
       && !mensagem.isVisivel) {
       slides.value.splice(index, 1)
     }
