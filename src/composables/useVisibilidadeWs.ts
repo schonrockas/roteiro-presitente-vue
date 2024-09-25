@@ -28,6 +28,8 @@ export function useVisibilidade(roteiro: Roteiro) {
       roteiro.setVisibilidadeComponente(mensagem.idCampo, mensagem.isVisivel);
     }
 
+
+
     return {
       topicoVisibilidade,
       enviarMensagemVisibilidade,

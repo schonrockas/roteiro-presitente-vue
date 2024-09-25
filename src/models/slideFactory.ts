@@ -1,4 +1,5 @@
-import Roteiro, { Proposicao, TipoProcedimental, TipoSecaoAvulsaOrdemDia } from "./roteiro";
+import Roteiro, {Proposicao, TipoProcedimental, TipoSecaoAvulsaOrdemDia} from './roteiro';
+
 type RoteiroKey = keyof Roteiro;
 
 export type ProcedimentalSlide = {
@@ -43,7 +44,8 @@ class SlideFactory {
     }
 
     buildSlides(roteiro: Roteiro): RoteiroSlide[]{
-       
+        this.slides = [];
+
         if(roteiro.recuperarVisibilidade('abertura')){
             this.slides.push({ "titulo": "Abertura", "conteudo": 'abertura'});
         }

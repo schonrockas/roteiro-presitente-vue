@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import Roteiro from '@/models/roteiro';
 import axios from '@/plugins/axios';
-import { useCustomToast } from '@/utils/messageToast';
-import { computed, nextTick, onBeforeMount, onMounted, onUnmounted, ref } from 'vue';
-import { useRoteiroEdicaoWs } from '@/composables/useRoteiroEdicaoWs';
-import { useSecaoAvulsaWs } from '@/composables/useSecaoAvulsaWs';
-import { useOrdemDiaWs } from '@/composables/useOrdemDiaWs';
-import { useSecaoAvulsaOrdemDiaWs } from '@/composables/useSecaoAvulsaOrdemDiaWs';
-import { useProcedimentalWs } from '@/composables/useProcedimentalWs';
+import {useCustomToast} from '@/utils/messageToast';
+import {onBeforeMount, onMounted, onUnmounted, ref} from 'vue';
+import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
+import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
+import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
+import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
+import {useProcedimentalWs} from '@/composables/useProcedimentalWs';
 import WebSocketService from '@/services/websocketService';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { useFullscreen } from '@vueuse/core';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {useFullscreen} from '@vueuse/core';
 import Slide from '@/components/Slide.vue';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
-import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
-import { useOradorWs } from '@/composables/useOradorWs';
-import { RoteiroSlide, slideFactory } from '@/models/slideFactory';
+import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import {useOradorWs} from '@/composables/useOradorWs';
+import {RoteiroSlide, slideFactory} from '@/models/slideFactory';
+import {MensagemVisibilidade, useVisibilidade} from '@/composables/useVisibilidadeWs';
 
 
 export interface RoteiroProps {
@@ -47,6 +48,8 @@ const {topicoProcedimental, handleMensagemProcedimental} = useProcedimentalWs(st
 const {topicoApresentacao, handleMensagemApresentacao, enviarApresentandoMessage} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const {topicoOrador, handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
+
+const {topicoVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
 
 const obterRoteiroParaEdicao = async () => {
   try {
@@ -86,6 +89,34 @@ const handleKeyDown = (event: KeyboardEvent) => {
   }
 };
 
+const handleVisibilidadeApresentacao = (mensagem: MensagemVisibilidade) => {
+
+  if(mensagem.sessionId === sessionId.value) return;
+
+  store.roteiroEmEdicao.setVisibilidadeComponente(mensagem.idCampo, mensagem.isVisivel);
+
+  if(mensagem.isVisivel){
+    slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
+    return;
+  }
+
+  let codProposicaoString = mensagem.idCampo.split("-")[1];
+  let codProposicao = 0;
+  if(codProposicaoString){
+    codProposicao = parseInt(codProposicaoString);
+  }
+
+  slides.value.forEach((slide, index) => {
+    if((slide.conteudo == mensagem.idCampo
+        || slide.uuidSecaoAvulsa == mensagem.idCampo
+        || slide.proposicaoSlide?.codProposicao == codProposicao)
+      && !mensagem.isVisivel) {
+      slides.value.splice(index, 1)
+    }
+  });
+
+}
+
 onMounted(async () => {
   window.addEventListener('keydown', handleKeyDown);
   await obterRoteiroParaEdicao();
@@ -97,6 +128,7 @@ onMounted(async () => {
   WebSocketService.subscribe(topicoProcedimental.value, handleMensagemProcedimental);
   WebSocketService.subscribe(topicoApresentacao.value, handleMensagemApresentacao);
   WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
+  WebSocketService.subscribe(topicoVisibilidade.value, handleVisibilidadeApresentacao);
   enviarApresentandoMessage(slides.value[currentSlide.value]);
 });
 

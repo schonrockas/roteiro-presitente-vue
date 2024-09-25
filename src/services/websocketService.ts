@@ -1,6 +1,6 @@
-import sockjs from "sockjs-client/dist/sockjs"
-import { Client } from '@stomp/stompjs';
-import { v4 as uuidv4 } from 'uuid';
+import sockjs from 'sockjs-client/dist/sockjs';
+import {Client} from '@stomp/stompjs';
+import {v4 as uuidv4} from 'uuid';
 
 class WebSocketService {
 
@@ -57,7 +57,7 @@ class WebSocketService {
         this.client.publish({ destination: destination,  body: payload });
     }
 
-    subscribe(topico: string,handleCallback){
+    subscribe(topico: string, handleCallback){
         this.client.subscribe(`/topic/${topico}`, message => {
             handleCallback(JSON.parse(message.body));
         });
