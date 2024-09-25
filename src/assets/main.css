@@ -118,25 +118,56 @@
 .label:hover {
     color: #000;
 }
+.apresentando {
+    color: #ff4d4d !important;
+}
 .screen-sharing-div {
-    border: 2px solid #ff4d4d; /* Reddish border */
+    border: 2px solid #ff4d4d !important; /* Reddish border */
     padding: 10px;
     position: relative;
     border-radius: 5px;
-    background-color: #ffe6e6; /* Light red background */
+    background-color: #ffe6e6 !important; /* Light red background */
+    color: red !important;
+    cursor:pointer;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transform: translateY(-5px);
 }
-  
+
 .screen-sharing-icon {
     position: absolute;
     top: 10px;
     right: 10px;
     font-size: 20px;
-    color: #ff4d4d; /* Same reddish color as the border */
+    color: #ff4d4d;
+}
+
+.screen-sharing-div .icon-eye {
+    color: #ff4d4d !important;
 }
 
 body {
     overflow: hidden;
 }
+
+@keyframes blink {
+    0% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .efeito-pulse {
+    animation: blink 2.5s infinite;
+  }
 
 .custom-toast .b-toast {
     z-index: 9999 !important; /* Valor alto para garantir sobreposição */

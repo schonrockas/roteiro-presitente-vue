@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import {OradorPorTipo, Proposicao, TipoOrador, TipoProcedimental, TipoSecaoAvulsaOrdemDia} from "@/models/roteiro";
-import {computed, ref, watch} from "vue";
-import CollapseWrapper from "@/components/CollapseWrapper.vue";
-import SecaoDocumento from "@/components/SecaoDocumento.vue";
-import IndexingUtils from "@/utils/indexing";
-import ItemProcedimental from "./ItemProcedimental.vue";
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { SelectOption } from "@/components/AutocompleteAsync.vue";
-import { BButton } from "bootstrap-vue-next";
-import axios from "@/plugins/axios";
-import { useEstadoEdicaoSimultanea } from "@/composables/useEstadoEdicaoSimultanea";
-import Oradores from "../orador/Oradores.vue";
-import { useHandleApresentacao } from "@/composables/useHandleApresentacao";
-import SecaoAvulsa from "@/components/SecaoAvulsa.vue";
+import {OradorPorTipo, Proposicao, TipoOrador, TipoProcedimental, TipoSecaoAvulsaOrdemDia} from '@/models/roteiro';
+import {computed, ref, watch} from 'vue';
+import CollapseWrapper from '@/components/CollapseWrapper.vue';
+import SecaoDocumento from '@/components/SecaoDocumento.vue';
+import IndexingUtils from '@/utils/indexing';
+import ItemProcedimental from './ItemProcedimental.vue';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {SelectOption} from '@/components/AutocompleteAsync.vue';
+import {BButton} from 'bootstrap-vue-next';
+import axios from '@/plugins/axios';
+import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
+import Oradores from '../orador/Oradores.vue';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 
 const store = useRoteiroStore();
 
@@ -156,10 +156,11 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
       <div v-else v-for="(sessao, indexSessao) in sessoes">
         <h5 >{{`${sessao.letra} - ${sessao.titulo}`}}</h5>
         <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
-          <span class="text-danger"><Strong>{{subsessao.titulo}}</Strong></span>
+          <span class="text-danger"><strong>{{subsessao.titulo}}</strong></span>
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
-                          :collapse-id="`collapse-${proposicao.codProposicao}`"
+                          :collapse-id="`proposicao-${proposicao.codProposicao}`"
                           :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
+                          v-model="store.visibilidadeColapsos[proposicao.codProposicao]"
                           :label="proposicao.tituloFormatado" 
                           :id="`div-proposicao-${proposicao.codProposicao}`"
                           v-show="store.recuperarVisibilidade('proposicao-' + proposicao.codProposicao)">
@@ -180,6 +181,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('parecerDoRelator-' + proposicao.codProposicao)"
                     :id="`parecerDoRelator-${proposicao.codProposicao}`"
+                    :ancora="`proposicao-parecerDoRelator-${proposicao.codProposicao}`"
                     titulo="Leitura do Parecer"
                     :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('parecerDoRelator')?.msgEdicao"
@@ -215,6 +217,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('discussao-' + proposicao.codProposicao)"
                     :id="`discussao-${proposicao.codProposicao}`"
+                    :ancora="`proposicao-discussao-${proposicao.codProposicao}`"
                     titulo="Discussão"
                     :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('discussao')?.msgEdicao"
@@ -240,6 +243,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <SecaoDocumento
                   v-show="store.recuperarVisibilidade('discussao-' + proposicao.codProposicao)"
                   :id="`encerramento-discussao-${proposicao.codProposicao}`"
+                  :ancora="`proposicao-encerramento-discussao-${proposicao.codProposicao}`"
                   titulo="Discussão (encerramento)"
                   :msg-edicao="estadoSecoesOrdemDia
                   .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('encerramentoDiscussao')?.msgEdicao"
@@ -275,6 +279,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('replica-' + proposicao.codProposicao)"
                     :id="`replica-${proposicao.codProposicao}`"
+                    :ancora="`proposicao-replica-${proposicao.codProposicao}`"
                     titulo="Réplica do Relator"
                     :msg-edicao="estadoSecoesOrdemDia
                                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"
@@ -300,6 +305,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('anuncioVotacao-' + proposicao.codProposicao)"
                     :id="`anuncioVotacao-${proposicao.codProposicao}`"
+                    :ancora="`proposicao-anuncioVotacao-${proposicao.codProposicao}`"
                     titulo="Anúncio da Votação"
                     :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('anuncioVotacao')?.msgEdicao"
@@ -333,7 +339,8 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <SecaoDocumento
                       v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)"
-                      :id="`encaminhamento-${proposicao.codProposicao}`"
+                      :id="`andamento-${proposicao.codProposicao}`"
+                      :ancora="`proposicao-andamento-${proposicao.codProposicao}`"
                       titulo="Encaminhamento"
                       :msg-edicao="estadoSecoesOrdemDia
                       .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('andamento')?.msgEdicao"
@@ -375,7 +382,8 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('orientacaoBancada-' + proposicao.codProposicao)"
-                    :id="`orientacaoBancada-${proposicao.codProposicao}`"
+                    :id="`bancada-${proposicao.codProposicao}`"
+                    :ancora="`proposicao-bancada-${proposicao.codProposicao}`"
                     titulo="Orientação de bancada"
                     :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('bancada')?.msgEdicao"
@@ -398,6 +406,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('votacao-' + proposicao.codProposicao)"
                     :id="`votacao-${proposicao.codProposicao}`"
+                    :ancora="`proposicao-votacao-${proposicao.codProposicao}`"
                     titulo="Votação"
                     :msg-edicao="estadoSecoesOrdemDia
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.msgEdicao"

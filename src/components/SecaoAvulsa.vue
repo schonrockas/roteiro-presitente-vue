@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { v4 as uuidv4 } from 'uuid';
+import {ref, watch} from 'vue';
+import {v4 as uuidv4} from 'uuid';
 import InputEditavel from './InputEditavel.vue';
-import { SecaoAvulsa } from '@/models/roteiro';
-import { dadosEdicao } from '@/composables/useEstadoEdicaoSimultanea';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { SecaoAvulsaExclusaoMessage } from '../composables/useSecaoAvulsaOrdemDiaWs';
-import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
+import {SecaoAvulsa} from '@/models/roteiro';
+import {dadosEdicao} from '@/composables/useEstadoEdicaoSimultanea';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 
 export interface SecaoAvulsaProps {
   estadoEdicao: Map<string, dadosEdicao>;
   modelValue: SecaoAvulsa[];
+  isApresentando: {
+    type: Boolean,
+    default: false
+  }
 }
 
 const store = useRoteiroStore();
@@ -66,8 +69,7 @@ const {secaoAvulsaEmApresentacao} = useHandleApresentacao();
     </button>
   </div>
   <div v-for="secao in secoesAvulsas" :key="secao.uuid" class="mb-3">
-    <div class="row mt-4" :id="`${secao.uuid}`" :class="{'screen-sharing-div': secaoAvulsaEmApresentacao === secao.uuid}" 
-    v-show="store.recuperarVisibilidade(secao.uuid)">
+    <div class="row mt-4" :id="`${secao.uuid}`" :class="{'screen-sharing-div': secaoAvulsaEmApresentacao === secao.uuid}"  v-show="store.recuperarVisibilidade(secao.uuid)">
       <div class="col-xs-12 col-md-12 position-relative">
         <div class="d-flex justify-content-between align-items-center col-11 mb-2">
           <InputEditavel v-model="secao.titulo" textClass="h5"
@@ -89,10 +91,12 @@ const {secaoAvulsaEmApresentacao} = useHandleApresentacao();
           </textarea>
 
         </BFormGroup>
-        <button @click="removerSecaoAvulsa(secao.uuid)" 
-            class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2">
-          <font-awesome-icon :icon="['fas', 'trash-can']" />
-        </button>
+        <font-awesome-icon class="efeito-pulse screen-sharing-icon" v-if="secaoAvulsaEmApresentacao === secao.uuid" :icon="['fa', 'desktop']"/>
+        <div class="d-flex position-absolute top-0 end-0 m-2 align-items-center">
+          <button @click="removerSecaoAvulsa(secao.uuid)" v-if="secaoAvulsaEmApresentacao !== secao.uuid" class="btn btn-danger btn-sm me-0">
+            <font-awesome-icon :icon="['fas', 'trash-can']" />
+          </button>
+       </div>
       </div>
     </div>
   </div>

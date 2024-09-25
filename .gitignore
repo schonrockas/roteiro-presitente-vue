@@ -14,7 +14,6 @@ package-lock.json
 src/build.ts
 /.idea/.gitignore
 /.idea/compiler.xml
-/components.d.ts
 /.idea/dataSources.xml
 /.idea/encodings.xml
 /.idea/jarRepositories.xml
@@ -25,7 +24,5 @@ src/build.ts
 /.idea/uiDesigner.xml
 /.idea/vcs.xml
 /vite.config.js.timestamp-1720037197859-e0a5e33c51e1d.mjs
-components.d.ts
-components.d.ts
 /logs/
 components.d.ts

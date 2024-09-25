@@ -13,11 +13,6 @@ export type ProcedimentalEmApresentacao = {
     campoProcedimental: string;
 }
 
-const campoEmApresentacao = ref< string | null>(null);
-const secaoAvulsaEmApresentacao = ref<string | undefined>();
-const proposicaoEmApresentacao = ref<ProposicaoEmApresentacao | undefined>(undefined);
-const procedimentalEmApresentacao = ref<ProcedimentalEmApresentacao | undefined>(undefined);
-
 export type ApresentacaoMessage = {
     sessionId: string;
     campoEmApresentacao: string;
@@ -27,6 +22,11 @@ export type ApresentacaoMessage = {
     campoProcedimental: string;
     codSecaoAvulsa?: string;
 }
+
+const campoEmApresentacao = ref< string | null>(null);
+const secaoAvulsaEmApresentacao = ref<string | undefined>();
+const proposicaoEmApresentacao = ref<ProposicaoEmApresentacao | undefined>(undefined);
+const procedimentalEmApresentacao = ref<ProcedimentalEmApresentacao | undefined>(undefined);
 
 export function useHandleApresentacao(roteiro?: Roteiro | null){
     const topicoApresentacao = computed(
@@ -66,6 +66,20 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         secaoAvulsaEmApresentacao.value = message.codSecaoAvulsa;
     }
 
+    const setProposicaoEmApresentacao = (codProposicao: number, campoOrdemDia?: string) => {
+        proposicaoEmApresentacao.value = {
+            codProposicao: codProposicao, 
+            campoOrdemDia: campoOrdemDia || ''
+        };
+    }
+
+    const $resetCampos = () => {
+        campoEmApresentacao.value = '';
+        proposicaoEmApresentacao.value = undefined;
+        procedimentalEmApresentacao.value = undefined;
+        secaoAvulsaEmApresentacao.value = undefined;
+    }
+
 
     return {
         topicoApresentacao,
@@ -75,6 +89,8 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         procedimentalEmApresentacao,
         enviarApresentandoMessage,
         handleMensagemApresentacao,
-        secaoAvulsaEmApresentacao
+        secaoAvulsaEmApresentacao,
+        setProposicaoEmApresentacao,
+        $resetCampos
     }
 }

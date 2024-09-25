@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import {ref, watch} from 'vue';
 
 const props = defineProps<{
   enabledCollapse: boolean;
+  isApresentando?: boolean;
+  abrirCollapse?: boolean;
 }>();
 
 const isCollapsed = ref(true);
@@ -10,13 +12,18 @@ const isCollapsed = ref(true);
 const toggleCollapse = () => {
   isCollapsed.value = !isCollapsed.value;
 };
+
+watch(() => props.abrirCollapse, (newValue) => {
+  if(newValue !== undefined){
+    isCollapsed.value = !newValue;
+  }
+});
 </script>
 
 <template>
-  <div>
-    <div class="collapse-header">
+    <div :class="isApresentando ? 'screen-sharing-div' : 'collapse-header'">
       <div class="">
-        <slot name="link-pai" v-if="enabledCollapse"></slot> 
+        <slot name="link-pai" v-if="enabledCollapse"></slot>
         <slot v-if="!enabledCollapse"></slot>
       </div>
       <button class="btn btn-link toggle-button" @click="toggleCollapse" v-show="enabledCollapse">
@@ -28,13 +35,18 @@ const toggleCollapse = () => {
         </span>
       </button>
     </div>
-    <div v-if="!isCollapsed">
+    <div v-if="!isCollapsed" :class="{'screen-sharing-div': isApresentando}">
       <slot></slot>
     </div>
-  </div>
 </template>
 
 <style scoped>
+.menu-item-apresentando {
+  border: 2px solid #ff4d4d !important; /* Reddish border */
+  border-radius: 5px !important;
+  background-color: #ffe6e6 !important; /* Light red background */
+}
+
 .collapse-header {
   display: flex;
   justify-content: space-between;

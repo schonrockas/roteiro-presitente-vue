@@ -1,4 +1,4 @@
-import { ref } from "vue";
+import {ref} from 'vue';
 import IndexingUtils from '@/utils/indexing';
 
 
@@ -13,6 +13,7 @@ const estadoSecoesProcedimentais = ref(new Map<string, Map<string, dadosEdicao>>
 const mensagemEdicao = '%s está editando esta seção do documento.';
 const contador = ref(0);
 const emEdicao = ref(false);
+const sessionId = ref<string>("");
 
 export function useEstadoEdicaoSimultanea() {
       
@@ -63,8 +64,14 @@ export function useEstadoEdicaoSimultanea() {
           msgEdicao: mensagemEdicao.replace('%s', sessionId)});
       }
 
+      const setarSessionId = (id: string) => {
+        sessionId.value = id;
+      }
+
 
       return {
+        sessionId,
+        setarSessionId,
         contador,
         emEdicao,
         estadoSecoesRoteiro,

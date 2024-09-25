@@ -1,24 +1,49 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import {nextTick, ref, watch} from 'vue';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import VisibilidadeElementoWrapper from './VisibilidadeElementoWrapper.vue';
 import LinkMenuLateral from './LinkMenuLateral.vue';
 import LinkGroup from './LinkGroup.vue';
-// import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
+import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
+import {useScrollToElement} from '@/composables/useScrollToElement';
 
 const store = useRoteiroStore();
 const key = ref(0);
-const isSectionOpen = ref(false);
 
-// const {isApresentando} = useHandleApresentacao(store.roteiroEmEdicao);
+const {
+      campoEmApresentacao , 
+      secaoAvulsaEmApresentacao, 
+      proposicaoEmApresentacao
+} = useHandleApresentacao(store.roteiroEmEdicao);
+
 
 watch(() => store.roteiroEmEdicao, () => {
   key.value += 1;
 });
+
+const {scrollToElement} = useScrollToElement();
+
+watch(campoEmApresentacao, (novoValor) => {
+  if(novoValor){
+    scrollToElement("item-"+campoEmApresentacao.value, false);
+  }
+});
+
+watch(secaoAvulsaEmApresentacao, (novoValor) => {
+  if(novoValor){
+    scrollToElement("item-"+secaoAvulsaEmApresentacao.value, false);
+  }
+});
+
+watch(proposicaoEmApresentacao, async (novoValor) => {
+  if(novoValor){
+    await nextTick();
+    scrollToElement("item-"+proposicaoEmApresentacao.value?.codProposicao+"-"+proposicaoEmApresentacao.value?.campoOrdemDia, false);
+  }
+});
 </script>
-
-
-
 
 <template>
   <div :key="key"></div>
@@ -46,189 +71,174 @@ watch(() => store.roteiroEmEdicao, () => {
             <hr>
           </li>
 
-          <div v-if="store.roteiroEmEdicao.categoriaOrgao">
-            <li class="nav-item sub-title flex-container">
-                <LinkGroup :enabledCollapse="false">
-                    <VisibilidadeElementoWrapper id="abertura" titulo="Abertura" />
-                    <LinkMenuLateral id="botao-link-abertura" titulo="Abertura" ancora="div-sessao-abertura" />
-                </LinkGroup>
-            </li>
-              <div v-if="store.roteiroEmEdicao.secoesAbertura && store.roteiroEmEdicao.secoesAbertura.length > 0">
-                <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAbertura" :key="indexSecao">
-                  <li class="nav-item sub-title flex-container">
-                    <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                      <div>
-                        <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                        <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                      </div>
-                      <small class="secao-avulsa-label">(Seção Avulsa)</small>
-                    </div>
-                  </li>
-                </div>
-              </div>
-            <li class="nav-item sub-title flex-container">
-              <LinkGroup :enabledCollapse="false">
-                <VisibilidadeElementoWrapper id="atas" titulo="Atas" />
-                <LinkMenuLateral id="botao-link-atas" titulo="Atas" ancora="div-sessao-atas" />
-              </LinkGroup>
-              </li>
-                <div v-if="store.roteiroEmEdicao.secoesAtas && store.roteiroEmEdicao.secoesAtas.length > 0">
-                <div v-for="(secao, indexSecao) in store.roteiroEmEdicao.secoesAtas" :key="indexSecao">
-                    <li class="nav-item sub-title flex-container">
-                      <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                        <div>
-                          <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                          <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                        </div>
-                        <small class="secao-avulsa-label">(Seção Avulsa)</small>
-                      </div>
-                    </li>
-                </div>
-                </div>
-            <li class="nav-item sub-title flex-container">
-              <LinkGroup :enabledCollapse="false">
-                <VisibilidadeElementoWrapper id="expediente" titulo="Expediente" />
-                <LinkMenuLateral id="botao-link-expediente" titulo="Expediente" ancora="div-sessao-expediente" />
-              </LinkGroup>
-            </li>       
+          <li v-if="store.roteiroEmEdicao.categoriaOrgao">
+
+            <ItemMenuNavegacao titulo="Abertura"
+                               id="abertura"
+                               ancora="div-secao-abertura"
+                               :enableCollapse="false"
+                               :is-apresentando="campoEmApresentacao === 'abertura'" />
+
+            <ItemSecaoAvulsaNavegacao
+              :secoes-avulsas="store.roteiroEmEdicao.secoesAbertura"
+              :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+            ></ItemSecaoAvulsaNavegacao>
+
+            <ItemMenuNavegacao titulo="Atas"
+                               id="atas"
+                               ancora="div-secao-atas"
+                               :enableCollapse="false"
+                               :is-apresentando="campoEmApresentacao === 'atas'"
+            />
+
+            <ItemSecaoAvulsaNavegacao
+              :secoes-avulsas="store.roteiroEmEdicao.secoesAtas"
+              :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+            ></ItemSecaoAvulsaNavegacao>
+
+            <ItemMenuNavegacao titulo="Expediente"
+                               id="expediente"
+                               ancora="div-secao-expediente"
+                               :enableCollapse="false"
+                               :is-apresentando="campoEmApresentacao === 'expediente'"
+            />
+
+            <ItemSecaoAvulsaNavegacao
+              :secoes-avulsas="store.roteiroEmEdicao.secoesLinkExpediente"
+              :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+            ></ItemSecaoAvulsaNavegacao>
+
             <div v-if="store.roteiroEmEdicao.ordemDia.length > 0">
               <div v-for="(sessao, indexSessao) in store.roteiroEmEdicao.ordemDia" :key="indexSessao">
                 <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
                   <div v-for="(proposicao, indexProposicao) in subsessao.proposicoes">
+
                     <li class="nav-item sub-title flex-container">
-                      <LinkGroup :enabledCollapse="true">
+                      <LinkGroup :enabledCollapse="true"
+                                 :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao">
                         <template v-slot:link-pai>
                           <VisibilidadeElementoWrapper :id="`proposicao-${proposicao.codProposicao}`" />
-                          <LinkMenuLateral id="" :titulo="`${proposicao.tituloFormatado}`"
-                            :ancora="`div-proposicao-${proposicao.codProposicao}`"/>
+                          <LinkMenuLateral id=""
+                                           :titulo="`${proposicao.tituloFormatado}`"
+                                           :ancora="`div-proposicao-${proposicao.codProposicao}`"
+                                           />
                         </template>
+
                         <ul>
-                          <li class="nav-item sub-title flex-container requerimentos-container">
+                          <li :id="`item-${proposicao?.codProposicao}-parecerDoRelator`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'}">
                               <VisibilidadeElementoWrapper :id="`parecerDoRelator-${proposicao.codProposicao}`" />
                               <LinkMenuLateral id="" :titulo="`Parecer do Relator`"
-                                :ancora="`parecerDoRelator-${proposicao.codProposicao}`"/>
+                                :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                                && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'"
+                                :ancora="`proposicao-parecerDoRelator-${proposicao.codProposicao}`"/>
                           </li>
-                            <div v-if="proposicao.roteiro.secoesParecerDoRelator != null">
-                              <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesParecerDoRelator" :key="indexSecao">
-                                <li class="nav-item sub-title flex-container">
-                                  <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                                    <div>
-                                      <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                                      <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                                    </div>
-                                    <small class="secao-avulsa-label">(Seção Avulsa)</small>
-                                  </div>
-                                </li>
-                              </div>
-                            </div>
-                          <li class="nav-item sub-title flex-container requerimentos-container">
+
+                          <ItemSecaoAvulsaNavegacao
+                            :secoes-avulsas="proposicao.roteiro.secoesParecerDoRelator"
+                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                          ></ItemSecaoAvulsaNavegacao>
+
+                          <li :id="`item-${proposicao?.codProposicao}-discussao`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'discussao'}">
                             <VisibilidadeElementoWrapper :id="`discussao-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Discussão`"
-                              :ancora="`discussao-${proposicao.codProposicao}`"/>
+                              :ancora="`proposicao-discussao-${proposicao.codProposicao}`"
+                              :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                && proposicaoEmApresentacao.campoOrdemDia == 'discussao'"/>
                           </li>
-                            <div v-if="proposicao.roteiro.secoesEncerramentoDiscussao != null">
-                              <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesEncerramentoDiscussao" :key="indexSecao">
-                                <li class="nav-item sub-title flex-container">
-                                  <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                                    <div>
-                                      <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                                      <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                                    </div>
-                                    <small class="secao-avulsa-label">(Seção Avulsa)</small>
-                                  </div>
-                                </li>
-                              </div>
-                            </div>
-                          <li class="nav-item sub-title flex-container requerimentos-container">
-                            <VisibilidadeElementoWrapper :id="`anuncioVotacao-${proposicao.codProposicao}`" />
-                            <LinkMenuLateral id="" :titulo="`Anúncio de Votação`"
-                              :ancora="`anuncioVotacao-${proposicao.codProposicao}`" />
-                          </li>
-                            <div v-if="proposicao.roteiro.secoesAnuncioVotacao != null">
-                              <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesAnuncioVotacao" :key="indexSecao">
-                                <li class="nav-item sub-title flex-container">
-                                  <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                                    <div>
-                                      <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                                      <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                                    </div>
-                                    <small class="secao-avulsa-label">(Seção Avulsa)</small>
-                                  </div>
-                                </li>
-                              </div>
-                            </div>
-                          <li class="nav-item sub-title flex-container requerimentos-container">
-                            <VisibilidadeElementoWrapper :id="`encaminhamento-${proposicao.codProposicao}`" />
-                            <LinkMenuLateral id="" :titulo="`Encaminhamento`"
-                              :ancora="`encaminhamento-${proposicao.codProposicao}`" />
-                          </li>
-                          <div v-if="proposicao.roteiro.secoesEncaminhamento != null">
-                            <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesEncaminhamento" :key="indexSecao">
-                              <li class="nav-item sub-title flex-container">
-                                <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                                  <div>
-                                    <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                                    <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                                  </div>
-                                  <small class="secao-avulsa-label">(Seção Avulsa)</small>
-                                </div>
-                              </li>
-                            </div>
-                          </div>
-                          <li class="nav-item sub-title flex-container requerimentos-container">
+
+                          <ItemSecaoAvulsaNavegacao
+                            :secoes-avulsas="proposicao.roteiro.secoesEncerramentoDiscussao"
+                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                          ></ItemSecaoAvulsaNavegacao>
+
+                          <li :id="`item-${proposicao?.codProposicao}-replica`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'replica'}">
                             <VisibilidadeElementoWrapper :id="`replica-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Réplica do Relator`"
-                              :ancora="`replica-${proposicao.codProposicao}`"/>
+                                             :ancora="`proposicao-replica-${proposicao.codProposicao}`"
+                                             :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                                              && proposicaoEmApresentacao.campoOrdemDia == 'replica'"/>
                           </li>
-                          <div v-if="proposicao.roteiro.secoesReplica != null">
-                            <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesReplica" :key="indexSecao">
-                              <li class="nav-item sub-title flex-container">
-                                <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                                  <div>
-                                    <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                                    <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                                  </div>
-                                  <small class="secao-avulsa-label">(Seção Avulsa)</small>
-                                </div>
-                              </li>
-                            </div>
-                          </div>
-                          <li class="nav-item sub-title flex-container requerimentos-container">
-                            <VisibilidadeElementoWrapper :id="`orientacaoBancada-${proposicao.codProposicao}`" />
+
+                          <ItemSecaoAvulsaNavegacao
+                            :secoes-avulsas="proposicao.roteiro.secoesReplica"
+                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                          ></ItemSecaoAvulsaNavegacao>
+
+                          <li :id="`item-${proposicao?.codProposicao}-anuncioVotacao`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'anuncioVotacao'}">
+                            <VisibilidadeElementoWrapper :id="`anuncioVotacao-${proposicao.codProposicao}`" />
+                            <LinkMenuLateral id="" :titulo="`Anúncio de Votação`"
+                              :ancora="`proposicao-anuncioVotacao-${proposicao.codProposicao}`"
+                              :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                              && proposicaoEmApresentacao.campoOrdemDia == 'anuncioVotacao'"/>
+                          </li>
+
+                          <ItemSecaoAvulsaNavegacao
+                            :secoes-avulsas="proposicao.roteiro.secoesAnuncioVotacao"
+                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                          ></ItemSecaoAvulsaNavegacao>
+
+                          <li :id="`item-${proposicao?.codProposicao}-andamento`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'andamento'}">
+                            <VisibilidadeElementoWrapper :id="`encaminhamento-${proposicao.codProposicao}`" />
+                            <LinkMenuLateral id="" :titulo="`Encaminhamento`"
+                              :ancora="`proposicao-andamento-${proposicao.codProposicao}`"
+                              :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                              && proposicaoEmApresentacao.campoOrdemDia == 'andamento'"/>
+                          </li>
+
+                          <ItemSecaoAvulsaNavegacao
+                            :secoes-avulsas="proposicao.roteiro.secoesEncaminhamento"
+                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                          ></ItemSecaoAvulsaNavegacao>
+
+
+
+                          <li :id="`item-${proposicao?.codProposicao}-bancada`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'bancada'}">
+                            <VisibilidadeElementoWrapper :id="`bancada-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Orientação de Bancada`"
-                              :ancora="`orientacaoBancada-${proposicao.codProposicao}`" />
+                              :ancora="`proposicao-bancada-${proposicao.codProposicao}`"
+                              :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                && proposicaoEmApresentacao.campoOrdemDia == 'bancada'"/>
                           </li>
-                          <div v-if="proposicao.roteiro.secoesBancada != null">
-                            <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesBancada" :key="indexSecao">
-                              <li class="nav-item sub-title flex-container">
-                                <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                                  <div>
-                                    <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                                    <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                                  </div>
-                                  <small class="secao-avulsa-label">(Seção Avulsa)</small>
-                                </div>
-                              </li>
-                            </div>
-                          </div>
-                          <li class="nav-item sub-title flex-container requerimentos-container">
+
+                          <ItemSecaoAvulsaNavegacao
+                            :secoes-avulsas="proposicao.roteiro.secoesBancada"
+                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                          ></ItemSecaoAvulsaNavegacao>
+
+                          <li :id="`item-${proposicao?.codProposicao}-votacao`"
+                              class="nav-item sub-title flex-container requerimentos-container"
+                              :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                      && proposicaoEmApresentacao.campoOrdemDia == 'votacao'}">
                             <VisibilidadeElementoWrapper :id="`votacao-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Votação`"
-                              :ancora="`votacao-${proposicao.codProposicao}`" />
+                              :ancora="`proposicao-votacao-${proposicao.codProposicao}`"
+                              :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                && proposicaoEmApresentacao.campoOrdemDia == 'votacao'"/>
                           </li>
-                          <div v-if="proposicao.roteiro.secoesVotacao != null">
-                            <div v-for="(secao, indexSecao) in proposicao.roteiro.secoesVotacao" :key="indexSecao">
-                              <li class="nav-item sub-title flex-container">
-                                <div class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                                  <div>
-                                    <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
-                                    <LinkMenuLateral id="" :titulo="`${secao.titulo}`" :ancora="`${secao.uuid}`" />
-                                  </div>
-                                  <small class="secao-avulsa-label">(Seção Avulsa)</small>
-                                </div>
-                              </li>
-                            </div>
-                          </div>
+
+                          <ItemSecaoAvulsaNavegacao
+                            :secoes-avulsas="proposicao.roteiro.secoesVotacao"
+                            :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                          ></ItemSecaoAvulsaNavegacao>
+
                         </ul>
                       </LinkGroup>
                     </li>
@@ -237,14 +247,19 @@ watch(() => store.roteiroEmEdicao, () => {
               </div>
             </div>
 
-            <li class="nav-item sub-title flex-container">
-              <LinkGroup :enabledCollapse="false">
-                <VisibilidadeElementoWrapper id="finalizacao" titulo="Tipo de Finalização" />
-                <LinkMenuLateral id="botao-link-finalizacao" titulo="Tipo de Finalização"
-                  ancora="div-sessao-finalizacao" />
-              </LinkGroup>
-            </li>
-          </div>
+            <ItemMenuNavegacao titulo="Tipo de Finalização"
+                               id="andamento"
+                               ancora="div-secao-encerramento"
+                               :enableCollapse="false"
+                               :is-apresentando="campoEmApresentacao === 'encerramento'"
+            />
+
+            <ItemSecaoAvulsaNavegacao
+              :secoes-avulsas="store.roteiroEmEdicao.secoesEncerramento"
+              :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+            ></ItemSecaoAvulsaNavegacao>
+
+          </li>
         </ul>
       </div>
     </div>
@@ -355,19 +370,6 @@ watch(() => store.roteiroEmEdicao, () => {
   }
 }
 
-.secao-avulsa-container {
-  border: 2px solid #b6e7b0;
-  border-radius: 8px;
-  padding: 10px;
-  margin-bottom: 10px;
-  background-color: #f8f9fa;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
 .requerimentos-container {
   border: 2px solid #d7e9fc;
   border-radius: 8px;
@@ -378,16 +380,11 @@ watch(() => store.roteiroEmEdicao, () => {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.secao-avulsa-container:hover,.requerimentos-container:hover{
+.requerimentos-container:hover{
   transform: translateY(-5px);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
-.secao-avulsa-label {
-  font-size: 0.675rem;
-  color: #6c757d;
-  margin-left: 10px;
-}
 ul {
   padding-left: 1rem;
 }

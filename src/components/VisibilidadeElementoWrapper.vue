@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { defineProps } from 'vue';
+import {defineProps} from 'vue';
 import VisibilidadeElemento from './VisibilidadeElemento.vue';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
 
 const store = useRoteiroStore();
 
@@ -11,6 +11,10 @@ const props = defineProps({
     default: '',
   },
   titulo: String,
+  isApresentando: {
+    type: Boolean,
+    default: false
+  }
 });
 </script>
 
@@ -18,6 +22,7 @@ const props = defineProps({
   <VisibilidadeElemento
     :id="props.id"
     :titulo="props.titulo"
-    :visibilidade-componentes="store.roteiroEmEdicao.visibilidadeComponentes"
+    :roteiro="store.roteiroEmEdicao"
+    :is-apresentando="isApresentando"
   />
 </template>
