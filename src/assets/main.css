@@ -152,3 +152,19 @@
 body {
     overflow: hidden;
 }
+
+@keyframes blink {
+    0% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  
+  .efeito-pulse {
+    animation: blink 2.5s infinite;
+  }
