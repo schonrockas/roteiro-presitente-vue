@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RoteiroSlide } from '@/models/slideFactory';
+import {RoteiroSlide} from '@/models/slideFactory';
 
 
 export interface SlideProps {
@@ -20,9 +20,6 @@ defineProps<SlideProps>();
         <h3 v-if="slide.proposicaoSlide?.labelCampoOrdemDia" class="nome-proposicao"><strong>{{ slide.proposicaoSlide?.labelCampoOrdemDia }}</strong></h3>
         <h3 v-if="slide.procedimentalSlide?.txtProcedimental" class="nome-proposicao"><strong>{{ slide.procedimentalSlide?.txtProcedimental }}</strong></h3>
         <h4 v-if="slide.procedimentalSlide?.labelCampoProcedimental" class="label-campo"><strong>{{ slide.procedimentalSlide?.labelCampoProcedimental }}</strong></h4>
-        <h3 v-if="slide.votacaoNominalSlide?.txtProcedimentalPai" class="nome-proposicao"><strong>{{ slide.votacaoNominalSlide?.txtProcedimentalPai }}</strong></h3>
-        <h3 v-if="slide.votacaoNominalSlide?.txtProcedimental" class="nome-proposicao"><strong>{{ slide.votacaoNominalSlide?.txtProcedimental }}</strong></h3>
-        <h4 v-if="slide.votacaoNominalSlide?.labelCampoProcedimental" class="label-campo"><strong>{{ slide.votacaoNominalSlide?.labelCampoProcedimental }}</strong></h4>
         <div class="slide-content" v-html="conteudo"></div>
     </div>
 </template>
