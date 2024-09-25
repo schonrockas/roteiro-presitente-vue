@@ -9,7 +9,8 @@ export function useCustomToast() {
         title: 'Sucesso',
         variant: 'success',
         pos: 'middle-center',
-        body: mensagem
+        body: mensagem,
+        toastClass: 'custom-toast'
       }
     })
   }
@@ -21,7 +22,8 @@ export function useCustomToast() {
         variant: 'danger',
         body: message,
         solid: true,
-        pos: 'middle-center'
+        pos: 'middle-center',
+        toastClass: 'custom-toast'
       }
     });
   };
