@@ -149,7 +149,7 @@ const {enviarAtualizacaoProcedimental,
   handleMensagemProcedimental, topicoProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
 const {isApresentando, campoEmApresentacao,
-  handleMensagemApresentacao, topicoApresentacao, secaoAvulsaEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+  handleMensagemApresentacao, topicoApresentacao, secaoAvulsaEmApresentacao, $resetCamposApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const {handleMessagemOrador, topicoOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
@@ -234,6 +234,7 @@ onMounted( async () => {
 
 onBeforeUnmount(() => {
   store.$reset();
+  $resetCamposApresentacao();
   WebSocketService.disconnect();
   if(intervalId){
     clearInterval(intervalId);
