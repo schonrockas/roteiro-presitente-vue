@@ -97,6 +97,7 @@ const handleVisibilidadeApresentacao = (mensagem: MensagemVisibilidade) => {
 
   if(mensagem.isVisivel){
     slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
+    enviarApresentandoMessage(slides.value[currentSlide.value]);
     return;
   }
 

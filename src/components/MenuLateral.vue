@@ -200,7 +200,7 @@ watch(proposicaoEmApresentacao, async (novoValor) => {
                               class="nav-item sub-title flex-container requerimentos-container"
                               :class="{'screen-sharing-div' :proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                       && proposicaoEmApresentacao.campoOrdemDia == 'andamento'}">
-                            <VisibilidadeElementoWrapper :id="`encaminhamento-${proposicao.codProposicao}`" />
+                            <VisibilidadeElementoWrapper :id="`andamento-${proposicao.codProposicao}`" />
                             <LinkMenuLateral id="" :titulo="`Encaminhamento`"
                               :ancora="`proposicao-andamento-${proposicao.codProposicao}`"
                               :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
