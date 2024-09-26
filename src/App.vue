@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { RouterView, useRoute } from 'vue-router'
+import {RouterView, useRoute} from 'vue-router';
 import Header from '@/components/Header.vue';
 import MenuLateral from '@/components/MenuLateral.vue';
-import { computed } from 'vue';
+import {computed} from 'vue';
+
 const route = useRoute();
 
 const layout = computed(() => {
-  return route.meta.layout || null; // null indica o layout "padrão"
+   return route.meta.layout || null; // null indica o layout "padrão"
 });
 </script>
 
