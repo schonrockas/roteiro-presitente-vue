@@ -143,6 +143,8 @@ class SlideFactory {
                         }
 
                         this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.RETIRADA_PAUTA);
+
+                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesEmenta', slideBase, proposicaoBaseSlide);
                         
                         if(roteiro.recuperarVisibilidade('parecerDoRelator-' + proposicao.codProposicao)){
                             this.slides.push({ 

@@ -85,7 +85,8 @@ export class Orgao {
 
     export type TipoSecaoAvulsaOrdemDia = 'secoesParecerDoRelator' | 'secoesVotacao'
                                         | 'secoesAnuncioVotacao' | 'secoesBancada' 
-                                        | 'secoesEncerramentoDiscussao' | 'secoesReplica' | 'secoesEncaminhamento';
+                                        | 'secoesEncerramentoDiscussao' | 'secoesReplica'
+                                        | 'secoesEncaminhamento' | 'secoesEmenta';
 
     export type RoteiroProposicao = {
         parecerDoRelator: string;
@@ -107,6 +108,7 @@ export class Orgao {
         secoesParecerDoRelator: SecaoAvulsa[];
         secoesEncerramentoDiscussao: SecaoAvulsa[];
         secoesEncaminhamento: SecaoAvulsa[];
+        secoesEmenta: SecaoAvulsa[];
     }
 
     export enum TipoProcedimental {

@@ -177,6 +177,14 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                                         campoValor.indexProcedimental,  TipoProcedimental.RETIRADA_PAUTA, 
                                         campoValor.campo, campoValor.valor)"
                     @blur="emit('blur')"/>
+
+                <SecaoAvulsa
+                  :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                  @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
+                                        indexProposicao, secao.uuid, secao.titulo, secao.valor, 'secoesEmenta')"
+                  @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao,
+                                              indexProposicao, indiceSecao, 'secoesEmenta')"
+                  v-model="proposicao.roteiro.secoesEmenta" />
                     
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('parecerDoRelator-' + proposicao.codProposicao)"
@@ -354,11 +362,13 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                                         'andamento', proposicao.roteiro.andamento)" 
                       @blur="emit('blur')"/>
 
-                <SecaoAvulsa 
-                    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
-                                        indexProposicao, codigo, '', '')"
-                    v-model="proposicao.roteiro.secoesEncaminhamento" />
+                <SecaoAvulsa
+                  :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                  @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
+                                        indexProposicao, secao.uuid, secao.titulo, secao.valor, 'secoesEncaminhamento')"
+                  @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao,
+                                              indexProposicao, indiceSecao, 'secoesEncaminhamento')"
+                  v-model="proposicao.roteiro.secoesEncaminhamento" />
 
                 <Oradores
                   v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)" 
@@ -397,11 +407,13 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                                       'bancada', proposicao.roteiro.bancada)"
                     @blur="emit('blur')" />
 
-                <SecaoAvulsa 
-                    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-                    @keyup="(codigo) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao, 
-                                        indexProposicao, codigo, '', '')"
-                    v-model="proposicao.roteiro.secoesBancada" />
+                <SecaoAvulsa
+                  :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                  @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
+                                        indexProposicao, secao.uuid, secao.titulo, secao.valor, 'secoesBancada')"
+                  @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao,
+                                              indexProposicao, indiceSecao, 'secoesBancada')"
+                  v-model="proposicao.roteiro.secoesBancada" />
 
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('votacao-' + proposicao.codProposicao)"

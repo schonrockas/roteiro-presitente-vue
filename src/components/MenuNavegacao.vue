@@ -113,6 +113,12 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
               </template>
 
               <ul>
+                <ItemSecaoAvulsaNavegacao
+                  :secoes-avulsas="proposicao.roteiro.secoesEmenta"
+                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+                ></ItemSecaoAvulsaNavegacao>
+
                 <ItemMenuNavegacao :id="`parecerDoRelator-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'"
