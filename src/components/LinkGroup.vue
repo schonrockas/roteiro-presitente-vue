@@ -22,7 +22,7 @@ watch(() => props.abrirCollapse, (newValue) => {
 
 <template>
     <div :class="isApresentando ? 'screen-sharing-div' : 'collapse-header'">
-      <div class="">
+      <div >
         <slot name="link-pai" v-if="enabledCollapse"></slot>
         <slot v-if="!enabledCollapse"></slot>
       </div>

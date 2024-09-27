@@ -16,11 +16,17 @@ const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
   isApresentando: false
 });
 
-const emit = defineEmits(['keyup', 'blur']);
+const emit = defineEmits(['keyup', 'blur', 'click']);
+
+
+const handleClick = () => {
+  scrollToElement(props.ancora);
+  emit('click');
+}
 </script>
 
 <template>
-  <a @click.prevent="scrollToElement(props.ancora)"
+  <a @click.prevent="handleClick"
      :class="['btn btn-link', props.isApresentando ? 'apresentando' : '']" >
     {{ props.titulo || props.placeholder }}
   </a>

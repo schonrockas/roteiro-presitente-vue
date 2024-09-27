@@ -12,14 +12,14 @@ defineProps<SlideProps>();
 
 <template>
     <div class="slide">
-        <h2 class="slide-title">{{ slide.titulo }}</h2>
-        <h2 v-if="slide.proposicaoSlide?.tituloSessao" class="titulo-sessao">{{ slide.proposicaoSlide?.tituloSessao }} </h2>
-        <h4 v-if="slide.proposicaoSlide?.tituloSubsessao" class="titulo-subsessao"><strong>{{ slide.proposicaoSlide?.tituloSubsessao }}</strong></h4>
-        <h4 v-if="slide.proposicaoSlide?.nomeProposicao" class="nome-proposicao"><strong>{{ slide.proposicaoSlide?.nomeProposicao }}</strong></h4>
-        <p  v-if="slide.proposicaoSlide?.ementa">{{ slide.proposicaoSlide?.ementa }}</p>
-        <h3 v-if="slide.proposicaoSlide?.labelCampoOrdemDia" class="nome-proposicao"><strong>{{ slide.proposicaoSlide?.labelCampoOrdemDia }}</strong></h3>
-        <h3 v-if="slide.procedimentalSlide?.txtProcedimental" class="nome-proposicao"><strong>{{ slide.procedimentalSlide?.txtProcedimental }}</strong></h3>
-        <h4 v-if="slide.procedimentalSlide?.labelCampoProcedimental" class="label-campo"><strong>{{ slide.procedimentalSlide?.labelCampoProcedimental }}</strong></h4>
+<!--        <h2 class="slide-title">{{ slide.titulo }}</h2>-->
+<!--        <h2 v-if="slide.proposicaoSlide?.tituloSessao" class="titulo-sessao">{{ slide.proposicaoSlide?.tituloSessao }} </h2>-->
+<!--        <h4 v-if="slide.proposicaoSlide?.tituloSubsessao" class="titulo-subsessao"><strong>{{ slide.proposicaoSlide?.tituloSubsessao }}</strong></h4>-->
+<!--        <h4 v-if="slide.proposicaoSlide?.nomeProposicao" class="nome-proposicao"><strong>{{ slide.proposicaoSlide?.nomeProposicao }}</strong></h4>-->
+<!--        <p  v-if="slide.proposicaoSlide?.ementa">{{ slide.proposicaoSlide?.ementa }}</p>-->
+<!--        <h3 v-if="slide.proposicaoSlide?.labelCampoOrdemDia" class="nome-proposicao"><strong>{{ slide.proposicaoSlide?.labelCampoOrdemDia }}</strong></h3>-->
+<!--        <h3 v-if="slide.procedimentalSlide?.txtProcedimental" class="nome-proposicao"><strong>{{ slide.procedimentalSlide?.txtProcedimental }}</strong></h3>-->
+<!--        <h4 v-if="slide.procedimentalSlide?.labelCampoProcedimental" class="label-campo"><strong>{{ slide.procedimentalSlide?.labelCampoProcedimental }}</strong></h4>-->
         <div class="slide-content" v-html="conteudo"></div>
     </div>
 </template>

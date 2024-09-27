@@ -1,8 +1,8 @@
 import './assets/main.css';
 
-import { createApp } from 'vue';
-import { createPinia } from 'pinia';
-import { createBootstrap } from 'bootstrap-vue-next';
+import {createApp} from 'vue';
+import {createPinia} from 'pinia';
+import {createBootstrap} from 'bootstrap-vue-next';
 
 import 'bootstrap/dist/css/bootstrap.css';
 import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';
@@ -10,30 +10,31 @@ import '@vuepic/vue-datepicker/dist/main.css';
 import 'vue-multiselect/dist/vue-multiselect.css';
 import App from './App.vue';
 import router from './router';
-import { library } from '@fortawesome/fontawesome-svg-core';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import {library} from '@fortawesome/fontawesome-svg-core';
+import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {
+    faArrowDown,
+    faArrowLeft,
+    faArrowRight,
     faChevronDown,
-    faChevronUp,
     faChevronRight,
+    faChevronUp,
+    faCircle,
+    faCirclePlay,
     faCirclePlus,
-    faFilePdf,
-    faLink,
-    faTrashCan,
+    faCompress,
+    faCopy,
+    faDesktop,
+    faExpand,
     faEye,
     faEyeSlash,
-    faPlus,
+    faFilePdf,
+    faLink,
     faMinus,
-    faCompress,
-    faExpand,
-    faArrowRight,
-    faArrowLeft,
-    faUpRightFromSquare,
-    faCopy,
-    faArrowDown,
-    faCircle,
-    faDesktop,
+    faPlus,
+    faTrashCan,
     faTv,
+    faUpRightFromSquare,
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
@@ -43,7 +44,7 @@ const app = createApp(App);
 library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronUp,
     faChevronRight, faEye, faEyeSlash, faPlus, faMinus, faCompress, faExpand, faArrowRight, 
     faArrowLeft,faChevronRight, faEye, faEyeSlash, 
-    faPlus, faMinus, faUpRightFromSquare, faCopy, faCircle, faArrowDown, faDesktop, faTv);
+    faPlus, faMinus, faUpRightFromSquare, faCopy, faCircle, faArrowDown, faDesktop, faTv, faCirclePlay);
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 

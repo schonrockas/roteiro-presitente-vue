@@ -1,0 +1,330 @@
+<script setup lang="ts">
+
+import LinkGroup from '@/components/LinkGroup.vue';
+import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
+import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
+import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
+import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrapper.vue';
+import Roteiro from '@/models/roteiro';
+import {ProposicaoEmApresentacao, useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import {nextTick, watch} from 'vue';
+import {useScrollToElement} from '@/composables/useScrollToElement';
+
+export interface MenuNavegacaoProps{
+  campoEmApresentacao?: string | null,
+  secaoAvulsaEmApresentacao?: string,
+  proposicaoEmApresentacao?: ProposicaoEmApresentacao,
+  roteiro: Roteiro
+}
+
+const props = defineProps<MenuNavegacaoProps>();
+
+const {scrollToElement} = useScrollToElement();
+
+watch(() => props.campoEmApresentacao, (novoValor) => {
+  if(novoValor){
+    scrollToElement("item-"+props.campoEmApresentacao, false);
+  }
+});
+
+watch(() => props.secaoAvulsaEmApresentacao, (novoValor) => {
+  if(novoValor){
+    scrollToElement("item-"+props.secaoAvulsaEmApresentacao, false);
+  }
+});
+
+watch(() => props.proposicaoEmApresentacao, async (novoValor) => {
+  if(novoValor){
+    await nextTick();
+    scrollToElement("item-" + novoValor.codProposicao + "-" + novoValor.campoOrdemDia, false);
+  }
+});
+
+const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
+
+</script>
+
+<template>
+  <ItemMenuNavegacao titulo="Abertura"
+                     id="abertura"
+                     ancora="div-secao-abertura"
+                     :enableCollapse="false"
+                     :is-apresentando="campoEmApresentacao === 'abertura'"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'abertura'})"/>
+
+  <ItemSecaoAvulsaNavegacao
+    :secoes-avulsas="roteiro.secoesAbertura"
+    :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+  ></ItemSecaoAvulsaNavegacao>
+
+  <ItemMenuNavegacao titulo="Atas"
+                     id="atas"
+                     ancora="div-secao-atas"
+                     :enableCollapse="false"
+                     :is-apresentando="campoEmApresentacao === 'atas'"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'atas'})"
+  />
+
+  <ItemSecaoAvulsaNavegacao
+    :secoes-avulsas="roteiro.secoesAtas"
+    :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+  ></ItemSecaoAvulsaNavegacao>
+
+  <ItemMenuNavegacao titulo="Expediente"
+                     id="expediente"
+                     ancora="div-secao-expediente"
+                     :enableCollapse="false"
+                     :is-apresentando="campoEmApresentacao === 'expediente'"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'expediente'})"
+  />
+
+  <ItemMenuNavegacao titulo="Link Expediente"
+                     id="linkExpediente"
+                     ancora="div-secao-linkExpediente"
+                     :enableCollapse="false"
+                     :is-apresentando="campoEmApresentacao === 'expediente'"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'linkExpediente'})"
+  />
+
+  <ItemSecaoAvulsaNavegacao
+    :secoes-avulsas="roteiro.secoesLinkExpediente"
+    :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+  ></ItemSecaoAvulsaNavegacao>
+
+  <div v-if="roteiro.ordemDia.length > 0">
+    <div v-for="(sessao, indexSessao) in roteiro.ordemDia" :key="indexSessao">
+      <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
+        <div v-for="(proposicao, indexProposicao) in subsessao.proposicoes">
+
+          <li class="nav-item sub-title flex-container" >
+            <LinkGroup :enabledCollapse="true"
+                       :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao">
+              <template v-slot:link-pai>
+                <VisibilidadeElementoWrapper :id="`proposicao-${proposicao.codProposicao}`" />
+
+                <LinkMenuLateral id=""
+                                 @click=""
+                                 :titulo="`${proposicao.tituloFormatado}`"
+                                 :ancora="`div-proposicao-${proposicao.codProposicao}`"/>
+
+              </template>
+
+              <ul>
+                <ItemMenuNavegacao :id="`parecerDoRelator-${proposicao?.codProposicao}`"
+                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                   && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'"
+                                   :enable-collapse="false" titulo="Parecer do Relator"
+                                   :ancora="`proposicao-parecerDoRelator-${proposicao.codProposicao}`"
+                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'parecerDoRelator'})"/>
+
+                <ItemSecaoAvulsaNavegacao
+                  :secoes-avulsas="proposicao.roteiro.secoesParecerDoRelator"
+                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+                ></ItemSecaoAvulsaNavegacao>
+
+                <ItemMenuNavegacao :id="`discussao-${proposicao?.codProposicao}`"
+                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                   && proposicaoEmApresentacao.campoOrdemDia == 'discussao'"
+                                   :enable-collapse="false" titulo="Discussão"
+                                   :ancora="`proposicao-discussao-${proposicao.codProposicao}`"
+                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'discussao'})"/>
+
+                <ItemSecaoAvulsaNavegacao
+                  :secoes-avulsas="proposicao.roteiro.secoesEncerramentoDiscussao"
+                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+                ></ItemSecaoAvulsaNavegacao>
+
+                <ItemMenuNavegacao :id="`replica-${proposicao?.codProposicao}`"
+                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                   && proposicaoEmApresentacao.campoOrdemDia == 'replica'"
+                                   :enable-collapse="false" titulo="Réplica do Relator"
+                                   :ancora="`proposicao-replica-${proposicao.codProposicao}`"
+                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'replica'})"/>
+
+                <ItemSecaoAvulsaNavegacao
+                  :secoes-avulsas="proposicao.roteiro.secoesReplica"
+                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+                ></ItemSecaoAvulsaNavegacao>
+
+                <ItemMenuNavegacao :id="`anuncioVotacao-${proposicao?.codProposicao}`"
+                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                   && proposicaoEmApresentacao.campoOrdemDia == 'anuncioVotacao'"
+                                   :enable-collapse="false" titulo="Anúncio de Votação"
+                                   :ancora="`proposicao-anuncioVotacao-${proposicao.codProposicao}`"
+                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'anuncioVotacao'})"/>
+                <ItemSecaoAvulsaNavegacao
+                  :secoes-avulsas="proposicao.roteiro.secoesAnuncioVotacao"
+                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+                ></ItemSecaoAvulsaNavegacao>
+
+                <ItemMenuNavegacao :id="`encaminhamento-${proposicao?.codProposicao}`"
+                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                   && proposicaoEmApresentacao.campoOrdemDia == 'andamento'"
+                                   :enable-collapse="false" titulo="Encaminhamento"
+                                   :ancora="`proposicao-andamento-${proposicao.codProposicao}`"
+                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'andamento'})"/>
+
+                <ItemSecaoAvulsaNavegacao
+                  :secoes-avulsas="proposicao.roteiro.secoesEncaminhamento"
+                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+                ></ItemSecaoAvulsaNavegacao>
+
+
+                <ItemMenuNavegacao :id="`orientacaoBancada-${proposicao?.codProposicao}`"
+                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                   && proposicaoEmApresentacao.campoOrdemDia == 'bancada'"
+                                   :enable-collapse="false" titulo="Orientação de Bancada"
+                                   :ancora="`proposicao-bancada-${proposicao.codProposicao}`"
+                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'bancada'})"/>
+
+
+                <ItemSecaoAvulsaNavegacao
+                  :secoes-avulsas="proposicao.roteiro.secoesBancada"
+                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+                ></ItemSecaoAvulsaNavegacao>
+
+                <ItemMenuNavegacao :id="`votacao-${proposicao?.codProposicao}`"
+                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                   && proposicaoEmApresentacao.campoOrdemDia == 'votacao'"
+                                   :enable-collapse="false" titulo="Votação"
+                                   :ancora="`proposicao-votacao-${proposicao.codProposicao}`"
+                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'votacao'})"/>
+
+                <ItemSecaoAvulsaNavegacao
+                  :secoes-avulsas="proposicao.roteiro.secoesVotacao"
+                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+                ></ItemSecaoAvulsaNavegacao>
+
+              </ul>
+            </LinkGroup>
+          </li>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ItemMenuNavegacao titulo="Tipo de Finalização"
+                     id="andamento"
+                     ancora="div-secao-encerramento"
+                     :enableCollapse="false"
+                     :is-apresentando="campoEmApresentacao === 'encerramento'"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'encerramento'})"
+  />
+
+  <ItemSecaoAvulsaNavegacao
+    :secoes-avulsas="roteiro.secoesEncerramento"
+    :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+    ></ItemSecaoAvulsaNavegacao>
+</template>
+
+<style scoped>
+
+.flex-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-item.sub-title.flex-container {
+  display: block;
+}
+
+.nav-item.sub-title.flex-container>ul {
+  padding-left: 2em;
+}
+
+.collapse.show {
+  display: block;
+}
+
+.collapse.show {
+  display: block;
+}
+
+.collapse {
+  display: none;
+}
+
+
+.requerimentos-container {
+  border: 2px solid #d7e9fc;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background-color: #f8f9fa;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.requerimentos-container:hover{
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.presentation-status {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+}
+.arrow-icon {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.arrow-icon.up {
+  border-width: 0 5px 5px 5px;
+  border-color: transparent transparent #000 transparent;
+}
+
+.arrow-icon.down {
+  border-width: 5px 5px 0 5px;
+  border-color: #000 transparent transparent transparent;
+}
+
+.btn-text {
+  flex-grow: 1;
+}
+
+.dot-icon {
+  color: red;
+  margin-right: 8px;
+  font-size: 10px;
+  animation: blink 1s steps(2, start) 5;
+}
+
+.blinking-text {
+  color: red;
+  animation: blink 1s steps(2, start) 5;
+}
+
+.link-header {
+  padding: 10px;
+  text-transform: uppercase;
+  color: white;
+  border-radius: 5px;
+}
+
+
+
+/* Blinking effect */
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+</style>

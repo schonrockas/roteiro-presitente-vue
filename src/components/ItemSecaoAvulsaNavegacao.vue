@@ -12,6 +12,8 @@ const props = withDefaults( defineProps<ItemSecaoAvulsaNavegacaoProps>(), {
   codSecaoEmApresentacao: ''
 });
 
+const emit = defineEmits(['apresentarSecao']);
+
 </script>
 
 <template>
@@ -25,6 +27,10 @@ const props = withDefaults( defineProps<ItemSecaoAvulsaNavegacaoProps>(), {
             <LinkMenuLateral id="" :titulo="`${secao.titulo}`"
                              :ancora="`${secao.uuid}`"
                              :is-apresentando="secao.uuid == codSecaoEmApresentacao"/>
+            <font-awesome-icon class="jum-to-slide-icon"
+                               :icon="['fa', 'circle-play']"
+                               :class="[secao.uuid == codSecaoEmApresentacao ? 'apresentando' : 'oculto']"
+                               @click="emit('apresentarSecao', secao.uuid)"/>
           </div>
           <small class="secao-avulsa-label">(Seção Avulsa)</small>
         </div>

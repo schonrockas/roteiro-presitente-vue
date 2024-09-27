@@ -380,6 +380,12 @@ export class Orgao {
                 .subsessao[indiceSubsessao]
                 .proposicoes[indiceProposicao];
 
+                if(campoOrdemDia === 'parecerDoRelator'){
+                    return `<strong>${proposicao.nomeProposicaoExtenso}</strong>
+                            </br>${proposicao.ementa}
+                            </br>${proposicao.roteiro[campoOrdemDia]}`;
+                }
+
                 const conteudo = proposicao.roteiro[campoOrdemDia];
 
                 if(slide.indiceSecaoAvulsa !== null && slide.indiceSecaoAvulsa !== undefined){

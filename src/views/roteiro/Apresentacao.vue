@@ -13,7 +13,7 @@ import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useFullscreen} from '@vueuse/core';
 import Slide from '@/components/Slide.vue';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
-import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import {AvancarSlideMessage, useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
 import {RoteiroSlide, slideFactory} from '@/models/slideFactory';
 import {MensagemVisibilidade, useVisibilidade} from '@/composables/useVisibilidadeWs';
@@ -45,7 +45,8 @@ const {topicoSecaoAvulsaOrdemDia, handleMensagemOrdemDiaSecaoAvulsa} = useSecaoA
 
 const {topicoProcedimental, handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
-const {topicoApresentacao, handleMensagemApresentacao, enviarApresentandoMessage} = useHandleApresentacao(store.roteiroEmEdicao);
+const {topicoApresentacao, topicoAvancarSlide,
+  handleMensagemApresentacao, enviarApresentandoMessage} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const {topicoOrador, handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
@@ -121,6 +122,32 @@ const handleVisibilidadeApresentacao = (mensagem: MensagemVisibilidade) => {
 
 }
 
+const handleAvancarParaSlide = (mensagem : AvancarSlideMessage) => {
+  if(mensagem.sessionId === sessionId.value) return;
+
+  slides.value.forEach((slide, index) => {
+    if(slide.uuidSecaoAvulsa === mensagem.codSecaoAvulsa){
+      currentSlide.value = index;
+      enviarApresentandoMessage(slides.value[currentSlide.value]);
+      return;
+    }
+
+    if(slide.proposicaoSlide?.codProposicao === mensagem.codProposicao && slide.proposicaoSlide?.campoOrdemDia === mensagem.campo){
+      currentSlide.value = index;
+      enviarApresentandoMessage(slides.value[currentSlide.value]);
+      return;
+    }
+
+    if(slide.conteudo === mensagem.campo){
+      currentSlide.value = index;
+      enviarApresentandoMessage(slides.value[currentSlide.value]);
+      return;
+    }
+
+
+  });
+}
+
 onMounted(async () => {
   window.addEventListener('keydown', handleKeyDown);
   await obterRoteiroParaEdicao();
@@ -133,6 +160,7 @@ onMounted(async () => {
   WebSocketService.subscribe(topicoApresentacao.value, handleMensagemApresentacao);
   WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
   WebSocketService.subscribe(topicoVisibilidade.value, handleVisibilidadeApresentacao);
+  WebSocketService.subscribe(topicoAvancarSlide.value, handleAvancarParaSlide);
   enviarApresentandoMessage(slides.value[currentSlide.value]);
 });
 

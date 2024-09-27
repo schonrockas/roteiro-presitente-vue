@@ -149,6 +149,37 @@
     color: #ff4d4d !important;
 }
 
+.title {
+    background-color: #5f874f;
+    padding: 10px;
+    text-transform: uppercase;
+    color: white;
+}
+
+.sub-title {
+    text-align: left;
+    margin-top: 2% !important;
+    margin-bottom: 2% !important;
+}
+
+.card-header button {
+    font-style: none;
+    color: black;
+    font-weight: bold;
+}
+.nav-scrollable-container {
+    padding-bottom: 100px;
+}
+
+.jum-to-slide-icon {
+    cursor: pointer;
+    color: green;
+}
+
+.apresentando {
+    color: #ff4d4d;
+}
+
 body {
     overflow: hidden;
 }

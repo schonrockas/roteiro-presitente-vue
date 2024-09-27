@@ -23,6 +23,17 @@ export type ApresentacaoMessage = {
     codSecaoAvulsa?: string;
 }
 
+export type AvancarSlideMessage = {
+    sessionId?: string;
+    campo?: string;
+    codProposicao?: number;
+    codSecaoAvulsa?: string;
+    codProcedimental?:string;
+}
+
+type AvancarSlideParam = Omit<AvancarSlideMessage, 'sessionId'>;
+
+
 const campoEmApresentacao = ref< string | null>(null);
 const secaoAvulsaEmApresentacao = ref<string | undefined>();
 const proposicaoEmApresentacao = ref<ProposicaoEmApresentacao | undefined>(undefined);
@@ -31,6 +42,10 @@ const procedimentalEmApresentacao = ref<ProcedimentalEmApresentacao | undefined>
 export function useHandleApresentacao(roteiro?: Roteiro | null){
     const topicoApresentacao = computed(
         () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/apresentacao`
+    );
+
+    const topicoAvancarSlide = computed(
+      () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/apresentacao/avancar`
     );
 
     const isApresentando = computed(
@@ -73,6 +88,10 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         };
     }
 
+    const enviarMensagemAvancarSlide = (param: AvancarSlideParam) => {
+            WebSocketService.sendMessage(topicoAvancarSlide.value, param);
+    }
+
     const $resetCamposApresentacao = () => {
         campoEmApresentacao.value = '';
         proposicaoEmApresentacao.value = undefined;
@@ -81,8 +100,10 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     }
 
 
+
     return {
         topicoApresentacao,
+        topicoAvancarSlide,
         isApresentando,
         campoEmApresentacao,
         proposicaoEmApresentacao,
@@ -91,6 +112,7 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         handleMensagemApresentacao,
         secaoAvulsaEmApresentacao,
         setProposicaoEmApresentacao,
+        enviarMensagemAvancarSlide,
         $resetCamposApresentacao
     }
 }

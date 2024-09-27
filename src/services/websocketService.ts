@@ -29,8 +29,7 @@ class WebSocketService {
                     reject(frame);
                 },
                 debug: (str) => {
-                    if(import.meta.env.VITE_ENVIRONMENT !== 'prd')
-                    console.log(str);
+                    if(import.meta.env.VITE_ENVIRONMENT !== 'prd') console.log(str);
                 },
                 reconnectDelay: 500,
             });
