@@ -40,7 +40,6 @@ onUnmounted(() => {
   <component :is="layout || 'div'">
     <template v-if="!layout"> 
       <Header></Header>
-      <AlertBanner :show="isServiceDown" />
       <div class="container-fluid">
         <div class="row">
           <div class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral">

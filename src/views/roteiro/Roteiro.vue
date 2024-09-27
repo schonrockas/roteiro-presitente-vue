@@ -241,9 +241,32 @@ onBeforeUnmount(() => {
   }
 });
 
+const isServiceDown = ref(false);
+
+const checkServiceStatus = async () => {
+  try {
+    await axios.get('/api/ping');
+    isServiceDown.value = false;
+  } catch (error) {
+    isServiceDown.value = true;
+  }
+};
+
+let pingIntervalId: ReturnType<typeof setInterval>;
+
+onMounted(() => {
+  checkServiceStatus();
+  pingIntervalId = setInterval(checkServiceStatus, 10000); // Verifica a cada 10 segundos
+});
+
+onBeforeUnmount(() => {
+  clearInterval(pingIntervalId);
+});
+
 </script>
 
 <template>
+  <AlertBanner :show="isServiceDown" />
   <div>
     <div v-if="processandoObterRoteiro" class="d-flex justify-content-center mt-4" >
       <BSpinner variant="success" />
