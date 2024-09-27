@@ -2,11 +2,35 @@
 import { RouterView, useRoute } from 'vue-router'
 import Header from '@/components/Header.vue';
 import MenuLateral from '@/components/MenuLateral.vue';
-import { computed } from 'vue';
-const route = useRoute();
+import AlertBanner from '@/components/AlertBanner.vue';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
+import axios from "@/plugins/axios";
 
+const route = useRoute();
 const layout = computed(() => {
-  return route.meta.layout || null; // null indica o layout "padrão"
+  return route.meta.layout || null;
+});
+
+const isServiceDown = ref(false);
+
+const checkServiceStatus = async () => {
+  try {
+    await axios.get('/api/ping');
+    isServiceDown.value = false;
+  } catch (error) {
+    isServiceDown.value = true;
+  }
+};
+
+let intervalId: ReturnType<typeof setInterval>;
+
+onMounted(() => {
+  checkServiceStatus();
+  intervalId = setInterval(checkServiceStatus, 10000); // Verifica a cada 10 segundos
+});
+
+onUnmounted(() => {
+  clearInterval(intervalId);
 });
 </script>
 
@@ -14,6 +38,7 @@ const layout = computed(() => {
   <component :is="layout || 'div'">
     <template v-if="!layout"> 
       <Header></Header>
+      <AlertBanner :show="isServiceDown" />
       <div class="container-fluid">
         <div class="row">
           <div class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral">
