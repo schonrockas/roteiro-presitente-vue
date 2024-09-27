@@ -1,7 +1,7 @@
-import { computed, ref } from "vue";
+import {computed, ref} from 'vue';
 import WebSocketService from '@/services/websocketService';
-import { RoteiroSlide } from "@/models/slideFactory";
-import Roteiro from "@/models/roteiro";
+import {RoteiroSlide} from '@/models/slideFactory';
+import Roteiro from '@/models/roteiro';
 
 export type ProposicaoEmApresentacao = {
     codProposicao: number;
@@ -73,7 +73,7 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         };
     }
 
-    const $resetCampos = () => {
+    const $resetCamposApresentacao = () => {
         campoEmApresentacao.value = '';
         proposicaoEmApresentacao.value = undefined;
         procedimentalEmApresentacao.value = undefined;
@@ -91,6 +91,6 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         handleMensagemApresentacao,
         secaoAvulsaEmApresentacao,
         setProposicaoEmApresentacao,
-        $resetCampos
+        $resetCamposApresentacao
     }
 }

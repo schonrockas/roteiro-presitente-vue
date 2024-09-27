@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { RouterView, useRoute } from 'vue-router'
+import {RouterView, useRoute} from 'vue-router';
 import Header from '@/components/Header.vue';
 import MenuLateral from '@/components/MenuLateral.vue';
 import AlertBanner from '@/components/AlertBanner.vue';
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 import axios from "@/plugins/axios";
+
 
 const route = useRoute();
 const layout = computed(() => {
@@ -26,11 +27,12 @@ let intervalId: ReturnType<typeof setInterval>;
 
 onMounted(() => {
   checkServiceStatus();
-  intervalId = setInterval(checkServiceStatus, 10000); // Verifica a cada 10 segundos
+  intervalId = setInterval(checkServiceStatus, 10000);
 });
 
 onUnmounted(() => {
   clearInterval(intervalId);
+   return route.meta.layout || null;
 });
 </script>
 
