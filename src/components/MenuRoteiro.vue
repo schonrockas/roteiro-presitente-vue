@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import Roteiro from '@/models/roteiro';
-import { ref } from 'vue';
+import {ref} from 'vue';
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
 import ShareIcon from 'vue-material-design-icons/ShareVariant.vue';
 import CopyIcon from 'vue-material-design-icons/ContentCopy.vue';
-import 'vue-pdf-embed/dist/styles/annotationLayer.css'
-import 'vue-pdf-embed/dist/styles/textLayer.css'
+import 'vue-pdf-embed/dist/styles/annotationLayer.css';
+import 'vue-pdf-embed/dist/styles/textLayer.css';
 
 export interface MenuRoteiroProps {
   processando?: boolean,
@@ -28,6 +28,7 @@ const linkApresentacao = ref('');
 const abrirCampoCompartilhar = () => {
   linkApresentacao.value = `${window.location.origin}/apresentacao/${props.roteiroEmEdicao.codRoteiroPresidente}`;
   mostrarLinkCompartilhar.value = !mostrarLinkCompartilhar.value;
+  window.open(linkApresentacao.value, '_blank');
 };
 
 
@@ -100,7 +101,7 @@ const copiarLink = () => {
           @click="abrirCampoCompartilhar">
           <ShareIcon :size="24"/>
           <BSpinner small v-if="processando"/>
-          Compartilhar Apresentação
+          Iniciar Apresentação
         </button>
         
         <div v-if="mostrarLinkCompartilhar" class="mt-2">
