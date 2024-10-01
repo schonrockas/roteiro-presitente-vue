@@ -1,77 +1,118 @@
 <script setup lang="ts">
-import {Procedimental} from '@/models/roteiro';
+import {Procedimental, RoteiroProcedimental} from '@/models/roteiro';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
-import {defineModel, ref} from 'vue';
+import {defineModel, ref, watch} from 'vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
+import {BTable} from 'bootstrap-vue-next';
 
 export interface ItemProcedimentalProps {
+  procedimentais: Procedimental[];
   procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
+  codProposicao: number;
+  id: string;
 }
 
 const props = defineProps<ItemProcedimentalProps>();
 
-const procedimentais = defineModel<Procedimental[]>();
+const roteiroProcedimental = defineModel<RoteiroProcedimental>({required:true});
 
-const emit = defineEmits(['blur', 'mudancaItemProcedimental']);
+export type ProcedimentalUpdatedMsg = {
+  codRoteiroProcedimental: number;
+  campo: string;
+  valor: string;
+}
 
-const emitirAtualizacao = (indexProcedimental,campo, valor) => {
-  emit('mudancaItemProcedimental', {indexProcedimental, campo, valor});
+export interface ItemProcedimentalEmits {
+  (event: 'mudancaItemProcedimental', payload: ProcedimentalUpdatedMsg) : void;
+  (event: 'blur') : void;
+}
+
+const emit = defineEmits<ItemProcedimentalEmits>();
+
+const emitirAtualizacao = (codRoteiroProcedimental, campo, valor) => {
+  emit('mudancaItemProcedimental', { codRoteiroProcedimental, campo, valor});
 }
 
 const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
 
+const fields = [
+  { key: 'autor', label: 'Autores (selecione um)'}
+];
+
+const incluirNomeAutor = (texto: string, nomeAutor: string) => {
+  const regexLocalAutor = /do\(a\)(\s+[^.]+)(?=\.)?/;
+
+  return texto.replace(regexLocalAutor, (match, p1) => {
+    return match.replace(p1, ` ${nomeAutor}`);
+  });
+}
+
+const onRowSelected = (item) => {
+  roteiroProcedimental.value.encaminhamento = incluirNomeAutor(roteiroProcedimental.value.encaminhamento, item.autor);
+  emitirAtualizacao(roteiroProcedimental.value.uuid, 'encaminhamento', roteiroProcedimental.value.encaminhamento);
+  roteiroProcedimental.value.votacao = incluirNomeAutor(roteiroProcedimental.value.votacao, item.autor);
+  emitirAtualizacao(roteiroProcedimental.value.uuid, 'votacao', roteiroProcedimental.value.votacao);
+
+}
+
 const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
+
+watch(() => props.procedimentais, (novoValor) => {
+    if(novoValor.length === 1){
+      onRowSelected(props.procedimentais[0]);
+    }
+} );
 
 </script>
 <template >
-   <CollapseWrapper
-        v-for="(procedimental, index) in procedimentais"
-        :collapse-id="`collapse-${procedimental?.codArquivoAutenticado}-${index}`"
-        :abrir-collapse="procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado"
-        v-model="visibilidadesProcedimentais[procedimental?.codArquivoAutenticado]"
-        :label="procedimental?.descricao">
+      <CollapseWrapper :collapse-id="`collapse-${id}`"
+                       :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid"
+                       :label="`Requerimento de ${procedimentais[0].tipo}`">
         <template #conteudo>
           <div class="collapse-content">
+
+            <BTable :fields="fields"
+                     :items="procedimentais"
+                     ref="selectableTable"
+                     selectable
+                     select-mode="single"
+                     responsive="sm"
+                     @rowUnselected="onRowSelected">
+            </BTable>
+
             <SecaoDocumento
-                :id="`encaminhamento-${procedimental?.codArquivoAutenticado}`"
-                :ancora="`proc-encaminhamento-${procedimental?.codArquivoAutenticado}`"
-                titulo="Encaminhamento"
-                v-model="procedimental.roteiro.encaminhamento"
-                :is-apresentando=" procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado 
-                                   && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
-                :msg-edicao="estadoSecoesProcedimentais
-                    .get(procedimental?.codArquivoAutenticado)?.get('encaminhamento')?.msgEdicao"
-                :em-edicao="estadoSecoesProcedimentais
-                    .get(procedimental?.codArquivoAutenticado)?.get('encaminhamento')?.emEdicao"
-                @keyup="() => emitirAtualizacao(index, 'encaminhamento', 
-                                procedimental.roteiro.encaminhamento)"
-                @blur="emit('blur')"
-               
+              :id="`encaminhamento-${id}`"
+              titulo="Encaminhamento"
+              v-model="roteiroProcedimental.encaminhamento"
+              :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid
+                              && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
+              :msg-edicao="estadoSecoesProcedimentais
+                    .get(roteiroProcedimental.uuid)?.get('encaminhamento')?.msgEdicao"
+              :em-edicao="estadoSecoesProcedimentais
+                    .get(roteiroProcedimental.uuid)?.get('encaminhamento')?.emEdicao"
+              @keyup="() => emitirAtualizacao(roteiroProcedimental.uuid,'encaminhamento',
+                              roteiroProcedimental.encaminhamento)"
+              @blur="emit('blur')"
             />
-            
-            <SecaoDocumento 
-                :id="`votacao-${procedimental?.codArquivoAutenticado}`"
-                :ancora="`proc-votacao-${procedimental?.codArquivoAutenticado}`"
-                :titulo="procedimental.labelVotacao"
-                v-model="procedimental.roteiro.votacao"
-                :is-apresentando=" procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado 
+            <SecaoDocumento
+              :id="`votacao-${id}`"
+              titulo="Votação"
+              v-model="roteiroProcedimental.votacao"
+              :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid
                                    && procedimentalEmApresentacao.campoProcedimental === 'votacao'"
-                :msg-edicao="estadoSecoesProcedimentais
-                    .get(procedimental?.codArquivoAutenticado)?.get('votacao')?.msgEdicao"
-                :em-edicao="estadoSecoesProcedimentais
-                    .get(procedimental?.codArquivoAutenticado)?.get('votacao')?.emEdicao"
-                @keyup="() => emitirAtualizacao(index, 'votacao', 
-                                procedimental.roteiro.votacao)"
-                @blur="emit('blur')"
-                
+              :msg-edicao="estadoSecoesProcedimentais
+                    .get(roteiroProcedimental.uuid)?.get('votacao')?.msgEdicao"
+              :em-edicao="estadoSecoesProcedimentais
+                    .get(roteiroProcedimental.uuid)?.get('votacao')?.emEdicao"
+              @keyup="() => emitirAtualizacao(roteiroProcedimental.uuid,'votacao',
+                              roteiroProcedimental.votacao)"
+              @blur="emit('blur')"
             />
-           
-          
-         </div>
+          </div>
         </template>
-    </CollapseWrapper>
+      </CollapseWrapper>
 </template>
 
 <style scoped>

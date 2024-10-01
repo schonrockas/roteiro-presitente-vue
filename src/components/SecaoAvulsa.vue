@@ -10,10 +10,6 @@ import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 export interface SecaoAvulsaProps {
   estadoEdicao: Map<string, dadosEdicao>;
   modelValue: SecaoAvulsa[];
-  isApresentando: {
-    type: Boolean,
-    default: false
-  }
 }
 
 const store = useRoteiroStore();

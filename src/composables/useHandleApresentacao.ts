@@ -9,7 +9,7 @@ export type ProposicaoEmApresentacao = {
 }
 
 export type ProcedimentalEmApresentacao = {
-    codProcedimental: string;
+    uuidRoteiroProcedimental: string;
     campoProcedimental: string;
 }
 
@@ -18,7 +18,7 @@ export type ApresentacaoMessage = {
     campoEmApresentacao: string;
     codProposicao: number;
     campoOrdemDia: string;
-    codProcedimental: string;
+    uuidRoteiroProcedimental: string;
     campoProcedimental: string;
     codSecaoAvulsa?: string;
 }
@@ -55,10 +55,10 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     const enviarApresentandoMessage = (conteudoSlide : RoteiroSlide) => {
         if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoApresentacao.value,
-                    {   campoEmApresentacao: conteudoSlide.conteudo, 
+                    {campoEmApresentacao: conteudoSlide.conteudo,
                         codProposicao: conteudoSlide.proposicaoSlide?.codProposicao,
                         campoOrdemDia: conteudoSlide.proposicaoSlide?.campoOrdemDia,
-                        codProcedimental: conteudoSlide.procedimentalSlide?.codProcedimental,
+                        uuidRoteiroProcedimental: conteudoSlide.procedimentalSlide?.uuidRoteiroProcedimental,
                         campoProcedimental: conteudoSlide.procedimentalSlide?.campoProcedimental,
                         codSecaoAvulsa: conteudoSlide.uuidSecaoAvulsa
                     });
@@ -68,8 +68,8 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     const handleMensagemApresentacao = (message: ApresentacaoMessage) => {
 
         procedimentalEmApresentacao.value = {
-            codProcedimental: message.codProcedimental,
-            campoProcedimental: message.campoProcedimental,
+            uuidRoteiroProcedimental: message.uuidRoteiroProcedimental,
+            campoProcedimental: message.campoProcedimental
         };
         
         proposicaoEmApresentacao.value = {

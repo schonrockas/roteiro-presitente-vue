@@ -6,9 +6,8 @@ export type ProcedimentalSlide = {
     txtProcedimental: string;
     labelCampoProcedimental: string;
     campoProcedimental: string;
-    indiceProcedimental: number;
     tipoProcedimental: TipoProcedimental;
-    codProcedimental: number;
+    uuidRoteiroProcedimental: string;
 }
 
 export type ProposicaoSlide = {
@@ -142,6 +141,8 @@ class SlideFactory {
                             "codProposicao": proposicao.codProposicao
                         }
 
+                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA);
+
                         this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.RETIRADA_PAUTA);
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesEmenta', slideBase, proposicaoBaseSlide);
@@ -159,6 +160,8 @@ class SlideFactory {
                         }
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesParecerDoRelator', slideBase, proposicaoBaseSlide);
+
+                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO);
 
                         this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.ADIAMENTO_DISCUSSAO);
 
@@ -204,7 +207,9 @@ class SlideFactory {
                         }
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesAnuncioVotacao', slideBase, proposicaoBaseSlide);
-                        
+
+                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO);
+
                         this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.ADIAMENTO_VOTACAO);
 
                         if(roteiro.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)){
@@ -260,42 +265,37 @@ class SlideFactory {
 
     buildProcedimentaisSlides(slideBase, proposicaoBaseSlide,
             proposicao: Proposicao, tipoProcedimental: TipoProcedimental){
-        if(proposicao.procedimentais && proposicao.procedimentais[tipoProcedimental]){
-            for(const [index, procedimental] of proposicao.procedimentais[tipoProcedimental].entries()){
-        
-                const procedimentalSlideBase = {
-                    txtProcedimental: procedimental.descricao,
-                    indiceProcedimental: index,
-                    tipoProcedimental: tipoProcedimental,
-                    codProcedimental: procedimental.codArquivoAutenticado
-                }
-
-                this.slides.push({
-                    ... slideBase,
-                    "conteudo": 'ordemDia',
-                    proposicaoSlide: {
-                        ... proposicaoBaseSlide
-                    },
-                    procedimentalSlide: {
-                        ... procedimentalSlideBase,
-                        labelCampoProcedimental: 'Encaminhamento',
-                        campoProcedimental: 'encaminhamento'
-                    }
-                });
-
-                this.slides.push({
-                    ... slideBase,
-                    "conteudo": 'ordemDia',
-                    proposicaoSlide: {
-                        ... proposicaoBaseSlide
-                    },
-                    procedimentalSlide: {
-                        ... procedimentalSlideBase,
-                        labelCampoProcedimental: procedimental.labelVotacao,
-                        campoProcedimental: 'votacao'
-                    }
-                });
+        if(proposicao.roteiro.roteirosProcedimentais && proposicao.roteiro.roteirosProcedimentais[tipoProcedimental]){
+            const procedimentalSlideBase = {
+                tipoProcedimental: tipoProcedimental,
+                uuidRoteiroProcedimental: proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid
             }
+
+            this.slides.push({
+                ... slideBase,
+                "conteudo": 'ordemDia',
+                proposicaoSlide: {
+                    ... proposicaoBaseSlide
+                },
+                procedimentalSlide: {
+                    ... procedimentalSlideBase,
+                    labelCampoProcedimental: 'Encaminhamento',
+                    campoProcedimental: 'encaminhamento'
+                }
+            });
+
+            this.slides.push({
+                ... slideBase,
+                "conteudo": 'ordemDia',
+                proposicaoSlide: {
+                    ... proposicaoBaseSlide
+                },
+                procedimentalSlide: {
+                    ... procedimentalSlideBase,
+                    labelCampoProcedimental: 'Votação',
+                    campoProcedimental: 'votacao'
+                }
+            });
         }
     }
 
