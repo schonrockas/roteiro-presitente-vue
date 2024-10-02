@@ -45,10 +45,11 @@ const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
     :collapse-id="`collapse-${destaque.codArquivoAutenticado}`"
     :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid"
     v-model="visibilidadesProcedimentais[destaque.roteiro.uuid]"
-    :label="`${destaque.descricao}`">
+    :label="`${destaque.labelDestaque}`">
     <template #conteudo>
       <div class="collapse-content">
-
+        <p :class="{'screen-sharing-div': procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
+                && procedimentalEmApresentacao.campoProcedimental === 'ementa'}">{{destaque.descricao}}</p>
         <SecaoDocumento
           :id="`encaminhamento-${destaque.roteiro.uuid}`"
           :ancora="`proc-encaminhamento-${destaque.roteiro.uuid}`"

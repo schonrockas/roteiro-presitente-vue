@@ -140,7 +140,8 @@ export class Orgao {
         descSituacao: string;
         tipo: TipoProcedimental;
         codArquivoAutenticado: string;
-        labelVotacao: string;
+        labelDestaque: string;
+        descricaoDestaque: string;
         roteiro: RoteiroProcedimental;
     }
 
@@ -368,7 +369,11 @@ export class Orgao {
                     .proposicoes[indiceProposicao];
 
                 if(tipoProcedimental === TipoProcedimental.DESTAQUE){
-                    return proposicao.procedimentais?.DESTAQUE[indiceProcedimental].roteiro[campoProcedimental];
+                    const destaque = proposicao.procedimentais?.DESTAQUE[indiceProcedimental];
+                    if(campoProcedimental == 'ementa'){
+                        return `<strong>${destaque?.labelDestaque}</strong></br>${destaque?.descricao}`;
+                    }
+                    return destaque?.roteiro[campoProcedimental];
                 }
 
                 if(proposicao.roteiro.roteirosProcedimentais){

@@ -322,6 +322,19 @@ class SlideFactory {
                     procedimentalSlide: {
                         ... procedimentalSlideBase,
                         labelCampoProcedimental: 'Encaminhamento',
+                        campoProcedimental: 'ementa'
+                    }
+                });
+
+                this.slides.push({
+                    ... slideBase,
+                    "conteudo": 'ordemDia',
+                    proposicaoSlide: {
+                        ... proposicaoBaseSlide
+                    },
+                    procedimentalSlide: {
+                        ... procedimentalSlideBase,
+                        labelCampoProcedimental: 'Encaminhamento',
                         campoProcedimental: 'encaminhamento'
                     }
                 });
