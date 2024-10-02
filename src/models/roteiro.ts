@@ -88,6 +88,12 @@ export class Orgao {
                                         | 'secoesEncerramentoDiscussao' | 'secoesReplica'
                                         | 'secoesEncaminhamento' | 'secoesEmenta';
 
+    export type RoteiroProcedimental = {
+        uuid: string;
+        encaminhamento: string;
+        votacao: string;
+    }
+
     export type RoteiroProposicao = {
         parecerDoRelator: string;
         votacao: string;
@@ -97,7 +103,6 @@ export class Orgao {
         andamento: string;
         encerramentoDiscussao: string;
         replica: string;
-        ativo: boolean;
         oradoresDiscussao?: Orador[];
         oradoresEncaminhamento?: Orador[];
         adicionadaManualmente: boolean;
@@ -109,23 +114,23 @@ export class Orgao {
         secoesEncerramentoDiscussao: SecaoAvulsa[];
         secoesEncaminhamento: SecaoAvulsa[];
         secoesEmenta: SecaoAvulsa[];
+        roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
     }
 
     export enum TipoProcedimental {
         RETIRADA_PAUTA = "RETIRADA DE PAUTA",
+        VOTACAO_NOMINAL_RETIRADA_PAUTA = "VOTAÇÃO NOMINAL RETIRADA DE PAUTA",
+        VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO= "VOTAÇÃO NOMINAL ADIAMENTO DE DISCUSSÃO",
         ADIAMENTO_DISCUSSAO = "ADIAMENTO DA DISCUSSÃO",
         ENCERRAMENTO_DISCUSSAO = "ENCERRAMENTO DA DISCUSSÃO",
+        VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO = "VOTAÇÃO NOMINAL ENCERRAMENTO DE DISCUSSÃO",
+        VOTACAO_NOMINAL_ADIAMENTO_VOTACAO = "VOTAÇÃO NOMINAL ADIAMENTO DE VOTAÇÃO",
         ADIAMENTO_VOTACAO = "ADIAMENTO DA VOTAÇÃO",
         VOTACAO_NOMINAL = "VOTAÇÃO NOMINAL",
-        VOTACAO_NOMINAL_PROCEDIMENTAL ="VOTAÇÃO NOMINAL PROCEDIMENTAL",
         DESTAQUE = "DESTAQUE",
-        INVERSAO_PAUTA = "INVERSÃO DE PAUTA"
+        VOTACAO_NOMINAL_DESTAQUE = "VOTAÇÃO NOMINAL DE DESTAQUE"
     }
 
-    export type RoteiroProcedimental = {
-        encaminhamento: string;
-        votacao: string;
-    }
 
     export type Procedimental = {
         idItemPastaPlenario: number;
@@ -134,9 +139,7 @@ export class Orgao {
         idSituacao: number;
         descSituacao: string;
         tipo: TipoProcedimental;
-        roteiro: RoteiroProcedimental;
         codArquivoAutenticado: string;
-        votacoesNominal: Procedimental[];
         labelVotacao: string;
         uuid: string;
     }
@@ -325,15 +328,13 @@ export class Orgao {
                     subsessao.proposicoes.forEach(proposicaoExterna => {
                         const proposicaoExistente = proposicoesMap.get(proposicaoExterna.codProposicao);
                         if(proposicaoExistente){
+                            proposicaoExistente.roteiro.roteirosProcedimentais = proposicaoExterna.roteiro.roteirosProcedimentais;
                             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
                             //TODO corrigir merge secao avulsa
                             // if(proposicaoExistente.secaoAvulsa){
                             //     proposicaoExterna.secaoAvulsa = proposicaoExistente.secaoAvulsa;
                             // }
-                            if(proposicaoExistente.procedimentais && Object.keys(proposicaoExistente.procedimentais).length > 0){
-                                //TODO merge procedimentais
-                                proposicaoExterna.procedimentais = proposicaoExistente.procedimentais;
-                            }
+
                             proposicoesMap.delete(proposicaoExterna.codProposicao);
                         }
                     })
@@ -360,15 +361,14 @@ export class Orgao {
                 const {indiceSessao, indiceSubsessao, 
                     indiceProposicao} = slide.proposicaoSlide;
 
-                const {tipoProcedimental, campoProcedimental, indiceProcedimental} = slide.procedimentalSlide;
+                const {tipoProcedimental, campoProcedimental} = slide.procedimentalSlide;
 
                 const proposicao = this.ordemDia[indiceSessao]
                     .subsessao[indiceSubsessao]
                     .proposicoes[indiceProposicao];
 
-                if(proposicao.procedimentais){
-                    const procedimental = proposicao.procedimentais[tipoProcedimental];
-                    return procedimental[indiceProcedimental].roteiro[campoProcedimental];
+                if(proposicao.roteiro.roteirosProcedimentais){
+                    return proposicao.roteiro.roteirosProcedimentais[tipoProcedimental][campoProcedimental];
                 }
                
                 return "";
