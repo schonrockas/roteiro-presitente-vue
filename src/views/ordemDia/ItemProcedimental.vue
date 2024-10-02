@@ -2,7 +2,7 @@
 import {Procedimental, RoteiroProcedimental} from '@/models/roteiro';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
-import {defineModel, ref, watch} from 'vue';
+import {defineModel, onMounted, ref, watch} from 'vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import {BTable} from 'bootstrap-vue-next';
@@ -65,6 +65,14 @@ watch(() => props.procedimentais, (novoValor) => {
     }
 } );
 
+onMounted(() => {
+  if(props.procedimentais.length === 1){
+    const nomeAutor = props.procedimentais[0].autor;
+    roteiroProcedimental.value.encaminhamento = incluirNomeAutor(roteiroProcedimental.value.encaminhamento, nomeAutor);
+    roteiroProcedimental.value.votacao = incluirNomeAutor(roteiroProcedimental.value.votacao, nomeAutor);
+  }
+});
+
 </script>
 <template >
       <CollapseWrapper :collapse-id="`collapse-${id}`"
@@ -75,6 +83,7 @@ watch(() => props.procedimentais, (novoValor) => {
 
             <BTable :fields="fields"
                      :items="procedimentais"
+                      v-if="procedimentais.length > 1"
                      ref="selectableTable"
                      selectable
                      select-mode="single"

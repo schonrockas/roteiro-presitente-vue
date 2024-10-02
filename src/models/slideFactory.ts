@@ -8,6 +8,7 @@ export type ProcedimentalSlide = {
     campoProcedimental: string;
     tipoProcedimental: TipoProcedimental;
     uuidRoteiroProcedimental: string;
+    indiceProcedimental: number;
 }
 
 export type ProposicaoSlide = {
@@ -256,7 +257,7 @@ class SlideFactory {
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesVotacao', slideBase, proposicaoBaseSlide);
 
-                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.DESTAQUE);
+                        this.buildSlidesDestaques(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.DESTAQUE);
                     }
                 });
             });
@@ -296,6 +297,48 @@ class SlideFactory {
                     campoProcedimental: 'votacao'
                 }
             });
+        }
+    }
+
+    buildSlidesDestaques(slideBase, proposicaoBaseSlide,
+                              proposicao: Proposicao, tipoProcedimental: TipoProcedimental){
+        if(proposicao.procedimentais && proposicao.procedimentais[tipoProcedimental]){
+            for(const [index, procedimental] of proposicao.procedimentais[tipoProcedimental].entries()){
+
+                const procedimentalSlideBase = {
+                    txtProcedimental: procedimental.descricao,
+                    indiceProcedimental: index,
+                    tipoProcedimental: tipoProcedimental,
+                    codProcedimental: procedimental.codArquivoAutenticado,
+                    uuidRoteiroProcedimental: procedimental.roteiro.uuid
+                }
+
+                this.slides.push({
+                    ... slideBase,
+                    "conteudo": 'ordemDia',
+                    proposicaoSlide: {
+                        ... proposicaoBaseSlide
+                    },
+                    procedimentalSlide: {
+                        ... procedimentalSlideBase,
+                        labelCampoProcedimental: 'Encaminhamento',
+                        campoProcedimental: 'encaminhamento'
+                    }
+                });
+
+                this.slides.push({
+                    ... slideBase,
+                    "conteudo": 'ordemDia',
+                    proposicaoSlide: {
+                        ... proposicaoBaseSlide
+                    },
+                    procedimentalSlide: {
+                        ... procedimentalSlideBase,
+                        labelCampoProcedimental: 'Votação',
+                        campoProcedimental: 'votacao'
+                    }
+                });
+            }
         }
     }
 
