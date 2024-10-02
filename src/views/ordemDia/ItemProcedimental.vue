@@ -5,6 +5,7 @@ import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {defineModel, ref} from 'vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 export interface ItemProcedimentalProps {
   procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
@@ -23,12 +24,15 @@ const emitirAtualizacao = (indexProcedimental,campo, valor) => {
 const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
 
 const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
+const store = useRoteiroStore();
 
 </script>
 <template >
    <CollapseWrapper
         v-for="(procedimental, index) in procedimentais"
         :collapse-id="`collapse-${procedimental?.codArquivoAutenticado}-${index}`"
+        :id="`${procedimental?.codArquivoAutenticado}`"
+        v-show="store.recuperarVisibilidade(`${procedimental.codArquivoAutenticado}`)"
         :abrir-collapse="procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado"
         v-model="visibilidadesProcedimentais[procedimental?.codArquivoAutenticado]"
         :label="procedimental?.descricao">
@@ -37,6 +41,7 @@ const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
             <SecaoDocumento
                 :id="`encaminhamento-${procedimental?.codArquivoAutenticado}`"
                 :ancora="`proc-encaminhamento-${procedimental?.codArquivoAutenticado}`"
+                v-show="store.recuperarVisibilidade(`encaminhamento-${procedimental?.codArquivoAutenticado}`)"
                 titulo="Encaminhamento"
                 v-model="procedimental.roteiro.encaminhamento"
                 :is-apresentando=" procedimentalEmApresentacao?.codProcedimental === procedimental.codArquivoAutenticado 
@@ -53,6 +58,7 @@ const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
             
             <SecaoDocumento 
                 :id="`votacao-${procedimental?.codArquivoAutenticado}`"
+                v-show="store.recuperarVisibilidade(`votacao-${procedimental?.codArquivoAutenticado}`)"
                 :ancora="`proc-votacao-${procedimental?.codArquivoAutenticado}`"
                 :titulo="procedimental.labelVotacao"
                 v-model="procedimental.roteiro.votacao"

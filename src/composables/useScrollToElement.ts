@@ -18,6 +18,22 @@ export function useScrollToElement() {
             if(elementId.includes('proc')){
                 await nextTick();
             }
+
+            if (elementId.includes('procedimental')) {
+                store.alterarVisibilidadeMenuLateral(codigoProposicao, true);
+
+                if (elementId.includes('dadosProcedimentais')) {
+                    store.alterarVisibilidadeMenuLateral('proc-encaminhamento-3087daac-d802-43bc-b686-6eab5d193650', true);                
+                    await nextTick();
+                }else{
+                    const elementParts = elementId.split("-");
+                    elementId = elementParts.slice(3).join("-");
+                    await nextTick();
+                }
+            }
+
+           
+            
       
             const element = document.getElementById(elementId);
 

@@ -138,6 +138,7 @@ export class Orgao {
         codArquivoAutenticado: string;
         votacoesNominal: Procedimental[];
         labelVotacao: string;
+        uuid: string;
     }
 
     export type SecaoAvulsa = {

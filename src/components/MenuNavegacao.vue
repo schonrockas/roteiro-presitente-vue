@@ -2,7 +2,9 @@
 
 import LinkGroup from '@/components/LinkGroup.vue';
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
+import {TipoProcedimental} from '@/models/roteiro';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
+import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrapper.vue';
 import Roteiro from '@/models/roteiro';
@@ -119,6 +121,17 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 
+         
+
+                <ItemProcedimentaisNavegacao                      
+                    :procedimentais="proposicao.procedimentais"                    
+                    :tipoProcedimental="TipoProcedimental.RETIRADA_PAUTA"
+                    :enable-collapse="true" 
+                    :ancora="`procedimental-retiradaPauta-${proposicao.codProposicao}`"                          
+                    :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
+                    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})">
+                </ItemProcedimentaisNavegacao>
+
                 <ItemMenuNavegacao :id="`parecerDoRelator-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'"
@@ -129,6 +142,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                 <ItemSecaoAvulsaNavegacao
                   :secoes-avulsas="proposicao.roteiro.secoesParecerDoRelator"
                   :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 

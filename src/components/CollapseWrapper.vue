@@ -6,6 +6,7 @@ export interface CollapseWrapperProps {
       collapseId: string;
       label: string;
       abrirCollapse?:boolean;
+      id:string
   }
 
   const props = defineProps<CollapseWrapperProps>() ;
@@ -40,7 +41,7 @@ export interface CollapseWrapperProps {
 <template>
   <div class="accordion">
     <BCard no-body class="mb-2">
-      <BCardHeader header-tag="header" class="p-0" role="tab">
+      <BCardHeader header-tag="header" class="p-0" role="tab" :id="`${id}`">
         <BButton block variant="success" v-b-toggle="collapseId" class="botao-accordion p-2"
                   :id="`btn-dados-${removerEspacoesEmBranco(label)}`">
           <div class="d-flex justify-content-between align-items-center pl-3 py-2">
