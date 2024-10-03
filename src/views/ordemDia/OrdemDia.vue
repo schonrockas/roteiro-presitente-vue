@@ -13,6 +13,7 @@ import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea
 import Oradores from '../orador/Oradores.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
+import Destaques from '@/views/ordemDia/Destaques.vue';
 
 const store = useRoteiroStore();
 
@@ -76,6 +77,15 @@ const emitirMudancaProcedimental = (indexSessao, indexSubsessao,
           indexSessao, indexSubsessao, indexProposicao, tipoProcedimental, codRoteiroProcedimental,
           [nomeCampo] : valor
         });
+}
+
+const emitirMudancaDestaque = (indexSessao, indexSubsessao,
+                               indexProposicao, tipoProcedimental, indexProcedimental,
+                               nomeCampo, valor) => {
+  emit('mudancaProcedimental', {
+    indexSessao, indexSubsessao, indexProposicao, tipoProcedimental, indexProcedimental,
+    [nomeCampo] : valor
+  });
 }
 
 const proposicaoSelecionada = ref<SelectOption>();
@@ -495,7 +505,6 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                                               indexProposicao, indiceSecao, 'secoesVotacao')"
                     v-model="proposicao.roteiro.secoesVotacao" />
 
-<!--                VER COMO VAI SER O FLUXO DOS DESTAQUES-->
                 <ItemProcedimental
                   :id="`votacao-nominal-destaques-${proposicao.codProposicao}`"
                   class="mt-4"
@@ -508,16 +517,15 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                                     TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')"/>
 
-                <ItemProcedimental
-                      :id="`destaques-${proposicao.codProposicao}`"
-                      :cod-proposicao="proposicao.codProposicao"
-                      v-if=" proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
-                      :procedimentais="proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
-                      :procedimental-em-apresentacao="procedimentalEmApresentacao"
-                      v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.DESTAQUE]"
-                      @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
-                                    TipoProcedimental.DESTAQUE, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
-                      @blur="emit('blur')"/>
+                <Destaques
+                  v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
+                  v-model="proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
+                  :procedimental-em-apresentacao="procedimentalEmApresentacao"
+                  @mudanca-item-procedimental="(campoValor) => emitirMudancaDestaque(indexSessao, indexSubsessao, indexProposicao,
+                                    TipoProcedimental.DESTAQUE, campoValor.indexProcedimental, campoValor.campo, campoValor.valor)"
+                  @blur="emit('blur')"
+                />
+
               </div>
             </template>
           </CollapseWrapper>

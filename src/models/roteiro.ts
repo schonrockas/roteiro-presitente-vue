@@ -140,8 +140,9 @@ export class Orgao {
         descSituacao: string;
         tipo: TipoProcedimental;
         codArquivoAutenticado: string;
-        labelVotacao: string;
-        uuid: string;
+        labelDestaque: string;
+        descricaoDestaque: string;
+        roteiro: RoteiroProcedimental;
     }
 
     export type SecaoAvulsa = {
@@ -361,11 +362,19 @@ export class Orgao {
                 const {indiceSessao, indiceSubsessao, 
                     indiceProposicao} = slide.proposicaoSlide;
 
-                const {tipoProcedimental, campoProcedimental} = slide.procedimentalSlide;
+                const {tipoProcedimental, campoProcedimental, indiceProcedimental} = slide.procedimentalSlide;
 
                 const proposicao = this.ordemDia[indiceSessao]
                     .subsessao[indiceSubsessao]
                     .proposicoes[indiceProposicao];
+
+                if(tipoProcedimental === TipoProcedimental.DESTAQUE){
+                    const destaque = proposicao.procedimentais?.DESTAQUE[indiceProcedimental];
+                    if(campoProcedimental == 'ementa'){
+                        return `<strong>${destaque?.labelDestaque}</strong></br>${destaque?.descricao}`;
+                    }
+                    return destaque?.roteiro[campoProcedimental];
+                }
 
                 if(proposicao.roteiro.roteirosProcedimentais){
                     return proposicao.roteiro.roteirosProcedimentais[tipoProcedimental][campoProcedimental];

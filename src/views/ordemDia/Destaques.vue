@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import {defineModel, ref} from 'vue';
+import {Procedimental} from '@/models/roteiro';
+import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
+import CollapseWrapper from '@/components/CollapseWrapper.vue';
+import SecaoDocumento from '@/components/SecaoDocumento.vue';
+import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
+import {ProcedimentalUpdatedMsg} from '@/views/ordemDia/ItemProcedimental.vue';
+
+export interface DestaquesProps {
+    procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
+}
+
+const props = defineProps<DestaquesProps>();
+
+const destaques = defineModel<Procedimental[]>({required:true});
+
+export type DestaqueUpdateMsg = {
+  indexProcedimental: number;
+  campo: string;
+  valor: string;
+}
+
+export interface ItemProcedimentalEmits {
+  (event: 'mudancaItemProcedimental', payload: DestaqueUpdateMsg) : void;
+  (event: 'blur') : void;
+}
+
+const emit = defineEmits<ItemProcedimentalEmits>();
+
+const emitirAtualizacao = (indexProcedimental, campo, valor) => {
+  emit('mudancaItemProcedimental', { indexProcedimental, campo, valor});
+}
+
+const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
+
+const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
+
+
+</script>
+
+<template>
+  <CollapseWrapper
+    v-for="(destaque, index) in destaques"
+    :collapse-id="`collapse-${destaque.codArquivoAutenticado}`"
+    :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid"
+    v-model="visibilidadesProcedimentais[destaque.roteiro.uuid]"
+    :label="`${destaque.labelDestaque}`">
+    <template #conteudo>
+      <div class="collapse-content">
+        <p :class="{'screen-sharing-div': procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
+                && procedimentalEmApresentacao.campoProcedimental === 'ementa'}">{{destaque.descricao}}</p>
+        <SecaoDocumento
+          :id="`encaminhamento-${destaque.roteiro.uuid}`"
+          :ancora="`proc-encaminhamento-${destaque.roteiro.uuid}`"
+          titulo="Encaminhamento"
+          v-model="destaque.roteiro.encaminhamento"
+          :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
+                             && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
+          :msg-edicao="estadoSecoesProcedimentais
+                    .get(destaque.roteiro.uuid)?.get('encaminhamento')?.msgEdicao"
+          :em-edicao="estadoSecoesProcedimentais
+                    .get(destaque.roteiro.uuid)?.get('encaminhamento')?.emEdicao"
+          @keyup="() => emitirAtualizacao(index, 'encaminhamento',
+                                destaque.roteiro.encaminhamento)"
+          @blur="emit('blur')"
+
+        />
+
+        <SecaoDocumento
+          :id="`votacao-${destaque.roteiro.uuid}`"
+          :ancora="`proc-votacao-${destaque.roteiro.uuid}`"
+          titulo="Votação"
+          v-model="destaque.roteiro.votacao"
+          :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
+                             && procedimentalEmApresentacao.campoProcedimental === 'votacao'"
+          :msg-edicao="estadoSecoesProcedimentais
+                    .get(destaque.roteiro.uuid)?.get('votacao')?.msgEdicao"
+          :em-edicao="estadoSecoesProcedimentais
+                    .get(destaque.roteiro.uuid)?.get('votacao')?.emEdicao"
+          @keyup="() => emitirAtualizacao(index, 'votacao',
+                                destaque.roteiro.votacao)"
+          @blur="emit('blur')"
+
+        />
+
+      </div>
+    </template>
+  </CollapseWrapper>
+</template>
+
+<style scoped>
+:deep .botao-accordion {
+  border: 1px ;
+  background-color: #f9f9f9;
+  padding: 10px;
+  border-left: 4px solid #507c3f;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);  /* Example: Change box shadow */
+  font-size: 16px;
+  font-weight: bold;
+  color: black;
+}
+
+:deep .seta-accordion {
+  color: #141414;
+}
+
+.collapse-content {
+  border-left: 4px solid #507c3f;
+  padding: 10px;
+}
+
+</style>

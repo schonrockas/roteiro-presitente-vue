@@ -1,7 +1,7 @@
 import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import {computed, Ref} from 'vue';
 import WebSocketService from '@/services/websocketService';
-import Roteiro from '@/models/roteiro';
+import Roteiro, {TipoProcedimental} from '@/models/roteiro';
 
 const {emEdicao, contador, adicionarMensagemEdicaoProcedimentais} = useEstadoEdicaoSimultanea();
 
@@ -10,6 +10,7 @@ export type AtualizacaoProcedimentalMessage = {
     indexSessao: number;
     indexSubsessao: number;
     indexProposicao: number;
+    indexProcedimental: number;
     tipoProcedimental: string;
     codRoteiroProcedimental: string;
     campoValor: Record<string, string>;
@@ -34,7 +35,17 @@ export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
             const proposicao = roteiro.ordemDia[message.indexSessao].subsessao
                                         [message.indexSubsessao].proposicoes
                                         [message.indexProposicao];
-            if(proposicao.roteiro.roteirosProcedimentais){
+
+            if(message.tipoProcedimental === TipoProcedimental.DESTAQUE && proposicao.procedimentais){
+                const procedimental = proposicao.procedimentais[TipoProcedimental.DESTAQUE][message.indexProcedimental];
+                if(!procedimental) return;
+                let key = Object.keys(message.campoValor);
+                for(let k of key){
+                    procedimental.roteiro[k] = message.campoValor[k];
+                    adicionarMensagemEdicaoProcedimentais(message.sessionId, procedimental.roteiro.uuid, k);
+                }
+            }
+            else if(proposicao.roteiro.roteirosProcedimentais){
                 const roteirosProcedimentai = proposicao.roteiro.roteirosProcedimentais[message.tipoProcedimental];
                 let key = Object.keys(message.campoValor);
                 for(let k of key){
