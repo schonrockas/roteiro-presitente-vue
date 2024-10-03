@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {OradorPorTipo, Proposicao, TipoOrador, TipoProcedimental, TipoSecaoAvulsaOrdemDia} from '@/models/roteiro';
+import {Proposicao, TipoListaOrador, TipoProcedimental, TipoSecaoAvulsaOrdemDia} from '@/models/roteiro';
 import {computed, ref, watch} from 'vue';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
@@ -114,10 +114,9 @@ const atualizarOradores = () => {
   const promises = [];
   for(let proposicao of proposicoes.values()){
     let promise = axios
-    .get<OradorPorTipo>(`/v1/oradores/orgao/180/proposicao/${proposicao.codProposicao}`)
+    .get(`/v1/oradores/orgao/180/proposicao/${proposicao.codProposicao}`)
     .then(({data}) => {
-      proposicao.roteiro.oradoresDiscussao = data[TipoOrador.DISCUSSAO];
-      proposicao.roteiro.oradoresEncaminhamento = data[TipoOrador.ENCAMINHAMENTO];
+      Object.assign(proposicao.roteiro.oradores, data);
     });
     promises.push(promise);
     
@@ -181,22 +180,26 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <ItemProcedimental
                   :id="`votacao-nominal-retirada-pauta-${proposicao.codProposicao}`"
+                  :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                   :cod-proposicao="proposicao.codProposicao"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
                   v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
                   :procedimental-em-apresentacao="procedimentalEmApresentacao"
+                  :oradores="proposicao.roteiro.oradores[TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
                   @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                         TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')"/>
 
                 <ItemProcedimental
                   :id="`retirada-pauta-${proposicao.codProposicao}`"
+                  :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                   :cod-proposicao="proposicao.codProposicao"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
                   v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.RETIRADA_PAUTA]"
                   :procedimental-em-apresentacao="procedimentalEmApresentacao"
+                  :oradores="proposicao.roteiro.oradores[TipoListaOrador.RETIRADA_PAUTA]"
                   @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                        TipoProcedimental.RETIRADA_PAUTA, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')"/>
@@ -238,10 +241,12 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <ItemProcedimental
                   :id="`votacao-nominal-adiamento-discussao-${proposicao.codProposicao}`"
                   :cod-proposicao="proposicao.codProposicao"
+                  :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
                   v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
                   :procedimental-em-apresentacao="procedimentalEmApresentacao"
+                  :oradores="proposicao.roteiro.oradores[TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
                   @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                         TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')"/>
@@ -249,10 +254,12 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <ItemProcedimental
                   :id="`adiamento-${proposicao.codProposicao}`"
                   :cod-proposicao="proposicao.codProposicao"
+                  :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]"
                   :procedimental-em-apresentacao="procedimentalEmApresentacao"
                   v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]"
+                  :oradores="proposicao.roteiro.oradores[TipoListaOrador.ADIAMENTO_DISCUSSAO]"
                   @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                         TipoProcedimental.ADIAMENTO_DISCUSSAO, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')"/>
@@ -277,9 +284,11 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <Oradores
                   v-show="store.recuperarVisibilidade('discussao-' + proposicao.codProposicao)"
+                  class="mt-2"
                   :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
-                  v-if="proposicao.roteiro.oradoresDiscussao && proposicao.roteiro.oradoresDiscussao.length > 0"
-                  :oradores="proposicao.roteiro.oradoresDiscussao"
+                  v-if="proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]
+                        && proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO].length > 0"
+                  :oradores="proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]"
                   :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
                                    && proposicaoEmApresentacao.campoOrdemDia === 'discussao'"
                 />
@@ -314,10 +323,12 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                   :id="`votacao-nominal-encerramento-${proposicao.codProposicao}`"
                   class="mt-4"
                   :cod-proposicao="proposicao.codProposicao"
+                  :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO]"
                   :procedimental-em-apresentacao="procedimentalEmApresentacao"
                   v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO]"
+                  :oradores="proposicao.roteiro.oradores[TipoListaOrador.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO]"
                   @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                       TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')" />
@@ -325,10 +336,12 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <ItemProcedimental
                     :id="`encerramento-${proposicao.codProposicao}`"
                     :cod-proposicao="proposicao.codProposicao"
+                    :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                     v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]"
                     :procedimentais="proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]"
                     :procedimental-em-apresentacao="procedimentalEmApresentacao"
                     v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]"
+                    :oradores="proposicao.roteiro.oradores[TipoListaOrador.ENCERRAMENTO_DISCUSSAO]"
                     @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                       TipoProcedimental.ENCERRAMENTO_DISCUSSAO, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                     @blur="emit('blur')" />
@@ -388,10 +401,12 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                   :id="`votacao-nominal-adiamento-votacao-${proposicao.codProposicao}`"
                   class="mt-4"
                   :cod-proposicao="proposicao.codProposicao"
+                  :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO]"
                   :procedimental-em-apresentacao="procedimentalEmApresentacao"
                   v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO]"
+                  :oradores="proposicao.roteiro.oradores[TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO]"
                   @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                       TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')" />
@@ -399,10 +414,12 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <ItemProcedimental
                     :id="`adiamento-votacao-${proposicao.codProposicao}`"
                     :cod-proposicao="proposicao.codProposicao"
+                    :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                     v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]"
                     :procedimentais="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]"
                     :procedimental-em-apresentacao="procedimentalEmApresentacao"
                     v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]"
+                    :oradores="proposicao.roteiro.oradores[TipoListaOrador.ADIAMENTO_VOTACAO]"
                     @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                       TipoProcedimental.ADIAMENTO_VOTACAO, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                     @blur="emit('blur')" />
@@ -433,23 +450,26 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                   v-model="proposicao.roteiro.secoesEncaminhamento" />
 
                 <Oradores
-                  v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)" 
+                  v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)"
+                  class="mt-2"
                   :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
-                  v-if="proposicao.roteiro.oradoresEncaminhamento && proposicao.roteiro.oradoresEncaminhamento.length > 0"
-                  :oradores="proposicao.roteiro.oradoresEncaminhamento"
+                  v-if="proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]
+                        && proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO].length > 0"
+                  :oradores="proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]"
                   :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
                                     && proposicaoEmApresentacao.campoOrdemDia === 'andamento'"
                 />
 
-            
                 <ItemProcedimental
                     :id="`votacao-nominal-${proposicao.codProposicao}`"
                     class="mt-4"
                     :cod-proposicao="proposicao.codProposicao"
+                    :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                     v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]"
                     :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]"
                     :procedimental-em-apresentacao="procedimentalEmApresentacao"
                     v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL]"
+                    :oradores="proposicao.roteiro.oradores[TipoListaOrador.VOTACAO_NOMINAL_MERITO]"
                     @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                   TipoProcedimental.VOTACAO_NOMINAL, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')"/>
@@ -509,18 +529,23 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                   :id="`votacao-nominal-destaques-${proposicao.codProposicao}`"
                   class="mt-4"
                   :cod-proposicao="proposicao.codProposicao"
+                  :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                   v-if=" proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE]"
                   :procedimental-em-apresentacao="procedimentalEmApresentacao"
                   v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE]"
+                  :oradores="proposicao.roteiro.oradores[TipoListaOrador.VOTACAO_NOMINAL_DESTAQUE]"
                   @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                     TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE, campoValor.codRoteiroProcedimental, campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')"/>
 
+
                 <Destaques
                   v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
+                  :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                   v-model="proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
                   :procedimental-em-apresentacao="procedimentalEmApresentacao"
+                  :oradores="proposicao.roteiro.oradores[TipoListaOrador.DESTAQUES]"
                   @mudanca-item-procedimental="(campoValor) => emitirMudancaDestaque(indexSessao, indexSubsessao, indexProposicao,
                                     TipoProcedimental.DESTAQUE, campoValor.indexProcedimental, campoValor.campo, campoValor.valor)"
                   @blur="emit('blur')"
