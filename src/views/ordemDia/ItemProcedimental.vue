@@ -6,6 +6,7 @@ import {defineModel, ref, watch} from 'vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import {BTable} from 'bootstrap-vue-next';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 export interface ItemProcedimentalProps {
   procedimentais: Procedimental[];
@@ -58,7 +59,7 @@ const onRowSelected = (item) => {
 }
 
 const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
-const store = useRoteiroStore();
+
 
 watch(() => props.procedimentais, (novoValor) => {
     if(novoValor.length === 1){
@@ -69,6 +70,7 @@ watch(() => props.procedimentais, (novoValor) => {
 </script>
 <template >
       <CollapseWrapper :collapse-id="`collapse-${id}`"
+                      :id="`procedimental-`+id"
                        :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid"
                        :label="`Requerimento de ${procedimentais[0].tipo}`">
         <template #conteudo>

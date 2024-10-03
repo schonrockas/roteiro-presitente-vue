@@ -37,7 +37,7 @@ watch(() => props.emEdicao, (novoValor) => {
 </script>
 
 <template>
-  <div class="row mt-3" :class="{'screen-sharing-div': isApresentando}" :id="ancora">
+  <div class="row mt-3" :class="{'screen-sharing-div': isApresentando}" :id="id">
     <div class="col-xs-12 col-md-12">
       <h5 class="card-title" v-if="props.titulo">{{props.titulo}}</h5>
       <font-awesome-icon v-if="isApresentando" :icon="['fa', 'desktop']" class="screen-sharing-icon efeito-pulse" />

@@ -1,7 +1,7 @@
 
 ?typescript:S125"Remove this commented out code.(½êÐ¯þÿÿÿÿ
-^typescript:S1854³"<Remove this useless assignment to variable "categoriaOrgao".(ôÆ‡äúÿÿÿÿ
-vtypescript:S3776ý"TRefactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.(Ë¹ÊÜýÿÿÿÿ
-]typescript:S1854‡"@Remove this useless assignment to variable "indexSessaoExterna".(Â„õ‰
-Ytypescript:S1854ˆ"<Remove this useless assignment to variable "indexSubsessao".(¼äí‹
-Qtypescript:S1135Ž"4Complete the task associated to this "TODO" comment.(™‹ùö
+^typescript:S1854ô"<Remove this useless assignment to variable "categoriaOrgao".(ôÆ‡äúÿÿÿÿ
+]typescript:S1854Æ"@Remove this useless assignment to variable "indexSessaoExterna".(Â„õ‰
+Ytypescript:S1854Ç"<Remove this useless assignment to variable "indexSubsessao".(¼äí‹
+]typescript:S1135Í"4Complete the task associated to this "TODO" comment.(‹éÖúÿÿÿÿ8Ä‘¥ñ¤2
+}typescript:S3776ç"TRefactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.(ßÉÀÝùÿÿÿÿ8Ä‘¥ñ¤2

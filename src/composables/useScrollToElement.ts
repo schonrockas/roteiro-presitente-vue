@@ -8,8 +8,9 @@ export function useScrollToElement() {
     const scrollToElement = async (elementId: string | undefined, isAnimate = true) => {
         if (elementId) {
 
-            const codigoProposicao = elementId.split("-")[2];  
-         
+            let codigoProposicao = elementId.split("-")[2];  
+            let idCampo;
+
             if (elementId.includes('proposicao')) {
                 store.alterarVisibilidadeMenuLateral(codigoProposicao, true);
                 await nextTick();
@@ -18,16 +19,44 @@ export function useScrollToElement() {
             if(elementId.includes('proc')){
                 await nextTick();
             }
+            if(elementId.includes('encaminhamento')){
+                await nextTick();
+            }
 
             if (elementId.includes('procedimental')) {
                 store.alterarVisibilidadeMenuLateral(codigoProposicao, true);
 
-                if (elementId.includes('dadosProcedimentais')) {
-                    store.alterarVisibilidadeMenuLateral('proc-encaminhamento-3087daac-d802-43bc-b686-6eab5d193650', true);                
+                if (elementId.includes('votacaoNominal')) {
+                    idCampo ='procedimental-votacao-nominal-retirada-pauta-' + codigoProposicao;
+                    store.alterarVisibilidadeMenuLateral(idCampo, true);  
+                    if(elementId.includes('itemProcedimentalEnc')){
+                        elementId = `encaminhamento-votacao-nominal-retirada-pauta-` + codigoProposicao
+                    } else if(elementId.includes('itemProcedimentalVot')){
+                        elementId = `votacao-votacao-nominal-retirada-pauta-` + codigoProposicao
+                    }else{
+                        elementId = idCampo;   
+                    }
+                               
                     await nextTick();
                 }else{
-                    const elementParts = elementId.split("-");
-                    elementId = elementParts.slice(3).join("-");
+                    codigoProposicao = elementId.split("-")[2]; 
+                }
+                if (elementId?.includes('retiradaPauta')) {
+                    idCampo = 'procedimental-retirada-pauta-' + codigoProposicao;
+                    store.alterarVisibilidadeMenuLateral(idCampo, true);  
+                    
+                    if(elementId.includes('itemProcedimentalEnc')){
+                        elementId = `encaminhamento-retirada-pauta-` + codigoProposicao
+                    } else if(elementId.includes('itemProcedimentalVot')){
+                        elementId = `votacao-retirada-pauta-` + codigoProposicao
+                    }else{
+                        elementId = idCampo;   
+                    }             
+                    await nextTick();
+                }
+                if(!idCampo){
+                    const elementParts = elementId?.split("-");
+                    elementId = elementParts?.slice(3).join("-");
                     await nextTick();
                 }
             }

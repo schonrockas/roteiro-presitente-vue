@@ -2,7 +2,6 @@
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrapper.vue';
 import { Procedimental, TipoProcedimental } from '@/models/roteiro';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import { computed } from 'vue';
 
 export interface ItemProcedimentaisNavegacaoProps {
@@ -11,7 +10,7 @@ export interface ItemProcedimentaisNavegacaoProps {
   isApresentando?: boolean;
   enableCollapse: boolean;
   ancora: string;
-  
+  titulo: string;
 }
 const props = withDefaults(defineProps<ItemProcedimentaisNavegacaoProps>(), {
   tipoProcedimental: ''
@@ -30,48 +29,44 @@ const procedimentaisFiltrados = computed(() => {
 
 <template>
   <div v-if="procedimentaisFiltrados.length > 0">
-    <div v-for="(secao, indexSecao) in procedimentaisFiltrados" :key="indexSecao">
-      <div class="nav-item sub-title flex-container" :id="`retirada-${secao.codArquivoAutenticado}`" >
-        <LinkGroup :enabledCollapse="enableCollapse" >
-          <template v-slot:link-pai>
-            <VisibilidadeElementoWrapper :id="secao.codArquivoAutenticado" :titulo="secao.descricao" />
-            <LinkMenuLateral id="" @click="" :titulo="`${secao.descricao}`"
-              :ancora="ancora + `-${secao.codArquivoAutenticado}`" />
-            <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']" :is-apresentando="isApresentando"
-              @click="emit('apresentarSecao')" />
-          </template>
-          <div style="padding-left: 20px;">
-            <div :class="{ 'screen-sharing-div': secao.uuid == tipoProcedimental }"
-                class="secao-avulsa-container filho d-flex justify-content-between align-items-center" >
-             
-                <VisibilidadeElementoWrapper :id="`encaminhamento-${secao.codArquivoAutenticado}`"
-                  :titulo="secao.roteiro.encaminhamento" />
+    <div class="nav-item sub-title flex-container" :id="`${procedimentaisFiltrados[0].codArquivoAutenticado}`">
+      <LinkGroup :enabledCollapse="enableCollapse" :abrir-collapse="true">
+        <template v-slot:link-pai>
+          <VisibilidadeElementoWrapper :id="`${procedimentaisFiltrados[0].codArquivoAutenticado}`" :titulo="procedimentaisFiltrados[0].descSituacao" />
+          <LinkMenuLateral id="" @click="" :titulo="titulo" :ancora="ancora" />
+          <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']" :is-apresentando="isApresentando"
+            @click="emit('apresentarSecao', procedimentaisFiltrados[0].codArquivoAutenticado)" />
+        </template>
+        <div style="padding-left: 20px;">
+          <div :class="{ 'screen-sharing-div': procedimentaisFiltrados[0].uuid == tipoProcedimental }"
+            class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
 
-                <LinkMenuLateral id="" :titulo="`Encaminhamento`" :ancora="`dadosProcedimentais/`+ ancora + `-${secao.codArquivoAutenticado}`"
-                  :is-apresentando="secao.uuid == secao.codArquivoAutenticado" />
-                <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
-                  :class="[secao.codArquivoAutenticado == secao.codArquivoAutenticado ? 'apresentando' : 'oculto']"
-                  @click="emit('apresentarSecao', secao.codArquivoAutenticado)" />
-              
-            </div>
-          
+            <VisibilidadeElementoWrapper :id="`encaminhamento-${procedimentaisFiltrados[0].codArquivoAutenticado}`"
+              :titulo="procedimentaisFiltrados[0].descricao" />
 
-          <div :class="{ 'screen-sharing-div': secao.uuid == tipoProcedimental }"
+            <LinkMenuLateral id="" :titulo="`Encaminhamento`"
+              :ancora="`itemProcedimentalEnc/` + ancora"
+              :is-apresentando="procedimentaisFiltrados[0].uuid == procedimentaisFiltrados[0].codArquivoAutenticado" />
+            <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
+              :class="[procedimentaisFiltrados[0].codArquivoAutenticado == procedimentaisFiltrados[0].codArquivoAutenticado ? 'apresentando' : 'oculto']"
+              @click="emit('apresentarSecao', procedimentaisFiltrados[0].codArquivoAutenticado)" />
+          </div>
+
+          <div :class="{ 'screen-sharing-div': procedimentaisFiltrados[0].uuid == tipoProcedimental }"
             class="secao-avulsa-container d-flex justify-content-between align-items-center">
             <div>
-              <VisibilidadeElementoWrapper :id="`votacao-${secao.codArquivoAutenticado}`"
-                :titulo="secao.roteiro.encaminhamento" />
-              <LinkMenuLateral id="" :titulo="`Votação nominal`" :ancora="`proc-votacao-${secao.codArquivoAutenticado}`"
-                :is-apresentando="secao.uuid == `votacao-${secao.codArquivoAutenticado}`"
+              <VisibilidadeElementoWrapper :id="`votacao-${procedimentaisFiltrados[0].codArquivoAutenticado}`" :titulo="procedimentaisFiltrados[0].descricao" />
+              <LinkMenuLateral id="" :titulo="`Votação nominal`"
+                :ancora="`itemProcedimentalVot/` + ancora"
+                :is-apresentando="procedimentaisFiltrados[0].uuid == `votacao-${procedimentaisFiltrados[0].codArquivoAutenticado}`"
                 :enabledCollapse="enableCollapse" />
               <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
-                :class="[secao.codArquivoAutenticado == `${secao.codArquivoAutenticado}` ? 'apresentando' : 'oculto']"
-                @click="emit('apresentarSecao', secao.codArquivoAutenticado)" />
+                :class="[procedimentaisFiltrados[0].codArquivoAutenticado == `${procedimentaisFiltrados[0].codArquivoAutenticado}` ? 'apresentando' : 'oculto']"
+                @click="emit('apresentarSecao', procedimentaisFiltrados[0].codArquivoAutenticado)" />
             </div>
           </div>
-          </div>
-        </LinkGroup>
-      </div>
+        </div>
+      </LinkGroup>
     </div>
   </div>
 </template>
@@ -99,6 +94,4 @@ const procedimentaisFiltrados = computed(() => {
   justify-content: space-between;
   align-items: center;
 }
-
-
 </style>

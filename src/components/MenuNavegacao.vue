@@ -121,16 +121,28 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 
-         
+                <ItemProcedimentaisNavegacao                      
+                    :procedimentais="proposicao.procedimentais"                    
+                    :tipoProcedimental="TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA"
+                    :enable-collapse="true"                     
+                    :ancora="`procedimental-votacaoNominal-${proposicao.codProposicao}`"                          
+                    :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
+                    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
+                    :titulo="`Requerimento de VOTAÇÃO NOMINAL RETIRADA DE PAUTA`">
+                    
+                </ItemProcedimentaisNavegacao>
 
                 <ItemProcedimentaisNavegacao                      
                     :procedimentais="proposicao.procedimentais"                    
                     :tipoProcedimental="TipoProcedimental.RETIRADA_PAUTA"
-                    :enable-collapse="true" 
+                    :enable-collapse="true"                    
                     :ancora="`procedimental-retiradaPauta-${proposicao.codProposicao}`"                          
                     :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
-                    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})">
+                    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
+                    :titulo="`Requerimento de RETIRADA DE PAUTA`">
                 </ItemProcedimentaisNavegacao>
+
+               
 
                 <ItemMenuNavegacao :id="`parecerDoRelator-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
