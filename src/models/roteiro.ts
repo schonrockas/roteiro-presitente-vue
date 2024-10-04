@@ -94,28 +94,7 @@ export class Orgao {
         votacao: string;
     }
 
-    export type RoteiroProposicao = {
-        parecerDoRelator: string;
-        votacao: string;
-        anuncioVotacao: string;
-        bancada: string;
-        discussao: string;
-        andamento: string;
-        encerramentoDiscussao: string;
-        replica: string;
-        oradoresDiscussao?: Orador[];
-        oradoresEncaminhamento?: Orador[];
-        adicionadaManualmente: boolean;
-        secoesReplica: SecaoAvulsa[];
-        secoesAnuncioVotacao: SecaoAvulsa[];
-        secoesVotacao: SecaoAvulsa[];
-        secoesBancada: SecaoAvulsa[];
-        secoesParecerDoRelator: SecaoAvulsa[];
-        secoesEncerramentoDiscussao: SecaoAvulsa[];
-        secoesEncaminhamento: SecaoAvulsa[];
-        secoesEmenta: SecaoAvulsa[];
-        roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
-    }
+    export type TipoListaOradorKeys = keyof typeof TipoListaOrador;
 
     export enum TipoProcedimental {
         RETIRADA_PAUTA = "RETIRADA DE PAUTA",
@@ -130,6 +109,88 @@ export class Orgao {
         DESTAQUE = "DESTAQUE",
         VOTACAO_NOMINAL_DESTAQUE = "VOTAÇÃO NOMINAL DE DESTAQUE"
     }
+
+    export enum TipoListaOrador {
+        DISCUSSAO = "Discussão",
+        ENCAMINHAMENTO = "Encaminhamento",
+        RETIRADA_PAUTA = "REQUERIMENTO DE RETIRADA DE PAUTA",
+        VOTACAO_NOMINAL_RETIRADA_PAUTA = "VOTAÇÃO NOMINAL DE REQUERIMENTO DE RETIRADA DE PAUTA",
+        ADIAMENTO_DISCUSSAO = "REQUERIMENTO DE ADIAMENTO DE DISCUSSÃO",
+        VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO = "VOTAÇÃO NOMINAL DE REQUERIMENTO DE ADIAMENTO DE DISCUSSÃO",
+        ENCERRAMENTO_DISCUSSAO = "REQUERIMENTO DE ENCERRAMENTO DE DISCUSSÃO",
+        VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO = "VOTAÇÃO NOMINAL DE ENCERRAMENTO DE DISCUSSÃO",
+        ADIAMENTO_VOTACAO = "REQUERIMENTO DE ADIAMENTO DE VOTAÇÃO",
+        VOTACAO_NOMINAL_ADIAMENTO_VOTACAO = "VOTAÇÃO NOMINAL DE REQUERIMENTO DE ADIAMENTO DE VOTAÇÃO",
+        VOTACAO_NOMINAL_MERITO = "REQUERIMENTO DE VOTAÇÃO NOMINAL DO MÉRITO",
+        VOTACAO_NOMINAL_DESTAQUE = "REQUERIMENTO DE VOTAÇÃO NOMINAL DE DESTAQUE",
+        DESTAQUES = "DESTAQUES E EMENDAS AGLUTINATIVAS"
+    }
+
+    const tipoProcedimentalToTipoListaOrador: Record<TipoProcedimental, TipoListaOrador> = {
+        [TipoProcedimental.RETIRADA_PAUTA]: TipoListaOrador.RETIRADA_PAUTA,
+        [TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]: TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA,
+        [TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]: TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO,
+        [TipoProcedimental.ADIAMENTO_DISCUSSAO]: TipoListaOrador.ADIAMENTO_DISCUSSAO,
+        [TipoProcedimental.ENCERRAMENTO_DISCUSSAO]: TipoListaOrador.ENCERRAMENTO_DISCUSSAO,
+        [TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO]: TipoListaOrador.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO,
+        [TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO]: TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO,
+        [TipoProcedimental.ADIAMENTO_VOTACAO]: TipoListaOrador.ADIAMENTO_VOTACAO,
+        [TipoProcedimental.VOTACAO_NOMINAL]: TipoListaOrador.VOTACAO_NOMINAL_MERITO,
+        [TipoProcedimental.DESTAQUE]: TipoListaOrador.DESTAQUES,
+        [TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE]: TipoListaOrador.VOTACAO_NOMINAL_DESTAQUE
+    };
+
+    export enum SituacaoOrador {
+        CHAMADO = "chamado",
+        FALOU = "falou",
+        INSCRITO = ""
+    }
+
+    export type Orador = {
+        nomeTipoLista: TipoListaOrador,
+        posicao: number,
+        datInscricao: string,
+        ideCadastro: string,
+        nomeOrador: string,
+        situacao: SituacaoOrador,
+        sigPartido: string,
+        nomeBlocoFederacao: string,
+        sigUF: string,
+        nomeLideranca: string,
+        indFavoravelProposicao: boolean,
+        dataUltimaFalaPequenoExpediente: string,
+        codProposicao: number,
+        nomeProposicao: string,
+        nomeDestaque: string,
+        exibirApresentacao: boolean,
+        isChamado: boolean,
+        isFalou: boolean,
+        nomeOradorFormatado: string
+    }
+
+    export type RoteiroProposicao = {
+        parecerDoRelator: string;
+        votacao: string;
+        anuncioVotacao: string;
+        bancada: string;
+        discussao: string;
+        andamento: string;
+        encerramentoDiscussao: string;
+        replica: string;
+        oradores: Record<TipoListaOrador, Orador[]>
+        adicionadaManualmente: boolean;
+        secoesReplica: SecaoAvulsa[];
+        secoesAnuncioVotacao: SecaoAvulsa[];
+        secoesVotacao: SecaoAvulsa[];
+        secoesBancada: SecaoAvulsa[];
+        secoesParecerDoRelator: SecaoAvulsa[];
+        secoesEncerramentoDiscussao: SecaoAvulsa[];
+        secoesEncaminhamento: SecaoAvulsa[];
+        secoesEmenta: SecaoAvulsa[];
+        roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
+    }
+
+
 
 
     export type Procedimental = {
@@ -152,39 +213,6 @@ export class Orgao {
     }
 
 
-    export enum TipoOrador{
-        DISCUSSAO = "DISCUSSAO",
-        ENCAMINHAMENTO = "ENCAMINHAMENTO"
-    }
-
-    export type Orador = {
-        codOrgao: number,
-        codProposicao: number,
-        datInscricao: string,
-        dataLista: string,
-        dataUltimaFalaPequenoExpediente: string,
-        idLista: number,
-        ideCadastro: string,
-        indFavoravelProposicao: boolean,
-        jaFalou: boolean,
-        nomeBlocoFederacao: string,
-        nomeLiderenca: string,
-        nomeLista: string,
-        nomeOrador: string,
-        nomeOradorFormatado: string,
-        nomeProposicao: string,
-        nomeTipoLista: TipoOrador,
-        posicao: number,
-        sigPartido: string,
-        sigUF: string,
-        situacao: string,
-        textoAnuncio: string,
-        exibirApresentacao?:boolean
-    }
-
-    export type OradorPorTipo = {
-        TipoOrador : Orador[]
-    }
 
     export type Proposicao = {
         nomeAutor: string;
@@ -368,16 +396,35 @@ export class Orgao {
                     .subsessao[indiceSubsessao]
                     .proposicoes[indiceProposicao];
 
+                console.log("Tipo Procedimental", tipoProcedimental);
+
                 if(tipoProcedimental === TipoProcedimental.DESTAQUE){
                     const destaque = proposicao.procedimentais?.DESTAQUE[indiceProcedimental];
                     if(campoProcedimental == 'ementa'){
                         return `<strong>${destaque?.labelDestaque}</strong></br>${destaque?.descricao}`;
                     }
+                    if(campoProcedimental == 'encaminhamento'){
+                        const oradoresInfo = this.construirHtmlOradores(
+                          proposicao.roteiro.oradores['DESTAQUES']
+                            .filter(orador => destaque?.labelDestaque.includes(orador.nomeDestaque))
+                        );
+                        return `<strong>${destaque?.roteiro.encaminhamento}</strong>
+                                </br>${oradoresInfo}`;
+                    }
                     return destaque?.roteiro[campoProcedimental];
                 }
 
                 if(proposicao.roteiro.roteirosProcedimentais){
-                    return proposicao.roteiro.roteirosProcedimentais[tipoProcedimental][campoProcedimental];
+                    if(campoProcedimental == 'encaminhamento'){
+                        const oradoresInfo = this.construirHtmlOradores(
+                            proposicao.roteiro.oradores[tipoProcedimentalToTipoListaOrador[tipoProcedimental]]
+                        );
+                        return `<strong>${proposicao.roteiro.roteirosProcedimentais[tipoProcedimental]
+                                            .encaminhamento}</strong>
+                                </br>${oradoresInfo}`;
+                    }
+                    return proposicao.roteiro.roteirosProcedimentais[tipoProcedimental]
+                            [campoProcedimental];
                 }
                
                 return "";
@@ -389,8 +436,8 @@ export class Orgao {
                     indiceProposicao, campoOrdemDia} = slide.proposicaoSlide;
 
                 const proposicao = this.ordemDia[indiceSessao]
-                .subsessao[indiceSubsessao]
-                .proposicoes[indiceProposicao];
+                                                .subsessao[indiceSubsessao]
+                                                .proposicoes[indiceProposicao];
 
                 if(campoOrdemDia === 'parecerDoRelator'){
                     return `<strong>${proposicao.nomeProposicaoExtenso}</strong>
@@ -408,20 +455,14 @@ export class Orgao {
                 let oradoresInfo = '';
 
                 if(campoOrdemDia == 'discussao'){
-                    let oradoresDiscussao = proposicao.roteiro.oradoresDiscussao;
-                    if(oradoresDiscussao && oradoresDiscussao.length > 0){
-                        oradoresInfo = this.formatarExibicaoOradores(oradoresDiscussao);
-                    }
+                    const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores['DISCUSSAO']);
                     return `${proposicao.roteiro.discussao}</br></br>
-                    ${oradoresInfo}</br>
-                    ${proposicao.roteiro.encerramentoDiscussao}`;
+                            ${oradoresInfo}</br>
+                            ${proposicao.roteiro.encerramentoDiscussao}`;
                 }
 
                 if(campoOrdemDia == 'andamento') {
-                    let oradoresEncaminhamento = proposicao.roteiro.oradoresEncaminhamento;
-                    if(oradoresEncaminhamento && oradoresEncaminhamento.length > 0){
-                        oradoresInfo = this.formatarExibicaoOradores(oradoresEncaminhamento);
-                    }
+                    const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores['ENCAMINHAMENTO']);
                     return `${proposicao.roteiro.andamento}</br></br>
                             ${oradoresInfo}</br>`;
                 }
@@ -437,11 +478,19 @@ export class Orgao {
            
         }
 
+        construirHtmlOradores(oradores: Orador[]): string {
+            let oradoresInfo = '';
+            if(oradores && oradores.length > 0){
+                oradoresInfo = this.formatarExibicaoOradores(oradores);
+            }
+            return oradoresInfo;
+        }
+
         formatarExibicaoOradores(oradores : Orador[]) : string{
             let oradoresInfo = '';
             for(let orador of oradores){
                 if(orador.exibirApresentacao){
-                    oradoresInfo += `${orador.textoAnuncio} ${orador.jaFalou ? ':falou' : ''}`;
+                    oradoresInfo += `${orador.nomeOradorFormatado} `;
                     oradoresInfo += '</br>';
                 }
             }
@@ -451,8 +500,8 @@ export class Orgao {
         atualizarExibicaoOrador(idOrador: string, exibirApresentacao: boolean, jaFalou: boolean){
             let proposicoes = this.obterProposicoesMap();
             for(let proposicao of proposicoes.values()){
-                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, proposicao.roteiro.oradoresDiscussao);
-                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, proposicao.roteiro.oradoresEncaminhamento);
+                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]);
+                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]);
             }
         }
 

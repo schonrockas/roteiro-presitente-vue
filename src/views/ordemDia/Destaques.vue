@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import {defineModel, ref} from 'vue';
-import {Procedimental} from '@/models/roteiro';
+import {Orador, Procedimental} from '@/models/roteiro';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {ProcedimentalUpdatedMsg} from '@/views/ordemDia/ItemProcedimental.vue';
 import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import Oradores from '@/views/orador/Oradores.vue';
 
 export interface DestaquesProps {
     procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
+    oradores?: Orador[];
+    codRoteiro: number;
 }
 
 const props = defineProps<DestaquesProps>();
@@ -36,6 +39,13 @@ const emitirAtualizacao = (indexProcedimental, campo, valor) => {
 const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
 
 const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
+
+const obterOradoresDoDestaque = (labelDestaque: string) => {
+  if(props.oradores && props.oradores.length > 0){
+    return props.oradores.filter(orador => labelDestaque.includes(orador.nomeDestaque));
+  }
+  return [];
+}
 
 
 </script>
@@ -69,6 +79,15 @@ const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
                                 destaque.roteiro.encaminhamento)"
           @blur="emit('blur')"
 
+        />
+
+        <Oradores
+          class="mt-2"
+          :cod-roteiro="codRoteiro"
+          v-if="oradores && oradores.length > 0"
+          :oradores="obterOradoresDoDestaque(destaque.labelDestaque)"
+          :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
+                             && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
         />
 
         <SecaoDocumento

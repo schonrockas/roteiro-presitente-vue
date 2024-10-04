@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Orador } from '@/models/roteiro';
+import {Orador} from '@/models/roteiro';
 import WebSocketService from '@/services/websocketService';
-import { computed } from 'vue';
+import {computed} from 'vue';
+import {BFormCheckbox, BTable} from 'bootstrap-vue-next';
 
 
 export interface OradoresProps {
@@ -16,9 +17,9 @@ const props = withDefaults(defineProps<OradoresProps>(), {
 });
 
 const fields = [
-        { key: 'textoAnuncio', label: 'Oradores' },
-        { key: 'jaFalou', label: 'Falou?' },
-        { key: 'exibirApresentacao', label: 'Exibir?'  }
+        { key: 'nomeOradorFormatado', label: 'Oradores' },
+        { key: 'situacaoChamado', label: 'Chamado?' },
+        { key: 'situacaoFalou', label: 'Falou?'  }
 ];
 
 
@@ -41,24 +42,53 @@ const enviarAtualizacaoExibirOrador = (orador : Orador) => {
 
 const variante = computed(() => {
   return props.isApresentando ? 'danger' : 'info';
-})
+});
+
+const oradoresAFavor = computed(() => {
+  return props.oradores.filter(orador => orador.indFavoravelProposicao);
+});
+
+const oradoresContrarios = computed(() => {
+  return props.oradores.filter(orador => !orador.indFavoravelProposicao);
+});
 
 </script>
 <template>
-    <b-table :items="props.oradores" :fields="fields" :variant="variante">
-      <template #cell(textoAnuncio)="data">
-        {{ data.item.textoAnuncio }}
-      </template>
-      <template #cell(jaFalou)="data">
-        <b-form-checkbox 
-          @change="() => enviarAtualizacaoExibirOrador(data.item)"
-          v-model="data.item.jaFalou"></b-form-checkbox>
-      </template>
-      <template #cell(exibirApresentacao)="data">
-        <b-form-checkbox @change="() => enviarAtualizacaoExibirOrador(data.item)" 
-          v-model="data.item.exibirApresentacao"></b-form-checkbox>
-      </template>
-    </b-table>
+  <div class="row" :class="{'screen-sharing-div': isApresentando}">
+    <div class="col-6">
+      <BTable :items="oradoresAFavor" :fields="fields" :variant="'info'">
+        <template #head(nomeOradorFormatado)>
+          {{  'A favor:' }}
+        </template>
+        <template #cell(situacaoChamado)="data">
+          <BFormCheckbox
+            @change="() => enviarAtualizacaoExibirOrador(data.item)"
+            v-model="data.item.isChamado"></BFormCheckbox>
+        </template>
+        <template #cell(situacaoFalou)="data">
+          <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)"
+                         v-model="data.item.isFalou"></BFormCheckbox>
+        </template>
+      </BTable>
+    </div>
+    <div class="col-6">
+      <BTable :items="oradoresContrarios" :fields="fields" :variant="'danger'">
+        <template #head(nomeOradorFormatado)>
+          {{ 'Contra:' }}
+        </template>
+        <template #cell(situacaoChamado)="data">
+          <BFormCheckbox
+            @change="() => enviarAtualizacaoExibirOrador(data.item)"
+            v-model="data.item.isChamado"></BFormCheckbox>
+        </template>
+        <template #cell(situacaoFalou)="data">
+          <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)"
+                         v-model="data.item.isFalou"></BFormCheckbox>
+        </template>
+      </BTable>
+    </div>
+  </div>
+
   </template>
 <style>
     
