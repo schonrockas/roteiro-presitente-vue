@@ -1,4 +1,4 @@
 
-_typescript:S5842-"<Rework this part of the regex to not match the empty string.(Ü¬÷¨8È”¥ñ¤2
-J	css:S4659y"0Unexpected unknown pseudo-class selector ":deep"(æ¾·¶ÿÿÿÿÿ
-F	css:S4659…"0Unexpected unknown pseudo-class selector ":deep"(¿Âú†
+Rtypescript:S1128	"/Remove this unused import of 'useRoteiroStore'.(Ðú¨ö8ºŠ†š¥2
+K	css:S4659†"0Unexpected unknown pseudo-class selector ":deep"(æ¾·¶ÿÿÿÿÿ
+F	css:S4659’"0Unexpected unknown pseudo-class selector ":deep"(¿Âú†

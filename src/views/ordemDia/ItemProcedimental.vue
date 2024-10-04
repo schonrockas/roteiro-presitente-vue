@@ -16,7 +16,7 @@ export interface ItemProcedimentalProps {
 }
 
 const props = defineProps<ItemProcedimentalProps>();
-
+const store = useRoteiroStore();
 const roteiroProcedimental = defineModel<RoteiroProcedimental>({required:true});
 
 export type ProcedimentalUpdatedMsg = {
@@ -97,6 +97,7 @@ onMounted(() => {
             <SecaoDocumento
               :id="`encaminhamento-${id}`"
               titulo="Encaminhamento"
+              v-show="store.recuperarVisibilidade(`encaminhamento-${id}`)"
               v-model="roteiroProcedimental.encaminhamento"
               :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid
                               && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
@@ -112,6 +113,7 @@ onMounted(() => {
               :id="`votacao-${id}`"
               titulo="Votação"
               v-model="roteiroProcedimental.votacao"
+              v-show="store.recuperarVisibilidade(`votacao-${id}`)"
               :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid
                                    && procedimentalEmApresentacao.campoProcedimental === 'votacao'"
               :msg-edicao="estadoSecoesProcedimentais

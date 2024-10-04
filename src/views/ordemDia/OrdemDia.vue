@@ -181,6 +181,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <ItemProcedimental
                   :id="`votacao-nominal-retirada-pauta-${proposicao.codProposicao}`"
+                   v-show="store.recuperarVisibilidade(`votacao-nominal-retirada-pauta-${proposicao.codProposicao}`)"
                   :cod-proposicao="proposicao.codProposicao"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
@@ -192,6 +193,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <ItemProcedimental
                   :id="`retirada-pauta-${proposicao.codProposicao}`"
+                  v-show="store.recuperarVisibilidade(`retirada-pauta-${proposicao.codProposicao}`)"
                   :cod-proposicao="proposicao.codProposicao"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
@@ -211,8 +213,8 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                   v-model="proposicao.roteiro.secoesEmenta" />
                     
                 <SecaoDocumento
-                    v-show="store.recuperarVisibilidade('parecerDoRelator-' + proposicao.codProposicao)"
-                    :id="`parecerDoRelator-${proposicao.codProposicao}`"
+                    v-show="store.recuperarVisibilidade('proposicao-parecerDoRelator-' + proposicao.codProposicao)"
+                    :id="`proposicao-parecerDoRelator-${proposicao.codProposicao}`"
                     :ancora="`proposicao-parecerDoRelator-${proposicao.codProposicao}`"
                     titulo="Leitura do Parecer"
                     :msg-edicao="estadoSecoesOrdemDia
@@ -237,7 +239,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <ItemProcedimental
                   :id="`votacao-nominal-adiamento-discussao-${proposicao.codProposicao}`"
-                  :cod-proposicao="proposicao.codProposicao"
+                  :cod-proposicao="proposicao.codProposicao"                  
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
                   v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
@@ -249,6 +251,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <ItemProcedimental
                   :id="`adiamento-${proposicao.codProposicao}`"
                   :cod-proposicao="proposicao.codProposicao"
+                  v-show="store.recuperarVisibilidade(`adiamento-${proposicao.codProposicao}`)"
                   v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]"
                   :procedimental-em-apresentacao="procedimentalEmApresentacao"
@@ -260,7 +263,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
               
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('discussao-' + proposicao.codProposicao)"
-                    :id="`discussao-${proposicao.codProposicao}`"
+                    :id="`proposicao-discussao-${proposicao.codProposicao}`"
                     :ancora="`proposicao-discussao-${proposicao.codProposicao}`"
                     titulo="Discussão"
                     :msg-edicao="estadoSecoesOrdemDia
@@ -335,7 +338,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('replica-' + proposicao.codProposicao)"
-                    :id="`replica-${proposicao.codProposicao}`"
+                    :id="`proposicao-replica-${proposicao.codProposicao}`"
                     :ancora="`proposicao-replica-${proposicao.codProposicao}`"
                     titulo="Réplica do Relator"
                     :msg-edicao="estadoSecoesOrdemDia
@@ -361,7 +364,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('anuncioVotacao-' + proposicao.codProposicao)"
-                    :id="`anuncioVotacao-${proposicao.codProposicao}`"
+                    :id="`proposicao-anuncioVotacao-${proposicao.codProposicao}`"
                     :ancora="`proposicao-anuncioVotacao-${proposicao.codProposicao}`"
                     titulo="Anúncio da Votação"
                     :msg-edicao="estadoSecoesOrdemDia
@@ -397,8 +400,9 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                   @blur="emit('blur')" />
 
                 <ItemProcedimental
-                    :id="`adiamento-votacao-${proposicao.codProposicao}`"
+                    :id="`adiamentoVotacao-${proposicao.codProposicao}`"
                     :cod-proposicao="proposicao.codProposicao"
+                    v-show="store.recuperarVisibilidade('adiamentoVotacao-' + proposicao.codProposicao)"
                     v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]"
                     :procedimentais="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]"
                     :procedimental-em-apresentacao="procedimentalEmApresentacao"
@@ -409,7 +413,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <SecaoDocumento
                       v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)"
-                      :id="`andamento-${proposicao.codProposicao}`"
+                      :id="`proposicao-andamento-${proposicao.codProposicao}`"
                       :ancora="`proposicao-andamento-${proposicao.codProposicao}`"
                       titulo="Encaminhamento"
                       :msg-edicao="estadoSecoesOrdemDia
@@ -443,8 +447,9 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
             
                 <ItemProcedimental
-                    :id="`votacao-nominal-${proposicao.codProposicao}`"
+                    :id="`votacaoNomi-${proposicao.codProposicao}`"
                     class="mt-4"
+                    v-show="store.recuperarVisibilidade('votacaoNomi-' + proposicao.codProposicao)" 
                     :cod-proposicao="proposicao.codProposicao"
                     v-if="proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]"
                     :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]"
@@ -456,7 +461,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('orientacaoBancada-' + proposicao.codProposicao)"
-                    :id="`bancada-${proposicao.codProposicao}`"
+                    :id="`proposicao-bancada-${proposicao.codProposicao}`"
                     :ancora="`proposicao-bancada-${proposicao.codProposicao}`"
                     titulo="Orientação de bancada"
                     :msg-edicao="estadoSecoesOrdemDia
@@ -481,7 +486,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
 
                 <SecaoDocumento
                     v-show="store.recuperarVisibilidade('votacao-' + proposicao.codProposicao)"
-                    :id="`votacao-${proposicao.codProposicao}`"
+                    :id="`proposicao-votacao-${proposicao.codProposicao}`"
                     :ancora="`proposicao-votacao-${proposicao.codProposicao}`"
                     titulo="Votação"
                     :msg-edicao="estadoSecoesOrdemDia

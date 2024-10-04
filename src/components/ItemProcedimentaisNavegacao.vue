@@ -2,6 +2,7 @@
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrapper.vue';
 import { Procedimental, TipoProcedimental } from '@/models/roteiro';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import { computed } from 'vue';
 
 export interface ItemProcedimentaisNavegacaoProps {
@@ -11,11 +12,13 @@ export interface ItemProcedimentaisNavegacaoProps {
   enableCollapse: boolean;
   ancora: string;
   titulo: string;
+  visibilidade: string;
 }
 const props = withDefaults(defineProps<ItemProcedimentaisNavegacaoProps>(), {
   tipoProcedimental: ''
 });
 
+const store = useRoteiroStore();
 const emit = defineEmits(['apresentarSecao']);
 
 const procedimentaisFiltrados = computed(() => {
@@ -32,33 +35,33 @@ const procedimentaisFiltrados = computed(() => {
     <div class="nav-item sub-title flex-container" :id="`${procedimentaisFiltrados[0].codArquivoAutenticado}`">
       <LinkGroup :enabledCollapse="enableCollapse" :abrir-collapse="true">
         <template v-slot:link-pai>
-          <VisibilidadeElementoWrapper :id="`${procedimentaisFiltrados[0].codArquivoAutenticado}`" :titulo="procedimentaisFiltrados[0].descSituacao" />
-          <LinkMenuLateral id="" @click="" :titulo="titulo" :ancora="ancora" />
+          <VisibilidadeElementoWrapper :id="`${visibilidade}`" :titulo="procedimentaisFiltrados[0].descSituacao"/>
+          <LinkMenuLateral id="" @click="" :titulo="titulo" :ancora="ancora"  />
           <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']" :is-apresentando="isApresentando"
             @click="emit('apresentarSecao', procedimentaisFiltrados[0].codArquivoAutenticado)" />
         </template>
         <div style="padding-left: 20px;">
-          <div :class="{ 'screen-sharing-div': procedimentaisFiltrados[0].uuid == tipoProcedimental }"
+          <div :class="{ 'screen-sharing-div': procedimentaisFiltrados[0].codArquivoAutenticado == tipoProcedimental }"
             class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
 
-            <VisibilidadeElementoWrapper :id="`encaminhamento-${procedimentaisFiltrados[0].codArquivoAutenticado}`"
+            <VisibilidadeElementoWrapper :id="`encaminhamento-${visibilidade}`"
               :titulo="procedimentaisFiltrados[0].descricao" />
 
             <LinkMenuLateral id="" :titulo="`Encaminhamento`"
               :ancora="`itemProcedimentalEnc/` + ancora"
-              :is-apresentando="procedimentaisFiltrados[0].uuid == procedimentaisFiltrados[0].codArquivoAutenticado" />
+              :is-apresentando="procedimentaisFiltrados[0].codArquivoAutenticado == `votacao-${procedimentaisFiltrados[0].codArquivoAutenticado}`" />
             <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
               :class="[procedimentaisFiltrados[0].codArquivoAutenticado == procedimentaisFiltrados[0].codArquivoAutenticado ? 'apresentando' : 'oculto']"
               @click="emit('apresentarSecao', procedimentaisFiltrados[0].codArquivoAutenticado)" />
           </div>
 
-          <div :class="{ 'screen-sharing-div': procedimentaisFiltrados[0].uuid == tipoProcedimental }"
+          <div :class="{ 'screen-sharing-div': procedimentaisFiltrados[0].codArquivoAutenticado == tipoProcedimental }"
             class="secao-avulsa-container d-flex justify-content-between align-items-center">
             <div>
-              <VisibilidadeElementoWrapper :id="`votacao-${procedimentaisFiltrados[0].codArquivoAutenticado}`" :titulo="procedimentaisFiltrados[0].descricao" />
-              <LinkMenuLateral id="" :titulo="`Votação nominal`"
+              <VisibilidadeElementoWrapper :id="`votacao-${visibilidade}`" :titulo="procedimentaisFiltrados[0].descricao" />
+              <LinkMenuLateral id="" :titulo="`Votação`"
                 :ancora="`itemProcedimentalVot/` + ancora"
-                :is-apresentando="procedimentaisFiltrados[0].uuid == `votacao-${procedimentaisFiltrados[0].codArquivoAutenticado}`"
+                :is-apresentando="procedimentaisFiltrados[0].codArquivoAutenticado == `votacao-${procedimentaisFiltrados[0].codArquivoAutenticado}`"
                 :enabledCollapse="enableCollapse" />
               <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
                 :class="[procedimentaisFiltrados[0].codArquivoAutenticado == `${procedimentaisFiltrados[0].codArquivoAutenticado}` ? 'apresentando' : 'oculto']"

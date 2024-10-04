@@ -11,6 +11,8 @@ import Roteiro from '@/models/roteiro';
 import {ProposicaoEmApresentacao, useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {nextTick, watch} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import ItemProcedimentaisNavegacaoDestaque from './ItemProcedimentaisNavegacaoDestaque.vue';
 
 export interface MenuNavegacaoProps{
   campoEmApresentacao?: string | null,
@@ -43,6 +45,7 @@ watch(() => props.proposicaoEmApresentacao, async (novoValor) => {
 });
 
 const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
+
 
 </script>
 
@@ -121,10 +124,11 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 
-                <ItemProcedimentaisNavegacao                      
+                <ItemProcedimentaisNavegacao   
                     :procedimentais="proposicao.procedimentais"                    
                     :tipoProcedimental="TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA"
-                    :enable-collapse="true"                     
+                    :enable-collapse="true"    
+                    :visibilidade="`votacao-nominal-retirada-pauta-`+ `${proposicao.codProposicao}`"           
                     :ancora="`procedimental-votacaoNominal-${proposicao.codProposicao}`"                          
                     :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
                     @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
@@ -136,7 +140,8 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                     :procedimentais="proposicao.procedimentais"                    
                     :tipoProcedimental="TipoProcedimental.RETIRADA_PAUTA"
                     :enable-collapse="true"                    
-                    :ancora="`procedimental-retiradaPauta-${proposicao.codProposicao}`"                          
+                    :ancora="`procedimental-retiradaPauta-${proposicao.codProposicao}`"  
+                    :visibilidade="`retirada-pauta-`+ `${proposicao.codProposicao}`"                           
                     :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
                     @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
                     :titulo="`Requerimento de RETIRADA DE PAUTA`">
@@ -144,7 +149,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
                
 
-                <ItemMenuNavegacao :id="`parecerDoRelator-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="`proposicao-parecerDoRelator-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'"
                                    :enable-collapse="false" titulo="Parecer do Relator"
@@ -157,6 +162,18 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                   
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
+
+                <ItemProcedimentaisNavegacao   
+                    :procedimentais="proposicao.procedimentais"                    
+                    :tipoProcedimental="TipoProcedimental.ADIAMENTO_DISCUSSAO"
+                    :enable-collapse="true"    
+                    :visibilidade="`adiamento-`+ `${proposicao.codProposicao}`"           
+                    :ancora="`procedimental-adiamentoDiscussao-${proposicao.codProposicao}`"                          
+                    :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
+                    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
+                    :titulo="`Requerimento de ADIAMENTO DA DISCUSSÃO`">
+                    
+                </ItemProcedimentaisNavegacao>
 
                 <ItemMenuNavegacao :id="`discussao-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
@@ -196,6 +213,18 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 
+                <ItemProcedimentaisNavegacao   
+                    :procedimentais="proposicao.procedimentais"                    
+                    :tipoProcedimental="TipoProcedimental.ADIAMENTO_DISCUSSAO"
+                    :enable-collapse="true"    
+                    :visibilidade="`encaminhamento-`+ `${proposicao.codProposicao}`"           
+                    :ancora="`procedimental-adiamentoVotacao-${proposicao.codProposicao}`"                          
+                    :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
+                    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
+                    :titulo="`Requerimento de ADIAMENTO DA VOTAÇÃO`">
+                    
+                </ItemProcedimentaisNavegacao>
+
                 <ItemMenuNavegacao :id="`encaminhamento-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'andamento'"
@@ -209,6 +238,17 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 
+                <ItemProcedimentaisNavegacao   
+                    :procedimentais="proposicao.procedimentais"                    
+                    :tipoProcedimental="TipoProcedimental.ADIAMENTO_DISCUSSAO"
+                    :enable-collapse="true"    
+                    :visibilidade="`votacaoNomi-`+ `${proposicao.codProposicao}`"           
+                    :ancora="`procedimental-votacaoNomi-${proposicao.codProposicao}`"                          
+                    :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
+                    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
+                    :titulo="`Requerimento de VOTAÇÃO NOMINAL`">
+                    
+                </ItemProcedimentaisNavegacao>
 
                 <ItemMenuNavegacao :id="`orientacaoBancada-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
@@ -230,6 +270,16 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                                    :enable-collapse="false" titulo="Votação"
                                    :ancora="`proposicao-votacao-${proposicao.codProposicao}`"
                                    @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'votacao'})"/>
+
+
+                 <ItemProcedimentaisNavegacaoDestaque   
+                    :procedimentais="proposicao.procedimentais"                    
+                    :tipoProcedimental="TipoProcedimental.DESTAQUE"
+                    :enable-collapse="true"          
+                    :ancora="`destaque-${proposicao.codProposicao}`"                          
+                    :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
+                    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
+                    :titulo="`Requerimento de VOTAÇÃO NOMINAL`" />
 
                 <ItemSecaoAvulsaNavegacao
                   :secoes-avulsas="proposicao.roteiro.secoesVotacao"

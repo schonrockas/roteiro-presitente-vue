@@ -8,12 +8,33 @@ export function useScrollToElement() {
     const scrollToElement = async (elementId: string | undefined, isAnimate = true) => {
         if (elementId) {
 
+           
+
+
             let codigoProposicao = elementId.split("-")[2];  
             let idCampo;
 
             if (elementId.includes('proposicao')) {
                 store.alterarVisibilidadeMenuLateral(codigoProposicao, true);
                 await nextTick();
+            }
+            if (elementId.includes('destaque')) {
+                codigoProposicao = elementId.split("-")[1]; 
+                store.alterarVisibilidadeMenuLateral(codigoProposicao, true);      
+                if(elementId.includes('itemProcedimentalEnc')){
+                    const elementParts = elementId?.split("-");
+                    elementId = `encaminhamento-`+ elementParts?.slice(2).join("-");
+                    idCampo = elementId;
+                }else if(elementId.includes('itemProcedimentalVot')){
+                        const elementParts = elementId?.split("-");
+                        elementId = `votacao-`+ elementParts?.slice(2).join("-");
+                        idCampo = elementId;
+                }else{          
+                    const elementParts = elementId?.split("-");
+                    elementId = elementParts?.slice(2).join("-");
+                    idCampo = elementId;
+                    await nextTick();
+                }
             }
 
             if(elementId.includes('proc')){
@@ -54,6 +75,48 @@ export function useScrollToElement() {
                     }             
                     await nextTick();
                 }
+
+                if(elementId?.includes('adiamentoDiscussao')){
+                    idCampo = 'procedimental-adiamento-' + codigoProposicao;
+                    store.alterarVisibilidadeMenuLateral(idCampo, true);  
+                    
+                    if(elementId.includes('itemProcedimentalEnc')){
+                        elementId = `encaminhamento-adiamento-` + codigoProposicao
+                    } else if(elementId.includes('itemProcedimentalVot')){
+                        elementId = `votacao-adiamento-` + codigoProposicao
+                    }else{
+                        elementId = idCampo;   
+                    }             
+                    await nextTick();
+                }
+
+                if(elementId?.includes('adiamentoVotacao')){
+                    idCampo = 'procedimental-adiamentoVotacao-' + codigoProposicao;
+                    store.alterarVisibilidadeMenuLateral(idCampo, true);  
+                    
+                    if(elementId.includes('itemProcedimentalEnc')){
+                        elementId = `encaminhamento-adiamentoVotacao-` + codigoProposicao
+                    } else if(elementId.includes('itemProcedimentalVot')){
+                        elementId = `votacao-adiamentoVotacao-` + codigoProposicao
+                    }else{
+                        elementId = idCampo;   
+                    }             
+                    await nextTick();
+                }
+
+                if(elementId?.includes('votacaoNomi')){
+                    idCampo = 'procedimental-votacaoNomi-' + codigoProposicao;
+                    store.alterarVisibilidadeMenuLateral(idCampo, true);  
+                    
+                    if(elementId.includes('itemProcedimentalEnc')){
+                        elementId = `encaminhamento-votacaoNomi-` + codigoProposicao
+                    } else if(elementId.includes('itemProcedimentalVot')){
+                        elementId = `votacao-votacaoNomi-` + codigoProposicao
+                    }else{
+                        elementId = idCampo;   
+                    }             
+                    await nextTick();
+                }
                 if(!idCampo){
                     const elementParts = elementId?.split("-");
                     elementId = elementParts?.slice(3).join("-");
@@ -61,7 +124,7 @@ export function useScrollToElement() {
                 }
             }
 
-           
+            
             
       
             const element = document.getElementById(elementId);

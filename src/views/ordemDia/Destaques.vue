@@ -6,6 +6,7 @@ import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {ProcedimentalUpdatedMsg} from '@/views/ordemDia/ItemProcedimental.vue';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 export interface DestaquesProps {
     procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
@@ -27,7 +28,7 @@ export interface ItemProcedimentalEmits {
 }
 
 const emit = defineEmits<ItemProcedimentalEmits>();
-
+const store = useRoteiroStore();
 const emitirAtualizacao = (indexProcedimental, campo, valor) => {
   emit('mudancaItemProcedimental', { indexProcedimental, campo, valor});
 }
@@ -45,15 +46,18 @@ const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
     :collapse-id="`collapse-${destaque.codArquivoAutenticado}`"
     :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid"
     v-model="visibilidadesProcedimentais[destaque.roteiro.uuid]"
+    v-show="store.recuperarVisibilidade(`${destaque.codArquivoAutenticado}`)"
+    :id="`${destaque.codArquivoAutenticado}`"
     :label="`${destaque.labelDestaque}`">
-    <template #conteudo>
-      <div class="collapse-content">
+    <template #conteudo >
+      <div class="collapse-content" >
         <p :class="{'screen-sharing-div': procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
-                && procedimentalEmApresentacao.campoProcedimental === 'ementa'}">{{destaque.descricao}}</p>
+                && procedimentalEmApresentacao.campoProcedimental === 'ementa'}" >{{destaque.descricao}} </p>
         <SecaoDocumento
-          :id="`encaminhamento-${destaque.roteiro.uuid}`"
+          :id="`encaminhamento-${destaque.codArquivoAutenticado}`"
           :ancora="`proc-encaminhamento-${destaque.roteiro.uuid}`"
           titulo="Encaminhamento"
+          v-show="store.recuperarVisibilidade(`encaminhamento-${destaque.codArquivoAutenticado}`)"
           v-model="destaque.roteiro.encaminhamento"
           :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
                              && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
@@ -68,9 +72,10 @@ const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
         />
 
         <SecaoDocumento
-          :id="`votacao-${destaque.roteiro.uuid}`"
+          :id="`votacao-${destaque.codArquivoAutenticado}`"
           :ancora="`proc-votacao-${destaque.roteiro.uuid}`"
           titulo="Votação"
+          v-show="store.recuperarVisibilidade(`votacao-${destaque.codArquivoAutenticado}`)"
           v-model="destaque.roteiro.votacao"
           :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
                              && procedimentalEmApresentacao.campoProcedimental === 'votacao'"
