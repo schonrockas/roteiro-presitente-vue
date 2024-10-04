@@ -2,16 +2,14 @@
 
 import LinkGroup from '@/components/LinkGroup.vue';
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
-import {TipoProcedimental} from '@/models/roteiro';
+import Roteiro, {TipoProcedimental} from '@/models/roteiro';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrapper.vue';
-import Roteiro from '@/models/roteiro';
 import {ProposicaoEmApresentacao, useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {nextTick, watch} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
 import ItemProcedimentaisNavegacaoDestaque from './ItemProcedimentaisNavegacaoDestaque.vue';
 
 export interface MenuNavegacaoProps{
@@ -40,7 +38,7 @@ watch(() => props.secaoAvulsaEmApresentacao, (novoValor) => {
 watch(() => props.proposicaoEmApresentacao, async (novoValor) => {
   if(novoValor){
     await nextTick();
-    scrollToElement("item-" + novoValor.codProposicao + "-" + novoValor.campoOrdemDia, false);
+    scrollToElement("item-" + novoValor.campoOrdemDia + "-"  + novoValor.codProposicao, false);
   }
 });
 
@@ -149,7 +147,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
                
 
-                <ItemMenuNavegacao :id="`proposicao-parecerDoRelator-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="`parecerDoRelator-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'"
                                    :enable-collapse="false" titulo="Parecer do Relator"
@@ -225,7 +223,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                     
                 </ItemProcedimentaisNavegacao>
 
-                <ItemMenuNavegacao :id="`encaminhamento-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="`andamento-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'andamento'"
                                    :enable-collapse="false" titulo="Encaminhamento"
@@ -250,7 +248,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                     
                 </ItemProcedimentaisNavegacao>
 
-                <ItemMenuNavegacao :id="`orientacaoBancada-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="`bancada-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'bancada'"
                                    :enable-collapse="false" titulo="Orientação de Bancada"
