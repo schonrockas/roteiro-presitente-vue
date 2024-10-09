@@ -25,3 +25,13 @@ U
 %src/composables/useProcedimentalWs.ts,a\e\ae7912ed5464eb8b04669f9a123e525761782e3e
 J
 src/models/slideFactory.ts,6\6\6647d423c6022b3ba31e3447402e8e5275ac6645
+M
+src/views/orador/Oradores.vue,5\1\51a853cbc52f68b2354a459c34f4614323ea5718
+X
+(src/views/ordemDia/ItemProcedimental.vue,c\c\cc178fc85551ee58638bd874c24f9db164502fe9
+O
+src/views/ordemDia/OrdemDia.vue,b\0\b08d2490c0e492d4a423bd5c5bf890e856654052
+P
+ src/views/ordemDia/Destaques.vue,9\c\9ce7bd54b85564ad75301fb5c97f9b54ed1c3a24
+E
+src/models/roteiro.ts,0\9\099b2bcd260e309ae20c11bc9429a23a3cfc7a4a

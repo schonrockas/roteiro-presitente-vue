@@ -1,9 +1,9 @@
 import axios from "@/plugins/axios";
 
 export default {
-    async getRoteirosSalvos(date: string) {
+    async getRoteirosSalvos(date: string, apelido: string) {
         return new Promise((resolve, reject) => {
-          axios.get(`/v1/roteiros?datRoteiro=${date}`)
+          axios.get(`/v1/roteiros?datRoteiro=${date}&apelido=${apelido}`)
             .then(({data}) => {
               resolve(data);
             }).catch((error) => {

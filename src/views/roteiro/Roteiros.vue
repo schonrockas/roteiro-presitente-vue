@@ -22,16 +22,17 @@ const camposTabela: Exclude<TableFieldRaw<RoteiroItemGrid>, string>[] = [
 
 const {confirm} = useModalController();
 const buscandoDados = ref(false);
-
+const textoBuscaApelido = ref<string>('');
 async function buscarDados() {
-  if (dataSelecionada.value === null) {
-    showError('Nenhuma data selecionada!');
+  if (dataSelecionada.value === null && !textoBuscaApelido.value) {
+    showError('Nenhum parâmetro selecionado!');
     return;
   }
 
   try {
     buscandoDados.value = true;
-    roteiros.value = await roteiroService.getRoteirosSalvos(dataSelecionada.value.toISOString());
+    const dataParam = dataSelecionada.value ? dataSelecionada.value.toISOString() : '';
+    roteiros.value = await roteiroService.getRoteirosSalvos(dataParam, textoBuscaApelido.value) as RoteiroItemGrid[];;
   } catch (error) {
     showError('Erro ao buscar roteiros!');
     console.error("Erro ao buscar dados:", error);
@@ -73,23 +74,34 @@ const excluirRoteiro = async (codRoteiroPresidente: number) => {
     console.error("Erro ao excluir:", error);
   }
 }
+
+function limparCampoApelido() {
+  textoBuscaApelido.value = '';
+}
 </script>
 
 <template>
   <b-container>
     <BForm @submit.prevent="buscarDados" class="mt-3 needs-validation">
       <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-3">
+          <BFormInput v-model="textoBuscaApelido" placeholder="Buscar por Apelido" type="search" />
+          
+        </div>
+        
+        <div class="col-md-4">
           <VueDatePicker placeholder="Selecione a data desejada."
                          v-model="dataSelecionada"
                          format="dd/MM/yyyy"
                          :enableTimePicker="false"
-                         required />
+                        />
+                         
           <div class="invalid-feedback">
             Selecione uma data.
           </div>
+          
         </div>
-        <div class="col-md-6">
+        <div class="col-md-3">
           <BButton class="btn btn-success" type="submit">Pesquisar</BButton>
         </div>
       </div>
