@@ -176,6 +176,7 @@ export class Orgao {
         discussao: string;
         andamento: string;
         encerramentoDiscussao: string;
+        ementa: string;
         replica: string;
         oradores: Record<TipoListaOrador, Orador[]>
         adicionadaManualmente: boolean;
