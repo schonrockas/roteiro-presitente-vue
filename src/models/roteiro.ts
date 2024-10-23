@@ -386,15 +386,15 @@ export class Orgao {
         }
 
         obterConteudoSlide(slide : RoteiroSlide): string {
+            console.log('Slide', slide);
+            
             if(slide.procedimentalSlide && slide.proposicaoSlide){
-                const {indiceSessao, indiceSubsessao, 
-                    indiceProposicao} = slide.proposicaoSlide;
+                
+                const {indiceSessao, indiceSubsessao, indiceProposicao} = slide.proposicaoSlide;
 
                 const {tipoProcedimental, campoProcedimental, indiceProcedimental} = slide.procedimentalSlide;
 
-                const proposicao = this.ordemDia[indiceSessao]
-                    .subsessao[indiceSubsessao]
-                    .proposicoes[indiceProposicao];
+                const proposicao = this.ordemDia[indiceSessao].subsessao[indiceSubsessao].proposicoes[indiceProposicao];
 
                 console.log("Tipo Procedimental", tipoProcedimental);
 
@@ -460,12 +460,15 @@ export class Orgao {
                             ${oradoresInfo}</br>
                             ${proposicao.roteiro.encerramentoDiscussao}`;
                 }
-
+                console.log('oradores', proposicao.roteiro.oradores['Encaminhamento']);
+                console.log('ordemDia', campoOrdemDia);
+ 
                 if(campoOrdemDia == 'andamento') {
-                    const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores['ENCAMINHAMENTO']);
+                    const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores['Encaminhamento']);
                     return `${proposicao.roteiro.andamento}</br></br>
                             ${oradoresInfo}</br>`;
                 }
+
 
                 return conteudo;
             }
@@ -480,37 +483,59 @@ export class Orgao {
 
         construirHtmlOradores(oradores: Orador[]): string {
             let oradoresInfo = '';
-            if(oradores && oradores.length > 0){
+            if(oradores &&  oradores.length > 0){
                 oradoresInfo = this.formatarExibicaoOradores(oradores);
             }
             return oradoresInfo;
         }
 
-        formatarExibicaoOradores(oradores : Orador[]) : string{
-            let oradoresInfo = '';
-            for(let orador of oradores){
-                if(orador.exibirApresentacao){
-                    oradoresInfo += `${orador.nomeOradorFormatado} `;
-                    oradoresInfo += '</br>';
-                }
+        formatarExibicaoOradores(oradores: Orador[]): string {
+            let oradoresAFavor = oradores.filter(orador => orador.indFavoravelProposicao);
+            let oradoresContra = oradores.filter(orador => !orador.indFavoravelProposicao);
+        
+            let oradoresInfo = '<table class="oradores-table">';
+            oradoresInfo += '<thead><tr><th>Oradores a Favor</th><th>Chamado</th><th>Falou</th><th>Oradores Contra</th><th>Chamado</th><th>Falou</th></tr></thead>';
+            oradoresInfo += '<tbody>';
+        
+            let maxLength = Math.max(oradoresAFavor.length, oradoresContra.length);
+            for (let i = 0; i < maxLength; i++) {
+                oradoresInfo += '<tr>';
+                oradoresInfo += this.formatarOrador(oradoresAFavor[i], 'a-favor');
+                oradoresInfo += this.formatarOrador(oradoresContra[i], 'contra');
+                oradoresInfo += '</tr>';
             }
+        
+            oradoresInfo += '</tbody></table>';
             return oradoresInfo;
         }
+    
+        formatarOrador(orador?: Orador, posicao?: string): string {
+            if (!orador) {
+                return '<td></td><td></td><td></td>';
+            }
+        
+            let oradorInfo = `<td class="orador-info ${posicao}">${orador.nomeOradorFormatado}</td>`;
+            oradorInfo += `<td class="orador-info ${posicao}">${orador.isChamado ? '✔️' : '❌'}</td>`;
+            oradorInfo += `<td class="orador-info ${posicao}">${orador.isFalou ? '✔️' : '❌'}</td>`;
+        
+            return oradorInfo;
+        }
 
-        atualizarExibicaoOrador(idOrador: string, exibirApresentacao: boolean, jaFalou: boolean){
+        atualizarExibicaoOrador(idOrador: string, exibirApresentacao: boolean, jaFalou: boolean, chamado: boolean){
             let proposicoes = this.obterProposicoesMap();
             for(let proposicao of proposicoes.values()){
-                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]);
-                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]);
+                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, chamado, proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]);
+                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, chamado, proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]);
             }
         }
 
-        atualizarOrador(idOrador: string, exibirApresentacao: boolean, jaFalou: boolean, oradores?: Orador[] ){
+        atualizarOrador(idOrador: string, exibirApresentacao: boolean, jaFalou: boolean, chamado: boolean, oradores?: Orador[]){
             if(oradores){
                 for(let orador of oradores){
                     if(orador.ideCadastro === idOrador){
                         orador.exibirApresentacao = exibirApresentacao;
-                        orador.jaFalou = jaFalou;
+                        orador.isFalou = jaFalou;
+                        orador.isChamado = chamado;
                     }
                 }
             }

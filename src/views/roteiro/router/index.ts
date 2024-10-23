@@ -23,10 +23,13 @@ export default [
     props: route => ({codRoteiroPresidente: route.params.codRoteiroPresidente})
   },
   {
-    path: '/apresentacao/:codRoteiroPresidente',
+    path: '/apresentacao/:codRoteiroPresidente/:numberSlide?',
     name: 'apresentacaoRoteiro',
     component: Apresentacao,
     meta: { layout: EmptyLayout }, // Defina o layout vazio
-    props: route => ({ codRoteiroPresidente: route.params.codRoteiroPresidente })
+    props: route => ({ 
+      codRoteiroPresidente: route.params.codRoteiroPresidente,
+      numberSlide: route.params.numberSlide
+    })
   },
 ]

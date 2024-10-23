@@ -1,30 +1,21 @@
 <script setup lang="ts">
-import {RoteiroSlide} from '@/models/slideFactory';
-
-
-export interface SlideProps {
-    slide: RoteiroSlide,
-    conteudo: string
-}
-defineProps<SlideProps>();
-
+    import { RoteiroSlide } from '@/models/slideFactory';
+    
+    export interface SlideProps {
+        slide: RoteiroSlide,
+        conteudo: string
+    }
+    defineProps<SlideProps>();
 </script>
 
 <template>
     <div class="slide">
-<!--        <h2 class="slide-title">{{ slide.titulo }}</h2>-->
-<!--        <h2 v-if="slide.proposicaoSlide?.tituloSessao" class="titulo-sessao">{{ slide.proposicaoSlide?.tituloSessao }} </h2>-->
-<!--        <h4 v-if="slide.proposicaoSlide?.tituloSubsessao" class="titulo-subsessao"><strong>{{ slide.proposicaoSlide?.tituloSubsessao }}</strong></h4>-->
-<!--        <h4 v-if="slide.proposicaoSlide?.nomeProposicao" class="nome-proposicao"><strong>{{ slide.proposicaoSlide?.nomeProposicao }}</strong></h4>-->
-<!--        <p  v-if="slide.proposicaoSlide?.ementa">{{ slide.proposicaoSlide?.ementa }}</p>-->
-<!--        <h3 v-if="slide.proposicaoSlide?.labelCampoOrdemDia" class="nome-proposicao"><strong>{{ slide.proposicaoSlide?.labelCampoOrdemDia }}</strong></h3>-->
-<!--        <h3 v-if="slide.procedimentalSlide?.txtProcedimental" class="nome-proposicao"><strong>{{ slide.procedimentalSlide?.txtProcedimental }}</strong></h3>-->
-<!--        <h4 v-if="slide.procedimentalSlide?.labelCampoProcedimental" class="label-campo"><strong>{{ slide.procedimentalSlide?.labelCampoProcedimental }}</strong></h4>-->
         <div class="slide-content" v-html="conteudo"></div>
     </div>
 </template>
 
-<style scoped>
+
+<style>
 .slide {
     text-align: center;
     margin-bottom: 20px;
@@ -33,38 +24,92 @@ defineProps<SlideProps>();
     word-wrap: break-word;
 }
 
-.slide-title {
-    font-size: 2.5em;
-    text-align: center;
-    margin-bottom: 10px;
-}
-
-.titulo-sessao {
-    font-size: 1.5em;
-    text-align: left;
-    margin-bottom: 10px;
-}
-
-.titulo-subsessao {
-    font-size: 1.0em;
-    text-align: left;
-    color: #ff4d4d;
-    margin-bottom: 10px;
-}
-.label-campo {
-    font-size: 1.25em;
-}
-.nome-proposicao {
-    text-align: left;
-    font-size: 1.25em;
-    text-decoration: underline;
-}
-
 .slide-content {
-    /* padding-top: 20px; */
     font-size: 1.2em;
     line-height: 1.5;
     text-align: justify;
     margin-left: 20px;
+}
+
+.oradores-table {
+    width: 100%;
+    font-size: 0.9em;
+    border-collapse: collapse;
+    margin-top: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.oradores-table th, .oradores-table td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+    background-color: #fff;
+}
+
+.oradores-table th {
+    background-color: #d3d3d3; /* Cinza claro */
+    color: #333;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.oradores-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.oradores-table tr:hover {
+    background-color: #f1f1f1;
+}
+
+.orador-info {
+    font-size: 1em;
+    color: #333;
+    line-height: 1.5;
+}
+
+.orador-info.a-favor {
+    background-color: #e6ffe6; /* Verde pastel */
+}
+
+.orador-info.contra {
+    background-color: #ffe6e6; /* Vermelho pastel */
+}
+
+.orador-info {
+    font-size: 1em;
+    color: #333;
+    line-height: 1.5;
+}
+
+.orador-info.a-favor {
+    background-color: #e6ffe6; /* Verde pastel */
+}
+
+.orador-info.contra {
+    background-color: #ffe6e6; /* Vermelho pastel */
+}
+
+.sub-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sub-table th, .sub-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+    background-color: #fff;
+}
+
+.sub-table th {
+    background-color: #f2f2f2;
+    color: #333;
+    font-weight: bold;
+}
+
+.sub-table td {
+    text-align: center;
 }
 </style>

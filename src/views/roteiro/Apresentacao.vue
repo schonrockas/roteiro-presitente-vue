@@ -20,7 +20,8 @@ import {MensagemVisibilidade, useVisibilidade} from '@/composables/useVisibilida
 
 
 export interface RoteiroProps {
-  codRoteiroPresidente: number
+  codRoteiroPresidente: number,
+  numberSlide?: number
 }
 
 const props = defineProps<RoteiroProps>();
@@ -30,6 +31,11 @@ const { isFullscreen, toggle } = useFullscreen(slideRef);
 
 const sessionId = ref('');
 const currentSlide = ref(0);
+
+if(props.numberSlide){
+  currentSlide.value = props.numberSlide - 1;
+}
+
 const store = useRoteiroStore();
 const slides = ref<RoteiroSlide[]>([]);
 
@@ -180,6 +186,8 @@ onUnmounted(() => {
   <div>
     <div class="slideshow-container" v-if="slides && slides.length > 0" ref="slideRef">
       <div class="slideshow" >
+        <!-- //preciso imprimir a variavel currentSlide aqui -->
+        
         <Slide :key="currentSlide" 
                :slide="slides[currentSlide]"
                :conteudo="store.roteiroEmEdicao.obterConteudoSlide(slides[currentSlide])"/>

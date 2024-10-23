@@ -5,7 +5,8 @@ export type OradorMessage = {
     sessionId: string;
     idOrador: string;
     exibirApresentacao: boolean;
-    falou: boolean
+    falou: boolean,
+    chamado: boolean
 }
 
 export function useOradorWs(roteiro: Roteiro, sessionId: Ref<string>){
@@ -16,12 +17,9 @@ export function useOradorWs(roteiro: Roteiro, sessionId: Ref<string>){
     
     const handleMessagemOrador = (message: OradorMessage) => {
         if(message.sessionId !== sessionId.value){
-            roteiro.atualizarExibicaoOrador(message.idOrador, 
-                message.exibirApresentacao, message.falou);
+            roteiro.atualizarExibicaoOrador(message.idOrador, message.exibirApresentacao, message.falou, message.chamado);
         }
     }
-
-
 
     return {
         topicoOrador,

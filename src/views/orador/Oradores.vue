@@ -34,7 +34,7 @@ const enviarAtualizacaoExibirOrador = (orador : Orador) => {
             {   
                 idOrador: orador.ideCadastro, 
                 exibirApresentacao: orador.exibirApresentacao,
-                falou: orador.jaFalou
+                falou: orador.isFalou
             } 
         );
     } 
