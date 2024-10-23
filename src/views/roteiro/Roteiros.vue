@@ -85,8 +85,7 @@ function limparCampoApelido() {
     <BForm @submit.prevent="buscarDados" class="mt-3 needs-validation">
       <div class="row">
         <div class="col-md-3">
-          <BFormInput v-model="textoBuscaApelido" placeholder="Buscar por Apelido" type="search" />
-          
+          <BFormInput v-model="textoBuscaApelido" placeholder="Buscar por Apelido" type="search" />          
         </div>
         
         <div class="col-md-4">

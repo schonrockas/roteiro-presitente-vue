@@ -145,7 +145,12 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                     :titulo="`Requerimento de RETIRADA DE PAUTA`">
                 </ItemProcedimentaisNavegacao>
 
-               
+                <ItemMenuNavegacao :id="`ementa-${proposicao?.codProposicao}`"
+                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                   && proposicaoEmApresentacao.campoOrdemDia == 'ementa'"
+                                   :enable-collapse="false" titulo="Ementa"
+                                   :ancora="`proposicao-ementa-${proposicao.codProposicao}`"
+                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'ementa'})"/>
 
                 <ItemMenuNavegacao :id="`parecerDoRelator-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao

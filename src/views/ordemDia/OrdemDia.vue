@@ -176,7 +176,23 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
             <template #conteudo>
               <div class="mt-2">
                 <p>{{proposicao.subTitulo}}</p>
-                <p>{{proposicao.sinopse}}</p>
+
+                <SecaoDocumento
+                    v-show="store.recuperarVisibilidade('proposicao-ementa-' + proposicao.codProposicao)"
+                    :id="`proposicao-ementa-${proposicao.codProposicao}`"
+                    :ancora="`proposicao-ementa-${proposicao.codProposicao}`"
+                    titulo="Ementa"
+                    :msg-edicao="estadoSecoesOrdemDia
+                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('ementa')?.msgEdicao"
+                    :em-edicao="estadoSecoesOrdemDia
+                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('ementa')?.emEdicao"
+                    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao 
+                                   && proposicaoEmApresentacao.campoOrdemDia === 'ementa'"  
+                    v-model="proposicao.roteiro.ementa"
+                    @keyup="() => emitirModificacaoOrdemDia(indexSessao, indexSubsessao, 
+                                      indexProposicao, 
+                                      'ementa',proposicao.roteiro.ementa)"
+                    @blur="emit('blur')"/>
 
                 <ItemProcedimental
                   :id="`votacao-nominal-retirada-pauta-${proposicao.codProposicao}`"
