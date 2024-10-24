@@ -52,7 +52,8 @@ const procedimentaisFiltrados = computed(() => {
               :is-apresentando="procedimentaisFiltrados[0].codArquivoAutenticado == `votacao-${procedimentaisFiltrados[0].codArquivoAutenticado}`" />
             <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
               :class="[procedimentaisFiltrados[0].codArquivoAutenticado == procedimentaisFiltrados[0].codArquivoAutenticado ? 'apresentando' : 'oculto']"
-              @click="emit('apresentarSecao', procedimentaisFiltrados[0].codArquivoAutenticado)" />
+              @click="emit('apresentarSecao', procedimentaisFiltrados[0].codArquivoAutenticado)
+              " />
           </div>
 
           <div :class="{ 'screen-sharing-div': procedimentaisFiltrados[0].codArquivoAutenticado == tipoProcedimental }"
@@ -61,7 +62,7 @@ const procedimentaisFiltrados = computed(() => {
               <VisibilidadeElementoWrapper :id="`votacao-${visibilidade}`" :titulo="procedimentaisFiltrados[0].descricao" />
               <LinkMenuLateral id="" :titulo="`Votação`"
                 :ancora="`itemProcedimentalVot/` + ancora"
-                :is-apresentando="procedimentaisFiltrados[0].codArquivoAutenticado == `votacao-${procedimentaisFiltrados[0].codArquivoAutenticado}`"
+                :is-apresentando="procedimentaisFiltrados[0].codArquivoAutenticado == `votacao-${procedimentaisFiltrados[0].roteiro.uuid}`"
                 :enabledCollapse="enableCollapse" />
               <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
                 :class="[procedimentaisFiltrados[0].codArquivoAutenticado == `${procedimentaisFiltrados[0].codArquivoAutenticado}` ? 'apresentando' : 'oculto']"

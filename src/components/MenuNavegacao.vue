@@ -168,12 +168,24 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
                 <ItemProcedimentaisNavegacao   
                     :procedimentais="proposicao.procedimentais"                    
+                    :tipoProcedimental="TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO"
+                    :enable-collapse="true"    
+                    :visibilidade="`adiamento-`+ `${proposicao.codProposicao}`"           
+                    :ancora="`procedimental-nominalAdiamento-${proposicao.codProposicao}`"                          
+                    :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
+                    @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'ProcedimentalVotacaoAdiamentoDiscusao'})"
+                    :titulo="`Requerimento de VOTAÇÃO NOMINAL ADIAMENTO DE DISCUSSÃO`">
+                    
+                </ItemProcedimentaisNavegacao>
+
+                <ItemProcedimentaisNavegacao   
+                    :procedimentais="proposicao.procedimentais"                    
                     :tipoProcedimental="TipoProcedimental.ADIAMENTO_DISCUSSAO"
                     :enable-collapse="true"    
                     :visibilidade="`adiamento-`+ `${proposicao.codProposicao}`"           
                     :ancora="`procedimental-adiamentoDiscussao-${proposicao.codProposicao}`"                          
                     :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
-                    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
+                    @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'ProcedimentalAdiamentoDiscusao'})"
                     :titulo="`Requerimento de ADIAMENTO DA DISCUSSÃO`">
                     
                 </ItemProcedimentaisNavegacao>
@@ -218,6 +230,17 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
                 <ItemProcedimentaisNavegacao   
                     :procedimentais="proposicao.procedimentais"                    
+                    :tipoProcedimental="TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO"
+                    :enable-collapse="true"    
+                    :visibilidade="`encaminhamento-`+ `${proposicao.codProposicao}`"           
+                    :ancora="`procedimental-adiVot-${proposicao.codProposicao}`"                          
+                    :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
+                    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
+                    :titulo="`Requerimento de VOTAÇÃO NOMINAL ADIANTAMENTO DE VOTAÇÃO`">
+                  </ItemProcedimentaisNavegacao>
+
+                <ItemProcedimentaisNavegacao   
+                    :procedimentais="proposicao.procedimentais"                    
                     :tipoProcedimental="TipoProcedimental.ADIAMENTO_DISCUSSAO"
                     :enable-collapse="true"    
                     :visibilidade="`encaminhamento-`+ `${proposicao.codProposicao}`"           
@@ -243,7 +266,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
                 <ItemProcedimentaisNavegacao   
                     :procedimentais="proposicao.procedimentais"                    
-                    :tipoProcedimental="TipoProcedimental.ADIAMENTO_DISCUSSAO"
+                    :tipoProcedimental="TipoProcedimental.VOTACAO_NOMINAL"
                     :enable-collapse="true"    
                     :visibilidade="`votacaoNomi-`+ `${proposicao.codProposicao}`"           
                     :ancora="`procedimental-votacaoNomi-${proposicao.codProposicao}`"                          

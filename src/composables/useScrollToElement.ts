@@ -6,9 +6,7 @@ export function useScrollToElement() {
     const store = useRoteiroStore();
 
     const scrollToElement = async (elementId: string | undefined, isAnimate = true) => {
-        if (elementId) {
-
-           
+        if (elementId) {        
 
 
             let codigoProposicao = elementId.split("-")[2];  
@@ -90,6 +88,33 @@ export function useScrollToElement() {
                     await nextTick();
                 }
 
+                if(elementId?.includes('nominalAdiamento')){
+                    idCampo = 'procedimental-votacao-nominal-adiamento-discussao-' + codigoProposicao;
+                    store.alterarVisibilidadeMenuLateral(idCampo, true);  
+                    
+                    if(elementId.includes('itemProcedimentalEnc')){
+                        elementId = `encaminhamento-votacao-nominal-adiamento-discussao-` + codigoProposicao
+                    } else if(elementId.includes('itemProcedimentalVot')){
+                        elementId = `votacao-votacao-nominal-adiamento-discussao-` + codigoProposicao
+                    }else{
+                        elementId = idCampo;   
+                    }             
+                    await nextTick();
+                }
+
+                if(elementId?.includes('adiVot')){
+                    idCampo = 'procedimental-votacao-nominal-adiamento-votacao-' + codigoProposicao;
+                    store.alterarVisibilidadeMenuLateral(idCampo, true);  
+                    
+                    if(elementId.includes('itemProcedimentalEnc')){
+                        elementId = `encaminhamento-votacao-nominal-adiamento-votacao-` + codigoProposicao
+                    } else if(elementId.includes('itemProcedimentalVot')){
+                        elementId = `votacao-votacao-nominal-adiamento-votacao-` + codigoProposicao
+                    }else{
+                        elementId = idCampo;   
+                    }             
+                    await nextTick();
+                }
                 if(elementId?.includes('adiamentoVotacao')){
                     idCampo = 'procedimental-adiamentoVotacao-' + codigoProposicao;
                     store.alterarVisibilidadeMenuLateral(idCampo, true);  
@@ -124,8 +149,20 @@ export function useScrollToElement() {
                 }
             }
 
-            
-            
+            if(elementId?.includes('abertura')){
+                elementId = 'abertura';
+            }
+
+            if(elementId?.includes('atas')){
+                elementId = 'atas';
+            }
+            if(elementId?.includes('expediente')){
+                elementId = 'expediente';
+            }
+            if(elementId?.includes('linkExpediente')){
+                elementId = 'linkExpediente';
+            }
+                        
       
             const element = document.getElementById(elementId);
 
