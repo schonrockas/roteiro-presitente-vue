@@ -455,15 +455,14 @@ export class Orgao {
                 
                 let oradoresInfo = '';
 
+                console.log(proposicao.roteiro.oradores);
                 if(campoOrdemDia == 'discussao'){
-                    const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores['DISCUSSAO']);
+                    const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores['Discussão']);
                     return `${proposicao.roteiro.discussao}</br></br>
                             ${oradoresInfo}</br>
                             ${proposicao.roteiro.encerramentoDiscussao}`;
                 }
-                console.log('oradores', proposicao.roteiro.oradores['Encaminhamento']);
-                console.log('ordemDia', campoOrdemDia);
- 
+                
                 if(campoOrdemDia == 'andamento') {
                     const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores['Encaminhamento']);
                     return `${proposicao.roteiro.andamento}</br></br>
@@ -494,7 +493,8 @@ export class Orgao {
             let oradoresAFavor = oradores.filter(orador => orador.indFavoravelProposicao);
             let oradoresContra = oradores.filter(orador => !orador.indFavoravelProposicao);
         
-            let oradoresInfo = '<table class="oradores-table">';
+            let oradoresInfo = '<div class="oradores-table-container">';
+            oradoresInfo += '<table class="oradores-table">';
             oradoresInfo += '<thead><tr><th>Oradores a Favor</th><th>Chamado</th><th>Falou</th><th>Oradores Contra</th><th>Chamado</th><th>Falou</th></tr></thead>';
             oradoresInfo += '<tbody>';
         
@@ -507,6 +507,7 @@ export class Orgao {
             }
         
             oradoresInfo += '</tbody></table>';
+            oradoresInfo += '</div>';
             return oradoresInfo;
         }
     
