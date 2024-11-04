@@ -43,6 +43,11 @@ watch(() => store.roteiroEmEdicao, () => {
               <button class="btn btn-link" id="botao-roteiros-salvos"> Roteiros Salvos</button>
             </RouterLink>
           </li>
+          <li class="nav-item sub-title">
+            <RouterLink to='/modelos'>
+              <button class="btn btn-link" id="botao-modelos"> Modelos</button>
+            </RouterLink>
+          </li>
           <li class="mt-3 text-center ">
             <hr>
           </li>
