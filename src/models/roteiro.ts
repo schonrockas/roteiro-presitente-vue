@@ -191,9 +191,6 @@ export class Orgao {
         roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
     }
 
-
-
-
     export type Procedimental = {
         idItemPastaPlenario: number;
         descricao: string;
@@ -212,8 +209,6 @@ export class Orgao {
         titulo: string;
         valor: string;
     }
-
-
 
     export type Proposicao = {
         nomeAutor: string;
@@ -455,16 +450,15 @@ export class Orgao {
                 
                 let oradoresInfo = '';
 
-                console.log(proposicao.roteiro.oradores);
                 if(campoOrdemDia == 'discussao'){
-                    const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores['Discussão']);
+                    const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]);
                     return `${proposicao.roteiro.discussao}</br></br>
                             ${oradoresInfo}</br>
                             ${proposicao.roteiro.encerramentoDiscussao}`;
                 }
                 
                 if(campoOrdemDia == 'andamento') {
-                    const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores['Encaminhamento']);
+                    const oradoresInfo = this.construirHtmlOradores(proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]);
                     return `${proposicao.roteiro.andamento}</br></br>
                             ${oradoresInfo}</br>`;
                 }
@@ -517,8 +511,8 @@ export class Orgao {
             }
         
             let oradorInfo = `<td class="orador-info ${posicao}">${orador.nomeOradorFormatado}</td>`;
-            oradorInfo += `<td class="orador-info ${posicao}">${orador.isChamado ? '✔️' : '❌'}</td>`;
-            oradorInfo += `<td class="orador-info ${posicao}">${orador.isFalou ? '✔️' : '❌'}</td>`;
+            oradorInfo += `<td class="orador-info ${posicao}">${orador.isChamado ? '✔️' : ''}</td>`;
+            oradorInfo += `<td class="orador-info ${posicao}">${orador.isFalou ? '✔️' : ''}</td>`;
         
             return oradorInfo;
         }
