@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {Orador} from '@/models/roteiro';
 import WebSocketService from '@/services/websocketService';
-import {computed} from 'vue';
+import {computed, onMounted, ref, watch} from 'vue';
 import {BFormCheckbox, BTable} from 'bootstrap-vue-next';
+import axios from '@/plugins/axios';
 
 
 export interface OradoresProps {
@@ -40,8 +41,12 @@ const enviarAtualizacaoExibirOrador = (orador : Orador) => {
     } 
 }
 
-const variante = computed(() => {
-  return props.isApresentando ? 'danger' : 'info';
+const oradoresAtualizados = ref<Orador[]>(props.oradores);
+onMounted(() => {
+    oradoresAtualizados.value = props.oradores;
+});
+watch(() => props.oradores, (newValue) => {
+    oradoresAtualizados.value = newValue;
 });
 
 const oradoresAFavor = computed(() => {
@@ -50,6 +55,29 @@ const oradoresAFavor = computed(() => {
 
 const oradoresContrarios = computed(() => {
   return props.oradores.filter(orador => !orador.indFavoravelProposicao);
+});
+
+
+
+let intervalId: ReturnType<typeof setInterval>;
+
+const atualizarOradores = () => {
+  const tipoListaOrador = oradoresAtualizados.value[0].nomeTipoLista;
+  axios
+    .get(`/v1/oradores/orgao/180/proposicao/${props.oradores[0].codProposicao}`)
+    .then(({data}) => {
+        oradoresAtualizados.value = data[tipoListaOrador];
+    });
+}
+watch(() => props.isApresentando, (newValue) => {
+  if(newValue){
+    atualizarOradores();
+    intervalId = setInterval(() => {
+      atualizarOradores();
+    }, 30000);
+  } else {
+    clearInterval(intervalId);
+  }
 });
 
 </script>
