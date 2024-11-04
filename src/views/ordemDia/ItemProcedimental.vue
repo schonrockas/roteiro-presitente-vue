@@ -7,7 +7,7 @@ import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import {BTable} from 'bootstrap-vue-next';
 import Oradores from '@/views/orador/Oradores.vue';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
 
 export interface ItemProcedimentalProps {
   procedimentais: Procedimental[];
@@ -115,6 +115,7 @@ onMounted(() => {
             <Oradores
               class="mt-2"
               :cod-roteiro="codRoteiro"
+              v-show="store.recuperarVisibilidade(`encaminhamento-${id}`)"
               v-if="oradores
                         && oradores.length > 0"
               :oradores="oradores"

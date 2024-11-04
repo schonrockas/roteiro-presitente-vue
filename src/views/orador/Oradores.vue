@@ -35,7 +35,8 @@ const enviarAtualizacaoExibirOrador = (orador : Orador) => {
             {   
                 idOrador: orador.ideCadastro, 
                 exibirApresentacao: orador.exibirApresentacao,
-                falou: orador.isFalou
+                falou: orador.isFalou,
+                chamado: orador.isChamado
             } 
         );
     } 
@@ -69,6 +70,7 @@ const atualizarOradores = () => {
         oradoresAtualizados.value = data[tipoListaOrador];
     });
 }
+
 watch(() => props.isApresentando, (newValue) => {
   if(newValue){
     atualizarOradores();

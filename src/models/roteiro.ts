@@ -522,8 +522,9 @@ export class Orgao {
         atualizarExibicaoOrador(idOrador: string, exibirApresentacao: boolean, jaFalou: boolean, chamado: boolean){
             let proposicoes = this.obterProposicoesMap();
             for(let proposicao of proposicoes.values()){
-                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, chamado, proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]);
-                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, chamado, proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]);
+                this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, chamado, Object.values(proposicao.roteiro.oradores).flat());
+                // this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, chamado, proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]);
+                // this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, chamado, proposicao.roteiro.oradores[TipoListaOrador.])
             }
         }
 
