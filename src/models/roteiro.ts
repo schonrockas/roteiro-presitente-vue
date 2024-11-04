@@ -523,8 +523,6 @@ export class Orgao {
             let proposicoes = this.obterProposicoesMap();
             for(let proposicao of proposicoes.values()){
                 this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, chamado, Object.values(proposicao.roteiro.oradores).flat());
-                // this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, chamado, proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]);
-                // this.atualizarOrador(idOrador, exibirApresentacao, jaFalou, chamado, proposicao.roteiro.oradores[TipoListaOrador.])
             }
         }
 
