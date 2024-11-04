@@ -64,7 +64,6 @@ const obterRoteiroParaEdicao = async () => {
     Object.assign(store.roteiroEmEdicao, data);
     slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
   } catch (error){
-    console.log(error)
     msg.showError("Erro interno ao tentar obter o roteiro");
   }
 }
