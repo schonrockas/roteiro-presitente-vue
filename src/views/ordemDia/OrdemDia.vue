@@ -210,7 +210,7 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
                 <ItemProcedimental
                   :id="`retirada-pauta-${proposicao.codProposicao}`"
                   :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
-                  :cod-proposicao="proposicao.codProposicao"
+                  :cod-proposicao="proposicao.codProposicao"                
                   v-if="store.recuperarVisibilidade(`retirada-pauta-${proposicao.codProposicao}`) && proposicao.procedimentais && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
                   :procedimentais="proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
                   v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.RETIRADA_PAUTA]"
