@@ -8,7 +8,7 @@ import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 
 export interface SecaoAvulsaProps {
-  estadoEdicao: Map<string, dadosEdicao>;
+  estadoEdicao: Map<string, dadosEdicao> | undefined;
   modelValue: SecaoAvulsa[];
 }
 

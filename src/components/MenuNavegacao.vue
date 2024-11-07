@@ -138,12 +138,15 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
               </template>
 
               <ul>
-                <ItemSecaoAvulsaNavegacao
-                  :secoes-avulsas="proposicao.roteiro.secoesEmenta"
-                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
-                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
-                ></ItemSecaoAvulsaNavegacao>
 
+                <ItemMenuNavegacao :id="`ementa-${proposicao?.codProposicao}`"
+                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                   && proposicaoEmApresentacao.campoOrdemDia == 'ementa'"
+                                   :enable-collapse="false" titulo="Ementa"
+                                   :ancora="`proposicao-ementa-${proposicao.codProposicao}`"
+                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'ementa'})"/>
+
+      
                 <ItemProcedimentaisNavegacao   
                     :procedimentais="proposicao.procedimentais"                    
                     :tipoProcedimental="TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA"
@@ -165,14 +168,13 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                     :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
                     @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codProcedimental: uuid})"
                     :titulo="`Requerimento de RETIRADA DE PAUTA`">
-                </ItemProcedimentaisNavegacao>
-
-                <ItemMenuNavegacao :id="`ementa-${proposicao?.codProposicao}`"
-                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
-                                   && proposicaoEmApresentacao.campoOrdemDia == 'ementa'"
-                                   :enable-collapse="false" titulo="Ementa"
-                                   :ancora="`proposicao-ementa-${proposicao.codProposicao}`"
-                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'ementa'})"/>
+                </ItemProcedimentaisNavegacao>   
+                
+                  <ItemSecaoAvulsaNavegacao
+                  :secoes-avulsas="proposicao.roteiro.secoesEmenta"
+                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+                ></ItemSecaoAvulsaNavegacao>
 
                 <ItemMenuNavegacao :id="`parecerDoRelator-${proposicao?.codProposicao}`"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
