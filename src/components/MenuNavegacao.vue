@@ -75,7 +75,9 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
     @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
   ></ItemSecaoAvulsaNavegacao>
 
-  <ItemMenuNavegacao titulo="Expediente"
+  <ItemMenuNavegacao
+                     v-if="false"
+                     titulo="Expediente"
                      id="expediente"
                      ancora="div-secao-expediente"
                      :enableCollapse="false"
@@ -83,12 +85,32 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                      @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'expediente'})"
   />
 
-  <ItemMenuNavegacao titulo="Link Expediente"
+  <ItemMenuNavegacao 
+                     v-if="false"
+                     titulo="Link Expediente"
                      id="linkExpediente"
                      ancora="div-secao-linkExpediente"
                      :enableCollapse="false"
                      :is-apresentando="campoEmApresentacao === 'expediente'"
                      @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'linkExpediente'})"
+  />
+
+  <ItemMenuNavegacao
+                     titulo="Breves Comunicações"
+                     id="brevesComunicacoes"
+                     ancora="brevesComunicacoes"
+                     :enableCollapse="false"
+                     :is-apresentando="campoEmApresentacao === 'brevesComunicacoes'"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'brevesComunicacoes'})"
+  />
+
+  <ItemMenuNavegacao
+                     titulo="Introdução à Ordem do Dia"
+                     id="introducaoOrdemDia"
+                     ancora="introducaoOrdemDia"
+                     :enableCollapse="false"
+                     :is-apresentando="campoEmApresentacao === 'introducaoOrdemDia'"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'introducaoOrdemDia'})"
   />
 
   <ItemSecaoAvulsaNavegacao

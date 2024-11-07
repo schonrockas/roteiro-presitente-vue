@@ -14,12 +14,18 @@ import Oradores from '../orador/Oradores.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import Destaques from '@/views/ordemDia/Destaques.vue';
+import { useRoteiroEdicaoWs } from '@/composables/useRoteiroEdicaoWs';
+import { useRoute } from 'vue-router';
 
 const store = useRoteiroStore();
+const sessionId = ref('');
 
 export interface OrdemDiaProps {
     processandoOrdemDia: boolean
 }
+
+const {enviarAtualizacaoCampo} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
+
 
 const props = defineProps<OrdemDiaProps>();
 const sessoes = computed(() => store.roteiroEmEdicao.ordemDia);
@@ -33,10 +39,9 @@ watch(() => props.processandoOrdemDia, (novoValor) => {
   procesando.value = novoValor;
 });
 
-const {estadoSecoesOrdemDia} = useEstadoEdicaoSimultanea();
+const {estadoSecoesOrdemDia, estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
-const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, 
-            indexProposicao, nomeCampo, valor) => {
+const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao, nomeCampo, valor) => {
     emit('mudancaOrdemDia', {
       'indexSessao': indexSessao,
       'indexSubsessao': indexSubsessao,
@@ -128,7 +133,13 @@ defineExpose({
   atualizarOradores
 });
 
-const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+const route = useRoute();
+
+const isEdicao = computed(() => {
+  return !!route.params.codRoteiroPresidente
+});
+
+const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 </script>
 
@@ -145,6 +156,20 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
     <hr class="mt-2 mb-3">   
     <BSpinner  v-if="procesando" variant="success"/>
     <div v-else class="card-body">
+      
+      <SecaoDocumento
+              id="introducaoOrdemDia"
+              v-show="store.recuperarVisibilidade('introducaoOrdemDia')"
+              key="introducaoOrdemDia" 
+              ancora="div-secao-introducaoOrdemDia"
+              titulo="Introdução"
+              :row="3"
+              v-model="store.roteiroEmEdicao.introducaoOrdemDia"
+              :is-apresentando="campoEmApresentacao === 'introducaoOrdemDia'"
+              :em-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.emEdicao"
+              :msg-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.msgEdicao"
+              @keyup="() => enviarAtualizacaoCampo('introducaoOrdemDia')"/>
+
       <div v-if="exibirSelectProposicao" class="row">
           <div class="col-10">
             <AutocompleteAsync id="plenario-reuniao" 
@@ -162,7 +187,11 @@ const {proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresen
       <div v-if="sessoes.length == 0">
           <span>Não foram encontrados itens para a reunião selecionada.</span>
       </div>
+
       <div v-else v-for="(sessao, indexSessao) in sessoes">
+
+        <div class="mt-3 mb-3"></div>
+
         <h5 >{{`${sessao.letra} - ${sessao.titulo}`}}</h5>
         <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
           <span class="text-danger"><strong>{{subsessao.titulo}}</strong></span>

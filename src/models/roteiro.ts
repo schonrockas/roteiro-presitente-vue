@@ -241,6 +241,8 @@ export class Orgao {
         linkExpediente: string | null = null;
         atas: string;
         expediente: string;
+        brevesComunicacoes: string | null = null;
+        introducaoOrdemDia: string | null = null;
         inversaoPautas: any[] = [];
         inversaoPautasItems: any[] = [];
         ordemDia: Sessao[] = [];

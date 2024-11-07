@@ -156,13 +156,22 @@ export function useScrollToElement() {
             if(elementId?.includes('atas')){
                 elementId = 'atas';
             }
+            
             if(elementId?.includes('expediente')){
                 elementId = 'expediente';
             }
+
             if(elementId?.includes('linkExpediente')){
                 elementId = 'linkExpediente';
             }
-                        
+
+            if(elementId?.includes('brevesComunicacoes')){
+                elementId = 'brevesComunicacoes';
+            }
+            
+            if(elementId?.includes('introducaoOrdemDia')){
+                elementId = 'introducaoOrdemDia';
+            }            
       
             const element = document.getElementById(elementId);
 

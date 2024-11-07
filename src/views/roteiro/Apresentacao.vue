@@ -51,8 +51,7 @@ const {topicoSecaoAvulsaOrdemDia, handleMensagemOrdemDiaSecaoAvulsa} = useSecaoA
 
 const {topicoProcedimental, handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
-const {topicoApresentacao, topicoAvancarSlide,
-  handleMensagemApresentacao, enviarApresentandoMessage} = useHandleApresentacao(store.roteiroEmEdicao);
+const {topicoApresentacao, topicoAvancarSlide, handleMensagemApresentacao, enviarApresentandoMessage} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const {topicoOrador, handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 

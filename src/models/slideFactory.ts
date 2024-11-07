@@ -84,6 +84,14 @@ class SlideFactory {
             this.slides.push({ "titulo": "Expediente", "conteudo": 'expediente'});
         }
 
+        if(roteiro.recuperarVisibilidade('brevesComunicacoes')){
+            this.slides.push({ "titulo": "Breves Comunicações", "conteudo": 'brevesComunicacoes'});
+        }
+
+        if(roteiro.recuperarVisibilidade('introducaoOrdemDia')){
+            this.slides.push({ "titulo": "Introdução Ordem do Dia", "conteudo": 'introducaoOrdemDia'});
+        }
+
         if(roteiro.secoesLinkExpediente){
             for(const [index, secao] of roteiro.secoesLinkExpediente.entries()){
                 if(roteiro.recuperarVisibilidade(secao.uuid)){
