@@ -8,6 +8,7 @@ import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea
 import {ProposicaoEmApresentacao} from '@/composables/useHandleApresentacao';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import {Proposicao} from '@/views/ordemDia/models/Proposicao';
+import {IdsVisibilidade} from '@/models/IdsVisibilidade';
 
 export interface RoteiroProposicaoProps {
   proposicaoEmApresentacao?: ProposicaoEmApresentacao,
@@ -55,7 +56,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 <template>
 <div>
   <SecaoDocumento
-    v-show="store.recuperarVisibilidade('proposicao-ementa-' + proposicao.codProposicao)"
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'ementa'))"
     :id="`proposicao-ementa-${proposicao.codProposicao}`"
     :ancora="`proposicao-ementa-${proposicao.codProposicao}`"
     titulo="Ementa"
@@ -79,7 +80,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     v-model="proposicao.roteiro.secoesEmenta" />
 
   <SecaoDocumento
-    v-show="store.recuperarVisibilidade('proposicao-parecerDoRelator-' + proposicao.codProposicao)"
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'parecerDoRelator'))"
     :id="`proposicao-parecerDoRelator-${proposicao.codProposicao}`"
     :ancora="`proposicao-parecerDoRelator-${proposicao.codProposicao}`"
     titulo="Leitura do Parecer"
@@ -103,7 +104,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
 
   <SecaoDocumento
-    v-show="store.recuperarVisibilidade('discussao-' + proposicao.codProposicao)"
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'discussao'))"
     :id="`proposicao-discussao-${proposicao.codProposicao}`"
     :ancora="`proposicao-discussao-${proposicao.codProposicao}`"
     titulo="Discussão"
@@ -120,7 +121,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
   <slot name="oradores-discussao"></slot>
 
   <SecaoDocumento
-    v-show="store.recuperarVisibilidade('discussao-' + proposicao.codProposicao)"
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'discussao'))"
     :id="`encerramento-discussao-${proposicao.codProposicao}`"
     :ancora="`proposicao-encerramento-discussao-${proposicao.codProposicao}`"
     titulo="Discussão (encerramento)"
@@ -144,7 +145,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
   <slot name="procedimental-encerramento-discussao"></slot>
 
   <SecaoDocumento
-    v-show="store.recuperarVisibilidade('replica-' + proposicao.codProposicao)"
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica'))"
     :id="`proposicao-replica-${proposicao.codProposicao}`"
     :ancora="`proposicao-replica-${proposicao.codProposicao}`"
     titulo="Réplica do Relator"
@@ -166,7 +167,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
 
   <SecaoDocumento
-    v-show="store.recuperarVisibilidade('anuncioVotacao-' + proposicao.codProposicao)"
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'anuncioVotacao'))"
     :id="`proposicao-anuncioVotacao-${proposicao.codProposicao}`"
     :ancora="`proposicao-anuncioVotacao-${proposicao.codProposicao}`"
     titulo="Anúncio da Votação"
@@ -189,7 +190,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
   <slot name="procedimental-adiamento-votacao"></slot>
 
   <SecaoDocumento
-    v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)"
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'andamento'))"
     :id="`proposicao-andamento-${proposicao.codProposicao}`"
     :ancora="`proposicao-andamento-${proposicao.codProposicao}`"
     titulo="Encaminhamento"
@@ -214,7 +215,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
   <slot name="procedimental-votacao-nominal"></slot>
 
   <SecaoDocumento
-    v-show="store.recuperarVisibilidade('orientacaoBancada-' + proposicao.codProposicao)"
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'bancada'))"
     :id="`proposicao-bancada-${proposicao.codProposicao}`"
     :ancora="`proposicao-bancada-${proposicao.codProposicao}`"
     titulo="Orientação de bancada"
@@ -235,7 +236,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     v-model="proposicao.roteiro.secoesBancada" />
 
   <SecaoDocumento
-    v-show="store.recuperarVisibilidade('votacao-' + proposicao.codProposicao)"
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'votacao'))"
     :id="`proposicao-votacao-${proposicao.codProposicao}`"
     :ancora="`proposicao-votacao-${proposicao.codProposicao}`"
     titulo="Votação"

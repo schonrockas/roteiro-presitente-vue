@@ -12,6 +12,7 @@ import {nextTick, watch} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import ItemProcedimentaisNavegacaoDestaque from './ItemProcedimentaisNavegacaoDestaque.vue';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
+import {IdsVisibilidade} from '@/models/IdsVisibilidade';
 
 export interface MenuNavegacaoProps{
   campoEmApresentacao?: string | null,
@@ -129,7 +130,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
             <LinkGroup :enabledCollapse="true"
                        :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao">
               <template v-slot:link-pai>
-                <VisibilidadeElementoWrapper :id="`proposicao-${proposicao.codProposicao}`" />
+                <VisibilidadeElementoWrapper :id="IdsVisibilidade.proposicao(proposicao.codProposicao)" />
 
                 <LinkMenuLateral id=""
                                  @click=""
@@ -140,7 +141,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
 
               <ul>
 
-                <ItemMenuNavegacao :id="`ementa-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'ementa')"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'ementa'"
                                    :enable-collapse="false" titulo="Ementa"
@@ -175,7 +176,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 
-                <ItemMenuNavegacao :id="`parecerDoRelator-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'parecerDoRelator')"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'parecerDoRelator'"
                                    :enable-collapse="false" titulo="Parecer do Relator"
@@ -211,7 +212,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                     
                 </ItemProcedimentaisNavegacao>
 
-                <ItemMenuNavegacao :id="`discussao-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'discussao')"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'discussao'"
                                    :enable-collapse="false" titulo="Discussão"
@@ -224,7 +225,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 
-                <ItemMenuNavegacao :id="`replica-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica')"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'replica'"
                                    :enable-collapse="false" titulo="Réplica do Relator"
@@ -237,7 +238,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 
-                <ItemMenuNavegacao :id="`anuncioVotacao-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'anuncioVotacao')"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'anuncioVotacao'"
                                    :enable-collapse="false" titulo="Anúncio de Votação"
@@ -270,7 +271,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                     
                 </ItemProcedimentaisNavegacao>
 
-                <ItemMenuNavegacao :id="`andamento-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'andamento')"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'andamento'"
                                    :enable-collapse="false" titulo="Encaminhamento"
@@ -294,7 +295,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                     
                 </ItemProcedimentaisNavegacao>
 
-                <ItemMenuNavegacao :id="`bancada-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'bancada')"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'bancada'"
                                    :enable-collapse="false" titulo="Orientação de Bancada"
@@ -308,7 +309,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 
-                <ItemMenuNavegacao :id="`votacao-${proposicao?.codProposicao}`"
+                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'votacao')"
                                    :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
                                    && proposicaoEmApresentacao.campoOrdemDia == 'votacao'"
                                    :enable-collapse="false" titulo="Votação"

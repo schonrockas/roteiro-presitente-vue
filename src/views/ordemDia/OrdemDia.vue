@@ -4,7 +4,7 @@ import {computed, ref, watch} from 'vue';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import ItemProcedimental from './ItemProcedimental.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
-import {SelectOption} from '@/components/AutocompleteAsync.vue';
+import AutocompleteAsync, {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {BButton, BSpinner} from 'bootstrap-vue-next';
 import axios from '@/plugins/axios';
 import Oradores from '../orador/Oradores.vue';
@@ -22,6 +22,8 @@ import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea
 import {Proposicao} from '@/views/ordemDia/models/Proposicao';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {TipoListaOrador} from '@/views/orador/types/Orador';
+import SecaoDocumento from '@/components/SecaoDocumento.vue';
+import {IdsVisibilidade} from '@/models/IdsVisibilidade';
 
 const store = useRoteiroStore();
 const sessionId = ref('');
@@ -208,7 +210,7 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                           v-model="store.visibilidadeColapsos[proposicao.codProposicao]"
                           :label="proposicao.tituloFormatado" 
                           :id="`div-proposicao-${proposicao.codProposicao}`"
-                          v-show="store.recuperarVisibilidade('proposicao-' + proposicao.codProposicao)">
+                          v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao))">
             <template #conteudo>
               <div class="mt-2">
                 <p>{{proposicao.subTitulo}}</p>
@@ -233,9 +235,8 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                           :id="`votacao-nominal-retirada-pauta-${proposicao.codProposicao}`"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                           :cod-proposicao="proposicao.codProposicao"
-                          v-if=" proposicao.procedimentais
-                                 && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]
-                                 && store.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA].uuid)"
+                          v-if="proposicao.procedimentais
+                                 && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
                           :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
                           v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
                           :procedimental-em-apresentacao="procedimentalEmApresentacao"
@@ -249,8 +250,7 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                           :cod-proposicao="proposicao.codProposicao"
                           v-if="proposicao.procedimentais
-                                && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]
-                                && store.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.RETIRADA_PAUTA].uuid)"
+                                && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
                           :procedimentais="proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
                           v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.RETIRADA_PAUTA]"
                           :procedimental-em-apresentacao="procedimentalEmApresentacao"
@@ -266,8 +266,7 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                           :cod-proposicao="proposicao.codProposicao"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                           v-if="proposicao.procedimentais
-                                && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]
-                                && store.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO].uuid)"
+                                && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
                           :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
                           v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
                           :procedimental-em-apresentacao="procedimentalEmApresentacao"
@@ -280,10 +279,8 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                           :id="`adiamento-${proposicao.codProposicao}`"
                           :cod-proposicao="proposicao.codProposicao"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
-                          v-show="store.recuperarVisibilidade(`adiamento-${proposicao.codProposicao}`)"
                           v-if="proposicao.procedimentais
-                                && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]
-                                && store.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO].uuid)"
+                                && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]"
                           :procedimentais="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]"
                           :procedimental-em-apresentacao="procedimentalEmApresentacao"
                           v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO]"
@@ -295,7 +292,7 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
 
                       <template #oradores-discussao>
                         <Oradores
-                          v-show="store.recuperarVisibilidade('discussao-' + proposicao.codProposicao)"
+                          v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'discussao'))"
                           class="mt-2"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                           v-if="proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]
@@ -313,8 +310,7 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                           :cod-proposicao="proposicao.codProposicao"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                           v-if="proposicao.procedimentais
-                                && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO]
-                                && store.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO].uuid)"
+                                && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO]"
                           :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO]"
                           :procedimental-em-apresentacao="procedimentalEmApresentacao"
                           v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO]"
@@ -328,8 +324,7 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                             :cod-proposicao="proposicao.codProposicao"
                             :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                             v-if="proposicao.procedimentais
-                                  && proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]
-                                  && store.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO].uuid)"
+                                  && proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]"
                             :procedimentais="proposicao.procedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]"
                             :procedimental-em-apresentacao="procedimentalEmApresentacao"
                             v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ENCERRAMENTO_DISCUSSAO]"
@@ -346,8 +341,7 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                           :cod-proposicao="proposicao.codProposicao"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                           v-if="proposicao.procedimentais
-                                && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO]
-                                && store.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO].uuid)"
+                                && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO]"
                           :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO]"
                           :procedimental-em-apresentacao="procedimentalEmApresentacao"
                           v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO]"
@@ -362,8 +356,7 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                             v-show="store.recuperarVisibilidade('adiamentoVotacao-' + proposicao.codProposicao)"
                             :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                             v-if="proposicao.procedimentais
-                                  && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]
-                                  && store.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ADIAMENTO_VOTACAO].uuid)"
+                                  && proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]"
                             :procedimentais="proposicao.procedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]"
                             :procedimental-em-apresentacao="procedimentalEmApresentacao"
                             v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ADIAMENTO_VOTACAO]"
@@ -393,8 +386,7 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                             :cod-proposicao="proposicao.codProposicao"
                             :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                             v-if="proposicao.procedimentais
-                                  && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]
-                                  && store.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL].uuid)"
+                                  && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]"
                             :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL]"
                             :procedimental-em-apresentacao="procedimentalEmApresentacao"
                             v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL]"
@@ -410,9 +402,8 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                           class="mt-4"
                           :cod-proposicao="proposicao.codProposicao"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
-                          v-if=" proposicao.procedimentais
-                                 && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE]
-                                 && store.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE].uuid)"
+                          v-if="proposicao.procedimentais
+                                 && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE]"
                           :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE]"
                           :procedimental-em-apresentacao="procedimentalEmApresentacao"
                           v-model="proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE]"

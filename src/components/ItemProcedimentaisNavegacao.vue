@@ -6,6 +6,7 @@ import {RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import {computed} from 'vue';
 import LinkGroup from '@/components/LinkGroup.vue';
+import {IdsVisibilidade} from '@/models/IdsVisibilidade';
 
 export interface ItemProcedimentaisNavegacaoProps {
   roteiroProcedimental: RoteiroProcedimental;
@@ -36,7 +37,7 @@ const isApresentando = computed(() => {
     <div class="nav-item sub-title flex-container" :id="`${roteiroProcedimental.uuid}`">
       <LinkGroup :enabledCollapse="enableCollapse" :abrir-collapse="isApresentando">
         <template v-slot:link-pai>
-          <VisibilidadeElementoWrapper :id="`${roteiroProcedimental.uuid}`" :titulo="titulo"/>
+          <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(roteiroProcedimental.uuid)" :titulo="titulo"/>
           <LinkMenuLateral id="" @click="" :titulo="titulo" :ancora="ancora"  />
 
         </template>
@@ -44,7 +45,7 @@ const isApresentando = computed(() => {
           <div :class="{ 'screen-sharing-div': isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento' }"
             class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
 
-            <VisibilidadeElementoWrapper :id="`encaminhamento-${roteiroProcedimental.uuid}`"
+            <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'encaminhamento')"
               titulo="Encaminhamento" />
 
             <LinkMenuLateral id="" :titulo="`Encaminhamento`"
@@ -59,7 +60,7 @@ const isApresentando = computed(() => {
           <div :class="{ 'screen-sharing-div': isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'votacao' }"
             class="secao-avulsa-container d-flex justify-content-between align-items-center">
             <div>
-              <VisibilidadeElementoWrapper :id="`votacao-${roteiroProcedimental.uuid}`" titulo="Votação" />
+              <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'votacao')" titulo="Votação" />
               <LinkMenuLateral id="" :titulo="`Votação`"
                 :ancora="`itemProcedimentalVot/` + ancora"
                 :is-apresentando="isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'votacao'"

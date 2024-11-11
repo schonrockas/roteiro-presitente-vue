@@ -4,6 +4,7 @@ import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrappe
 import {Procedimental} from '@/views/ordemDia/types/Procedimental';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import LinkGroup from '@/components/LinkGroup.vue';
+import {IdsVisibilidade} from '@/models/IdsVisibilidade';
 
 export interface ItemProcedimentaisNavegacaoDestaqueProps {
   procedimentais: Procedimental[];
@@ -31,7 +32,7 @@ const emit = defineEmits<DestaqueNavegacaoEmits>();
                    :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                                 && procedimentalEmApresentacao?.campoProcedimental === 'ementa'">
           <template v-slot:link-pai>
-            <VisibilidadeElementoWrapper :id="`${procedimental.codArquivoAutenticado}`" :titulo="procedimental.descSituacao" />
+            <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'ementa')" :titulo="procedimental.descSituacao" />
             <LinkMenuLateral id="" @click="" :titulo="procedimental.labelDestaque"
                              :ancora="ancora + '-'  + procedimental.codArquivoAutenticado"
                              :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
@@ -46,7 +47,7 @@ const emit = defineEmits<DestaqueNavegacaoEmits>();
                           && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento'}"
             class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
 
-            <VisibilidadeElementoWrapper :id="`encaminhamento-${procedimental.codArquivoAutenticado}`"
+            <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'encaminhamento')"
               :titulo="procedimental.descricao" />
 
             <LinkMenuLateral id="" :titulo="`Encaminhamento`"
@@ -64,7 +65,8 @@ const emit = defineEmits<DestaqueNavegacaoEmits>();
                         && procedimentalEmApresentacao?.campoProcedimental === 'votacao' }"
                 class="secao-avulsa-container d-flex justify-content-between align-items-center">
                 <div>
-                  <VisibilidadeElementoWrapper :id="`votacao-${procedimental.codArquivoAutenticado}`" :titulo="procedimental.descricao" />
+                  <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'votacao')"
+                                               :titulo="procedimental.descricao" />
                   <LinkMenuLateral id="" :titulo="`Votação`"
                     :ancora="`itemProcedimentalVot/` + ancora + `-${procedimental.codArquivoAutenticado}`"
                     :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental

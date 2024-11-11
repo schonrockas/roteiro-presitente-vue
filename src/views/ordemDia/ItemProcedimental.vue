@@ -9,6 +9,7 @@ import Oradores from '@/views/orador/Oradores.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {Procedimental, RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {Orador} from '@/views/orador/types/Orador';
+import {IdsVisibilidade} from '@/models/IdsVisibilidade';
 
 export interface ItemProcedimentalProps {
   procedimentais: Procedimental[];
@@ -81,15 +82,16 @@ onMounted(() => {
 </script>
 <template >
       <CollapseWrapper :collapse-id="`collapse-${id}`"
-                      :id="`procedimental-`+id"
+                       :id="`procedimental-`+id"
                        :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid"
+                       v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid))"
                        :label="`Requerimento de ${procedimentais[0].tipo}`">
         <template #conteudo>
           <div class="collapse-content">
 
             <BTable :fields="fields"
                      :items="procedimentais"
-                      v-if="procedimentais.length > 1 && store.recuperarVisibilidade(`encaminhamento-${roteiroProcedimental.uuid}`)"
+                      v-show="procedimentais.length > 1 && store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'encaminhamento'))"
                      ref="selectableTable"
                      selectable
                      select-mode="single"
@@ -100,7 +102,7 @@ onMounted(() => {
             <SecaoDocumento
               :id="`encaminhamento-${id}`"
               titulo="Encaminhamento"
-              v-show="store.recuperarVisibilidade(`encaminhamento-${roteiroProcedimental.uuid}`)"
+              v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'encaminhamento'))"
               v-model="roteiroProcedimental.encaminhamento"
               :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid
                               && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
@@ -116,7 +118,7 @@ onMounted(() => {
             <Oradores
               class="mt-2"
               :cod-roteiro="codRoteiro"
-              v-show="store.recuperarVisibilidade(`encaminhamento-${roteiroProcedimental.uuid}`)"
+              v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'encaminhamento'))"
               v-if="oradores
                         && oradores.length > 0"
               :oradores="oradores"
@@ -127,7 +129,7 @@ onMounted(() => {
               :id="`votacao-${id}`"
               titulo="Votação"
               v-model="roteiroProcedimental.votacao"
-              v-show="store.recuperarVisibilidade(`votacao-${roteiroProcedimental.uuid}`)"
+              v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'votacao'))"
               :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid
                                    && procedimentalEmApresentacao.campoProcedimental === 'votacao'"
               :msg-edicao="estadoSecoesProcedimentais

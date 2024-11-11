@@ -106,13 +106,13 @@ const handleVisibilidadeApresentacao = (mensagem: MensagemVisibilidade) => {
     return;
   }
 
+  const [id, ...label] = mensagem.idCampo.split(":");
+  const nomeCampo = label.join(':');
   slides.value.forEach((slide, index) => {
-    const [nomeCampo, ...codigo] = mensagem.idCampo.split("-");
-    const id = codigo.join('-');
     if((slide.conteudo == mensagem.idCampo
         || slide.uuidSecaoAvulsa == mensagem.idCampo
         || (slide.proposicaoSlide?.campoOrdemDia == nomeCampo &&slide.proposicaoSlide?.codProposicao == parseInt(id))
-        || (slide.procedimentalSlide?.uuidRoteiroProcedimental == id && slide.procedimentalSlide?.campoProcedimental == nomeCampo))
+        || (slide.procedimentalSlide?.uuidRoteiroProcedimental == id && (!nomeCampo || slide.procedimentalSlide?.campoProcedimental == nomeCampo)))
       && !mensagem.isVisivel) {
       slides.value.splice(index, 1);
       enviarApresentandoMessage(slides.value[currentSlide.value]);

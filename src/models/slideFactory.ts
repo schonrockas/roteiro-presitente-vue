@@ -1,6 +1,7 @@
 import Roteiro, {TipoSecaoAvulsaOrdemDia} from './roteiro';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {Proposicao} from '@/views/ordemDia/models/Proposicao';
+import {IdsVisibilidade} from '@/models/IdsVisibilidade';
 
 type RoteiroKey = keyof Roteiro;
 
@@ -144,7 +145,7 @@ class SlideFactory {
                     "indiceSubsessao": indexSubsessao,
                 }
                 subsessao.proposicoes.forEach((proposicao, indexProposicao) => {
-                    if(roteiro.recuperarVisibilidade('proposicao-'+proposicao.codProposicao)){
+                    if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao))){
                         
                         let proposicaoBaseSlide= {
                             ... slideOrdemDiaBase,
@@ -154,7 +155,7 @@ class SlideFactory {
                             "codProposicao": proposicao.codProposicao
                         }
 
-                        if(roteiro.recuperarVisibilidade('ementa-' + proposicao.codProposicao)){
+                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'ementa'))){
                             this.slides.push({
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -173,7 +174,7 @@ class SlideFactory {
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesEmenta', slideBase, proposicaoBaseSlide);
 
 
-                        if(roteiro.recuperarVisibilidade('parecerDoRelator-' + proposicao.codProposicao)){
+                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'parecerDoRelator'))){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -192,7 +193,7 @@ class SlideFactory {
                         this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.ADIAMENTO_DISCUSSAO);
 
         
-                        if(roteiro.recuperarVisibilidade('discussao-' + proposicao.codProposicao)){
+                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'discussao'))){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -206,7 +207,7 @@ class SlideFactory {
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesEncerramentoDiscussao', slideBase, proposicaoBaseSlide);
         
-                        if(roteiro.recuperarVisibilidade('replica-' + proposicao.codProposicao)){
+                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica'))){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -220,7 +221,7 @@ class SlideFactory {
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesReplica', slideBase, proposicaoBaseSlide);
 
-                        if(roteiro.recuperarVisibilidade('anuncioVotacao-' + proposicao.codProposicao)){
+                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'anuncioVotacao'))){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -238,7 +239,7 @@ class SlideFactory {
 
                         this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.ADIAMENTO_VOTACAO);
 
-                        if(roteiro.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)){
+                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'andamento'))){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -254,7 +255,7 @@ class SlideFactory {
 
                         this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL);
 
-                        if(roteiro.recuperarVisibilidade('orientacaoBancada-' + proposicao.codProposicao)){
+                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'bancada'))){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -268,7 +269,7 @@ class SlideFactory {
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesBancada', slideBase, proposicaoBaseSlide);
 
-                        if(roteiro.recuperarVisibilidade('votacao-' + proposicao.codProposicao)){
+                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'votacao'))){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -293,14 +294,14 @@ class SlideFactory {
             proposicao: Proposicao, tipoProcedimental: TipoProcedimental){
         if(proposicao.roteiro.roteirosProcedimentais
             && proposicao.roteiro.roteirosProcedimentais[tipoProcedimental]
-            && roteiro.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid)){
+            && roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid))){
 
             const procedimentalSlideBase = {
                 tipoProcedimental: tipoProcedimental,
                 uuidRoteiroProcedimental: proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid
             }
 
-            if(roteiro.recuperarVisibilidade(`encaminhamento-${proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid}`)) {
+            if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid, 'encaminhamento'))){
                 this.slides.push({
                     ...slideBase,
                     "conteudo": 'ordemDia',
@@ -315,7 +316,7 @@ class SlideFactory {
                 });
             }
 
-            if(roteiro.recuperarVisibilidade(`votacao-${proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid}`)) {
+            if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid, 'votacao'))) {
 
                 this.slides.push({
                     ...slideBase,
@@ -347,7 +348,7 @@ class SlideFactory {
                     uuidRoteiroProcedimental: procedimental.roteiro.uuid
                 }
 
-                if(roteiro.recuperarVisibilidade(`${procedimental.codArquivoAutenticado}`)){
+                if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'ementa'))){
                     this.slides.push({
                         ... slideBase,
                         "conteudo": 'ordemDia',
@@ -361,7 +362,7 @@ class SlideFactory {
                         }
                     });
 
-                    if(roteiro.recuperarVisibilidade(`encaminhamento-${procedimental.codArquivoAutenticado}`)) {
+                    if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'encaminhamento'))) {
                         this.slides.push({
                             ...slideBase,
                             "conteudo": 'ordemDia',
@@ -376,7 +377,7 @@ class SlideFactory {
                         });
                     }
 
-                    if(roteiro.recuperarVisibilidade(`votacao-${procedimental.codArquivoAutenticado}`)){
+                    if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'votacao'))){
                         this.slides.push({
                             ... slideBase,
                             "conteudo": 'ordemDia',
