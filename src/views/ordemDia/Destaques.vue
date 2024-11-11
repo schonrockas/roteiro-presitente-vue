@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import {defineModel, ref} from 'vue';
-import {Orador, Procedimental} from '@/models/roteiro';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
-import {ProcedimentalUpdatedMsg} from '@/views/ordemDia/ItemProcedimental.vue';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import Oradores from '@/views/orador/Oradores.vue';
+import {Procedimental} from '@/views/ordemDia/types/Procedimental';
+import {Orador} from '@/views/orador/types/Orador';
 
 export interface DestaquesProps {
     procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
@@ -83,6 +83,7 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
 
         <Oradores
           class="mt-2"
+          v-show="store.recuperarVisibilidade(`encaminhamento-${destaque.codArquivoAutenticado}`)"
           :cod-roteiro="codRoteiro"
           v-if="oradores && oradores.length > 0"
           :oradores="obterOradoresDoDestaque(destaque.labelDestaque)"

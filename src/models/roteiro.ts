@@ -1,7 +1,9 @@
-// import { state } from 'lit-shared-state';
 import {TextoPadrao} from '@/models/textoPadraoEnum';
 import DateUtils from '@/utils/date';
 import {RoteiroSlide} from './slideFactory';
+import {Proposicao} from '@/views/ordemDia/models/Proposicao';
+import {TipoProcedimental, tipoProcedimentalToTipoListaOrador} from '@/views/ordemDia/types/Procedimental';
+import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 
 export class Orgao {
         id: number | undefined;
@@ -88,147 +90,19 @@ export class Orgao {
                                         | 'secoesEncerramentoDiscussao' | 'secoesReplica'
                                         | 'secoesEncaminhamento' | 'secoesEmenta';
 
-    export type RoteiroProcedimental = {
-        uuid: string;
-        encaminhamento: string;
-        votacao: string;
-    }
-
-    export type TipoListaOradorKeys = keyof typeof TipoListaOrador;
-
-    export enum TipoProcedimental {
-        RETIRADA_PAUTA = "RETIRADA DE PAUTA",
-        VOTACAO_NOMINAL_RETIRADA_PAUTA = "VOTAÇÃO NOMINAL RETIRADA DE PAUTA",
-        VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO= "VOTAÇÃO NOMINAL ADIAMENTO DE DISCUSSÃO",
-        ADIAMENTO_DISCUSSAO = "ADIAMENTO DA DISCUSSÃO",
-        ENCERRAMENTO_DISCUSSAO = "ENCERRAMENTO DA DISCUSSÃO",
-        VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO = "VOTAÇÃO NOMINAL ENCERRAMENTO DE DISCUSSÃO",
-        VOTACAO_NOMINAL_ADIAMENTO_VOTACAO = "VOTAÇÃO NOMINAL ADIAMENTO DE VOTAÇÃO",
-        ADIAMENTO_VOTACAO = "ADIAMENTO DA VOTAÇÃO",
-        VOTACAO_NOMINAL = "VOTAÇÃO NOMINAL",
-        DESTAQUE = "DESTAQUE",
-        VOTACAO_NOMINAL_DESTAQUE = "VOTAÇÃO NOMINAL DE DESTAQUE"
-    }
-
-    export enum TipoListaOrador {
-        DISCUSSAO = "Discussão",
-        ENCAMINHAMENTO = "Encaminhamento",
-        RETIRADA_PAUTA = "REQUERIMENTO DE RETIRADA DE PAUTA",
-        VOTACAO_NOMINAL_RETIRADA_PAUTA = "VOTAÇÃO NOMINAL DE REQUERIMENTO DE RETIRADA DE PAUTA",
-        ADIAMENTO_DISCUSSAO = "REQUERIMENTO DE ADIAMENTO DE DISCUSSÃO",
-        VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO = "VOTAÇÃO NOMINAL DE REQUERIMENTO DE ADIAMENTO DE DISCUSSÃO",
-        ENCERRAMENTO_DISCUSSAO = "REQUERIMENTO DE ENCERRAMENTO DE DISCUSSÃO",
-        VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO = "VOTAÇÃO NOMINAL DE ENCERRAMENTO DE DISCUSSÃO",
-        ADIAMENTO_VOTACAO = "REQUERIMENTO DE ADIAMENTO DE VOTAÇÃO",
-        VOTACAO_NOMINAL_ADIAMENTO_VOTACAO = "VOTAÇÃO NOMINAL DE REQUERIMENTO DE ADIAMENTO DE VOTAÇÃO",
-        VOTACAO_NOMINAL_MERITO = "REQUERIMENTO DE VOTAÇÃO NOMINAL DO MÉRITO",
-        VOTACAO_NOMINAL_DESTAQUE = "REQUERIMENTO DE VOTAÇÃO NOMINAL DE DESTAQUE",
-        DESTAQUES = "DESTAQUES E EMENDAS AGLUTINATIVAS"
-    }
-
-    const tipoProcedimentalToTipoListaOrador: Record<TipoProcedimental, TipoListaOrador> = {
-        [TipoProcedimental.RETIRADA_PAUTA]: TipoListaOrador.RETIRADA_PAUTA,
-        [TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]: TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA,
-        [TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]: TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO,
-        [TipoProcedimental.ADIAMENTO_DISCUSSAO]: TipoListaOrador.ADIAMENTO_DISCUSSAO,
-        [TipoProcedimental.ENCERRAMENTO_DISCUSSAO]: TipoListaOrador.ENCERRAMENTO_DISCUSSAO,
-        [TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO]: TipoListaOrador.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO,
-        [TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO]: TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO,
-        [TipoProcedimental.ADIAMENTO_VOTACAO]: TipoListaOrador.ADIAMENTO_VOTACAO,
-        [TipoProcedimental.VOTACAO_NOMINAL]: TipoListaOrador.VOTACAO_NOMINAL_MERITO,
-        [TipoProcedimental.DESTAQUE]: TipoListaOrador.DESTAQUES,
-        [TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE]: TipoListaOrador.VOTACAO_NOMINAL_DESTAQUE
-    };
-
-    export enum SituacaoOrador {
-        CHAMADO = "chamado",
-        FALOU = "falou",
-        INSCRITO = ""
-    }
-
-    export type Orador = {
-        nomeTipoLista: TipoListaOrador,
-        posicao: number,
-        datInscricao: string,
-        ideCadastro: string,
-        nomeOrador: string,
-        situacao: SituacaoOrador,
-        sigPartido: string,
-        nomeBlocoFederacao: string,
-        sigUF: string,
-        nomeLideranca: string,
-        indFavoravelProposicao: boolean,
-        dataUltimaFalaPequenoExpediente: string,
-        codProposicao: number,
-        nomeProposicao: string,
-        nomeDestaque: string,
-        exibirApresentacao: boolean,
-        isChamado: boolean,
-        isFalou: boolean,
-        nomeOradorFormatado: string
-    }
-
-    export type RoteiroProposicao = {
-        parecerDoRelator: string;
-        votacao: string;
-        anuncioVotacao: string;
-        bancada: string;
-        discussao: string;
-        andamento: string;
-        encerramentoDiscussao: string;
-        ementa: string;
-        replica: string;
-        oradores: Record<TipoListaOrador, Orador[]>
-        adicionadaManualmente: boolean;
-        secoesReplica: SecaoAvulsa[];
-        secoesAnuncioVotacao: SecaoAvulsa[];
-        secoesVotacao: SecaoAvulsa[];
-        secoesBancada: SecaoAvulsa[];
-        secoesParecerDoRelator: SecaoAvulsa[];
-        secoesEncerramentoDiscussao: SecaoAvulsa[];
-        secoesEncaminhamento: SecaoAvulsa[];
-        secoesEmenta: SecaoAvulsa[];
-        roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
-    }
-
-    export type Procedimental = {
-        idItemPastaPlenario: number;
-        descricao: string;
-        autor: string;
-        idSituacao: number;
-        descSituacao: string;
-        tipo: TipoProcedimental;
-        codArquivoAutenticado: string;
-        labelDestaque: string;
-        descricaoDestaque: string;
-        roteiro: RoteiroProcedimental;
-    }
-
     export type SecaoAvulsa = {
         uuid: string;
         titulo: string;
         valor: string;
     }
 
-    export type Proposicao = {
-        nomeAutor: string;
-        prefixoAutor: string;
-        nomeProposicao: string;
-        ementa: string;
-        nomeProposicaoExtenso: string;
-        ordemItem: number;
-        codProposicao: number;
-        sinopse: string;
-        subTitulo: string;
-        tituloFormatado: string;
-        roteiro: RoteiroProposicao;
-        procedimentais?:  Record<TipoProcedimental, Procedimental[]>;
-        oradoresDiscussao?: Orador[];
-        oradoresEncaminhamento?: Orador[];
-    }
-
     export type TipoSecaoAvulsaRoteiro = 'secoesAbertura' | 'secoesAtas' 
                 | 'secoesEncerramento' | 'secoesLinkExpediente';
+
+    export type VisibilidadeComponente = {
+        elemento: string;
+        visivel: boolean;
+    }
 
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
@@ -253,7 +127,7 @@ export class Orgao {
         secoesAtas: SecaoAvulsa[] = [];
         secoesEncerramento: SecaoAvulsa[] = [];
         secoesLinkExpediente: SecaoAvulsa[] = [];
-        visibilidadeComponentes:{ elemento: string, visivel: boolean }[] = [];
+        visibilidadeComponentes: VisibilidadeComponente[] = [];
        
         readonly sessaoRascunho = "Rascunho";
 
@@ -265,6 +139,7 @@ export class Orgao {
             this.atas = TextoPadrao.Atas;
             this.expediente = TextoPadrao.Expediente;
             this.encerramento = TextoPadrao.Encerramento;
+            this.brevesComunicacoes = TextoPadrao.BrevesComunicacoes;
             this.introducaoOrdemDia = TextoPadrao.Introducao;
         }
 
@@ -400,7 +275,7 @@ export class Orgao {
                     }
                     if(campoProcedimental == 'encaminhamento'){
                         const oradoresInfo = this.construirHtmlOradores(
-                          proposicao.roteiro.oradores['DESTAQUES']
+                          proposicao.roteiro.oradores[tipoProcedimentalToTipoListaOrador[TipoProcedimental.DESTAQUE]]
                             .filter(orador => destaque?.labelDestaque.includes(orador.nomeDestaque))
                         );
                         return `<strong>${destaque?.roteiro.encaminhamento}</strong>
@@ -434,9 +309,8 @@ export class Orgao {
                                                 .subsessao[indiceSubsessao]
                                                 .proposicoes[indiceProposicao];
 
-                if(campoOrdemDia === 'parecerDoRelator'){
+                if(campoOrdemDia === 'ementa'){
                     return `<strong>${proposicao.nomeProposicaoExtenso}</strong>
-                            </br>${proposicao.ementa}
                             </br>${proposicao.roteiro[campoOrdemDia]}`;
                 }
 

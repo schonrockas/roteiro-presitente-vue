@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import {BForm, BFormSelect} from 'bootstrap-vue-next';
-import {ref} from 'vue';
+import {BFormSelect} from 'bootstrap-vue-next';
+import {onMounted, ref} from 'vue';
 import {getTipoProposicaoKeyByValue, TipoProposicao} from '@/views/modelos/types';
 import RoteiroProposicao from '@/views/ordemDia/RoteiroProposicao.vue';
+import axios from '@/plugins/axios';
+import {Proposicao} from '@/views/ordemDia/models/Proposicao';
+
 
 const tipoProposicaoSelecionada = ref(null);
 
@@ -21,23 +24,38 @@ const opcoesTipoProposicao = [
 
 const proposicao = ref<Proposicao>();
 
+onMounted(async () => {
+  const {data} = await axios.get<Proposicao>('/v1/modelo/orgao/180/tipoProposicao/0');
+  proposicao.value = data;
+});
 </script>
 
 <template>
-  <div class="mt-4">
-    <h2>Cadastrar / Editar Modelos</h2>
-    <div class="row mt-4">
-      <div class="col-4">
-        <BFormSelect v-model="tipoProposicaoSelecionada"
-                     :options="opcoesTipoProposicao"></BFormSelect>
+  <div class="row overflow-y-auto menu-items">
+    <div class="mt-4">
+      <h2>Cadastrar / Editar Modelos</h2>
+      <div class="row mt-4">
+        <div class="col-4">
+          <BFormSelect v-model="tipoProposicaoSelecionada"
+                       :options="opcoesTipoProposicao"></BFormSelect>
+        </div>
+      </div>
+    </div>
+    <div v-if="tipoProposicaoSelecionada" class="mt-4">
+      <RoteiroProposicao v-model="proposicao" />
+      <div class="button-container ml-4">
+        <button class="btn btn-primary">Save</button>
       </div>
     </div>
   </div>
-  <BForm v-if="tipoProposicaoSelecionada" class="mt-4">
-    <RoteiroProposicao v-model="proposicao"></RoteiroProposicao>
-  </BForm>
 </template>
 
 <style scoped>
-
+.button-container {
+  display: flex;
+  justify-content: left;
+  position: absolute;
+  bottom: 10px;
+  width: 100%;
+}
 </style>

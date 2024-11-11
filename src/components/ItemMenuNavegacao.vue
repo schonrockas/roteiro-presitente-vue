@@ -27,7 +27,9 @@ const emit = defineEmits(['apresentarSecao']);
 
       <LinkMenuLateral :id="`botao-link-${id}`" :titulo="titulo" :ancora="ancora" :is-apresentando="isApresentando"/>
 
-      <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']" :class="[isApresentando ? 'apresentando' : '']"@click="emit('apresentarSecao')" />
+      <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
+                         :class="[isApresentando ? 'apresentando' : '']"
+                         @click="emit('apresentarSecao')" />
       
     </LinkGroup>
   </li>

@@ -1,4 +1,6 @@
-import Roteiro, {Proposicao, TipoProcedimental, TipoSecaoAvulsaOrdemDia} from './roteiro';
+import Roteiro, {TipoSecaoAvulsaOrdemDia} from './roteiro';
+import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
+import {Proposicao} from '@/views/ordemDia/models/Proposicao';
 
 type RoteiroKey = keyof Roteiro;
 
@@ -80,10 +82,12 @@ class SlideFactory {
             }
         }
 
-        if(roteiro.recuperarVisibilidade('expediente')){
-            this.slides.push({ "titulo": "Expediente", "conteudo": 'expediente'});
-        }
+        //TODO Verificar quando for roteiro de comissão.
+        // if(roteiro.recuperarVisibilidade('expediente')){
+        //     this.slides.push({ "titulo": "Expediente", "conteudo": 'expediente'});
+        // }
 
+        //TODO Verificar quando for roteiro de plenário.
         if(roteiro.recuperarVisibilidade('brevesComunicacoes')){
             this.slides.push({ "titulo": "Breves Comunicações", "conteudo": 'brevesComunicacoes'});
         }
@@ -150,14 +154,8 @@ class SlideFactory {
                             "codProposicao": proposicao.codProposicao
                         }
 
-                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA);
-
-                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.RETIRADA_PAUTA);
-
-                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesEmenta', slideBase, proposicaoBaseSlide);
-
                         if(roteiro.recuperarVisibilidade('ementa-' + proposicao.codProposicao)){
-                            this.slides.push({ 
+                            this.slides.push({
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
                                 proposicaoSlide: {
@@ -167,7 +165,14 @@ class SlideFactory {
                                 }
                             });
                         }
-                        
+
+                        this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA);
+
+                        this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.RETIRADA_PAUTA);
+
+                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesEmenta', slideBase, proposicaoBaseSlide);
+
+
                         if(roteiro.recuperarVisibilidade('parecerDoRelator-' + proposicao.codProposicao)){
                             this.slides.push({ 
                                 ... slideBase,
@@ -182,9 +187,9 @@ class SlideFactory {
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesParecerDoRelator', slideBase, proposicaoBaseSlide);
 
-                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO);
+                        this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO);
 
-                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.ADIAMENTO_DISCUSSAO);
+                        this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.ADIAMENTO_DISCUSSAO);
 
         
                         if(roteiro.recuperarVisibilidade('discussao-' + proposicao.codProposicao)){
@@ -229,9 +234,9 @@ class SlideFactory {
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesAnuncioVotacao', slideBase, proposicaoBaseSlide);
 
-                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO);
+                        this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO);
 
-                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.ADIAMENTO_VOTACAO);
+                        this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.ADIAMENTO_VOTACAO);
 
                         if(roteiro.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)){
                             this.slides.push({ 
@@ -247,7 +252,7 @@ class SlideFactory {
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesEncaminhamento', slideBase, proposicaoBaseSlide);
 
-                        this.buildProcedimentaisSlides(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL);
+                        this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL);
 
                         if(roteiro.recuperarVisibilidade('orientacaoBancada-' + proposicao.codProposicao)){
                             this.slides.push({ 
@@ -277,50 +282,59 @@ class SlideFactory {
 
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesVotacao', slideBase, proposicaoBaseSlide);
 
-                        this.buildSlidesDestaques(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.DESTAQUE);
+                        this.buildSlidesDestaques(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.DESTAQUE);
                     }
                 });
             });
         });
     }
 
-    buildProcedimentaisSlides(slideBase, proposicaoBaseSlide,
+    buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide,
             proposicao: Proposicao, tipoProcedimental: TipoProcedimental){
-        if(proposicao.roteiro.roteirosProcedimentais && proposicao.roteiro.roteirosProcedimentais[tipoProcedimental]){
+        if(proposicao.roteiro.roteirosProcedimentais
+            && proposicao.roteiro.roteirosProcedimentais[tipoProcedimental]
+            && roteiro.recuperarVisibilidade(proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid)){
+
             const procedimentalSlideBase = {
                 tipoProcedimental: tipoProcedimental,
                 uuidRoteiroProcedimental: proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid
             }
 
-            this.slides.push({
-                ... slideBase,
-                "conteudo": 'ordemDia',
-                proposicaoSlide: {
-                    ... proposicaoBaseSlide
-                },
-                procedimentalSlide: {
-                    ... procedimentalSlideBase,
-                    labelCampoProcedimental: 'Encaminhamento',
-                    campoProcedimental: 'encaminhamento'
-                }
-            });
+            if(roteiro.recuperarVisibilidade(`encaminhamento-${proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid}`)) {
+                this.slides.push({
+                    ...slideBase,
+                    "conteudo": 'ordemDia',
+                    proposicaoSlide: {
+                        ...proposicaoBaseSlide
+                    },
+                    procedimentalSlide: {
+                        ...procedimentalSlideBase,
+                        labelCampoProcedimental: 'Encaminhamento',
+                        campoProcedimental: 'encaminhamento'
+                    }
+                });
+            }
 
-            this.slides.push({
-                ... slideBase,
-                "conteudo": 'ordemDia',
-                proposicaoSlide: {
-                    ... proposicaoBaseSlide
-                },
-                procedimentalSlide: {
-                    ... procedimentalSlideBase,
-                    labelCampoProcedimental: 'Votação',
-                    campoProcedimental: 'votacao'
-                }
-            });
+            if(roteiro.recuperarVisibilidade(`votacao-${proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid}`)) {
+
+                this.slides.push({
+                    ...slideBase,
+                    "conteudo": 'ordemDia',
+                    proposicaoSlide: {
+                        ...proposicaoBaseSlide
+                    },
+                    procedimentalSlide: {
+                        ...procedimentalSlideBase,
+                        labelCampoProcedimental: 'Votação',
+                        campoProcedimental: 'votacao'
+                    }
+                });
+            }
+
         }
     }
 
-    buildSlidesDestaques(slideBase, proposicaoBaseSlide,
+    buildSlidesDestaques(roteiro, slideBase, proposicaoBaseSlide,
                               proposicao: Proposicao, tipoProcedimental: TipoProcedimental){
         if(proposicao.procedimentais && proposicao.procedimentais[tipoProcedimental]){
             for(const [index, procedimental] of proposicao.procedimentais[tipoProcedimental].entries()){
@@ -333,44 +347,51 @@ class SlideFactory {
                     uuidRoteiroProcedimental: procedimental.roteiro.uuid
                 }
 
-                this.slides.push({
-                    ... slideBase,
-                    "conteudo": 'ordemDia',
-                    proposicaoSlide: {
-                        ... proposicaoBaseSlide
-                    },
-                    procedimentalSlide: {
-                        ... procedimentalSlideBase,
-                        labelCampoProcedimental: 'Encaminhamento',
-                        campoProcedimental: 'ementa'
-                    }
-                });
+                if(roteiro.recuperarVisibilidade(`${procedimental.codArquivoAutenticado}`)){
+                    this.slides.push({
+                        ... slideBase,
+                        "conteudo": 'ordemDia',
+                        proposicaoSlide: {
+                            ... proposicaoBaseSlide
+                        },
+                        procedimentalSlide: {
+                            ... procedimentalSlideBase,
+                            labelCampoProcedimental: 'Ementa',
+                            campoProcedimental: 'ementa'
+                        }
+                    });
 
-                this.slides.push({
-                    ... slideBase,
-                    "conteudo": 'ordemDia',
-                    proposicaoSlide: {
-                        ... proposicaoBaseSlide
-                    },
-                    procedimentalSlide: {
-                        ... procedimentalSlideBase,
-                        labelCampoProcedimental: 'Encaminhamento',
-                        campoProcedimental: 'encaminhamento'
+                    if(roteiro.recuperarVisibilidade(`encaminhamento-${procedimental.codArquivoAutenticado}`)) {
+                        this.slides.push({
+                            ...slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ...proposicaoBaseSlide
+                            },
+                            procedimentalSlide: {
+                                ...procedimentalSlideBase,
+                                labelCampoProcedimental: 'Encaminhamento',
+                                campoProcedimental: 'encaminhamento'
+                            }
+                        });
                     }
-                });
 
-                this.slides.push({
-                    ... slideBase,
-                    "conteudo": 'ordemDia',
-                    proposicaoSlide: {
-                        ... proposicaoBaseSlide
-                    },
-                    procedimentalSlide: {
-                        ... procedimentalSlideBase,
-                        labelCampoProcedimental: 'Votação',
-                        campoProcedimental: 'votacao'
+                    if(roteiro.recuperarVisibilidade(`votacao-${procedimental.codArquivoAutenticado}`)){
+                        this.slides.push({
+                            ... slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ... proposicaoBaseSlide
+                            },
+                            procedimentalSlide: {
+                                ... procedimentalSlideBase,
+                                labelCampoProcedimental: 'Votação',
+                                campoProcedimental: 'votacao'
+                            }
+                        });
                     }
-                });
+                }
+
             }
         }
     }

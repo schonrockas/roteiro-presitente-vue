@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import {Orador} from '@/models/roteiro';
 import WebSocketService from '@/services/websocketService';
 import {computed, onMounted, ref, watch} from 'vue';
 import {BFormCheckbox, BTable} from 'bootstrap-vue-next';
 import axios from '@/plugins/axios';
+import {Orador} from '@/views/orador/types/Orador';
 
 
 export interface OradoresProps {
@@ -68,6 +68,7 @@ const atualizarOradores = () => {
     .get(`/v1/oradores/orgao/180/proposicao/${props.oradores[0].codProposicao}`)
     .then(({data}) => {
         oradoresAtualizados.value = data[tipoListaOrador];
+        //TODO adicionar mensagem no websocket enviando a lista de oradores atualizada.
     });
 }
 

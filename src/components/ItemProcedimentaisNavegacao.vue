@@ -1,72 +1,71 @@
 <script setup lang="ts">
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrapper.vue';
-import { Procedimental, TipoProcedimental } from '@/models/roteiro';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { computed } from 'vue';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
+import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
+import {computed} from 'vue';
 
 export interface ItemProcedimentaisNavegacaoProps {
-  procedimentais?: Record<TipoProcedimental, Procedimental[]>;
-  tipoProcedimental?: string;
-  isApresentando?: boolean;
+  roteiroProcedimental: RoteiroProcedimental;
+  procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
   enableCollapse: boolean;
   ancora: string;
   titulo: string;
-  visibilidade: string;
 }
-const props = withDefaults(defineProps<ItemProcedimentaisNavegacaoProps>(), {
-  tipoProcedimental: ''
-});
+
+const props = defineProps<ItemProcedimentaisNavegacaoProps>();
 
 const store = useRoteiroStore();
-const emit = defineEmits(['apresentarSecao']);
 
-const procedimentaisFiltrados = computed(() => {
-  if (props.procedimentais && props.tipoProcedimental) {
-    return props.procedimentais[props.tipoProcedimental as TipoProcedimental] || [];
-  }
-  return [];
+export interface ProcedimentalNavegacaoEmits {
+  (event: 'apresentarSecao', payload: {idProcedimental: string, campo: string}) : void;
+}
+const emit = defineEmits<ProcedimentalNavegacaoEmits>();
+
+const isApresentando = computed(() => {
+  return props.procedimentalEmApresentacao?.uuidRoteiroProcedimental === props.roteiroProcedimental.uuid;
 });
+
 
 </script>
 
 <template>
-  <div v-if="procedimentaisFiltrados.length > 0">
-    <div class="nav-item sub-title flex-container" :id="`${procedimentaisFiltrados[0].codArquivoAutenticado}`">
+  <div v-if="roteiroProcedimental">
+    <div class="nav-item sub-title flex-container" :id="`${roteiroProcedimental.uuid}`">
       <LinkGroup :enabledCollapse="enableCollapse" :abrir-collapse="true">
         <template v-slot:link-pai>
-          <VisibilidadeElementoWrapper :id="`${visibilidade}`" :titulo="procedimentaisFiltrados[0].descSituacao"/>
+          <VisibilidadeElementoWrapper :id="`${roteiroProcedimental.uuid}`" :titulo="titulo"/>
           <LinkMenuLateral id="" @click="" :titulo="titulo" :ancora="ancora"  />
-          <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']" :is-apresentando="isApresentando"
-            @click="emit('apresentarSecao', procedimentaisFiltrados[0].codArquivoAutenticado)" />
+
         </template>
         <div style="padding-left: 20px;">
-          <div :class="{ 'screen-sharing-div': procedimentaisFiltrados[0].codArquivoAutenticado == tipoProcedimental }"
+          <div :class="{ 'screen-sharing-div': isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento' }"
             class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
 
-            <VisibilidadeElementoWrapper :id="`encaminhamento-${visibilidade}`"
-              :titulo="procedimentaisFiltrados[0].descricao" />
+            <VisibilidadeElementoWrapper :id="`encaminhamento-${roteiroProcedimental.uuid}`"
+              titulo="Encaminhamento" />
 
             <LinkMenuLateral id="" :titulo="`Encaminhamento`"
               :ancora="`itemProcedimentalEnc/` + ancora"
-              :is-apresentando="procedimentaisFiltrados[0].codArquivoAutenticado == `votacao-${procedimentaisFiltrados[0].codArquivoAutenticado}`" />
+              :is-apresentando="isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento'" />
             <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
-              :class="[procedimentaisFiltrados[0].codArquivoAutenticado == procedimentaisFiltrados[0].codArquivoAutenticado ? 'apresentando' : 'oculto']"
-              @click="emit('apresentarSecao', procedimentaisFiltrados[0].codArquivoAutenticado)
+              :class="[isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento' ? 'apresentando' : 'oculto']"
+              @click="emit('apresentarSecao', {idProcedimental: roteiroProcedimental.uuid, campo: 'encaminhamento'})
               " />
           </div>
 
-          <div :class="{ 'screen-sharing-div': procedimentaisFiltrados[0].codArquivoAutenticado == tipoProcedimental }"
+          <div :class="{ 'screen-sharing-div': isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'votacao' }"
             class="secao-avulsa-container d-flex justify-content-between align-items-center">
             <div>
-              <VisibilidadeElementoWrapper :id="`votacao-${visibilidade}`" :titulo="procedimentaisFiltrados[0].descricao" />
+              <VisibilidadeElementoWrapper :id="`votacao-${roteiroProcedimental.uuid}`" titulo="Votação" />
               <LinkMenuLateral id="" :titulo="`Votação`"
                 :ancora="`itemProcedimentalVot/` + ancora"
-                :is-apresentando="procedimentaisFiltrados[0].codArquivoAutenticado == `votacao-${procedimentaisFiltrados[0].roteiro.uuid}`"
+                :is-apresentando="isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'votacao'"
                 :enabledCollapse="enableCollapse" />
               <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
-                :class="[procedimentaisFiltrados[0].codArquivoAutenticado == `${procedimentaisFiltrados[0].codArquivoAutenticado}` ? 'apresentando' : 'oculto']"
-                @click="emit('apresentarSecao', procedimentaisFiltrados[0].codArquivoAutenticado)" />
+                :class="[isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'votacao' ? 'apresentando' : 'oculto']"
+                @click="emit('apresentarSecao',{idProcedimental: roteiroProcedimental.uuid, campo: 'votacao'})" />
             </div>
           </div>
         </div>

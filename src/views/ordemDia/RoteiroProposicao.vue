@@ -1,12 +1,13 @@
 <script setup lang="ts">
 
 import IndexingUtils from '@/utils/indexing';
-import {Proposicao, TipoSecaoAvulsaOrdemDia} from '@/models/roteiro';
+import {TipoSecaoAvulsaOrdemDia} from '@/models/roteiro';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {ProposicaoEmApresentacao} from '@/composables/useHandleApresentacao';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
+import {Proposicao} from '@/views/ordemDia/models/Proposicao';
 
 export interface RoteiroProposicaoProps {
   proposicaoEmApresentacao?: ProposicaoEmApresentacao,

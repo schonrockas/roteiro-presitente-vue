@@ -106,18 +106,13 @@ const handleVisibilidadeApresentacao = (mensagem: MensagemVisibilidade) => {
     return;
   }
 
-  let campoOrdemDia = mensagem.idCampo.split("-");
-  let codProposicao = 0;
-  let nomeCampoOrdemDia = '';
-  if(campoOrdemDia[1]){
-    nomeCampoOrdemDia = campoOrdemDia[0]
-    codProposicao = parseInt(campoOrdemDia[1]);
-  }
-
   slides.value.forEach((slide, index) => {
+    const [nomeCampo, ...codigo] = mensagem.idCampo.split("-");
+    const id = codigo.join('-');
     if((slide.conteudo == mensagem.idCampo
         || slide.uuidSecaoAvulsa == mensagem.idCampo
-        || (slide.proposicaoSlide?.campoOrdemDia == nomeCampoOrdemDia &&slide.proposicaoSlide?.codProposicao == codProposicao))
+        || (slide.proposicaoSlide?.campoOrdemDia == nomeCampo &&slide.proposicaoSlide?.codProposicao == parseInt(id))
+        || (slide.procedimentalSlide?.uuidRoteiroProcedimental == id && slide.procedimentalSlide?.campoProcedimental == nomeCampo))
       && !mensagem.isVisivel) {
       slides.value.splice(index, 1);
       enviarApresentandoMessage(slides.value[currentSlide.value]);
@@ -136,7 +131,17 @@ const handleAvancarParaSlide = (mensagem : AvancarSlideMessage) => {
       return;
     }
 
-    if(slide.proposicaoSlide?.codProposicao === mensagem.codProposicao && slide.proposicaoSlide?.campoOrdemDia === mensagem.campo){
+    if(slide.procedimentalSlide) {
+      if (slide.procedimentalSlide?.uuidRoteiroProcedimental === mensagem.codProcedimental
+        && slide.procedimentalSlide?.campoProcedimental === mensagem.campo) {
+        currentSlide.value = index;
+        enviarApresentandoMessage(slides.value[currentSlide.value]);
+        return;
+      }
+    }
+
+    if(slide.proposicaoSlide?.codProposicao === mensagem.codProposicao
+        && slide.proposicaoSlide?.campoOrdemDia === mensagem.campo){
       currentSlide.value = index;
       enviarApresentandoMessage(slides.value[currentSlide.value]);
       return;
