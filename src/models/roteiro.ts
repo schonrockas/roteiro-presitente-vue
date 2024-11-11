@@ -275,8 +275,7 @@ export class Orgao {
                     }
                     if(campoProcedimental == 'encaminhamento'){
                         const oradoresInfo = this.construirHtmlOradores(
-                          proposicao.roteiro.oradores[tipoProcedimentalToTipoListaOrador[TipoProcedimental.DESTAQUE]]
-                            .filter(orador => destaque?.labelDestaque.includes(orador.nomeDestaque))
+                          proposicao.roteiro.oradores[tipoProcedimentalToTipoListaOrador[TipoProcedimental.DESTAQUE]]?.filter(orador => destaque?.labelDestaque.includes(orador.nomeDestaque))
                         );
                         return `<strong>${destaque?.roteiro.encaminhamento}</strong>
                                 </br>${oradoresInfo}`;
