@@ -4,6 +4,7 @@ import WebSocketService from '@/services/websocketService';
 import {computed, onMounted, ref, watch} from 'vue';
 import {BFormCheckbox, BTable} from 'bootstrap-vue-next';
 import axios from '@/plugins/axios';
+import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 
 
 export interface OradoresProps {
@@ -46,28 +47,36 @@ const oradoresAtualizados = ref<Orador[]>(props.oradores);
 onMounted(() => {
     oradoresAtualizados.value = props.oradores;
 });
+// aqui start update
 watch(() => props.oradores, (newValue) => {
     oradoresAtualizados.value = newValue;
 });
 
 const oradoresAFavor = computed(() => {
-  return props.oradores.filter(orador => orador.indFavoravelProposicao);
+  return oradoresAtualizados.value.filter(orador => orador.indFavoravelProposicao);
 });
 
 const oradoresContrarios = computed(() => {
-  return props.oradores.filter(orador => !orador.indFavoravelProposicao);
+  return oradoresAtualizados.value.filter(orador => !orador.indFavoravelProposicao);
 });
 
-
+const {enviarMensagemAtualizarOradores} = useAtualizarOradoresWs(props.codRoteiro ?? 0, ref('sessionId'));
 
 let intervalId: ReturnType<typeof setInterval>;
 
 const atualizarOradores = () => {
   const tipoListaOrador = oradoresAtualizados.value[0].nomeTipoLista;
   axios
-    .get(`/v1/oradores/orgao/180/proposicao/${props.oradores[0].codProposicao}`)
+    //  .get(`/v1/oradores/orgao/180/proposicao/${props.oradores[0].codProposicao}`)
+    .get(`http://localhost:8080/v1/simulator/oradores`)
     .then(({data}) => {
+        console.log(data[tipoListaOrador] === oradoresAtualizados.value);
+        //so posso atualizar se a lista for diferente.
+        if(data[tipoListaOrador] === oradoresAtualizados.value){
+          return;
+        }
         oradoresAtualizados.value = data[tipoListaOrador];
+        enviarMensagemAtualizarOradores();
     });
 }
 
@@ -76,7 +85,7 @@ watch(() => props.isApresentando, (newValue) => {
     atualizarOradores();
     intervalId = setInterval(() => {
       atualizarOradores();
-    }, 30000);
+    }, 5000);
   } else {
     clearInterval(intervalId);
   }

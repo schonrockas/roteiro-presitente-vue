@@ -147,6 +147,7 @@ export class Orgao {
     }
 
     export type Orador = {
+        sessionId: string;
         nomeTipoLista: TipoListaOrador,
         posicao: number,
         datInscricao: string,
@@ -426,8 +427,7 @@ export class Orgao {
             
             if(slide.proposicaoSlide && slide.proposicaoSlide.campoOrdemDia){
                 //Ordem do dia
-                const {indiceSessao, indiceSubsessao, 
-                    indiceProposicao, campoOrdemDia} = slide.proposicaoSlide;
+                const {indiceSessao, indiceSubsessao, indiceProposicao, campoOrdemDia} = slide.proposicaoSlide;
 
                 const proposicao = this.ordemDia[indiceSessao]
                                                 .subsessao[indiceSubsessao]

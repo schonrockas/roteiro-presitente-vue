@@ -15,6 +15,7 @@ import Slide from '@/components/Slide.vue';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {AvancarSlideMessage, useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
+import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 import {RoteiroSlide, slideFactory} from '@/models/slideFactory';
 import {MensagemVisibilidade, useVisibilidade} from '@/composables/useVisibilidadeWs';
 
@@ -55,7 +56,19 @@ const {topicoApresentacao, topicoAvancarSlide, handleMensagemApresentacao, envia
 
 const {topicoOrador, handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 
+const {topicoAtualizarOradores} = useAtualizarOradoresWs(props.codRoteiroPresidente ?? 0, sessionId);
+
 const {topicoVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
+
+const handleMessagemAtualizarOradores = async () => {
+  try {
+    alert('');
+    console.log('atualizando oradores');
+    obterRoteiroParaEdicao();
+  } catch (error){
+    msg.showError("Erro interno ao tentar obter o roteiro");
+  }
+}
 
 const obterRoteiroParaEdicao = async () => {
   try {
@@ -165,6 +178,8 @@ onMounted(async () => {
   WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
   WebSocketService.subscribe(topicoVisibilidade.value, handleVisibilidadeApresentacao);
   WebSocketService.subscribe(topicoAvancarSlide.value, handleAvancarParaSlide);
+  WebSocketService.subscribe(topicoOrador.value, handleAvancarParaSlide);
+  WebSocketService.subscribe(topicoAtualizarOradores.value, handleMessagemAtualizarOradores);
   enviarApresentandoMessage(slides.value[currentSlide.value]);
 });
 
