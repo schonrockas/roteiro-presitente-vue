@@ -5,6 +5,7 @@ import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import {computed} from 'vue';
+import LinkGroup from '@/components/LinkGroup.vue';
 
 export interface ItemProcedimentaisNavegacaoProps {
   roteiroProcedimental: RoteiroProcedimental;
@@ -33,7 +34,7 @@ const isApresentando = computed(() => {
 <template>
   <div v-if="roteiroProcedimental">
     <div class="nav-item sub-title flex-container" :id="`${roteiroProcedimental.uuid}`">
-      <LinkGroup :enabledCollapse="enableCollapse" :abrir-collapse="true">
+      <LinkGroup :enabledCollapse="enableCollapse" :abrir-collapse="isApresentando">
         <template v-slot:link-pai>
           <VisibilidadeElementoWrapper :id="`${roteiroProcedimental.uuid}`" :titulo="titulo"/>
           <LinkMenuLateral id="" @click="" :titulo="titulo" :ancora="ancora"  />
