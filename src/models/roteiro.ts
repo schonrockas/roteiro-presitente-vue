@@ -265,6 +265,7 @@ export class Orgao {
             this.atas = TextoPadrao.Atas;
             this.expediente = TextoPadrao.Expediente;
             this.encerramento = TextoPadrao.Encerramento;
+            this.introducaoOrdemDia = TextoPadrao.Introducao;
         }
 
         buildPlenario(): void {

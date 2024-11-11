@@ -352,6 +352,19 @@ onBeforeUnmount(() => {
               @keyup="() => enviarAtualizacaoCampo('expediente')"
               @blur="() => enviarTerminoEdicaoCampo()"/>
 
+        <SecaoDocumento
+                v-show="store.recuperarVisibilidade('brevesComunicacoes')"
+                id="brevesComunicacoes"
+                key="brevesComunicacoes"
+                ancora="brevesComunicacoes"
+                titulo="Breves Comunicações"
+                v-model="store.roteiroEmEdicao.brevesComunicacoes"
+                :is-apresentando="campoEmApresentacao === 'brevesComunicacoes'"
+                :em-edicao="estadoSecoesRoteiro.get('brevesComunicacoes')?.emEdicao"
+                :msg-edicao="estadoSecoesRoteiro.get('brevesComunicacoes')?.msgEdicao"
+                    @keyup="() => enviarAtualizacaoCampo('atas')"
+                @blur="() => enviarTerminoEdicaoCampo()"/>
+
           
           <SecaoDocumento
                 v-if="false"
@@ -376,6 +389,7 @@ onBeforeUnmount(() => {
 
 
           <SecaoAvulsa
+                  v-if="false"
                   :estado-edicao="estadoSecoesRoteiro"
                   @blur="() => enviarTerminoEdicaoCampo()"
                   @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesLinkExpediente')" 

@@ -161,6 +161,7 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
     <div v-else class="card-body">
       
       <SecaoDocumento
+              v-if="sessoes.length > 0"
               id="introducaoOrdemDia"
               v-show="store.recuperarVisibilidade('introducaoOrdemDia')"
               key="introducaoOrdemDia" 
