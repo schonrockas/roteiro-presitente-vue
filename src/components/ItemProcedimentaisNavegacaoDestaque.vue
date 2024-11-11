@@ -3,6 +3,7 @@ import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrapper.vue';
 import {Procedimental} from '@/views/ordemDia/types/Procedimental';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
+import LinkGroup from '@/components/LinkGroup.vue';
 
 export interface ItemProcedimentaisNavegacaoDestaqueProps {
   procedimentais: Procedimental[];
@@ -25,7 +26,9 @@ const emit = defineEmits<DestaqueNavegacaoEmits>();
   <div v-if="procedimentais.length > 0">
     <div v-for="(procedimental, indexProcedimental) in procedimentais" :key="indexProcedimental">
       <div class="nav-item sub-title flex-container">
-        <LinkGroup :enabledCollapse="enableCollapse" :abrir-collapse="true" :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+        <LinkGroup :enabledCollapse="enableCollapse"
+                   :abrir-collapse="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental"
+                   :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                                 && procedimentalEmApresentacao?.campoProcedimental === 'ementa'">
           <template v-slot:link-pai>
             <VisibilidadeElementoWrapper :id="`${procedimental.codArquivoAutenticado}`" :titulo="procedimental.descSituacao" />
