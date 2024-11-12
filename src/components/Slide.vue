@@ -91,6 +91,33 @@
     background-color: #ffe6e6; /* Vermelho pastel */
 }
 
+.slideshow{
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.slideshow::-webkit-scrollbar {
+    width: 12px; /* Largura da barra de rolagem */
+}
+
+.slideshow::-webkit-scrollbar-track {
+    background: #f1f1f1; /* Cor do fundo da barra de rolagem */
+    border-radius: 8px;
+}
+
+.slideshow::-webkit-scrollbar-thumb {
+    background-color: #bdb3b3; /* Cor da barra de rolagem */
+    border-radius: 8px;
+    border: 3px solid #f1f1f1; /* Espaço ao redor da barra de rolagem */
+}
+
+.slideshow::-webkit-scrollbar-thumb:hover {
+    background-color: #cbd3d8; /* Cor da barra de rolagem ao passar o mouse */
+}
+
 .oradores-table-container {
     max-height: 400px;
     overflow-y: auto;
