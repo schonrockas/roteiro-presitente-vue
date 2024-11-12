@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import {Orador} from '@/models/roteiro';
 import WebSocketService from '@/services/websocketService';
 import {computed, onMounted, ref, watch} from 'vue';
 import {BFormCheckbox, BTable} from 'bootstrap-vue-next';
 import axios from '@/plugins/axios';
 import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
-
+import {Orador} from '@/views/orador/types/Orador';
 
 export interface OradoresProps {
     oradores: Orador[],

@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import {defineModel, ref} from 'vue';
-import {Orador, Procedimental} from '@/models/roteiro';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
-import {ProcedimentalUpdatedMsg} from '@/views/ordemDia/ItemProcedimental.vue';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import Oradores from '@/views/orador/Oradores.vue';
+import {Procedimental} from '@/views/ordemDia/types/Procedimental';
+import {Orador} from '@/views/orador/types/Orador';
+import {IdsVisibilidade} from '@/models/IdsVisibilidade';
 
 export interface DestaquesProps {
     procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
@@ -56,7 +57,7 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
     :collapse-id="`collapse-${destaque.codArquivoAutenticado}`"
     :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid"
     v-model="visibilidadesProcedimentais[destaque.roteiro.uuid]"
-    v-show="store.recuperarVisibilidade(`${destaque.codArquivoAutenticado}`)"
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'ementa'))"
     :id="`${destaque.codArquivoAutenticado}`"
     :label="`${destaque.labelDestaque}`">
     <template #conteudo >
@@ -67,7 +68,7 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
           :id="`encaminhamento-${destaque.codArquivoAutenticado}`"
           :ancora="`proc-encaminhamento-${destaque.roteiro.uuid}`"
           titulo="Encaminhamento"
-          v-show="store.recuperarVisibilidade(`encaminhamento-${destaque.codArquivoAutenticado}`)"
+          v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'encaminhamento'))"
           v-model="destaque.roteiro.encaminhamento"
           :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
                              && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
@@ -83,6 +84,7 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
 
         <Oradores
           class="mt-2"
+          v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'encaminhamento'))"
           :cod-roteiro="codRoteiro"
           v-if="oradores && oradores.length > 0"
           :oradores="obterOradoresDoDestaque(destaque.labelDestaque)"
@@ -94,7 +96,7 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
           :id="`votacao-${destaque.codArquivoAutenticado}`"
           :ancora="`proc-votacao-${destaque.roteiro.uuid}`"
           titulo="Votação"
-          v-show="store.recuperarVisibilidade(`votacao-${destaque.codArquivoAutenticado}`)"
+          v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'votacao'))"
           v-model="destaque.roteiro.votacao"
           :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
                              && procedimentalEmApresentacao.campoProcedimental === 'votacao'"
