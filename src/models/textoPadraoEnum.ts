@@ -24,3 +24,8 @@ export const TextoCancelamento = {
     [MotivoCancelamento.AberturaOrdemDia]: "EM VIRTUDE DA ABERTURA DA ORDEM DO DIA, INFORMO QUE A PRESENTE REUNIÃO DEIXA DE SER REALIZADA E CONVOCO: {txtTitulo} PARA {datReuniao} COM O TEMA {txtTema}.",
     [MotivoCancelamento.Outros]: "EM VIRTUDE DE , INFORMO QUE A PRESENTE REUNIÃO DEIXA DE SER REALIZADA E CONVOCO: {txtTitulo} PARA {datReuniao} COM O TEMA {txtTema}."
 }
+
+export enum TextoVotacao {
+    Nominal = "PARA VOTAÇÃO NOMINAL",
+    Simbolica = "EM VOTAÇÃO. AQUELES QUE O APROVAM PERMANEÇAM COMO SE ENCONTRAM...APROVADO."
+}

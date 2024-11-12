@@ -129,6 +129,7 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
           :id="`votacao-${destaque.codArquivoAutenticado}`"
           :ancora="`proc-votacao-${destaque.roteiro.uuid}`"
           titulo="Votação"
+          :is-votacao="true"
           v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'votacao'))"
           v-model="destaque.roteiro.votacao"
           :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid

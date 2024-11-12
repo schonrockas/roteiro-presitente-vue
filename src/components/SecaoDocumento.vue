@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed, defineModel, ref, watch} from 'vue';
 import {BFormCheckbox} from 'bootstrap-vue-next';
+import {TextoVotacao} from '@/models/textoPadraoEnum';
 
 
 export interface SecaoDocumentoProps{
@@ -41,7 +42,7 @@ watch(() => props.emEdicao, (novoValor) => {
 const toggleState = ref(false);
 
 const toggleText = () => {
-  value.value = toggleState.value ? 'nominal' : 'simbolica';
+  value.value = toggleState.value ? TextoVotacao.Nominal : TextoVotacao.Simbolica;
 };
 
 const toggleButtonText = computed(() => {
