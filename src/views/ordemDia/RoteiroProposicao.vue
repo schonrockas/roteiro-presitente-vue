@@ -247,6 +247,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.emEdicao"
     :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao
                                     && proposicaoEmApresentacao.campoOrdemDia === 'votacao'"
+    :is-votacao="true"
     v-model="proposicao.roteiro.votacao"
     @keyup="() => emit('editando' , {nomeCampo: 'votacao',valorCampo: proposicao.roteiro.votacao})"
     @blur="emit('blur')"/>

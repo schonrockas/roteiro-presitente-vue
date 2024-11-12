@@ -161,6 +161,7 @@ onMounted(() => {
             <SecaoDocumento
               :id="`votacao-${id}`"
               titulo="Votação"
+              :is-votacao="true"
               v-model="roteiroProcedimental.votacao"
               v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'votacao'))"
               :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid
