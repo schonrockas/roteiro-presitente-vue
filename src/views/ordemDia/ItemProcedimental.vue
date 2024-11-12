@@ -89,6 +89,22 @@ onMounted(() => {
         <template #conteudo>
           <div class="collapse-content">
 
+            <SecaoDocumento
+              :id="`anuncio-${id}`"
+              titulo="Anúncio"
+              v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'anuncio'))"
+              v-model="roteiroProcedimental.anuncio"
+              :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid
+                              && procedimentalEmApresentacao.campoProcedimental === 'anuncio'"
+              :msg-edicao="estadoSecoesProcedimentais
+                    .get(roteiroProcedimental.uuid)?.get('anuncio')?.msgEdicao"
+              :em-edicao="estadoSecoesProcedimentais
+                    .get(roteiroProcedimental.uuid)?.get('anuncio')?.emEdicao"
+              @keyup="() => emitirAtualizacao(roteiroProcedimental.uuid,'anuncio',
+                              roteiroProcedimental.anuncio)"
+              @blur="emit('blur')"
+            />
+
             <BTable :fields="fields"
                      :items="procedimentais"
                       v-show="procedimentais.length > 1 && store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'encaminhamento'))"
@@ -125,6 +141,23 @@ onMounted(() => {
               :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid
                               && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
             />
+
+            <SecaoDocumento
+              :id="`orientacaoBancada-${id}`"
+              titulo="Orientação de Bancada"
+              v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'orientacaoBancada'))"
+              v-model="roteiroProcedimental.orientacaoBancada"
+              :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid
+                              && procedimentalEmApresentacao.campoProcedimental === 'orientacaoBancada'"
+              :msg-edicao="estadoSecoesProcedimentais
+                    .get(roteiroProcedimental.uuid)?.get('orientacaoBancada')?.msgEdicao"
+              :em-edicao="estadoSecoesProcedimentais
+                    .get(roteiroProcedimental.uuid)?.get('orientacaoBancada')?.emEdicao"
+              @keyup="() => emitirAtualizacao(roteiroProcedimental.uuid,'orientacaoBancada',
+                              roteiroProcedimental.orientacaoBancada)"
+              @blur="emit('blur')"
+            />
+
             <SecaoDocumento
               :id="`votacao-${id}`"
               titulo="Votação"
