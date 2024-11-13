@@ -1,29 +1,24 @@
 <script setup lang="ts">
-import {BFormSelect} from 'bootstrap-vue-next';
-import {onMounted, ref} from 'vue';
+import {ref} from 'vue';
 import RoteiroProposicao from '@/views/ordemDia/RoteiroProposicao.vue';
 import axios from '@/plugins/axios';
 import {Proposicao} from '@/views/ordemDia/models/Proposicao';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
+import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 
 
-const tipoProposicaoSelecionada = ref(null);
-const opcoesTipoModelo = ref<SelectOption[]>([]);
 const proposicao = ref<Proposicao>(null);
 const processando = ref(false);
 
 const msg = useCustomToast();
 
-onMounted(async () => {
-  const {data} = await axios.get<SelectOption[]>('/v1/modelo/tipoModelo.select');
-  opcoesTipoModelo.value = data;
-});
+const tipoProposicaoSelecionada = ref<SelectOption>();
 
-const obterModeloRoteiro = async () => {
+const obterModeloRoteiro = async (value) => {
   try {
     processando.value = true;
-    const {data} = await axios.get<Proposicao>('/v1/modelo/orgao/180/tipoProposicao/0');
+    const {data} = await axios.get<Proposicao>(`/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`);
     proposicao.value = data;
   } catch (e){
     msg.showError("Erro ao tentar obter modelo.")
@@ -52,9 +47,10 @@ const salvarModelo = async () => {
       <h2>Cadastrar / Editar Modelos</h2>
       <div class="row mt-4">
         <div class="col-4">
-          <BFormSelect v-model="tipoProposicaoSelecionada"
-                       @input="obterModeloRoteiro"
-                       :options="opcoesTipoModelo"></BFormSelect>
+          <TiposModelosSelect
+            v-model="tipoProposicaoSelecionada"
+            @change="obterModeloRoteiro"
+          />
         </div>
       </div>
     </div>
