@@ -1,31 +1,23 @@
-import {SecaoAvulsa, VisibilidadeComponente} from '@/models/roteiro';
+import {SecaoAvulsa, TipoSecaoAvulsaOrdemDia} from '@/models/roteiro';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {Procedimental, RoteiroProcedimental, TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 
 export type RoteiroProposicao = {
-  parecerDoRelator: string;
-  votacao: string;
-  anuncioVotacao: string;
-  bancada: string;
-  discussao: string;
-  andamento: string;
-  encerramentoDiscussao: string;
-  ementa: string;
-  replica: string;
-  oradores: Record<TipoListaOrador, Orador[]>
-  adicionadaManualmente: boolean;
-  secoesReplica: SecaoAvulsa[];
-  secoesAnuncioVotacao: SecaoAvulsa[];
-  secoesVotacao: SecaoAvulsa[];
-  secoesBancada: SecaoAvulsa[];
-  secoesParecerDoRelator: SecaoAvulsa[];
-  secoesEncerramentoDiscussao: SecaoAvulsa[];
-  secoesEncaminhamento: SecaoAvulsa[];
-  secoesEmenta: SecaoAvulsa[];
-  roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
-  visibilidadeComponentes: VisibilidadeComponente[];
-  redacaoFinal: string;
-  secoesRedacaoFinal: SecaoAvulsa[];
+   parecerDoRelator: string;
+   votacao: string;
+   anuncioVotacao: string;
+   bancada: string;
+   discussao: string;
+   andamento: string;
+   encerramentoDiscussao: string;
+   ementa: string;
+   replica: string;
+   redacaoFinal: string;
+   adicionadaManualmente: boolean;
+   roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
+   oradores: Record<TipoListaOrador, Orador[]>
+   secoesAvulsas: Record<TipoSecaoAvulsaOrdemDia, SecaoAvulsa[]>
+
 }
 
 export type Proposicao = {
@@ -41,8 +33,6 @@ export type Proposicao = {
   tituloFormatado: string;
   roteiro: RoteiroProposicao;
   procedimentais?:  Record<TipoProcedimental, Procedimental[]>;
-  oradoresDiscussao?: Orador[];
-  oradoresEncaminhamento?: Orador[];
 }
 
 // export class Proposicao {

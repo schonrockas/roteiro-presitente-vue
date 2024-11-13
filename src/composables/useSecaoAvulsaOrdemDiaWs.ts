@@ -1,9 +1,7 @@
-import { useRoteiroStore } from "@/stores/useRoteiroStore";
-import { useEstadoEdicaoSimultanea } from "./useEstadoEdicaoSimultanea";
+import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import WebSocketService from '@/services/websocketService';
-import { computed, Ref } from "vue";
-import Roteiro from "@/models/roteiro";
-import { TipoSecaoAvulsaOrdemDia } from '../models/roteiro';
+import {computed, Ref} from 'vue';
+import Roteiro, {PosSecaoAvulsaoProposicao} from '@/models/roteiro';
 
 export type SecaoAvulsaMessage = {
     codigoSecao:string;
@@ -13,7 +11,7 @@ export type SecaoAvulsaMessage = {
     indexSessao:number;
     indexSubsessao:number;
     indexProposicao:number;
-    tipoSecaoAvulsa:TipoSecaoAvulsaOrdemDia;
+    tipoSecaoAvulsa:PosSecaoAvulsaoProposicao;
 }
 
 export type SecaoAvulsaExclusaoMessage = {
@@ -22,7 +20,7 @@ export type SecaoAvulsaExclusaoMessage = {
     indexSessao:number;
     indexSubsessao:number;
     indexProposicao:number;
-    tipoSecaoAvulsa:TipoSecaoAvulsaOrdemDia;
+    tipoSecaoAvulsa:PosSecaoAvulsaoProposicao;
 }
 
 const {emEdicao, contador, adicionarMensagemEdicaoOrdemDia} = useEstadoEdicaoSimultanea();
@@ -56,7 +54,7 @@ export function useSecaoAvulsaOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String
                 valor: message.valor
             };
 
-            const secoesAvulsas = proposicao.roteiro[message.tipoSecaoAvulsa];
+            const secoesAvulsas = proposicao.roteiro.secoesAvulsas[message.tipoSecaoAvulsa];
 
             const secaoExistente = secoesAvulsas.filter(secao => secao.uuid === secaoAvulsa.uuid);
 
@@ -85,7 +83,7 @@ export function useSecaoAvulsaOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String
                                         [message.indexProposicao];
 
             if(proposicao){
-                proposicao.roteiro[message.tipoSecaoAvulsa].splice(message.indexSecao, 1);
+                proposicao.roteiro.secoesAvulsas[message.tipoSecaoAvulsa].splice(message.indexSecao, 1);
             }
         }
     }

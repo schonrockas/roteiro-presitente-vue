@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {TipoSecaoAvulsaOrdemDia} from '@/models/roteiro';
+import {PosSecaoAvulsaoProposicao} from '@/models/roteiro';
 import {computed, ref, watch} from 'vue';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import ItemProcedimental from './ItemProcedimental.vue';
@@ -62,7 +62,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
 
 const emitirMudancaSecaoAvulsa = (indexSessao: number, indexSubsessao:number, 
       indexProposicao:number,codigoSecao:string, titulo:string, valor:string, 
-      tipoSecaoAvulsa:TipoSecaoAvulsaOrdemDia) => {
+      tipoSecaoAvulsa:PosSecaoAvulsaoProposicao) => {
         emit('mudancaSecaoAvulsa', {
             'indexSessao': indexSessao,
             'indexSubsessao': indexSubsessao,
@@ -75,7 +75,7 @@ const emitirMudancaSecaoAvulsa = (indexSessao: number, indexSubsessao:number,
 }
 
 const emitirExclusaoSecaoAvulsa = (indexSessao: number, indexSubsessao:number, 
-      indexProposicao:number, indexSecao:number, tipoSecaoAvulsa:TipoSecaoAvulsaOrdemDia) => {
+      indexProposicao:number, indexSecao:number, tipoSecaoAvulsa:PosSecaoAvulsaoProposicao) => {
         emit('exclusaoSecaoAvulsa', {
           indexSessao,
           indexSubsessao,

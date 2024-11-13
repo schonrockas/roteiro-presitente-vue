@@ -85,10 +85,18 @@ export class Orgao {
         proposicoes: Proposicao[];
     }
 
-    export type TipoSecaoAvulsaOrdemDia = 'secoesParecerDoRelator' | 'secoesVotacao'
-                                        | 'secoesAnuncioVotacao' | 'secoesBancada' 
-                                        | 'secoesEncerramentoDiscussao' | 'secoesReplica'
-                                        | 'secoesEncaminhamento' | 'secoesEmenta';
+    export enum PosSecaoAvulsaoProposicao {
+        SECOES_PARECER_DO_RELATOR = "SECOES_PARECER_DO_RELATOR",
+        SECOES_VOTACAO = "SECOES_VOTACAO",
+        SECOES_ANUNCIO_VOTACAO = "SECOES_ANUNCIO_VOTACAO",
+        SECOES_BANCADA = "SECOES_BANCADA",
+        SECOES_ENCERRAMENTO_DISCUSSAO = "SECOES_ENCERRAMENTO_DISCUSSAO",
+        SECOES_REPLICA = "SECOES_REPLICA",
+        SECOES_ENCAMINHAMENTO = "SECOES_ENCAMINHAMENTO",
+        SECOES_EMENTA = "SECOES_EMENTA",
+        SECOES_REDACAO_FINAL= "SECOES_REDACAO_FINAL"
+
+    }
 
     export type SecaoAvulsa = {
         uuid: string;
@@ -232,6 +240,7 @@ export class Orgao {
                         const proposicaoExistente = proposicoesMap.get(proposicaoExterna.codProposicao);
                         if(proposicaoExistente){
                             proposicaoExistente.roteiro.roteirosProcedimentais = proposicaoExterna.roteiro.roteirosProcedimentais;
+                            proposicaoExistente.procedimentais = proposicaoExterna.procedimentais;
                             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
                             //TODO corrigir merge secao avulsa
                             // if(proposicaoExistente.secaoAvulsa){
@@ -316,7 +325,7 @@ export class Orgao {
                 const conteudo = proposicao.roteiro[campoOrdemDia];
 
                 if(slide.indiceSecaoAvulsa !== null && slide.indiceSecaoAvulsa !== undefined){
-                    return proposicao.roteiro[campoOrdemDia as TipoSecaoAvulsaOrdemDia]
+                    return proposicao.roteiro.secoesAvulsas[campoOrdemDia as PosSecaoAvulsaoProposicao]
                             [slide.indiceSecaoAvulsa].valor;
                 }
                 
