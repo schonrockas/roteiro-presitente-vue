@@ -43,20 +43,20 @@ const isApresentando = computed(() => {
         </template>
         <div style="padding-left: 20px;">
           <div :class="{ 'screen-sharing-div': isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'anuncio' }"
-               class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
-
+            class="secao-avulsa-container d-flex justify-content-between align-items-center">
+            <div>
             <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'anuncio')"
                                          titulo="Anúncio" />
 
             <LinkMenuLateral id="" :titulo="`Anúncio`"
-                             :ancora="`itemProcedimentalEnc/` + ancora"
+                             :ancora="`itemProcedimentalAnunc/` + ancora"
                              :is-apresentando="isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'anuncio'" />
             <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
                                :class="[isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'anuncio' ? 'apresentando' : 'oculto']"
                                @click="emit('apresentarSecao', {idProcedimental: roteiroProcedimental.uuid, campo: 'anuncio'})
               " />
           </div>
-
+        </div>
           <div :class="{ 'screen-sharing-div': isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento' }"
                class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
 
@@ -79,7 +79,7 @@ const isApresentando = computed(() => {
               titulo="Orientação de Bancada" />
 
             <LinkMenuLateral id="" :titulo="`Orientação de Bancada`"
-              :ancora="`itemProcedimentalEnc/` + ancora"
+              :ancora="`orientacaoBancada/` + ancora"
               :is-apresentando="isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'orientacaoBancada'" />
             <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
               :class="[isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'orientacaoBancada' ? 'apresentando' : 'oculto']"

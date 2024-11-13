@@ -43,18 +43,19 @@ const emit = defineEmits<DestaqueNavegacaoEmits>();
             <div :class="{ 'screen-sharing-div': procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                           && procedimentalEmApresentacao?.campoProcedimental === 'anuncio'}"
                  class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
-
+            <div>
               <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'anuncio')"
                                            :titulo="procedimental.descricao" />
 
               <LinkMenuLateral id="" :titulo="`Anúncio`"
-                               :ancora="`itemProcedimentalEnc/` + ancora + `-${procedimental.codArquivoAutenticado}`"
+                               :ancora="`itemProcedimentalAnun/` + ancora + `-${procedimental.codArquivoAutenticado}`"
                                :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                                 && procedimentalEmApresentacao?.campoProcedimental === 'anuncio'" />
               <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
                                  :class="[procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                                 && procedimentalEmApresentacao?.campoProcedimental === 'anuncio' ? 'apresentando' : 'oculto']"
                                  @click="emit('apresentarSecao', {idProcedimental: procedimental.roteiro.uuid, campo: 'anuncio'})" />
+                                </div>
             </div>
             <div :class="{ 'screen-sharing-div': procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                           && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento'}"
@@ -79,7 +80,7 @@ const emit = defineEmits<DestaqueNavegacaoEmits>();
                 <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'orientacaoBancada')"
                                              :titulo="procedimental.descricao" />
                 <LinkMenuLateral id="" :titulo="`Orientação de Bancada`"
-                                 :ancora="`itemProcedimentalVot/` + ancora + `-${procedimental.codArquivoAutenticado}`"
+                                 :ancora="`orientacaoBancada/` + ancora + `-${procedimental.codArquivoAutenticado}`"
                                  :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                                 && procedimentalEmApresentacao?.campoProcedimental === 'orientacaoBancada'"
                                  :enabledCollapse="enableCollapse" />

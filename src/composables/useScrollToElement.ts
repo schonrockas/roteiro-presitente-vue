@@ -27,7 +27,15 @@ export function useScrollToElement() {
                         const elementParts = elementId?.split("-");
                         elementId = `votacao-`+ elementParts?.slice(2).join("-");
                         idCampo = elementId;
-                }else{          
+                }else if(elementId.includes('itemProcedimentalAnun')){
+                    const elementParts = elementId?.split("-");
+                    elementId = `anuncio-`+ elementParts?.slice(2).join("-");
+                    idCampo = elementId;
+            }else if(elementId.includes('orientacaoBancada')){
+                const elementParts = elementId?.split("-");
+                elementId = `orientacaoBancada-`+ elementParts?.slice(2).join("-");
+                idCampo = elementId;
+        }else{          
                     const elementParts = elementId?.split("-");
                     elementId = elementParts?.slice(2).join("-");
                     idCampo = elementId;
@@ -52,6 +60,10 @@ export function useScrollToElement() {
                         elementId = `encaminhamento-votacao-nominal-retirada-pauta-` + codigoProposicao
                     } else if(elementId.includes('itemProcedimentalVot')){
                         elementId = `votacao-votacao-nominal-retirada-pauta-` + codigoProposicao
+                    }else if(elementId.includes('orientacaoBancada')){
+                        elementId = `orientacaoBancada-votacao-nominal-retirada-pauta-` + codigoProposicao
+                    }else if(elementId.includes('itemProcedimentalAnunc')){
+                        elementId = `anuncio-votacao-nominal-retirada-pauta-` + codigoProposicao
                     }else{
                         elementId = idCampo;   
                     }
@@ -68,6 +80,10 @@ export function useScrollToElement() {
                         elementId = `encaminhamento-retirada-pauta-` + codigoProposicao
                     } else if(elementId.includes('itemProcedimentalVot')){
                         elementId = `votacao-retirada-pauta-` + codigoProposicao
+                    }else if(elementId.includes('orientacaoBancada')){
+                        elementId = `orientacaoBancada-retirada-pauta-` + codigoProposicao
+                    }else if(elementId.includes('itemProcedimentalAnunc')){
+                        elementId = `anuncio-retirada-pauta-` + codigoProposicao
                     }else{
                         elementId = idCampo;   
                     }             
@@ -82,6 +98,10 @@ export function useScrollToElement() {
                         elementId = `encaminhamento-adiamento-` + codigoProposicao
                     } else if(elementId.includes('itemProcedimentalVot')){
                         elementId = `votacao-adiamento-` + codigoProposicao
+                    }else if(elementId.includes('orientacaoBancada')){
+                        elementId = `orientacaoBancada-adiamento-` + codigoProposicao
+                    }else if(elementId.includes('itemProcedimentalAnunc')){
+                        elementId = `anuncio-adiamento-` + codigoProposicao
                     }else{
                         elementId = idCampo;   
                     }             
@@ -96,6 +116,10 @@ export function useScrollToElement() {
                         elementId = `encaminhamento-votacao-nominal-adiamento-discussao-` + codigoProposicao
                     } else if(elementId.includes('itemProcedimentalVot')){
                         elementId = `votacao-votacao-nominal-adiamento-discussao-` + codigoProposicao
+                    }else if(elementId.includes('orientacaoBancada')){
+                        elementId = `orientacaoBancada-votacao-nominal-retirada-pauta-` + codigoProposicao
+                    }else if(elementId.includes('itemProcedimentalAnunc')){
+                        elementId = `anuncio-votacao-nominal-retirada-pauta-` + codigoProposicao
                     }else{
                         elementId = idCampo;   
                     }             
@@ -110,6 +134,10 @@ export function useScrollToElement() {
                         elementId = `encaminhamento-votacao-nominal-adiamento-votacao-` + codigoProposicao
                     } else if(elementId.includes('itemProcedimentalVot')){
                         elementId = `votacao-votacao-nominal-adiamento-votacao-` + codigoProposicao
+                    }else if(elementId.includes('orientacaoBancada')){
+                        elementId = `orientacaoBancada-votacao-nominal-retirada-pauta-` + codigoProposicao
+                    }else if(elementId.includes('itemProcedimentalAnunc')){
+                        elementId = `anuncio-votacao-nominal-retirada-pauta-` + codigoProposicao
                     }else{
                         elementId = idCampo;   
                     }             
@@ -123,6 +151,10 @@ export function useScrollToElement() {
                         elementId = `encaminhamento-adiamentoVotacao-` + codigoProposicao
                     } else if(elementId.includes('itemProcedimentalVot')){
                         elementId = `votacao-adiamentoVotacao-` + codigoProposicao
+                    }else if(elementId.includes('orientacaoBancada')){
+                        elementId = `orientacaoBancada-adiamentoVotacao-` + codigoProposicao
+                    }else if(elementId.includes('itemProcedimentalAnunc')){
+                        elementId = `anuncio-adiamentoVotacao-` + codigoProposicao
                     }else{
                         elementId = idCampo;   
                     }             
@@ -137,6 +169,10 @@ export function useScrollToElement() {
                         elementId = `encaminhamento-votacaoNomi-` + codigoProposicao
                     } else if(elementId.includes('itemProcedimentalVot')){
                         elementId = `votacao-votacaoNomi-` + codigoProposicao
+                    }else if(elementId.includes('orientacaoBancada')){
+                        elementId = `orientacaoBancada-votacaoNomi-` + codigoProposicao
+                    }else if(elementId.includes('itemProcedimentalAnunc')){
+                        elementId = `anuncio-votacaoNomi-` + codigoProposicao
                     }else{
                         elementId = idCampo;   
                     }             

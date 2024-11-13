@@ -109,7 +109,7 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
         />
 
         <SecaoDocumento
-          :id="`orientacaoBancada-${id}`"
+          :id="`orientacaoBancada-${destaque.codArquivoAutenticado}`"
           :ancora="`proc-orientacaoBancada-${destaque.roteiro.uuid}`"
           titulo="Orientação de Bancada"
           v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'orientacaoBancada'))"
