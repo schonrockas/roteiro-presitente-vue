@@ -66,8 +66,8 @@ let intervalId: ReturnType<typeof setInterval>;
 const atualizarOradores = () => {
   const tipoListaOrador = oradoresAtualizados.value[0].nomeTipoLista;
   axios
-    //  .get(`/v1/oradores/orgao/180/proposicao/${props.oradores[0].codProposicao}`)
-    .get(`http://localhost:8080/v1/simulator/oradores`)
+    .get(`/v1/oradores/orgao/180/proposicao/${props.oradores[0].codProposicao}`)
+    // .get(`http://localhost:8080/v1/simulator/oradores`)
     .then(({data}) => {
         console.log(data[tipoListaOrador] === oradoresAtualizados.value);
         //so posso atualizar se a lista for diferente.
@@ -84,7 +84,7 @@ watch(() => props.isApresentando, (newValue) => {
     atualizarOradores();
     intervalId = setInterval(() => {
       atualizarOradores();
-    }, 5000);
+    }, 10000);
   } else {
     clearInterval(intervalId);
   }

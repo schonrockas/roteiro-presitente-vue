@@ -62,7 +62,6 @@ const {topicoVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
 
 const handleMessagemAtualizarOradores = async () => {
   try {
-    alert('');
     console.log('atualizando oradores');
     obterRoteiroParaEdicao();
   } catch (error){
@@ -183,7 +182,6 @@ onMounted(async () => {
   WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
   WebSocketService.subscribe(topicoVisibilidade.value, handleVisibilidadeApresentacao);
   WebSocketService.subscribe(topicoAvancarSlide.value, handleAvancarParaSlide);
-  WebSocketService.subscribe(topicoOrador.value, handleAvancarParaSlide);
   WebSocketService.subscribe(topicoAtualizarOradores.value, handleMessagemAtualizarOradores);
   enviarApresentandoMessage(slides.value[currentSlide.value]);
 });
