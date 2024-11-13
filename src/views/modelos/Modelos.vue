@@ -6,6 +6,7 @@ import {Proposicao} from '@/views/ordemDia/models/Proposicao';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
+import {BTable, BTooltip} from 'bootstrap-vue-next';
 
 
 const proposicao = ref<Proposicao>(null);
@@ -39,6 +40,16 @@ const salvarModelo = async () => {
     processando.value = false;
   }
 }
+
+const placeholdersInfo = ref([
+  { placeholder: '${numeroProposicao}', description: 'Será substituído pelo Número da proposição' },
+  { placeholder: '${anoProposicao}', description: 'Será substituído pelo Ano da proposição' },
+  { placeholder: '${topico}', description: 'Será substituído pelo Situação da sessão' },
+  { placeholder: '${topicoPai}', description: 'Será substituído pelo Fase da subsessão' },
+  { placeholder: '${ementa}', description: 'Será substituído pela Ementa da proposição' },
+  { placeholder: '${nomeAutor}', description: 'Será substituído pelo Nome do autor' },
+  { placeholder: '${prefixoAutor}', description: 'Será substituído pelo Prefixo do autor' }
+]);
 </script>
 
 <template>
@@ -58,6 +69,30 @@ const salvarModelo = async () => {
       <BSpinner variant="success" />
     </div>
     <div v-if="proposicao && !processando" class="mt-4">
+      <div class="row">
+        <div class="col-4">
+          <font-awesome-icon id="tooltip-icon" :icon="['fas', 'circle-question']" />
+          <BTooltip show target="tooltip-icon" placement="right">
+            <template #title>
+              <div>
+                <p>Pra que as informações das proposições sejam substituídas dinamicamente os seguintes placeholders devem ser utilizados:</p>
+              </div>
+            </template>
+          </BTooltip>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-4">
+          <BTable
+            striped
+            :items="placeholdersInfo"
+            :fields="['placeholder', 'description']">
+
+          </BTable>
+        </div>
+
+
+      </div>
       <RoteiroProposicao v-model="proposicao" />
       <div class="button-container ml-4">
         <button class="btn btn-primary" @click="salvarModelo">Save</button>

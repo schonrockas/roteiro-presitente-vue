@@ -2,9 +2,8 @@
 import {RouterView, useRoute} from 'vue-router';
 import Header from '@/components/Header.vue';
 import MenuLateral from '@/components/MenuLateral.vue';
-import AlertBanner from '@/components/AlertBanner.vue';
-import { computed, ref, onMounted, onUnmounted } from 'vue';
-import axios from "@/plugins/axios";
+import {computed, onMounted, onUnmounted, ref} from 'vue';
+import axios from '@/plugins/axios';
 
 
 const route = useRoute();
