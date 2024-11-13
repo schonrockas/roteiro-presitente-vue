@@ -1,29 +1,29 @@
 <script setup lang="ts">
-import AutocompleteAsync, { SelectOption } from '@/components/AutocompleteAsync.vue';
+import AutocompleteAsync, {SelectOption} from '@/components/AutocompleteAsync.vue';
 import InputEditavel from '@/components/InputEditavel.vue';
 import InputLink from '@/components/InputLink.vue';
 import MenuRoteiro from '@/components/MenuRoteiro.vue';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
-import { useEstadoEdicaoSimultanea } from '@/composables/useEstadoEdicaoSimultanea';
-import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
-import { useOradorWs } from '@/composables/useOradorWs';
-import { useOrdemDiaWs } from '@/composables/useOrdemDiaWs';
-import { useProcedimentalWs } from '@/composables/useProcedimentalWs';
-import { useRoteiroEdicaoWs } from '@/composables/useRoteiroEdicaoWs';
-import { useSecaoAvulsaOrdemDiaWs } from '@/composables/useSecaoAvulsaOrdemDiaWs';
-import { useSecaoAvulsaWs } from '@/composables/useSecaoAvulsaWs';
-import { useVisibilidade } from '@/composables/useVisibilidadeWs';
-import Roteiro, { CategoriaOrgao, Reuniao, Sessao, TipoEncerramento } from '@/models/roteiro';
-import { MotivoCancelamento, TextoCancelamento, TextoPadrao } from '@/models/textoPadraoEnum';
+import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import {useOradorWs} from '@/composables/useOradorWs';
+import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
+import {useProcedimentalWs} from '@/composables/useProcedimentalWs';
+import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
+import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
+import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
+import {useVisibilidade} from '@/composables/useVisibilidadeWs';
+import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from '@/models/roteiro';
+import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from '@/models/textoPadraoEnum';
 import axios from '@/plugins/axios';
 import arquivoService from '@/services/arquivoService';
 import WebSocketService from '@/services/websocketService';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { useCustomToast } from '@/utils/messageToast';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {useCustomToast} from '@/utils/messageToast';
 import OrdemDia from '@/views/ordemDia/OrdemDia.vue';
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import {computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch} from 'vue';
+import {useRoute, useRouter} from 'vue-router';
 import VisualizadorPDF from '../pdf/VisualizadorPDF.vue';
 
 const store = useRoteiroStore();
@@ -362,7 +362,7 @@ onBeforeUnmount(() => {
                 :is-apresentando="campoEmApresentacao === 'brevesComunicacoes'"
                 :em-edicao="estadoSecoesRoteiro.get('brevesComunicacoes')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('brevesComunicacoes')?.msgEdicao"
-                    @keyup="() => enviarAtualizacaoCampo('atas')"
+                @keyup="() => enviarAtualizacaoCampo('brevesComunicacoes')"
                 @blur="() => enviarTerminoEdicaoCampo()"/>
 
           

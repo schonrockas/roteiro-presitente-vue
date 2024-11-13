@@ -62,8 +62,24 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
     :label="`${destaque.labelDestaque}`">
     <template #conteudo >
       <div class="collapse-content" >
-        <p :class="{'screen-sharing-div': procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
-                && procedimentalEmApresentacao.campoProcedimental === 'ementa'}" >{{destaque.descricao}} </p>
+
+        <SecaoDocumento
+          :id="`anuncio-${destaque.codArquivoAutenticado}`"
+          :ancora="`proc-anuncio-${destaque.roteiro.uuid}`"
+          titulo="Anúncio"
+          v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'anuncio'))"
+          v-model="destaque.roteiro.anuncio"
+          :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
+                             && procedimentalEmApresentacao.campoProcedimental === 'anuncio'"
+          :msg-edicao="estadoSecoesProcedimentais
+                    .get(destaque.roteiro.uuid)?.get('anuncio')?.msgEdicao"
+          :em-edicao="estadoSecoesProcedimentais
+                    .get(destaque.roteiro.uuid)?.get('anuncio')?.emEdicao"
+          @keyup="() => emitirAtualizacao(index, 'anuncio',
+                                destaque.roteiro.anuncio)"
+          @blur="emit('blur')"
+
+        />
         <SecaoDocumento
           :id="`encaminhamento-${destaque.codArquivoAutenticado}`"
           :ancora="`proc-encaminhamento-${destaque.roteiro.uuid}`"
@@ -93,9 +109,27 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
         />
 
         <SecaoDocumento
+          :id="`orientacaoBancada-${id}`"
+          :ancora="`proc-orientacaoBancada-${destaque.roteiro.uuid}`"
+          titulo="Orientação de Bancada"
+          v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'orientacaoBancada'))"
+          v-model="destaque.roteiro.orientacaoBancada"
+          :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
+                              && procedimentalEmApresentacao.campoProcedimental === 'orientacaoBancada'"
+          :msg-edicao="estadoSecoesProcedimentais
+                    .get(destaque.roteiro.uuid)?.get('orientacaoBancada')?.msgEdicao"
+          :em-edicao="estadoSecoesProcedimentais
+                    .get(destaque.roteiro.uuid)?.get('orientacaoBancada')?.emEdicao"
+          @keyup="() => emitirAtualizacao(index,'orientacaoBancada',
+                              destaque.roteiro.orientacaoBancada)"
+          @blur="emit('blur')"
+        />
+
+        <SecaoDocumento
           :id="`votacao-${destaque.codArquivoAutenticado}`"
           :ancora="`proc-votacao-${destaque.roteiro.uuid}`"
           titulo="Votação"
+          :is-votacao="true"
           v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'votacao'))"
           v-model="destaque.roteiro.votacao"
           :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid

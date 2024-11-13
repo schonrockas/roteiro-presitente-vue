@@ -23,7 +23,9 @@ export type RoteiroProposicao = {
   secoesEncaminhamento: SecaoAvulsa[];
   secoesEmenta: SecaoAvulsa[];
   roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
-  visibilidadeComponentes: VisibilidadeComponente[]
+  visibilidadeComponentes: VisibilidadeComponente[];
+  redacaoFinal: string;
+  secoesRedacaoFinal: SecaoAvulsa[];
 }
 
 export type Proposicao = {

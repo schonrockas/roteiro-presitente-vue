@@ -42,18 +42,48 @@ const isApresentando = computed(() => {
 
         </template>
         <div style="padding-left: 20px;">
+          <div :class="{ 'screen-sharing-div': isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'anuncio' }"
+               class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
+
+            <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'anuncio')"
+                                         titulo="Anúncio" />
+
+            <LinkMenuLateral id="" :titulo="`Anúncio`"
+                             :ancora="`itemProcedimentalEnc/` + ancora"
+                             :is-apresentando="isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'anuncio'" />
+            <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
+                               :class="[isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'anuncio' ? 'apresentando' : 'oculto']"
+                               @click="emit('apresentarSecao', {idProcedimental: roteiroProcedimental.uuid, campo: 'anuncio'})
+              " />
+          </div>
+
           <div :class="{ 'screen-sharing-div': isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento' }"
-            class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
+               class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
 
             <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'encaminhamento')"
-              titulo="Encaminhamento" />
+                                         titulo="Encaminhamento" />
 
             <LinkMenuLateral id="" :titulo="`Encaminhamento`"
-              :ancora="`itemProcedimentalEnc/` + ancora"
-              :is-apresentando="isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento'" />
+                             :ancora="`itemProcedimentalEnc/` + ancora"
+                             :is-apresentando="isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento'" />
             <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
-              :class="[isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento' ? 'apresentando' : 'oculto']"
-              @click="emit('apresentarSecao', {idProcedimental: roteiroProcedimental.uuid, campo: 'encaminhamento'})
+                               :class="[isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento' ? 'apresentando' : 'oculto']"
+                               @click="emit('apresentarSecao', {idProcedimental: roteiroProcedimental.uuid, campo: 'encaminhamento'})
+              " />
+          </div>
+
+          <div :class="{ 'screen-sharing-div': isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'orientacaoBancada' }"
+            class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
+
+            <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(roteiroProcedimental.uuid, 'orientacaoBancada')"
+              titulo="Orientação de Bancada" />
+
+            <LinkMenuLateral id="" :titulo="`Orientação de Bancada`"
+              :ancora="`itemProcedimentalEnc/` + ancora"
+              :is-apresentando="isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'orientacaoBancada'" />
+            <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
+              :class="[isApresentando && procedimentalEmApresentacao?.campoProcedimental === 'orientacaoBancada' ? 'apresentando' : 'oculto']"
+              @click="emit('apresentarSecao', {idProcedimental: roteiroProcedimental.uuid, campo: 'orientacaoBancada'})
               " />
           </div>
 

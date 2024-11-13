@@ -144,27 +144,29 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
   <slot name="procedimental-encerramento-discussao"></slot>
 
-  <SecaoDocumento
-    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica'))"
-    :id="`proposicao-replica-${proposicao.codProposicao}`"
-    :ancora="`proposicao-replica-${proposicao.codProposicao}`"
-    titulo="Réplica do Relator"
-    :msg-edicao="estadoSecoesOrdemDia
-                                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"
-    :em-edicao="estadoSecoesOrdemDia
-                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"
-    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao
-                                    && proposicaoEmApresentacao.campoOrdemDia === 'replica'"
-    v-model="proposicao.roteiro.replica"
-    @keyup="() => emit('editando' , {nomeCampo: 'replica',valorCampo: proposicao.roteiro.replica})"
-    @blur="emit('blur')"/>
+  <!--  TODO: verificar para inclusão apenas quando for comissões.-->
+<!--  <SecaoDocumento-->
+<!--    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica'))"-->
+<!--    :id="`proposicao-replica-${proposicao.codProposicao}`"-->
+<!--    :ancora="`proposicao-replica-${proposicao.codProposicao}`"-->
+<!--    titulo="Réplica do Relator"-->
+<!--    :msg-edicao="estadoSecoesOrdemDia-->
+<!--                                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"-->
+<!--    :em-edicao="estadoSecoesOrdemDia-->
+<!--                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"-->
+<!--    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao-->
+<!--                                    && proposicaoEmApresentacao.campoOrdemDia === 'replica'"-->
+<!--    v-model="proposicao.roteiro.replica"-->
+<!--    @keyup="() => emit('editando' , {nomeCampo: 'replica',valorCampo: proposicao.roteiro.replica})"-->
+<!--    @blur="emit('blur')"/>-->
 
-  <SecaoAvulsa
-    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesReplica'})"
-    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesReplica'})"
-    v-model="proposicao.roteiro.secoesReplica" />
+<!--  <SecaoAvulsa-->
+<!--    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"-->
+<!--    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesReplica'})"-->
+<!--    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesReplica'})"-->
+<!--    v-model="proposicao.roteiro.secoesReplica" />-->
 
+  <slot name="procedimental-adiamento-votacao"></slot>
 
   <SecaoDocumento
     v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'anuncioVotacao'))"
@@ -181,13 +183,12 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     @keyup="() => emit('editando' , {nomeCampo: 'anuncioVotacao',valorCampo: proposicao.roteiro.anuncioVotacao})"
     @blur="emit('blur')"/>
 
+
   <SecaoAvulsa
     :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
     @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesAnuncioVotacao'})"
     @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesAnuncioVotacao'})"
     v-model="proposicao.roteiro.secoesAnuncioVotacao" />
-
-  <slot name="procedimental-adiamento-votacao"></slot>
 
   <SecaoDocumento
     v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'andamento'))"
@@ -246,6 +247,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.emEdicao"
     :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao
                                     && proposicaoEmApresentacao.campoOrdemDia === 'votacao'"
+    :is-votacao="true"
     v-model="proposicao.roteiro.votacao"
     @keyup="() => emit('editando' , {nomeCampo: 'votacao',valorCampo: proposicao.roteiro.votacao})"
     @blur="emit('blur')"/>
@@ -261,6 +263,28 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
   <slot name="procedimental-votacao-nominal-destaques"></slot>
 
   <slot name="procedimental-destaques"></slot>
+
+  <SecaoAvulsa
+    :estado-edicao="estadoSecoesOrdemDia
+                      .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesRedacaoFinal'})"
+    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesRedacaoFinal'})"
+    v-model="proposicao.roteiro.secoesRedacaoFinal" />
+
+  <SecaoDocumento
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'redacaoFinal'))"
+    :id="`proposicao-redacaoFinal-${proposicao.codProposicao}`"
+    :ancora="`proposicao-redacaoFinal-${proposicao.codProposicao}`"
+    titulo="Redação Final"
+    :msg-edicao="estadoSecoesOrdemDia
+                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('redacaoFinal')?.msgEdicao"
+    :em-edicao="estadoSecoesOrdemDia
+                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('redacaoFinal')?.emEdicao"
+    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao
+                                    && proposicaoEmApresentacao.campoOrdemDia === 'redacaoFinal'"
+    v-model="proposicao.roteiro.redacaoFinal"
+    @keyup="() => emit('editando' , {nomeCampo: 'redacaoFinal',valorCampo: proposicao.roteiro.redacaoFinal})"
+    @blur="emit('blur')"/>
 
 </div>
 </template>

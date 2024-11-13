@@ -284,6 +284,20 @@ class SlideFactory {
                         this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesVotacao', slideBase, proposicaoBaseSlide);
 
                         this.buildSlidesDestaques(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.DESTAQUE);
+
+                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, 'secoesRedacaoFinal', slideBase, proposicaoBaseSlide);
+
+                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'redacaoFinal'))){
+                            this.slides.push({
+                                ... slideBase,
+                                "conteudo": 'ordemDia',
+                                proposicaoSlide: {
+                                    ... proposicaoBaseSlide,
+                                    "labelCampoOrdemDia": "Redação Final",
+                                    "campoOrdemDia": "redacaoFinal"
+                                }
+                            });
+                        }
                     }
                 });
             });
@@ -301,6 +315,21 @@ class SlideFactory {
                 uuidRoteiroProcedimental: proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid
             }
 
+            if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid, 'anuncio'))){
+                this.slides.push({
+                    ...slideBase,
+                    "conteudo": 'ordemDia',
+                    proposicaoSlide: {
+                        ...proposicaoBaseSlide
+                    },
+                    procedimentalSlide: {
+                        ...procedimentalSlideBase,
+                        labelCampoProcedimental: 'Anúncio',
+                        campoProcedimental: 'anuncio'
+                    }
+                });
+            }
+
             if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid, 'encaminhamento'))){
                 this.slides.push({
                     ...slideBase,
@@ -312,6 +341,21 @@ class SlideFactory {
                         ...procedimentalSlideBase,
                         labelCampoProcedimental: 'Encaminhamento',
                         campoProcedimental: 'encaminhamento'
+                    }
+                });
+            }
+
+            if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(proposicao.roteiro.roteirosProcedimentais[tipoProcedimental].uuid, 'orientacaoBancada'))){
+                this.slides.push({
+                    ...slideBase,
+                    "conteudo": 'ordemDia',
+                    proposicaoSlide: {
+                        ...proposicaoBaseSlide
+                    },
+                    procedimentalSlide: {
+                        ...procedimentalSlideBase,
+                        labelCampoProcedimental: 'Orientação de Bancada',
+                        campoProcedimental: 'orientacaoBancada'
                     }
                 });
             }
@@ -348,7 +392,7 @@ class SlideFactory {
                     uuidRoteiroProcedimental: procedimental.roteiro.uuid
                 }
 
-                if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'ementa'))){
+                if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'anuncio'))){
                     this.slides.push({
                         ... slideBase,
                         "conteudo": 'ordemDia',
@@ -357,8 +401,8 @@ class SlideFactory {
                         },
                         procedimentalSlide: {
                             ... procedimentalSlideBase,
-                            labelCampoProcedimental: 'Ementa',
-                            campoProcedimental: 'ementa'
+                            labelCampoProcedimental: 'Anúncio',
+                            campoProcedimental: 'anuncio'
                         }
                     });
 
@@ -373,6 +417,21 @@ class SlideFactory {
                                 ...procedimentalSlideBase,
                                 labelCampoProcedimental: 'Encaminhamento',
                                 campoProcedimental: 'encaminhamento'
+                            }
+                        });
+                    }
+
+                    if(roteiro.recuperarVisibilidade(IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'orientacaoBancada'))) {
+                        this.slides.push({
+                            ...slideBase,
+                            "conteudo": 'ordemDia',
+                            proposicaoSlide: {
+                                ...proposicaoBaseSlide
+                            },
+                            procedimentalSlide: {
+                                ...procedimentalSlideBase,
+                                labelCampoProcedimental: 'Orientação de Bancada',
+                                campoProcedimental: 'orientacaoBancada'
                             }
                         });
                     }
