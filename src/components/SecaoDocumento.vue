@@ -46,7 +46,7 @@ const toggleText = () => {
 };
 
 const toggleButtonText = computed(() => {
-  return toggleState.value ? 'nominal' : 'simbolica';
+  return toggleState.value ? 'Nominal' : 'Simbólica';
 });
 
 </script>

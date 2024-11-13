@@ -264,12 +264,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
   <slot name="procedimental-destaques"></slot>
 
-  <SecaoAvulsa
-    :estado-edicao="estadoSecoesOrdemDia
-                      .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesRedacaoFinal'})"
-    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesRedacaoFinal'})"
-    v-model="proposicao.roteiro.secoesRedacaoFinal" />
+
 
   <SecaoDocumento
     v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'redacaoFinal'))"

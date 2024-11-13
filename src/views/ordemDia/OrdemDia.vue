@@ -24,6 +24,8 @@ import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {TipoListaOrador} from '@/views/orador/types/Orador';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {IdsVisibilidade} from '@/models/IdsVisibilidade';
+import IndexingUtils from '@/utils/indexing';
+import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 
 const store = useRoteiroStore();
 const sessionId = ref('');
@@ -424,6 +426,13 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                                             TipoProcedimental.DESTAQUE, campoValor.indexProcedimental, campoValor.campo, campoValor.valor)"
                           @blur="emit('blur')"
                         />
+                        <SecaoAvulsa
+                          v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
+                          :estado-edicao="estadoSecoesOrdemDia
+                            .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                          @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesRedacaoFinal'})"
+                          @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesRedacaoFinal'})"
+                          v-model="proposicao.roteiro.secoesRedacaoFinal" />
                       </template>
                     </RoteiroProposicao>
               </div>
