@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import {TipoSecaoAvulsaOrdemDia} from '@/models/roteiro';
+import {PosSecaoAvulsaoProposicao} from '@/models/roteiro';
 import {computed, ref, watch} from 'vue';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import ItemProcedimental from './ItemProcedimental.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import AutocompleteAsync, {SelectOption} from '@/components/AutocompleteAsync.vue';
-import {BButton, BSpinner} from 'bootstrap-vue-next';
+import {BButton, BSpinner, useModalController} from 'bootstrap-vue-next';
 import axios from '@/plugins/axios';
 import Oradores from '../orador/Oradores.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
@@ -24,6 +24,9 @@ import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {TipoListaOrador} from '@/views/orador/types/Orador';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {IdsVisibilidade} from '@/models/IdsVisibilidade';
+import IndexingUtils from '@/utils/indexing';
+import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
+import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 
 const store = useRoteiroStore();
 const sessionId = ref('');
@@ -60,7 +63,7 @@ const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao,
 
 const emitirMudancaSecaoAvulsa = (indexSessao: number, indexSubsessao:number, 
       indexProposicao:number,codigoSecao:string, titulo:string, valor:string, 
-      tipoSecaoAvulsa:TipoSecaoAvulsaOrdemDia) => {
+      tipoSecaoAvulsa:PosSecaoAvulsaoProposicao) => {
         emit('mudancaSecaoAvulsa', {
             'indexSessao': indexSessao,
             'indexSubsessao': indexSubsessao,
@@ -73,7 +76,7 @@ const emitirMudancaSecaoAvulsa = (indexSessao: number, indexSubsessao:number,
 }
 
 const emitirExclusaoSecaoAvulsa = (indexSessao: number, indexSubsessao:number, 
-      indexProposicao:number, indexSecao:number, tipoSecaoAvulsa:TipoSecaoAvulsaOrdemDia) => {
+      indexProposicao:number, indexSecao:number, tipoSecaoAvulsa:PosSecaoAvulsaoProposicao) => {
         emit('exclusaoSecaoAvulsa', {
           indexSessao,
           indexSubsessao,
@@ -149,6 +152,32 @@ const isEdicao = computed(() => {
 
 const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
+const tipoProposicaoSelecionada = ref<SelectOption>();
+const {confirm} = useModalController();
+
+const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
+  try {
+    const confirmarAplicacao =await confirm?.({props: {title: 'Aplicar Modelo ao Roteiro',
+                                                   body: `Tem certeza que deseja aplicar o modelo selecionado à proposição ${proposicao.nomeProposicao}?
+                                                   ATENÇÃO: Esta ação irá substituir o conteúdo atual do roteiro.`}});
+    if(confirmarAplicacao){
+      procesando.value = true;
+      const {data} = await axios.get<Proposicao>(`/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`);
+      const modeloRoteiro = data.roteiro;
+      modeloRoteiro.roteirosProcedimentais = proposicao.roteiro.roteirosProcedimentais;
+      modeloRoteiro.oradores = proposicao.roteiro.oradores;
+      proposicao.roteiro = modeloRoteiro;
+      showSuccess("Modelo aplicado com sucesso.");
+    }
+  } catch (error) {
+    showError("Erro ao excluir o roteiro!");
+    console.error("Erro ao excluir:", error);
+  } finally {
+    procesando.value = false;
+    tipoProposicaoSelecionada.value = null;
+  }
+}
+
 </script>
 
 <template>
@@ -212,6 +241,23 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                           :id="`div-proposicao-${proposicao.codProposicao}`"
                           v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao))">
             <template #conteudo>
+              <div class="d-flex justify-content-start mt-4">
+                <button @click="toggleModelosSelect" class="btn btn-success btn-sm d-flex align-items-center position-relative"
+                        title="Aplicar Modelo">
+                  <font-awesome-icon icon="fa-plus" class="me-2" />
+                  <div class="slide-text">
+                    <div class="row">
+                      <div class="col-2"> Aplicar Modelo:</div>
+
+                      <TiposModelosSelect
+                        class="col-10"
+                        v-model="tipoProposicaoSelecionada"
+                        @change="() => aplicarModeloRoteiro(proposicao)"/>
+                    </div>
+
+                  </div>
+                </button>
+              </div>
               <div class="mt-2">
                 <p>{{proposicao.subTitulo}}</p>
                     <RoteiroProposicao
@@ -424,6 +470,13 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
                                             TipoProcedimental.DESTAQUE, campoValor.indexProcedimental, campoValor.campo, campoValor.valor)"
                           @blur="emit('blur')"
                         />
+                        <SecaoAvulsa
+                          v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
+                          :estado-edicao="estadoSecoesOrdemDia
+                            .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
+                          @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesRedacaoFinal'})"
+                          @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesRedacaoFinal'})"
+                          v-model="proposicao.roteiro.secoesRedacaoFinal" />
                       </template>
                     </RoteiroProposicao>
               </div>
@@ -436,5 +489,20 @@ const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentaca
 </template>
 
 <style scoped>
+.btn .slide-text {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.5s ease, opacity 0.5s ease;
+  opacity: 0;
+}
 
+.btn:hover .slide-text {
+  max-width: 200px;
+  opacity: 1;
+}
+
+.position-relative {
+  position: relative;
+}
 </style>

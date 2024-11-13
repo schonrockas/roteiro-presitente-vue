@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { ref, watch, defineModel } from 'vue';
+import {computed, defineModel, ref, watch} from 'vue';
+import {BFormCheckbox} from 'bootstrap-vue-next';
+import {TextoVotacao} from '@/models/textoPadraoEnum';
+
 
 export interface SecaoDocumentoProps{
   id: string,
@@ -10,7 +13,8 @@ export interface SecaoDocumentoProps{
   emEdicao?: boolean,
   msgEdicao?: string,
   isApresentando?: boolean,
-  ancora?: string
+  ancora?: string,
+  isVotacao: boolean
 
 }
 
@@ -20,7 +24,8 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(),
         row: 4,
         esconderTextArea: false,
         isApresentando: false,
-        ancora: ''
+        ancora: '',
+        isVotacao: false
       }
 );
 
@@ -34,12 +39,27 @@ watch(() => props.emEdicao, (novoValor) => {
   disabled.value = novoValor;
 });
 
+const toggleState = ref(false);
+
+const toggleText = () => {
+  value.value = toggleState.value ? TextoVotacao.Nominal : TextoVotacao.Simbolica;
+};
+
+const toggleButtonText = computed(() => {
+  return toggleState.value ? 'Nominal' : 'Simbólica';
+});
+
 </script>
 
 <template>
   <div class="row mt-3" :class="{'screen-sharing-div': isApresentando}" :id="id">
     <div class="col-xs-12 col-md-12">
-      <h5 class="card-title" v-if="props.titulo">{{props.titulo}}</h5>
+      <div class="d-flex align-items-center">
+        <h5 class="card-title" v-if="props.titulo">{{ props.titulo }}</h5>
+        <BFormCheckbox v-if="isVotacao" v-model="toggleState" @change="toggleText" class="ms-2" switch>
+          {{ toggleButtonText }}
+        </BFormCheckbox>
+      </div>
       <font-awesome-icon v-if="isApresentando" :icon="['fa', 'desktop']" class="screen-sharing-icon efeito-pulse" />
       
       <BFormGroup

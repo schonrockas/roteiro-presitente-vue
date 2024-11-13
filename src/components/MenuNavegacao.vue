@@ -2,7 +2,7 @@
 
 import LinkGroup from '@/components/LinkGroup.vue';
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
-import Roteiro from '@/models/roteiro';
+import Roteiro, {PosSecaoAvulsaoProposicao} from '@/models/roteiro';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
@@ -171,7 +171,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                 </ItemProcedimentaisNavegacao>   
                 
                 <ItemSecaoAvulsaNavegacao
-                  :secoes-avulsas="proposicao.roteiro.secoesEmenta"
+                  :secoes-avulsas="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_EMENTA]"
                   :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
@@ -184,7 +184,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                                    @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'parecerDoRelator'})"/>
 
                 <ItemSecaoAvulsaNavegacao
-                  :secoes-avulsas="proposicao.roteiro.secoesParecerDoRelator"
+                  :secoes-avulsas="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR]"
                   :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                   
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
@@ -220,20 +220,22 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                                    @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'discussao'})"/>
 
                 <ItemSecaoAvulsaNavegacao
-                  :secoes-avulsas="proposicao.roteiro.secoesEncerramentoDiscussao"
+                  :secoes-avulsas="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO]"
                   :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
 
-                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica')"
-                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
-                                   && proposicaoEmApresentacao.campoOrdemDia == 'replica'"
-                                   :enable-collapse="false" titulo="Réplica do Relator"
-                                   :ancora="`proposicao-replica-${proposicao.codProposicao}`"
-                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'replica'})"/>
+<!--                TODO Só deve aparecer quando for comissão.-->
+
+<!--                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica')"-->
+<!--                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao-->
+<!--                                   && proposicaoEmApresentacao.campoOrdemDia == 'replica'"-->
+<!--                                   :enable-collapse="false" titulo="Réplica do Relator"-->
+<!--                                   :ancora="`proposicao-replica-${proposicao.codProposicao}`"-->
+<!--                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'replica'})"/>-->
 
                 <ItemSecaoAvulsaNavegacao
-                  :secoes-avulsas="proposicao.roteiro.secoesReplica"
+                  :secoes-avulsas="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_REPLICA]"
                   :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
@@ -245,7 +247,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                                    :ancora="`proposicao-anuncioVotacao-${proposicao.codProposicao}`"
                                    @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'anuncioVotacao'})"/>
                 <ItemSecaoAvulsaNavegacao
-                  :secoes-avulsas="proposicao.roteiro.secoesAnuncioVotacao"
+                  :secoes-avulsas="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO]"
                   :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
@@ -279,7 +281,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                                    @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'andamento'})"/>
 
                 <ItemSecaoAvulsaNavegacao
-                  :secoes-avulsas="proposicao.roteiro.secoesEncaminhamento"
+                  :secoes-avulsas="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO]"
                   :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
@@ -304,7 +306,7 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
 
 
                 <ItemSecaoAvulsaNavegacao
-                  :secoes-avulsas="proposicao.roteiro.secoesBancada"
+                  :secoes-avulsas="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_BANCADA]"
                   :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
@@ -329,10 +331,23 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
                  />
 
                 <ItemSecaoAvulsaNavegacao
-                  :secoes-avulsas="proposicao.roteiro.secoesVotacao"
+                  :secoes-avulsas="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_VOTACAO]"
                   :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
                   @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
                 ></ItemSecaoAvulsaNavegacao>
+
+                <ItemSecaoAvulsaNavegacao
+                  :secoes-avulsas="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL]"
+                  :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+                  @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+                ></ItemSecaoAvulsaNavegacao>
+
+                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'redacaoFinal')"
+                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao
+                                   && proposicaoEmApresentacao.campoOrdemDia == 'redacaoFinal'"
+                                   :enable-collapse="false" titulo="Redação Final"
+                                   :ancora="`proposicao-redacaoFinal-${proposicao.codProposicao}`"
+                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'redacaoFinal'})"/>
 
               </ul>
             </LinkGroup>

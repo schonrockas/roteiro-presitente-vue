@@ -29,6 +29,7 @@
     line-height: 1.5;
     text-align: justify;
     margin-left: 20px;
+    white-space: pre-wrap;
 }
 
 .oradores-table {

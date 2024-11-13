@@ -1,7 +1,6 @@
 <script setup lang="ts">
 
 import IndexingUtils from '@/utils/indexing';
-import {TipoSecaoAvulsaOrdemDia} from '@/models/roteiro';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
@@ -9,6 +8,7 @@ import {ProposicaoEmApresentacao} from '@/composables/useHandleApresentacao';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import {Proposicao} from '@/views/ordemDia/models/Proposicao';
 import {IdsVisibilidade} from '@/models/IdsVisibilidade';
+import {PosSecaoAvulsaoProposicao} from '@/models/roteiro';
 
 export interface RoteiroProposicaoProps {
   proposicaoEmApresentacao?: ProposicaoEmApresentacao,
@@ -34,12 +34,12 @@ export type EditSecaoAvulsaMsg = {
   titulo: string,
   valor: string,
   uuid: string,
-  tipoSecao: TipoSecaoAvulsaOrdemDia
+  tipoSecao: PosSecaoAvulsaoProposicao
 }
 
 export type RemovSecaoAvulsaMsg = {
   indiceSecao: number,
-  tipoSecao: TipoSecaoAvulsaOrdemDia
+  tipoSecao: PosSecaoAvulsaoProposicao
 }
 
 export interface RoteiroProposicaoEmit {
@@ -75,9 +75,9 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
   <SecaoAvulsa
     :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesEmenta'})"
-    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesEmenta'})"
-    v-model="proposicao.roteiro.secoesEmenta" />
+    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_EMENTA})"
+    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_EMENTA})"
+    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_EMENTA]" />
 
   <SecaoDocumento
     v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'parecerDoRelator'))"
@@ -96,9 +96,9 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
   <SecaoAvulsa
     :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesParecerDoRelator'})"
-    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesParecerDoRelator'})"
-    v-model="proposicao.roteiro.secoesParecerDoRelator" />
+    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR})"
+    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR})"
+    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR]" />
 
   <slot name="procedimental-adiamento-discussao"></slot>
 
@@ -138,33 +138,35 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
   <SecaoAvulsa
     :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesEncerramentoDiscussao'})"
-    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesEncerramentoDiscussao'})"
-    v-model="proposicao.roteiro.secoesEncerramentoDiscussao" />
+    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO})"
+    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO})"
+    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO]" />
 
   <slot name="procedimental-encerramento-discussao"></slot>
 
-  <SecaoDocumento
-    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica'))"
-    :id="`proposicao-replica-${proposicao.codProposicao}`"
-    :ancora="`proposicao-replica-${proposicao.codProposicao}`"
-    titulo="Réplica do Relator"
-    :msg-edicao="estadoSecoesOrdemDia
-                                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"
-    :em-edicao="estadoSecoesOrdemDia
-                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"
-    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao
-                                    && proposicaoEmApresentacao.campoOrdemDia === 'replica'"
-    v-model="proposicao.roteiro.replica"
-    @keyup="() => emit('editando' , {nomeCampo: 'replica',valorCampo: proposicao.roteiro.replica})"
-    @blur="emit('blur')"/>
+  <!--  TODO: verificar para inclusão apenas quando for comissões.-->
+<!--  <SecaoDocumento-->
+<!--    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica'))"-->
+<!--    :id="`proposicao-replica-${proposicao.codProposicao}`"-->
+<!--    :ancora="`proposicao-replica-${proposicao.codProposicao}`"-->
+<!--    titulo="Réplica do Relator"-->
+<!--    :msg-edicao="estadoSecoesOrdemDia-->
+<!--                                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"-->
+<!--    :em-edicao="estadoSecoesOrdemDia-->
+<!--                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"-->
+<!--    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao-->
+<!--                                    && proposicaoEmApresentacao.campoOrdemDia === 'replica'"-->
+<!--    v-model="proposicao.roteiro.replica"-->
+<!--    @keyup="() => emit('editando' , {nomeCampo: 'replica',valorCampo: proposicao.roteiro.replica})"-->
+<!--    @blur="emit('blur')"/>-->
 
-  <SecaoAvulsa
-    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesReplica'})"
-    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesReplica'})"
-    v-model="proposicao.roteiro.secoesReplica" />
+<!--  <SecaoAvulsa-->
+<!--    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"-->
+<!--    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesReplica'})"-->
+<!--    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesReplica'})"-->
+<!--    v-model="proposicao.roteiro.secoesReplica" />-->
 
+  <slot name="procedimental-adiamento-votacao"></slot>
 
   <SecaoDocumento
     v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'anuncioVotacao'))"
@@ -181,13 +183,12 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     @keyup="() => emit('editando' , {nomeCampo: 'anuncioVotacao',valorCampo: proposicao.roteiro.anuncioVotacao})"
     @blur="emit('blur')"/>
 
+
   <SecaoAvulsa
     :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesAnuncioVotacao'})"
-    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesAnuncioVotacao'})"
-    v-model="proposicao.roteiro.secoesAnuncioVotacao" />
-
-  <slot name="procedimental-adiamento-votacao"></slot>
+    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO})"
+    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO})"
+    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO]" />
 
   <SecaoDocumento
     v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'andamento'))"
@@ -206,9 +207,9 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
   <SecaoAvulsa
     :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesEncaminhamento'})"
-    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesEncaminhamento'})"
-    v-model="proposicao.roteiro.secoesEncaminhamento" />
+    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO})"
+    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO})"
+    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO]" />
 
   <slot name="oradores-encaminhamento"></slot>
 
@@ -231,9 +232,9 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
   <SecaoAvulsa
     :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesBancada'})"
-    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesBancada'})"
-    v-model="proposicao.roteiro.secoesBancada" />
+    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_BANCADA})"
+    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_BANCADA})"
+    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_BANCADA]" />
 
   <SecaoDocumento
     v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'votacao'))"
@@ -246,6 +247,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
                     .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('votacao')?.emEdicao"
     :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao
                                     && proposicaoEmApresentacao.campoOrdemDia === 'votacao'"
+    :is-votacao="true"
     v-model="proposicao.roteiro.votacao"
     @keyup="() => emit('editando' , {nomeCampo: 'votacao',valorCampo: proposicao.roteiro.votacao})"
     @blur="emit('blur')"/>
@@ -254,13 +256,30 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
   <SecaoAvulsa
     :estado-edicao="estadoSecoesOrdemDia
                       .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesVotacao'})"
-    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesVotacao'})"
-    v-model="proposicao.roteiro.secoesVotacao" />
+    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_VOTACAO})"
+    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_VOTACAO})"
+    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_VOTACAO]" />
 
   <slot name="procedimental-votacao-nominal-destaques"></slot>
 
   <slot name="procedimental-destaques"></slot>
+
+
+
+  <SecaoDocumento
+    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'redacaoFinal'))"
+    :id="`proposicao-redacaoFinal-${proposicao.codProposicao}`"
+    :ancora="`proposicao-redacaoFinal-${proposicao.codProposicao}`"
+    titulo="Redação Final"
+    :msg-edicao="estadoSecoesOrdemDia
+                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('redacaoFinal')?.msgEdicao"
+    :em-edicao="estadoSecoesOrdemDia
+                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('redacaoFinal')?.emEdicao"
+    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao
+                                    && proposicaoEmApresentacao.campoOrdemDia === 'redacaoFinal'"
+    v-model="proposicao.roteiro.redacaoFinal"
+    @keyup="() => emit('editando' , {nomeCampo: 'redacaoFinal',valorCampo: proposicao.roteiro.redacaoFinal})"
+    @blur="emit('blur')"/>
 
 </div>
 </template>

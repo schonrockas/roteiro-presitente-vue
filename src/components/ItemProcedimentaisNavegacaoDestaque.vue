@@ -37,46 +37,75 @@ const emit = defineEmits<DestaqueNavegacaoEmits>();
                              :ancora="ancora + '-'  + procedimental.codArquivoAutenticado"
                              :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                                 && procedimentalEmApresentacao?.campoProcedimental === 'ementa'"/>
-            <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
-                               :class="[procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
-                                && procedimentalEmApresentacao?.campoProcedimental === 'ementa' ? 'apresentando' : 'oculto']"
-              @click="emit('apresentarSecao', {idProcedimental: procedimental.roteiro.uuid, campo: 'ementa'})" />
+
           </template>
           <div style="padding-left: 20px;">
             <div :class="{ 'screen-sharing-div': procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+                          && procedimentalEmApresentacao?.campoProcedimental === 'anuncio'}"
+                 class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
+            <div>
+              <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'anuncio')"
+                                           :titulo="procedimental.descricao" />
+
+              <LinkMenuLateral id="" :titulo="`Anúncio`"
+                               :ancora="`itemProcedimentalAnun/` + ancora + `-${procedimental.codArquivoAutenticado}`"
+                               :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+                                && procedimentalEmApresentacao?.campoProcedimental === 'anuncio'" />
+              <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
+                                 :class="[procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+                                && procedimentalEmApresentacao?.campoProcedimental === 'anuncio' ? 'apresentando' : 'oculto']"
+                                 @click="emit('apresentarSecao', {idProcedimental: procedimental.roteiro.uuid, campo: 'anuncio'})" />
+                                </div>
+            </div>
+            <div :class="{ 'screen-sharing-div': procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                           && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento'}"
-            class="secao-avulsa-container filho d-flex justify-content-between align-items-center">
+                 class="secao-avulsa-container d-flex justify-content-between align-items-center">
 
-            <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'encaminhamento')"
-              :titulo="procedimental.descricao" />
+              <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'encaminhamento')"
+                                           :titulo="procedimental.descricao" />
 
-            <LinkMenuLateral id="" :titulo="`Encaminhamento`"
-              :ancora="`itemProcedimentalEnc/` + ancora + `-${procedimental.codArquivoAutenticado}`"
-              :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+              <LinkMenuLateral id="" :titulo="`Encaminhamento`"
+                               :ancora="`itemProcedimentalEnc/` + ancora + `-${procedimental.codArquivoAutenticado}`"
+                               :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                                 && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento'" />
-            <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
-              :class="[procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+              <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
+                                 :class="[procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                                 && procedimentalEmApresentacao?.campoProcedimental === 'encaminhamento' ? 'apresentando' : 'oculto']"
-              @click="emit('apresentarSecao', {idProcedimental: procedimental.roteiro.uuid, campo: 'encaminhamento'})" />
-          </div>
-
-
-          <div :class="{ 'screen-sharing-div': procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+                                 @click="emit('apresentarSecao', {idProcedimental: procedimental.roteiro.uuid, campo: 'encaminhamento'})" />
+            </div>
+            <div :class="{ 'screen-sharing-div': procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+                        && procedimentalEmApresentacao?.campoProcedimental === 'orientacaoBancada' }"
+                 class="secao-avulsa-container d-flex justify-content-between align-items-center">
+              <div>
+                <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'orientacaoBancada')"
+                                             :titulo="procedimental.descricao" />
+                <LinkMenuLateral id="" :titulo="`Orientação de Bancada`"
+                                 :ancora="`orientacaoBancada/` + ancora + `-${procedimental.codArquivoAutenticado}`"
+                                 :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+                                && procedimentalEmApresentacao?.campoProcedimental === 'orientacaoBancada'"
+                                 :enabledCollapse="enableCollapse" />
+                <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
+                                   :class="[procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+                                && procedimentalEmApresentacao?.campoProcedimental === 'orientacaoBancada' ? 'apresentando' : 'oculto']"
+                                   @click="emit('apresentarSecao', {idProcedimental: procedimental.roteiro.uuid, campo: 'orientacaoBancada'})" />
+              </div>
+            </div>
+            <div :class="{ 'screen-sharing-div': procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                         && procedimentalEmApresentacao?.campoProcedimental === 'votacao' }"
-                class="secao-avulsa-container d-flex justify-content-between align-items-center">
-                <div>
-                  <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'votacao')"
-                                               :titulo="procedimental.descricao" />
-                  <LinkMenuLateral id="" :titulo="`Votação`"
-                    :ancora="`itemProcedimentalVot/` + ancora + `-${procedimental.codArquivoAutenticado}`"
-                    :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+                 class="secao-avulsa-container d-flex justify-content-between align-items-center">
+              <div>
+                <VisibilidadeElementoWrapper :id="IdsVisibilidade.procedimental(procedimental.roteiro.uuid, 'votacao')"
+                                             :titulo="procedimental.descricao" />
+                <LinkMenuLateral id="" :titulo="`Votação`"
+                                 :ancora="`itemProcedimentalVot/` + ancora + `-${procedimental.codArquivoAutenticado}`"
+                                 :is-apresentando="procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                                 && procedimentalEmApresentacao?.campoProcedimental === 'votacao'"
-                    :enabledCollapse="enableCollapse" />
-                  <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
-                    :class="[procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
+                                 :enabledCollapse="enableCollapse" />
+                <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
+                                   :class="[procedimental.roteiro.uuid === procedimentalEmApresentacao?.uuidRoteiroProcedimental
                                 && procedimentalEmApresentacao?.campoProcedimental === 'votacao' ? 'apresentando' : 'oculto']"
-                    @click="emit('apresentarSecao', {idProcedimental: procedimental.roteiro.uuid, campo: 'votacao'})" />
-                </div>
+                                   @click="emit('apresentarSecao', {idProcedimental: procedimental.roteiro.uuid, campo: 'votacao'})" />
+              </div>
             </div>
           </div>
         </LinkGroup>

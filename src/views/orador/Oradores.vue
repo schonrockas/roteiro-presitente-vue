@@ -92,42 +92,56 @@ watch(() => props.isApresentando, (newValue) => {
 
 </script>
 <template>
-  <div class="row" :class="{'screen-sharing-div': isApresentando}">
-    <div class="col-6">
-      <BTable :items="oradoresAFavor" :fields="fields" :variant="'info'">
-        <template #head(nomeOradorFormatado)>
-          {{  'A favor:' }}
-        </template>
-        <template #cell(situacaoChamado)="data">
-          <BFormCheckbox
-            @change="() => enviarAtualizacaoExibirOrador(data.item)"
-            v-model="data.item.isChamado"></BFormCheckbox>
-        </template>
-        <template #cell(situacaoFalou)="data">
-          <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)"
-                         v-model="data.item.isFalou"></BFormCheckbox>
-        </template>
-      </BTable>
+  <div class="table-container d-flex flex-wrap" :class="{'screen-sharing-div': isApresentando}">
+    <div class="table-column col-12 col-md-6 mb-4">
+      <div class="table-responsive">
+        <BTable :items="oradoresAFavor" :fields="fields" :variant="'info'">
+          <template #head(nomeOradorFormatado)>
+            {{ 'A favor:' }}
+          </template>
+          <template #cell(situacaoChamado)="data">
+            <BFormCheckbox
+              @change="() => enviarAtualizacaoExibirOrador(data.item)"
+              v-model="data.item.isChamado"></BFormCheckbox>
+          </template>
+          <template #cell(situacaoFalou)="data">
+            <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)"
+                           v-model="data.item.isFalou"></BFormCheckbox>
+          </template>
+        </BTable>
+      </div>
     </div>
-    <div class="col-6">
-      <BTable :items="oradoresContrarios" :fields="fields" :variant="'danger'">
-        <template #head(nomeOradorFormatado)>
-          {{ 'Contra:' }}
-        </template>
-        <template #cell(situacaoChamado)="data">
-          <BFormCheckbox
-            @change="() => enviarAtualizacaoExibirOrador(data.item)"
-            v-model="data.item.isChamado"></BFormCheckbox>
-        </template>
-        <template #cell(situacaoFalou)="data">
-          <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)"
-                         v-model="data.item.isFalou"></BFormCheckbox>
-        </template>
-      </BTable>
+    <div class="table-column col-12 col-md-6 mb-4">
+      <div class="table-responsive">
+        <BTable :items="oradoresContrarios" :fields="fields" :variant="'danger'">
+          <template #head(nomeOradorFormatado)>
+            {{ 'Contra:' }}
+          </template>
+          <template #cell(situacaoChamado)="data">
+            <BFormCheckbox
+              @change="() => enviarAtualizacaoExibirOrador(data.item)"
+              v-model="data.item.isChamado"></BFormCheckbox>
+          </template>
+          <template #cell(situacaoFalou)="data">
+            <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)"
+                           v-model="data.item.isFalou"></BFormCheckbox>
+          </template>
+        </BTable>
+      </div>
     </div>
   </div>
+</template>
 
-  </template>
+
 <style>
+.table-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.table-column {
+  min-width: 300px; /* Define uma largura mínima para as colunas */
+  flex: 1 1 50%; /* Tenta ocupar 50% do espaço, mas permite quebra de linha */
+}
     
 </style>
