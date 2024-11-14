@@ -153,11 +153,11 @@ const isEdicao = computed(() => {
 const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const tipoProposicaoSelecionada = ref<SelectOption>();
-const {confirm} = useModalController();
+const {confirm, hide} = useModalController();
 
 const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
   try {
-    const confirmarAplicacao =await confirm?.({props: {title: 'Aplicar Modelo ao Roteiro',
+    const confirmarAplicacao = await confirm?.({props: {title: 'Aplicar Modelo ao Roteiro',
                                                    body: `Tem certeza que deseja aplicar o modelo selecionado à proposição ${proposicao.nomeProposicao}?
                                                    ATENÇÃO: Esta ação irá substituir o conteúdo atual do roteiro.`}});
     if(confirmarAplicacao){
@@ -175,6 +175,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
   } finally {
     procesando.value = false;
     tipoProposicaoSelecionada.value = null;
+    hide();
   }
 }
 
