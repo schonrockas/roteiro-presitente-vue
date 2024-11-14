@@ -129,19 +129,39 @@ watch(() => props.isApresentando, (newValue) => {
         </BTable>
       </div>
     </div>
+    <button class="btn btn-primary update-button" @click="atualizarOradores">
+      Atualizar Oradores
+    </button>
   </div>
 </template>
 
 
-<style>
+<style scoped>
+
+.update-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  opacity: 0.8;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: opacity 0.3s ease, box-shadow 0.3s ease;
+}
+
+.update-button:hover {
+  opacity: 1;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
 .table-container {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
 }
 
 .table-column {
-  min-width: 300px; /* Define uma largura mínima para as colunas */
-  flex: 1 1 50%; /* Tenta ocupar 50% do espaço, mas permite quebra de linha */
+  min-width: 300px;
+  flex: 1 1 50%;
 }
     
 </style>
