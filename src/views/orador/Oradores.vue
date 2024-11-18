@@ -92,76 +92,100 @@ watch(() => props.isApresentando, (newValue) => {
 
 </script>
 <template>
-  <div class="table-container d-flex flex-wrap" :class="{'screen-sharing-div': isApresentando}">
-    <div class="table-column col-12 col-md-6 mb-4">
-      <div class="table-responsive">
-        <BTable :items="oradoresAFavor" :fields="fields" :variant="'info'">
-          <template #head(nomeOradorFormatado)>
-            {{ 'A favor:' }}
-          </template>
-          <template #cell(situacaoChamado)="data">
-            <BFormCheckbox
-              @change="() => enviarAtualizacaoExibirOrador(data.item)"
-              v-model="data.item.isChamado"></BFormCheckbox>
-          </template>
-          <template #cell(situacaoFalou)="data">
-            <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)"
-                           v-model="data.item.isFalou"></BFormCheckbox>
-          </template>
-        </BTable>
+  <div class="table-container">
+    <!-- Contêiner do botão -->
+    <div class="button-container">
+      <button class="btn btn-primary update-button" @click="atualizarOradores">
+        Atualizar Oradores
+      </button>
+    </div>
+
+    <!-- Contêiner das tabelas -->
+    <div class="d-flex flex-wrap" :class="{'screen-sharing-div': isApresentando}">
+      <div class="table-column col-12 col-md-6 mb-4">
+        <div class="table-responsive">
+          <BTable :items="oradoresAFavor" :fields="fields" :variant="'info'">
+            <template #head(nomeOradorFormatado)>
+              {{ 'A favor:' }}
+            </template>
+            <template #cell(situacaoChamado)="data">
+              <BFormCheckbox
+                @change="() => enviarAtualizacaoExibirOrador(data.item)"
+                v-model="data.item.isChamado"></BFormCheckbox>
+            </template>
+            <template #cell(situacaoFalou)="data">
+              <BFormCheckbox
+                @change="() => enviarAtualizacaoExibirOrador(data.item)"
+                v-model="data.item.isFalou"></BFormCheckbox>
+            </template>
+          </BTable>
+        </div>
+      </div>
+      <div class="table-column col-12 col-md-6 mb-4">
+        <div class="table-responsive">
+          <BTable :items="oradoresContrarios" :fields="fields" :variant="'danger'">
+            <template #head(nomeOradorFormatado)>
+              {{ 'Contra:' }}
+            </template>
+            <template #cell(situacaoChamado)="data">
+              <BFormCheckbox
+                @change="() => enviarAtualizacaoExibirOrador(data.item)"
+                v-model="data.item.isChamado"></BFormCheckbox>
+            </template>
+            <template #cell(situacaoFalou)="data">
+              <BFormCheckbox
+                @change="() => enviarAtualizacaoExibirOrador(data.item)"
+                v-model="data.item.isFalou"></BFormCheckbox>
+            </template>
+          </BTable>
+        </div>
       </div>
     </div>
-    <div class="table-column col-12 col-md-6 mb-4">
-      <div class="table-responsive">
-        <BTable :items="oradoresContrarios" :fields="fields" :variant="'danger'">
-          <template #head(nomeOradorFormatado)>
-            {{ 'Contra:' }}
-          </template>
-          <template #cell(situacaoChamado)="data">
-            <BFormCheckbox
-              @change="() => enviarAtualizacaoExibirOrador(data.item)"
-              v-model="data.item.isChamado"></BFormCheckbox>
-          </template>
-          <template #cell(situacaoFalou)="data">
-            <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)"
-                           v-model="data.item.isFalou"></BFormCheckbox>
-          </template>
-        </BTable>
-      </div>
-    </div>
-    <button class="btn btn-primary update-button" @click="atualizarOradores">
-      Atualizar Oradores
-    </button>
   </div>
 </template>
 
-
 <style scoped>
 
+.button-container {
+  display: flex;
+  justify-content: flex-end; /* Alinha o botão à direita em telas grandes */
+  width: 100%; /* Garante largura completa */
+  margin-bottom: 1rem; /* Espaçamento abaixo do botão */
+  position: relative; /* Para evitar sobreposição */
+}
+
+/* Centraliza o botão em telas pequenas */
+@media (max-width: 768px) {
+  .button-container {
+    justify-content: center;
+  }
+}
+
+/* Estilo do botão para destacar */
 .update-button {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1000;
-  opacity: 0.8;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  transition: opacity 0.3s ease, box-shadow 0.3s ease;
+  opacity: 0.9;
+  transition: opacity 0.3s ease;
 }
 
 .update-button:hover {
   opacity: 1;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
 }
 
+/* Responsividade das tabelas */
 .table-container {
-  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column; /* Força as tabelas a ficarem empilhadas em telas menores */
 }
 
 .table-column {
-  min-width: 300px;
-  flex: 1 1 50%;
+  flex: 1 1 50%; /* Cada coluna ocupa 50% em telas maiores */
+  min-width: 300px; /* Largura mínima para evitar quebra */
+}
+
+@media (max-width: 768px) {
+  .table-column {
+    flex: 1 1 100%; /* Colunas ocupam 100% em telas pequenas */
+  }
 }
     
 </style>
