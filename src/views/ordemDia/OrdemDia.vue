@@ -162,8 +162,8 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                                                    ATENÇÃO: Esta ação irá substituir o conteúdo atual do roteiro.`}});
     if(confirmarAplicacao){
       procesando.value = true;
-      const {data} = await axios.get<Proposicao>(`/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`);
-      const modeloRoteiro = data.roteiro;
+      const {data} = await axios.post<RoteiroProposicao>(`/v1/modelo/orgao/180/proposicao/${proposicao.codProposicao}/tipoProposicao/${tipoProposicaoSelecionada.value}`);
+      const modeloRoteiro = data;
       modeloRoteiro.roteirosProcedimentais = proposicao.roteiro.roteirosProcedimentais;
       modeloRoteiro.oradores = proposicao.roteiro.oradores;
       proposicao.roteiro = modeloRoteiro;

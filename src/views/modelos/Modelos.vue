@@ -48,7 +48,8 @@ const placeholdersInfo = ref([
   { placeholder: '${topicoPai}', description: 'Será substituído pelo Fase da subsessão' },
   { placeholder: '${ementa}', description: 'Será substituído pela Ementa da proposição' },
   { placeholder: '${nomeAutor}', description: 'Será substituído pelo Nome do autor' },
-  { placeholder: '${prefixoAutor}', description: 'Será substituído pelo Prefixo do autor' }
+  { placeholder: '${prefixoAutor}', description: 'Será substituído pelo Prefixo do autor' },
+  { placeholder: '${nomeProposicao}', description: 'Será substituído pela nomenclatura completa da proposição.' },
 ]);
 </script>
 
@@ -86,7 +87,10 @@ const placeholdersInfo = ref([
           <BTable
             striped
             :items="placeholdersInfo"
-            :fields="['placeholder', 'description']">
+            :fields="[
+              {key: 'placeholder', label: 'Placeholder'},
+              {key: 'description', label: 'Descrição'}
+            ]">
 
           </BTable>
         </div>
