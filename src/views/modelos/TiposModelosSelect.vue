@@ -7,9 +7,17 @@ import {BFormSelect} from 'bootstrap-vue-next';
 
 const opcoesTipoModelo = ref<SelectOption[]>([]);
 
-onMounted(async () => {
+const obterTiposModelo = async () => {
   const {data} = await axios.get<SelectOption[]>('/v1/modelo/tipoModelo.select');
   opcoesTipoModelo.value = data;
+}
+
+onMounted( () => {
+  obterTiposModelo();
+});
+
+defineExpose({
+  obterTiposModelo
 });
 
 const tipoProposicaoSelecionada = defineModel<SelectOption>({required: true});

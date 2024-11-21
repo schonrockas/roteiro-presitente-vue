@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import {ref} from 'vue';
+import {computed, ref, useTemplateRef} from 'vue';
 import RoteiroProposicao from '@/views/ordemDia/RoteiroProposicao.vue';
 import axios from '@/plugins/axios';
 import {Proposicao} from '@/views/ordemDia/models/Proposicao';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
-import {BTable, BTooltip} from 'bootstrap-vue-next';
+import {BButton, BFormGroup, BFormInput, BTable, BTooltip} from 'bootstrap-vue-next';
 
 
 const proposicao = ref<Proposicao>(null);
@@ -51,6 +51,64 @@ const placeholdersInfo = ref([
   { placeholder: '${prefixoAutor}', description: 'Será substituído pelo Prefixo do autor' },
   { placeholder: '${nomeProposicao}', description: 'Será substituído pela nomenclatura completa da proposição.' },
 ]);
+
+const showFormTipoModelo = ref(false);
+const salvandoTipoModelo = ref(false);
+
+const validacaoSigla = computed(() => tipoModelo.value.sigla.length > 0 && tipoModelo.value.sigla.length <= 10);
+const feedbackSigla = computed(() => {
+  if(tipoModelo.value.sigla.length === 0){
+    return "Sigla é obrigatória";
+  }
+  if(tipoModelo.value.sigla.length > 10){
+    return "Sigla deve ter no máximo 10 caracteres";
+  }
+});
+const validacaoDescricao = computed(() => tipoModelo.value.descricao.length <= 50);
+
+export type TipoModelo = {
+  sigla: string,
+  descricao: string
+}
+const tipoModelo = ref<TipoModelo>({sigla: '', descricao: ''});
+
+const modelosSelect = useTemplateRef('modelosSelect');
+
+const salvarTipoModelo = async () => {
+  if(!validacaoSigla.value || !validacaoDescricao.value){
+    msg.showError("Verifique os campos obrigatórios.");
+    return;
+  }
+  try{
+
+    salvandoTipoModelo.value = true;
+    await axios.post(`/v1/modelo/orgao/tipoModeloRoteiro`,
+      tipoModelo.value);
+    await modelosSelect.value.obterTiposModelo();
+    tipoModelo.value = {sigla: '', descricao: ''};
+    showFormTipoModelo.value = false;
+
+  } catch (e){
+    msg.showError("Erro ao tentar salvar tipo do modelo.")
+  } finally {
+    salvandoTipoModelo.value = false;
+  }
+}
+
+const deletarTipoSelecionado = async () => {
+  try {
+    salvandoTipoModelo.value = true;
+    await axios.delete(`/v1/modelo/orgao/tipoModeloRoteiro/${tipoProposicaoSelecionada.value}`);
+    await modelosSelect.value.obterTiposModelo();
+    tipoProposicaoSelecionada.value = null;
+    proposicao.value = null;
+    msg.showError("Tipo modelo deletado com sucesso.");
+  } catch (e){
+    msg.showError("Erro ao tentar deletar tipo do modelo.")
+  } finally {
+    salvandoTipoModelo.value = false;
+  }
+}
 </script>
 
 <template>
@@ -60,14 +118,63 @@ const placeholdersInfo = ref([
       <div class="row mt-4">
         <div class="col-4">
           <TiposModelosSelect
+            ref="modelosSelect"
             v-model="tipoProposicaoSelecionada"
             @change="obterModeloRoteiro"
           />
+
+        </div>
+        <div class="col-4">
+          <BButton id="salvarTipoBtn"
+                    variant="success"
+                   :disabled="salvandoTipoModelo"
+                   title="Cadastrar tipo de modelo" @click="() => showFormTipoModelo = !showFormTipoModelo">
+            <font-awesome-icon :icon="['fas', 'plus']" v-if="!showFormTipoModelo"/>
+            <font-awesome-icon :icon="['fas', 'minus']" v-else/>
+          </BButton>
+          <BButton id="removeTipoBtn"
+                   v-if="tipoProposicaoSelecionada"
+                   class="ml-2"
+                   variant="danger" :disabled="salvandoTipoModelo"
+                   title="Deletar modelo selecionado"
+                   @click="deletarTipoSelecionado">
+            <font-awesome-icon :icon="['fas', 'trash-can']" />
+          </BButton>
+        </div>
+
+      </div>
+      <div v-if="showFormTipoModelo" class="row mt-2">
+        <div class="col-2">
+          <BFormGroup
+            id="sigla-group"
+            description="Sigla do tipo de modelo"
+            label="Sigla"
+            label-for="sigla"
+            :invalid-feedback="feedbackSigla"
+            :state="validacaoSigla"
+          >
+            <BFormInput type="text" id="sigla" class="form-control" v-model="tipoModelo.sigla" :state="validacaoSigla"/>
+          </BFormGroup>
+
+        </div>
+        <div class="col-2">
+          <BFormGroup
+            id="descricao-group"
+            description="Descrição do tipo (opcional)"
+            label="Descrição"
+            label-for="descricao"
+          >
+            <BFormInput type="text" id="descricao" class="form-control" v-model="tipoModelo.descricao"/>
+          </BFormGroup>
+        </div>
+        <div class="col-2 mt-4 p-2">
+          <BButton variant="success" title="Salvar tipo de modelo" @click="salvarTipoModelo" :disabled="salvandoTipoModelo">Salvar</BButton>
+
         </div>
       </div>
     </div>
     <div v-if="processando" class="d-flex justify-content-center mt-4" >
-      <BSpinner variant="success" />
+      <BFormInput variant="success" />
     </div>
     <div v-if="proposicao && !processando" class="mt-4">
       <div class="row">
