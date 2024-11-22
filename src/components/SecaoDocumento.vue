@@ -41,6 +41,19 @@ watch(() => props.emEdicao, (novoValor) => {
 
 const toggleState = ref(false);
 
+const scrollToMenuId = () => {
+  if (props.ancora) {
+    scrollToElement(props.ancora);
+  }
+};
+
+const scrollToElement = (id: string) => {
+  const element = document.querySelector(`[menu-id='${id}']`);
+  if (element) {
+    element.scrollIntoView({ behavior: 'smooth' });
+  }
+};
+
 const toggleText = () => {
   value.value = toggleState.value ? TextoVotacao.Nominal : TextoVotacao.Simbolica;
 };
@@ -77,6 +90,7 @@ const toggleButtonText = computed(() => {
             :placeholder="props.placeholder"
             @keyup="emit('keyup')"
             @blur="emit('blur')"
+            @click="scrollToMenuId()"
         />
         <slot name="conteudoSecao"></slot>
       </BFormGroup>

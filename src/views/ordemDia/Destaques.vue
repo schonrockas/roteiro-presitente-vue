@@ -106,6 +106,8 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
           :oradores="obterOradoresDoDestaque(destaque.labelDestaque)"
           :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
                              && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
+          :tipo="destaque.tipo"
+          :labelDestaque="destaque.labelDestaque"
         />
 
         <SecaoDocumento

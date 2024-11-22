@@ -200,7 +200,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
               id="introducaoOrdemDia"
               v-show="store.recuperarVisibilidade('introducaoOrdemDia')"
               key="introducaoOrdemDia"
-              ancora="div-secao-introducaoOrdemDia"
+              ancora="introducaoOrdemDia"
               titulo="Introdução"
               :row="3"
               v-model="store.roteiroEmEdicao.introducaoOrdemDia"

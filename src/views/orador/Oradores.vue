@@ -1,54 +1,56 @@
 <script setup lang="ts">
 import WebSocketService from '@/services/websocketService';
-import {computed, onMounted, ref, watch} from 'vue';
-import {BFormCheckbox, BTable} from 'bootstrap-vue-next';
+import { computed, onMounted, ref, watch } from 'vue';
+import { BFormCheckbox, BTable } from 'bootstrap-vue-next';
 import axios from '@/plugins/axios';
-import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
-import {Orador} from '@/views/orador/types/Orador';
+import { useAtualizarOradoresWs } from '@/composables/useAtualizarOradoresWs';
+import { Orador } from '@/views/orador/types/Orador';
 
 export interface OradoresProps {
-    oradores: Orador[],
-    codRoteiro?: number | null,
-    isApresentando?: boolean
+  oradores: Orador[],
+  codRoteiro?: number | null,
+  isApresentando?: boolean,
+  tipo?: string,
+  labelDestaque?: string
 }
 
 const props = withDefaults(defineProps<OradoresProps>(), {
-    isApresentando: false,
-    codRoteiro: null
+  isApresentando: false,
+  codRoteiro: null
 });
 
 const fields = [
-        { key: 'nomeOradorFormatado', label: 'Oradores' },
-        { key: 'situacaoChamado', label: 'Chamado?' },
-        { key: 'situacaoFalou', label: 'Falou?'  }
+  { key: 'nomeOradorFormatado', label: 'Oradores' },
+  { key: 'situacaoChamado', label: 'Chamado?' },
+  { key: 'situacaoFalou', label: 'Falou?' }
 ];
 
-
 const topicoOradores = computed(
-        () => `roteiroPresidente/${props.codRoteiro}/orador/exibir`
+  () => `roteiroPresidente/${props.codRoteiro}/orador/exibir`
+);
+
+const enviarAtualizacaoExibirOrador = (orador: Orador) => {
+  if (props.codRoteiro) {
+    WebSocketService.sendMessage(topicoOradores.value,
+      {
+        idOrador: orador.ideCadastro,
+        exibirApresentacao: orador.exibirApresentacao,
+        falou: orador.isFalou,
+        chamado: orador.isChamado
+      }
     );
-
-
-const enviarAtualizacaoExibirOrador = (orador : Orador) => {
-    if(props.codRoteiro){
-      WebSocketService.sendMessage(topicoOradores.value, 
-            {   
-                idOrador: orador.ideCadastro, 
-                exibirApresentacao: orador.exibirApresentacao,
-                falou: orador.isFalou,
-                chamado: orador.isChamado
-            } 
-        );
-    } 
+  }
 }
 
 const oradoresAtualizados = ref<Orador[]>(props.oradores);
+const isUpdating = ref(false); // Variável reativa para controlar o estado do loader
+
 onMounted(() => {
-    oradoresAtualizados.value = props.oradores;
+  oradoresAtualizados.value = props.oradores;
 });
-// aqui start update
+
 watch(() => props.oradores, (newValue) => {
-    oradoresAtualizados.value = newValue;
+  oradoresAtualizados.value = newValue;
 });
 
 const oradoresAFavor = computed(() => {
@@ -59,28 +61,35 @@ const oradoresContrarios = computed(() => {
   return oradoresAtualizados.value.filter(orador => !orador.indFavoravelProposicao);
 });
 
-const {enviarMensagemAtualizarOradores} = useAtualizarOradoresWs(props.codRoteiro ?? 0, ref('sessionId'));
+const { enviarMensagemAtualizarOradores } = useAtualizarOradoresWs(props.codRoteiro ?? 0, ref('sessionId'));
 
 let intervalId: ReturnType<typeof setInterval>;
 
 const atualizarOradores = () => {
+  isUpdating.value = true; // Mostra o loader
   const tipoListaOrador = oradoresAtualizados.value[0].nomeTipoLista;
   axios
     .get(`/v1/oradores/orgao/180/proposicao/${props.oradores[0].codProposicao}`)
-    // .get(`http://localhost:8080/v1/simulator/oradores`)
-    .then(({data}) => {
-        console.log(data[tipoListaOrador] === oradoresAtualizados.value);
-        //so posso atualizar se a lista for diferente.
-        if(data[tipoListaOrador] === oradoresAtualizados.value){
-          return;
-        }
-        oradoresAtualizados.value = data[tipoListaOrador];
-        enviarMensagemAtualizarOradores();
+    .then(({ data }) => {
+      if (props.tipo && props.tipo === 'DESTAQUE') {
+        const destaque = props.labelDestaque?.split(' - ')[0];
+        data[tipoListaOrador] = data[tipoListaOrador].filter((orador: Orador) => {
+          return orador.nomeDestaque === destaque;
+        });
+      }
+      oradoresAtualizados.value = data[tipoListaOrador];
+      enviarMensagemAtualizarOradores();
+    })
+    .catch(error => {
+      console.error('Erro ao atualizar oradores:', error);
+    })
+    .finally(() => {
+      isUpdating.value = false; // Esconde o loader
     });
-}
+};
 
 watch(() => props.isApresentando, (newValue) => {
-  if(newValue){
+  if (newValue) {
     atualizarOradores();
     intervalId = setInterval(() => {
       atualizarOradores();
@@ -89,19 +98,20 @@ watch(() => props.isApresentando, (newValue) => {
     clearInterval(intervalId);
   }
 });
-
 </script>
+
 <template>
   <div class="table-container">
     <!-- Contêiner do botão -->
     <div class="button-container">
-      <button class="btn btn-primary update-button" @click="atualizarOradores">
-        Atualizar Oradores
+      <button class="btn btn-primary update-button" @click="atualizarOradores" :disabled="isUpdating">
+        <span v-if="isUpdating" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span v-if="!isUpdating">Atualizar Oradores</span>
       </button>
     </div>
 
     <!-- Contêiner das tabelas -->
-    <div class="d-flex flex-wrap" :class="{'screen-sharing-div': isApresentando}">
+    <div class="d-flex flex-wrap" :class="{ 'screen-sharing-div': isApresentando }">
       <div class="table-column col-12 col-md-6 mb-4">
         <div class="table-responsive">
           <BTable :items="oradoresAFavor" :fields="fields" :variant="'info'">
@@ -109,14 +119,12 @@ watch(() => props.isApresentando, (newValue) => {
               {{ 'A favor:' }}
             </template>
             <template #cell(situacaoChamado)="data">
-              <BFormCheckbox
-                @change="() => enviarAtualizacaoExibirOrador(data.item)"
-                v-model="data.item.isChamado"></BFormCheckbox>
+              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isChamado">
+              </BFormCheckbox>
             </template>
             <template #cell(situacaoFalou)="data">
-              <BFormCheckbox
-                @change="() => enviarAtualizacaoExibirOrador(data.item)"
-                v-model="data.item.isFalou"></BFormCheckbox>
+              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isFalou">
+              </BFormCheckbox>
             </template>
           </BTable>
         </div>
@@ -128,14 +136,12 @@ watch(() => props.isApresentando, (newValue) => {
               {{ 'Contra:' }}
             </template>
             <template #cell(situacaoChamado)="data">
-              <BFormCheckbox
-                @change="() => enviarAtualizacaoExibirOrador(data.item)"
-                v-model="data.item.isChamado"></BFormCheckbox>
+              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isChamado">
+              </BFormCheckbox>
             </template>
             <template #cell(situacaoFalou)="data">
-              <BFormCheckbox
-                @change="() => enviarAtualizacaoExibirOrador(data.item)"
-                v-model="data.item.isFalou"></BFormCheckbox>
+              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isFalou">
+              </BFormCheckbox>
             </template>
           </BTable>
         </div>
@@ -145,13 +151,16 @@ watch(() => props.isApresentando, (newValue) => {
 </template>
 
 <style scoped>
-
 .button-container {
   display: flex;
-  justify-content: flex-end; /* Alinha o botão à direita em telas grandes */
-  width: 100%; /* Garante largura completa */
-  margin-bottom: 1rem; /* Espaçamento abaixo do botão */
-  position: relative; /* Para evitar sobreposição */
+  justify-content: flex-end;
+  /* Alinha o botão à direita em telas grandes */
+  width: 100%;
+  /* Garante largura completa */
+  margin-bottom: 1rem;
+  /* Espaçamento abaixo do botão */
+  position: relative;
+  /* Para evitar sobreposição */
 }
 
 /* Centraliza o botão em telas pequenas */
@@ -171,21 +180,28 @@ watch(() => props.isApresentando, (newValue) => {
   opacity: 1;
 }
 
+.spinner-border {
+  margin-right: 5px; /* Espaçamento entre o spinner e o texto */
+}
+
 /* Responsividade das tabelas */
 .table-container {
   display: flex;
-  flex-direction: column; /* Força as tabelas a ficarem empilhadas em telas menores */
+  flex-direction: column;
+  /* Força as tabelas a ficarem empilhadas em telas menores */
 }
 
 .table-column {
-  flex: 1 1 50%; /* Cada coluna ocupa 50% em telas maiores */
-  min-width: 300px; /* Largura mínima para evitar quebra */
+  flex: 1 1 50%;
+  /* Cada coluna ocupa 50% em telas maiores */
+  min-width: 300px;
+  /* Largura mínima para evitar quebra */
 }
 
 @media (max-width: 768px) {
   .table-column {
-    flex: 1 1 100%; /* Colunas ocupam 100% em telas pequenas */
+    flex: 1 1 100%;
+    /* Colunas ocupam 100% em telas pequenas */
   }
 }
-    
 </style>

@@ -21,12 +21,13 @@ const emit = defineEmits(['keyup', 'blur', 'click']);
 
 const handleClick = () => {
   scrollToElement(props.ancora);
+  // alert(props.ancora);
   emit('click');
 }
 </script>
 
 <template>
-  <a @click.prevent="handleClick"
+  <a @click.prevent="handleClick" :menu-id="props.ancora"
      :class="['btn btn-link', props.isApresentando ? 'apresentando' : '']" >
     {{ props.titulo || props.placeholder }}
   </a>
