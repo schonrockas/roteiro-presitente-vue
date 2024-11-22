@@ -7,6 +7,7 @@ import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 import {BButton, BFormGroup, BFormInput, BTable, BTooltip} from 'bootstrap-vue-next';
+import {getTipoProposicaoKeyByValue} from '@/views/modelos/types';
 
 
 const proposicao = ref<Proposicao>(null);
@@ -135,7 +136,7 @@ const deletarTipoSelecionado = async () => {
             <font-awesome-icon :icon="['fas', 'minus']" v-else/>
           </BButton>
           <BButton id="removeTipoBtn"
-                   v-if="tipoProposicaoSelecionada"
+                   v-if="tipoProposicaoSelecionada && !getTipoProposicaoKeyByValue(Number(tipoProposicaoSelecionada.value))"
                    class="ml-2"
                    variant="danger" :disabled="salvandoTipoModelo"
                    title="Deletar modelo selecionado"
