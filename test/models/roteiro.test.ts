@@ -1,5 +1,5 @@
-import Roteiro, { Sessao, Proposicao, RoteiroProposicao } from "@/models/roteiro";
-import { describe, expect, it } from 'vitest';
+import Roteiro, {Proposicao, Sessao} from '@/models/roteiro';
+import {describe, expect, it} from 'vitest';
 
 
 const roteiroRascunho : RoteiroProposicao = {

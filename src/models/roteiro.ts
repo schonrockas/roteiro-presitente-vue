@@ -1,7 +1,7 @@
 import {TextoPadrao} from '@/models/textoPadraoEnum';
 import DateUtils from '@/utils/date';
 import {RoteiroSlide} from './slideFactory';
-import {Proposicao} from '@/views/ordemDia/models/Proposicao';
+import {PosSecaoAvulsaoProposicao, Proposicao} from '@/views/ordemDia/types/Proposicao';
 import {TipoProcedimental, tipoProcedimentalToTipoListaOrador} from '@/views/ordemDia/types/Procedimental';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 
@@ -85,18 +85,7 @@ export class Orgao {
         proposicoes: Proposicao[];
     }
 
-    export enum PosSecaoAvulsaoProposicao {
-        SECOES_PARECER_DO_RELATOR = "SECOES_PARECER_DO_RELATOR",
-        SECOES_VOTACAO = "SECOES_VOTACAO",
-        SECOES_ANUNCIO_VOTACAO = "SECOES_ANUNCIO_VOTACAO",
-        SECOES_BANCADA = "SECOES_BANCADA",
-        SECOES_ENCERRAMENTO_DISCUSSAO = "SECOES_ENCERRAMENTO_DISCUSSAO",
-        SECOES_REPLICA = "SECOES_REPLICA",
-        SECOES_ENCAMINHAMENTO = "SECOES_ENCAMINHAMENTO",
-        SECOES_EMENTA = "SECOES_EMENTA",
-        SECOES_REDACAO_FINAL= "SECOES_REDACAO_FINAL"
 
-    }
 
     export type RoteiroProcedimental = {
         uuid: string;
@@ -110,31 +99,6 @@ export class Orgao {
         CHAMADO = "chamado",
         FALOU = "falou",
         INSCRITO = ""
-    }
-
-
-
-    export type RoteiroProposicao = {
-        parecerDoRelator: string;
-        votacao: string;
-        anuncioVotacao: string;
-        bancada: string;
-        discussao: string;
-        andamento: string;
-        encerramentoDiscussao: string;
-        ementa: string;
-        replica: string;
-        oradores: Record<TipoListaOrador, Orador[]>
-        adicionadaManualmente: boolean;
-        secoesReplica: SecaoAvulsa[];
-        secoesAnuncioVotacao: SecaoAvulsa[];
-        secoesVotacao: SecaoAvulsa[];
-        secoesBancada: SecaoAvulsa[];
-        secoesParecerDoRelator: SecaoAvulsa[];
-        secoesEncerramentoDiscussao: SecaoAvulsa[];
-        secoesEncaminhamento: SecaoAvulsa[];
-        secoesEmenta: SecaoAvulsa[];
-        roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
     }
 
     export type Procedimental = {

@@ -1,6 +1,6 @@
-import Roteiro, {PosSecaoAvulsaoProposicao} from './roteiro';
+import Roteiro from './roteiro';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
-import {Proposicao} from '@/views/ordemDia/models/Proposicao';
+import {PosSecaoAvulsaoProposicao, Proposicao} from '@/views/ordemDia/types/Proposicao';
 import {IdsVisibilidade} from '@/models/IdsVisibilidade';
 
 type RoteiroKey = keyof Roteiro;

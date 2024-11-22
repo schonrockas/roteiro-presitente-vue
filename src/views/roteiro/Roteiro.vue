@@ -16,7 +16,7 @@ import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
 import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from '@/models/roteiro';
 import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from '@/models/textoPadraoEnum';
-import axios from '@/plugins/axios';
+import axios, {tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/arquivoService';
 import WebSocketService from '@/services/websocketService';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
@@ -58,7 +58,7 @@ const obterRoteiroParaEdicao = () => {
         Object.assign(store.roteiroEmEdicao, data);
         reuniaoSelecionada.value = data.reuniaoSelect;
       }).catch((error) => {
-        msg.showError("Erro interno ao tentar obter o roteiro");
+        msg.showError(tratarErroPadrao(error));
       }).finally(() => processandoObterRoteiro.value = false);
 }
 
@@ -81,10 +81,11 @@ const atualizarReuniao = async () => {
       axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
           .then(({data}) => {
             store.roteiroEmEdicao.mergeOrdemDia(data);
-          }).finally(() => processandoOrdemDia.value = false);
+          }).catch(error => msg.showError(tratarErroPadrao(error)))
+          .finally(() => processandoOrdemDia.value = false);
 
     } catch(error){
-      msg.showError(`Erro interno ao tentar recuperar dados da reunião`);
+      msg.showError(tratarErroPadrao(error));
     }
 }
 
@@ -116,7 +117,7 @@ const salvar = (showMessage: boolean) => {
       }
     })
     .catch((error) => {
-      msg.showError(`Erro interno ao tentar salvar roteiro: ${store.roteiroEmEdicao.apelido}`);
+      msg.showError(tratarErroPadrao(error));
     }).finally(() => {
       processandoMenuLateral.value = false;
     });
@@ -180,8 +181,8 @@ const atualizarOrdemDia = async () => {
   try{
     const {data} = await axios.get(`/v1/roteiros/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia`);
     store.roteiroEmEdicao.mergeOrdemDia(data);
-  } catch {
-    msg.showError("Erro ao atualizar ordem do dia");
+  } catch (error){
+    msg.showError(tratarErroPadrao(error));
   } finally {
     processandoMenuLateral.value = false;
     processandoOrdemDia.value = false;

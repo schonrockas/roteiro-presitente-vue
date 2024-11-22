@@ -6,18 +6,17 @@ import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {ProposicaoEmApresentacao} from '@/composables/useHandleApresentacao';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
-import {Proposicao} from '@/views/ordemDia/models/Proposicao';
+import {PosSecaoAvulsaoProposicao, Proposicao} from '@/views/ordemDia/types/Proposicao';
 import {IdsVisibilidade} from '@/models/IdsVisibilidade';
-import {PosSecaoAvulsaoProposicao} from '@/models/roteiro';
 
-export interface RoteiroProposicaoProps {
+export interface RoteiroProposicaoFormProps {
   proposicaoEmApresentacao?: ProposicaoEmApresentacao,
   indexSessao?: number,
   indexSubsessao?: number,
   indexProposicao?: number
 }
 
-const props = defineProps<RoteiroProposicaoProps>();
+const props = defineProps<RoteiroProposicaoFormProps>();
 
 const store = useRoteiroStore();
 

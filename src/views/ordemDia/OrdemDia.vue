@@ -1,25 +1,25 @@
 <script setup lang="ts">
-import {PosSecaoAvulsaoProposicao} from '@/models/roteiro';
 import {computed, ref, watch} from 'vue';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import ItemProcedimental from './ItemProcedimental.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import AutocompleteAsync, {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {BButton, BSpinner, useModalController} from 'bootstrap-vue-next';
-import axios from '@/plugins/axios';
+import axios, {tratarErroPadrao} from '@/plugins/axios';
 import Oradores from '../orador/Oradores.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import Destaques from '@/views/ordemDia/Destaques.vue';
 import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useRoute} from 'vue-router';
 
-import RoteiroProposicao, {
+import RoteiroProposicaoForm, {
   EditProposicaoMsg,
   EditSecaoAvulsaMsg,
   RemovSecaoAvulsaMsg,
-} from '@/views/ordemDia/RoteiroProposicao.vue';
+} from '@/views/ordemDia/RoteiroProposicaoForm.vue';
+
+import {PosSecaoAvulsaoProposicao, Proposicao, RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
-import {Proposicao} from '@/views/ordemDia/models/Proposicao';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {TipoListaOrador} from '@/views/orador/types/Orador';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
@@ -27,9 +27,13 @@ import {IdsVisibilidade} from '@/models/IdsVisibilidade';
 import IndexingUtils from '@/utils/indexing';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
+import {useCustomToast} from '@/utils/messageToast';
 
 const store = useRoteiroStore();
 const sessionId = ref('');
+
+const msg = useCustomToast();
+
 
 export interface OrdemDiaProps {
     processandoOrdemDia: boolean
@@ -114,6 +118,8 @@ const adicionarProposicao = () => {
       .then(({data}) => {
         store.roteiroEmEdicao.adicionarProposicaoRascunho(data);
         proposicaoSelecionada.value = undefined;
+      }).catch(error => {
+        msg.showError(tratarErroPadrao(error));
       })
       .finally(() => {
         procesando.value = false;
@@ -152,7 +158,7 @@ const isEdicao = computed(() => {
 
 const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
-const tipoProposicaoSelecionada = ref<SelectOption>();
+const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 const {confirm, hide} = useModalController();
 
 const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
@@ -162,16 +168,15 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                                                    ATENÇÃO: Esta ação irá substituir o conteúdo atual do roteiro.`}});
     if(confirmarAplicacao){
       procesando.value = true;
-      const {data} = await axios.get<Proposicao>(`/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`);
-      const modeloRoteiro = data.roteiro;
+      const {data} = await axios.post<RoteiroProposicao>(`/v1/modelo/orgao/180/proposicao/${proposicao.codProposicao}/tipoProposicao/${tipoProposicaoSelecionada.value}`);
+      const modeloRoteiro = data;
       modeloRoteiro.roteirosProcedimentais = proposicao.roteiro.roteirosProcedimentais;
       modeloRoteiro.oradores = proposicao.roteiro.oradores;
       proposicao.roteiro = modeloRoteiro;
-      showSuccess("Modelo aplicado com sucesso.");
+      msg.showSuccess("Modelo aplicado com sucesso.");
     }
   } catch (error) {
-    showError("Erro ao excluir o roteiro!");
-    console.error("Erro ao excluir:", error);
+    msg.showError(tratarErroPadrao(error));
   } finally {
     procesando.value = false;
     tipoProposicaoSelecionada.value = null;
@@ -243,7 +248,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                           v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao))">
             <template #conteudo>
               <div class="d-flex justify-content-start mt-4">
-                <button @click="toggleModelosSelect" class="btn btn-success btn-sm d-flex align-items-center position-relative"
+                <button class="btn btn-success btn-sm d-flex align-items-center position-relative"
                         title="Aplicar Modelo">
                   <font-awesome-icon icon="fa-plus" class="me-2" />
                   <div class="slide-text">
@@ -261,7 +266,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
               </div>
               <div class="mt-2">
                 <p>{{proposicao.subTitulo}}</p>
-                    <RoteiroProposicao
+                    <RoteiroProposicaoForm
                       v-model="sessoes[indexSessao].subsessao[indexSubsessao].proposicoes[indexProposicao]"
                       :index-proposicao="indexProposicao"
                       :index-subsessao="indexSubsessao"
@@ -475,11 +480,15 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                           v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
                           :estado-edicao="estadoSecoesOrdemDia
                             .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
-                          @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesRedacaoFinal'})"
-                          @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesRedacaoFinal'})"
-                          v-model="proposicao.roteiro.secoesRedacaoFinal" />
+                          @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
+                                          indexProposicao, secao.uuid, secao.titulo,
+                                          secao.valor, PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"
+                          @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao,
+                                          indexProposicao, indiceSecao,
+                                          PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"
+                          v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL]" />
                       </template>
-                    </RoteiroProposicao>
+                    </RoteiroProposicaoForm>
               </div>
             </template>
           </CollapseWrapper>
