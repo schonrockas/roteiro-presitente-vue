@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import {onMounted, ref} from 'vue';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
-import axios from '@/plugins/axios';
+import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {BFormSelect} from 'bootstrap-vue-next';
+import {useCustomToast} from '@/utils/messageToast';
 
 
 const opcoesTipoModelo = ref<SelectOption[]>([]);
+const msg = useCustomToast();
 
 const obterTiposModelo = async () => {
-  const {data} = await axios.get<SelectOption[]>('/v1/modelo/tipoModelo.select');
-  opcoesTipoModelo.value = data;
+  try {
+    const {data} = await axios.get<SelectOption[]>('/v1/modelo/tipoModelo.select');
+    opcoesTipoModelo.value = data;
+  } catch(error){
+    msg.showError(tratarErroPadrao(error));
+  }
 }
 
 onMounted( () => {

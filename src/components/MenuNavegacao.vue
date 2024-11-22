@@ -2,7 +2,7 @@
 
 import LinkGroup from '@/components/LinkGroup.vue';
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
-import Roteiro, {PosSecaoAvulsaoProposicao} from '@/models/roteiro';
+import Roteiro from '@/models/roteiro';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
@@ -13,6 +13,7 @@ import {useScrollToElement} from '@/composables/useScrollToElement';
 import ItemProcedimentaisNavegacaoDestaque from './ItemProcedimentaisNavegacaoDestaque.vue';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {IdsVisibilidade} from '@/models/IdsVisibilidade';
+import {PosSecaoAvulsaoProposicao} from '@/views/ordemDia/types/Proposicao';
 
 export interface MenuNavegacaoProps{
   campoEmApresentacao?: string | null,

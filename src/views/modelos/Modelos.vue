@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {computed, ref, useTemplateRef} from 'vue';
-import RoteiroProposicao from '@/views/ordemDia/RoteiroProposicao.vue';
-import axios from '@/plugins/axios';
-import {Proposicao} from '@/views/ordemDia/models/Proposicao';
+import RoteiroProposicao from '@/views/ordemDia/RoteiroProposicaoForm.vue';
+import axios, {tratarErroPadrao} from '@/plugins/axios';
+import {Proposicao} from '@/views/ordemDia/types/Proposicao';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
@@ -16,13 +16,13 @@ const msg = useCustomToast();
 
 const tipoProposicaoSelecionada = ref<SelectOption>();
 
-const obterModeloRoteiro = async (value) => {
+const obterModeloRoteiro = async () => {
   try {
     processando.value = true;
     const {data} = await axios.get<Proposicao>(`/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`);
     proposicao.value = data;
-  } catch (e){
-    msg.showError("Erro ao tentar obter modelo.")
+  } catch (error){
+    msg.showError(tratarErroPadrao(error));
   } finally {
     processando.value = false;
   }
@@ -35,7 +35,7 @@ const salvarModelo = async () => {
           proposicao.value.roteiro);
     msg.showSuccess("Modelo salvo com sucesso.");
   } catch (e){
-    msg.showError("Erro ao tentar salvar modelo.")
+    msg.showError(tratarErroPadrao(e));
   } finally {
     processando.value = false;
   }
@@ -89,7 +89,7 @@ const salvarTipoModelo = async () => {
     showFormTipoModelo.value = false;
 
   } catch (e){
-    msg.showError("Erro ao tentar salvar tipo do modelo.")
+    msg.showError(tratarErroPadrao(e));
   } finally {
     salvandoTipoModelo.value = false;
   }
@@ -97,14 +97,15 @@ const salvarTipoModelo = async () => {
 
 const deletarTipoSelecionado = async () => {
   try {
+    //TODO adicionar confirmação e implementar endpoint.
     salvandoTipoModelo.value = true;
     await axios.delete(`/v1/modelo/orgao/tipoModeloRoteiro/${tipoProposicaoSelecionada.value}`);
     await modelosSelect.value.obterTiposModelo();
     tipoProposicaoSelecionada.value = null;
     proposicao.value = null;
-    msg.showError("Tipo modelo deletado com sucesso.");
+    msg.showSuccess("Tipo modelo deletado com sucesso.");
   } catch (e){
-    msg.showError("Erro ao tentar deletar tipo do modelo.")
+    msg.showError(tratarErroPadrao(e));
   } finally {
     salvandoTipoModelo.value = false;
   }
@@ -125,6 +126,7 @@ const deletarTipoSelecionado = async () => {
 
         </div>
         <div class="col-4">
+
           <BButton id="salvarTipoBtn"
                     variant="success"
                    :disabled="salvandoTipoModelo"

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import {ref} from 'vue';
 import VueDatePicker from '@vuepic/vue-datepicker';
-import { BTable, TableFieldRaw, useModalController, useToast } from "bootstrap-vue-next";
-import { useRouter } from "vue-router";
-import { useCustomToast } from '../../utils/messageToast';
+import {BTable, TableFieldRaw, useModalController} from 'bootstrap-vue-next';
+import {useRouter} from 'vue-router';
+import {useCustomToast} from '../../utils/messageToast';
 import roteiroService from './service/roteiroService';
+import {tratarErroPadrao} from '@/plugins/axios';
 
 const dataSelecionada = ref<Date | null>(null);
 const roteiros = ref<RoteiroItemGrid[]>([]);
@@ -34,8 +35,7 @@ async function buscarDados() {
     const dataParam = dataSelecionada.value ? dataSelecionada.value.toISOString() : '';
     roteiros.value = await roteiroService.getRoteirosSalvos(dataParam, textoBuscaApelido.value) as RoteiroItemGrid[];;
   } catch (error) {
-    showError('Erro ao buscar roteiros!');
-    console.error("Erro ao buscar dados:", error);
+    msg.showError(tratarErroPadrao(error));
   } finally {
     buscandoDados.value = false;
   }
@@ -51,8 +51,7 @@ const duplicarRoteiro = async (codRoteiroPresidente: number) => {
     showSuccess("Roteiro duplicado com sucesso!");
     buscarDados();
   } catch (error) {
-    showError("Erro ao duplicar roteiro!");
-    console.error("Erro ao duplicar:", error);
+    showError(tratarErroPadrao(error));
   }
 }
 
@@ -70,7 +69,7 @@ const excluirRoteiro = async (codRoteiroPresidente: number) => {
       buscarDados();
     }
   } catch (error) {
-    showError("Erro ao excluir o roteiro!");
+    showError(tratarErroPadrao(error));
     console.error("Erro ao excluir:", error);
   }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Roteiro from '@/models/roteiro';
-import axios from '@/plugins/axios';
+import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
 import {onBeforeMount, onMounted, onUnmounted, ref} from 'vue';
 import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
@@ -62,10 +62,9 @@ const {topicoVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
 
 const handleMessagemAtualizarOradores = async () => {
   try {
-    console.log('atualizando oradores');
-    obterRoteiroParaEdicao();
+    await obterRoteiroParaEdicao();
   } catch (error){
-    msg.showError("Erro interno ao tentar obter o roteiro");
+    msg.showError(tratarErroPadrao(error));
   }
 }
 
@@ -75,7 +74,7 @@ const obterRoteiroParaEdicao = async () => {
     Object.assign(store.roteiroEmEdicao, data);
     slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
   } catch (error){
-    msg.showError("Erro interno ao tentar obter o roteiro");
+    msg.showError(tratarErroPadrao(error));
   }
 }
 
