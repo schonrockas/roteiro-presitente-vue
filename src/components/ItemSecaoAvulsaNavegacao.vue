@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrapper.vue';
+import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import {SecaoAvulsa} from '@/models/roteiro';
 
 export interface ItemSecaoAvulsaNavegacaoProps {
@@ -22,17 +23,14 @@ const emit = defineEmits(['apresentarSecao']);
       <div class="nav-item sub-title flex-container" :id="`item-${secao.uuid}`">
         <div :class="{'screen-sharing-div': secao.uuid == codSecaoEmApresentacao}"
              class="secao-avulsa-container d-flex justify-content-between align-items-center">
-          <div >
+          <div>
             <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
             <LinkMenuLateral id="" :titulo="`${secao.titulo}`"
                              :ancora="`${secao.uuid}`"
                              :is-apresentando="secao.uuid == codSecaoEmApresentacao"/>
-            <font-awesome-icon class="jum-to-slide-icon"
-                               :icon="['fa', 'circle-play']"
-                               :class="[secao.uuid == codSecaoEmApresentacao ? 'apresentando' : 'oculto']"
-                               @click="emit('apresentarSecao', secao.uuid)"/>
           </div>
           <small class="secao-avulsa-label">(Seção Avulsa)</small>
+          <JumpToSlideIcon :isApresentando="secao.uuid == codSecaoEmApresentacao" @apresentarSecao="() => emit('apresentarSecao', secao.uuid)" />
         </div>
       </div>
     </div>

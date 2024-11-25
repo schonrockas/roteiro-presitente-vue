@@ -26,14 +26,16 @@ watch(() => props.abrirCollapse, (newValue) => {
         <slot name="link-pai" v-if="enabledCollapse"></slot>
         <slot v-if="!enabledCollapse"></slot>
       </div>
-      <button class="btn btn-link toggle-button" @click="toggleCollapse" v-show="enabledCollapse">
-        <span v-if="isCollapsed">
-          <font-awesome-icon icon="fas fa-chevron-down" />
-        </span>
-        <span v-else>
-          <font-awesome-icon icon="fas fa-chevron-up" />
-        </span>
-      </button>
+      <slot name="toggle-button">
+        <button class="btn btn-link toggle-button" @click="toggleCollapse" v-show="enabledCollapse">
+          <span v-if="isCollapsed">
+            <font-awesome-icon icon="fas fa-chevron-down" />
+          </span>
+          <span v-else>
+            <font-awesome-icon icon="fas fa-chevron-up" />
+          </span>
+        </button>
+      </slot>
     </div>
     <div v-if="!isCollapsed" :class="{'screen-sharing-div': isApresentando}">
       <slot></slot>
