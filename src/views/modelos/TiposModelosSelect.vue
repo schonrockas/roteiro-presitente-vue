@@ -5,7 +5,6 @@ import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {BFormSelect} from 'bootstrap-vue-next';
 import {useCustomToast} from '@/utils/messageToast';
 
-
 const opcoesTipoModelo = ref<SelectOption[]>([]);
 const msg = useCustomToast();
 
@@ -26,7 +25,7 @@ defineExpose({
   obterTiposModelo
 });
 
-const tipoProposicaoSelecionada = defineModel<SelectOption>({required: true});
+const tipoProposicaoSelecionada = defineModel<SelectOption | null>({required: true});
 
 const emit = defineEmits();
 </script>
