@@ -6,16 +6,15 @@ import {Proposicao} from '@/views/ordemDia/types/Proposicao';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
-import {BButton, BFormGroup, BFormInput, BTable, BTooltip} from 'bootstrap-vue-next';
+import {BButton, BFormGroup, BFormInput, BTable, BTooltip, useModalController} from 'bootstrap-vue-next';
 import {getTipoProposicaoKeyByValue} from '@/views/modelos/types';
 
-
-const proposicao = ref<Proposicao>(null);
+const proposicao = ref<Proposicao | null>(null);
 const processando = ref(false);
 
 const msg = useCustomToast();
 
-const tipoProposicaoSelecionada = ref<SelectOption>();
+const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 
 const obterModeloRoteiro = async () => {
   try {
@@ -57,6 +56,7 @@ const showFormTipoModelo = ref(false);
 const salvandoTipoModelo = ref(false);
 
 const validacaoSigla = computed(() => tipoModelo.value.sigla.length > 0 && tipoModelo.value.sigla.length <= 10);
+
 const feedbackSigla = computed(() => {
   if(tipoModelo.value.sigla.length === 0){
     return "Sigla é obrigatória";
@@ -64,7 +64,9 @@ const feedbackSigla = computed(() => {
   if(tipoModelo.value.sigla.length > 10){
     return "Sigla deve ter no máximo 10 caracteres";
   }
+  return ""
 });
+
 const validacaoDescricao = computed(() => tipoModelo.value.descricao.length <= 50);
 
 export type TipoModelo = {
@@ -95,16 +97,24 @@ const salvarTipoModelo = async () => {
     salvandoTipoModelo.value = false;
   }
 }
+const showDeletar = computed(() => {
+  return  getTipoProposicaoKeyByValue(Number(tipoProposicaoSelecionada.value)) === '';
+});
+
+const {confirm} = useModalController();
 
 const deletarTipoSelecionado = async () => {
   try {
-    //TODO adicionar confirmação e implementar endpoint.
-    salvandoTipoModelo.value = true;
-    await axios.delete(`/v1/modelo/orgao/tipoModeloRoteiro/${tipoProposicaoSelecionada.value}`);
-    await modelosSelect.value.obterTiposModelo();
-    tipoProposicaoSelecionada.value = null;
-    proposicao.value = null;
-    msg.showSuccess("Tipo modelo deletado com sucesso.");
+
+    const deveDeletar = await confirm?.({props: {title: 'Deletar tipo de modelo', body: 'Tem certeza que deseja deletar o tipo de modelo selecionado?'}});
+    if(deveDeletar){
+      salvandoTipoModelo.value = true;
+      await axios.delete(`/v1/modelo/orgao/tipoModeloRoteiro/${tipoProposicaoSelecionada.value}`);
+      await modelosSelect.value.obterTiposModelo();
+      tipoProposicaoSelecionada.value = null;
+      proposicao.value = null;
+      msg.showSuccess("Tipo modelo deletado com sucesso.");
+    }
   } catch (e){
     msg.showError(tratarErroPadrao(e));
   } finally {
@@ -119,15 +129,19 @@ const deletarTipoSelecionado = async () => {
       <h2>Cadastrar / Editar Modelos</h2>
       <div class="row mt-4">
         <div class="col-4">
+          <BFormGroup
+            id="tipo-modelo-group"
+            label="Tipo Proposição:"
+          >
           <TiposModelosSelect
             ref="modelosSelect"
             v-model="tipoProposicaoSelecionada"
             @change="obterModeloRoteiro"
           />
+          </BFormGroup>
 
         </div>
-        <div class="col-4">
-
+        <div class="col-4 mt-4 py-1">
           <BButton id="salvarTipoBtn"
                     variant="success"
                    :disabled="salvandoTipoModelo"
@@ -136,7 +150,7 @@ const deletarTipoSelecionado = async () => {
             <font-awesome-icon :icon="['fas', 'minus']" v-else/>
           </BButton>
           <BButton id="removeTipoBtn"
-                   v-if="tipoProposicaoSelecionada && !getTipoProposicaoKeyByValue(Number(tipoProposicaoSelecionada.value))"
+                   v-if="tipoProposicaoSelecionada && showDeletar"
                    class="ml-2"
                    variant="danger" :disabled="salvandoTipoModelo"
                    title="Deletar modelo selecionado"
