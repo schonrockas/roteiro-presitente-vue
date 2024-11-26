@@ -4,7 +4,7 @@ import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrappe
 import {Procedimental} from '@/views/ordemDia/types/Procedimental';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import LinkGroup from '@/components/LinkGroup.vue';
-import {IdsVisibilidade} from '@/models/IdsVisibilidade';
+import {IdsVisibilidade} from '@/core/IdsVisibilidade';
 
 export interface ItemProcedimentaisNavegacaoDestaqueProps {
   procedimentais: Procedimental[];

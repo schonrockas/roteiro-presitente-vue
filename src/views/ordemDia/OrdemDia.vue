@@ -23,8 +23,6 @@ import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {TipoListaOrador} from '@/views/orador/types/Orador';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
-import {IdsVisibilidade} from '@/models/IdsVisibilidade';
-import IndexingUtils from '@/utils/indexing';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 import {useCustomToast} from '@/utils/messageToast';
@@ -33,7 +31,6 @@ const store = useRoteiroStore();
 const sessionId = ref('');
 
 const msg = useCustomToast();
-
 
 export interface OrdemDiaProps {
     processandoOrdemDia: boolean
@@ -54,7 +51,7 @@ watch(() => props.processandoOrdemDia, (novoValor) => {
   procesando.value = novoValor;
 });
 
-const {estadoSecoesOrdemDia, estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
+const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao, nomeCampo, valor) => {
     emit('mudancaOrdemDia', {
@@ -156,7 +153,7 @@ const isEdicao = computed(() => {
   return !!route.params.codRoteiroPresidente
 });
 
-const {campoEmApresentacao, proposicaoEmApresentacao, procedimentalEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+const {campoEmApresentacao, secaoRoteiroEmApresentacao, procedimentalEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 const {confirm, hide} = useModalController();
@@ -239,13 +236,13 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
         <h5 >{{`${sessao.letra} - ${sessao.titulo}`}}</h5>
         <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
           <span class="text-danger"><strong>{{subsessao.titulo}}</strong></span>
+<!--          TODO: Mudar verificacao visibildiade collapso para uuid contains-->
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
-                          :collapse-id="`proposicao-${proposicao.codProposicao}`"
-                          :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
-                          v-model="store.visibilidadeColapsos[proposicao.codProposicao]"
-                          :label="proposicao.tituloFormatado" 
-                          :id="`div-proposicao-${proposicao.codProposicao}`"
-                          v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao))">
+                          :collapse-id="proposicao.roteiro.uuid"
+                          :abrir-collapse="secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)"
+                          :label="proposicao.tituloFormatado"
+                          :id="proposicao.roteiro.uuid"
+                          v-show="proposicao.roteiro.isVisivel">
             <template #conteudo>
               <div class="d-flex justify-content-start mt-4">
                 <button class="btn btn-success btn-sm d-flex align-items-center position-relative"
@@ -271,7 +268,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                       :index-proposicao="indexProposicao"
                       :index-subsessao="indexSubsessao"
                       :index-sessao="indexSessao"
-                      :proposicao-em-apresentacao="proposicaoEmApresentacao"
+                      :id-secao-em-apresentacao="secaoRoteiroEmApresentacao"
                       @editando="(editProposicao: EditProposicaoMsg) => emitirModificacaoOrdemDia(indexSessao,
                                   indexSubsessao, indexProposicao, editProposicao.nomeCampo, editProposicao.valorCampo)"
                       @editSecaoAvulsa = "(editSecaoAvulsa: EditSecaoAvulsaMsg) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
@@ -344,14 +341,13 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
 
                       <template #oradores-discussao>
                         <Oradores
-                          v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'discussao'))"
+                          v-show="proposicao.roteiro.discussao.isVisivel"
                           class="mt-2"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                           v-if="proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]
                                 && proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO].length > 0"
                           :oradores="proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]"
-                          :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao
-                                           && proposicaoEmApresentacao.campoOrdemDia === 'discussao'"
+                          :is-apresentando="secaoRoteiroEmApresentacao === proposicao.roteiro.discussao.uuid"
                         />
                       </template>
 
@@ -420,14 +416,13 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
 
                       <template #oradores-encaminhamento>
                         <Oradores
-                          v-show="store.recuperarVisibilidade('encaminhamento-' + proposicao.codProposicao)"
+                          v-show="proposicao.roteiro.encaminhamento.isVisivel"
                           class="mt-2"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                           v-if="proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]
                                 && proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO].length > 0"
                           :oradores="proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]"
-                          :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao
-                                            && proposicaoEmApresentacao.campoOrdemDia === 'andamento'" />
+                          :is-apresentando="secaoRoteiroEmApresentacao === proposicao.roteiro.encaminhamento.uuid" />
                       </template>
 
                       <template #procedimental-votacao-nominal>
@@ -478,8 +473,6 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                         />
                         <SecaoAvulsa
                           v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
-                          :estado-edicao="estadoSecoesOrdemDia
-                            .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"
                           @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
                                           indexProposicao, secao.uuid, secao.titulo,
                                           secao.valor, PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"

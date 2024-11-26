@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, defineModel, ref, watch} from 'vue';
-import {BFormCheckbox} from 'bootstrap-vue-next';
-import {TextoVotacao} from '@/models/textoPadraoEnum';
+import {BFormCheckbox, BFormGroup, BFormTextarea} from 'bootstrap-vue-next';
+import {TextoVotacao} from '@/core/textoPadraoEnum';
 
 
 export interface SecaoDocumentoProps{

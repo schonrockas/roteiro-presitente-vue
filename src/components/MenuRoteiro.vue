@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Roteiro from '@/models/roteiro';
+import Roteiro from '@/views/roteiro/domain/roteiro';
 import {ref} from 'vue';
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
@@ -55,18 +55,6 @@ const copiarLink = () => {
         @click="() => emit('salvar')" class="btn btn-success btn-block mb-2 btn-gravar col-12">
           <BSpinner small v-if="processando"/>
           <SaveIcon v-else :size="27" /> Salvar Roteiro
-      </button>
-    </div>
-    <div class="col-sm">
-      <button
-        type="button"
-        @click="() => emit('gerarPdf')"
-        v-if="roteiroEmEdicao.codRoteiroPresidente"
-        :disabled="processando"
-        class="btn btn-dark btn-block mb-2 btn-gravar col-12">
-        <BSpinner small v-if="processando"/>
-        <font-awesome-icon v-else icon="fa-light fa-file-pdf" />
-        Gerar PDF
       </button>
     </div>
     <div class="col-sm">

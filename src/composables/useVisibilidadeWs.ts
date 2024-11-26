@@ -1,6 +1,6 @@
 import WebsocketService from '@/services/websocketService';
 import {computed} from 'vue';
-import Roteiro from '@/models/roteiro';
+import Roteiro from '@/views/roteiro/domain/roteiro';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 
 export type MensagemVisibilidade = {

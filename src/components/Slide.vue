@@ -1,7 +1,7 @@
 <script setup lang="ts">
-    import { RoteiroSlide } from '@/models/slideFactory';
-    
-    export interface SlideProps {
+import {RoteiroSlide} from '@/views/roteiro/domain/slideFactory';
+
+export interface SlideProps {
         slide: RoteiroSlide,
         conteudo: string
     }

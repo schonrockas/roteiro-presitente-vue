@@ -1,38 +1,11 @@
 <script setup lang="ts">
-import {computed} from 'vue';
-import Roteiro from '@/models/roteiro';
-import {useVisibilidade} from '@/composables/useVisibilidadeWs';
+import {defineModel} from 'vue';
 
+const visibilidade = defineModel<boolean>({required: true});
 
-export interface VisibilidadeElementoProps {
-  id: string;
-  titulo?: string;
-  placeholder?: string;
-  ancora?: string;
-  roteiro: Roteiro;
-}
-
-const props = withDefaults(defineProps<VisibilidadeElementoProps>(), {
-  placeholder: `Controle de visibilidade do elemento`,
-});
-
-const visibilidade = computed({
-  get: () => {
-    if (!props.roteiro) return true;
-    return props.roteiro.getVisibilidadeComponente(props.id);
-  },
-  set: (newValue) => {
-    if (!props.roteiro) return;
-    props.roteiro.setVisibilidadeComponente(props.id, newValue);
-  },
-});
-
-const {enviarMensagemVisibilidade} = useVisibilidade(props.roteiro);
 
 const alternarVisibilidade = () => {
   visibilidade.value = !visibilidade.value;
-  enviarMensagemVisibilidade(props.id, visibilidade.value);
-
 };
 </script>
 

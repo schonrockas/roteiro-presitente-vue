@@ -1,7 +1,8 @@
 import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import WebSocketService from '@/services/websocketService';
 import {computed, Ref} from 'vue';
-import Roteiro, {PosSecaoAvulsaoProposicao} from '@/models/roteiro';
+import Roteiro from '@/views/roteiro/domain/roteiro';
+import {PosSecaoAvulsaoProposicao} from '@/views/ordemDia/types/Proposicao';
 
 export type SecaoAvulsaMessage = {
     codigoSecao:string;
@@ -51,7 +52,8 @@ export function useSecaoAvulsaOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String
 
             const secaoAvulsa = {uuid: message.codigoSecao, 
                 titulo: message.titulo,
-                valor: message.valor
+                valor: message.valor,
+                isVisivel: true
             };
 
             const secoesAvulsas = proposicao.roteiro.secoesAvulsas[message.tipoSecaoAvulsa];

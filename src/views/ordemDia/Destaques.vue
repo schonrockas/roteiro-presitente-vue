@@ -8,7 +8,7 @@ import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import Oradores from '@/views/orador/Oradores.vue';
 import {Procedimental} from '@/views/ordemDia/types/Procedimental';
 import {Orador} from '@/views/orador/types/Orador';
-import {IdsVisibilidade} from '@/models/IdsVisibilidade';
+import {IdsVisibilidade} from '@/core/IdsVisibilidade';
 
 export interface DestaquesProps {
     procedimentalEmApresentacao?: ProcedimentalEmApresentacao;

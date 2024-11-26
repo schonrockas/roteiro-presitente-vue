@@ -1,7 +1,7 @@
 import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import {computed, Ref} from 'vue';
 import WebSocketService from '@/services/websocketService';
-import Roteiro from '@/models/roteiro';
+import Roteiro from '@/views/roteiro/domain/roteiro';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 
 const {emEdicao, contador, adicionarMensagemEdicaoProcedimentais} = useEstadoEdicaoSimultanea();

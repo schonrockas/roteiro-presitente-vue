@@ -2,23 +2,26 @@
 import {ref, watch} from 'vue';
 import {v4 as uuidv4} from 'uuid';
 import InputEditavel from './InputEditavel.vue';
-import {SecaoAvulsa} from '@/models/roteiro';
-import {dadosEdicao} from '@/composables/useEstadoEdicaoSimultanea';
-import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import {BFormGroup} from 'bootstrap-vue-next';
 
 export interface SecaoAvulsaProps {
-  estadoEdicao: Map<string, dadosEdicao> | undefined;
-  modelValue: SecaoAvulsa[];
+  modelValue: SecaoRoteiro[];
+  uuidElementoPai?: string;
 }
 
-const store = useRoteiroStore();
+const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
-const props = defineProps<SecaoAvulsaProps>();
+
+const props = withDefaults(defineProps<SecaoAvulsaProps>(), {
+  uuidElementoPai: ''
+});
 
 export interface secaoAvulsaEmits {
-  (event: 'update:modelValue', payload: SecaoAvulsa[]) : void;
-  (event: 'keyup', payload: SecaoAvulsa) : void;
+  (event: 'update:modelValue', payload: SecaoRoteiro[]) : void;
+  (event: 'keyup', payload: SecaoRoteiro) : void;
   (event: 'blur') : void;
   (event: 'remove', payload: number) : void;
   
@@ -26,17 +29,18 @@ export interface secaoAvulsaEmits {
 
 const emit = defineEmits<secaoAvulsaEmits>();
 
-const secoesAvulsas = ref<SecaoAvulsa[]>(props.modelValue);
+const secoesAvulsas = ref<SecaoRoteiro[]>(props.modelValue);
 
 watch(secoesAvulsas, (newVal) => {
   emit('update:modelValue', newVal);
 }, { deep: true });
 
 const adicionarSecaoAvulsa = () => {
-  const novaSecao: SecaoAvulsa = {
-    uuid: uuidv4(),
+  const novaSecao: SecaoRoteiro = {
+    uuid: props.uuidElementoPai !== '' ? props.uuidElementoPai + '@' + uuidv4() : uuidv4(),
     titulo: 'Titulo (clique para editar)',
-    valor: ''
+    valor: '',
+    isVisivel: true
   };
   if (!secoesAvulsas.value) {
     secoesAvulsas.value = [];
@@ -54,7 +58,7 @@ const removerSecaoAvulsa = (uuid: string) => {
   }  
 };
 
-const {secaoAvulsaEmApresentacao} = useHandleApresentacao();
+const {secaoRoteiroEmApresentacao} = useHandleApresentacao();
 </script>
 
 <template>
@@ -65,31 +69,31 @@ const {secaoAvulsaEmApresentacao} = useHandleApresentacao();
     </button>
   </div>
   <div v-for="secao in secoesAvulsas" :key="secao.uuid" class="mb-3">
-    <div class="row mt-4" :id="`${secao.uuid}`" :class="{'screen-sharing-div': secaoAvulsaEmApresentacao === secao.uuid}"  v-show="store.recuperarVisibilidade(secao.uuid)">
+    <div class="row mt-4" :id="`${secao.uuid}`" :class="{'screen-sharing-div': secaoRoteiroEmApresentacao === secao.uuid}"  v-show="secao.isVisivel">
       <div class="col-xs-12 col-md-12 position-relative">
         <div class="d-flex justify-content-between align-items-center col-11 mb-2">
           <InputEditavel v-model="secao.titulo" textClass="h5"
                          @keyup="emit('keyup', secao)" 
-                         :disabled="props.estadoEdicao?.get(secao.uuid)?.emEdicao"/>
+                         :disabled="estadoSecoesRoteiro.get(secao.uuid)?.emEdicao"/>
         </div>
 
         <BFormGroup
-          :invalid-feedback="props.estadoEdicao?.get(secao.uuid)?.msgEdicao"
-          :state="!props.estadoEdicao?.get(secao.uuid)?.emEdicao"
+          :invalid-feedback="estadoSecoesRoteiro.get(secao.uuid)?.msgEdicao"
+          :state="!estadoSecoesRoteiro.get(secao.uuid)?.emEdicao"
           class="mb-0">
 
           <textarea v-model="secao.valor" 
                     placeholder="Valor"
-                    :disabled="props.estadoEdicao?.get(secao.uuid)?.emEdicao"
+                    :disabled="estadoSecoesRoteiro.get(secao.uuid)?.emEdicao"
                     @keyup="emit('keyup', secao)"
                     @blur="emit('blur')"
                     class="form-control">
           </textarea>
 
         </BFormGroup>
-        <font-awesome-icon class="efeito-pulse screen-sharing-icon" v-if="secaoAvulsaEmApresentacao === secao.uuid" :icon="['fa', 'desktop']"/>
+        <font-awesome-icon class="efeito-pulse screen-sharing-icon" v-if="secaoRoteiroEmApresentacao === secao.uuid" :icon="['fa', 'desktop']"/>
         <div class="d-flex position-absolute top-0 end-0 m-2 align-items-center">
-          <button @click="removerSecaoAvulsa(secao.uuid)" v-if="secaoAvulsaEmApresentacao !== secao.uuid" class="btn btn-danger btn-sm me-0">
+          <button @click="removerSecaoAvulsa(secao.uuid)" v-if="secaoRoteiroEmApresentacao !== secao.uuid" class="btn btn-danger btn-sm me-0">
             <font-awesome-icon :icon="['fas', 'trash-can']" />
           </button>
        </div>

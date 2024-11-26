@@ -1,7 +1,7 @@
 import Roteiro from './roteiro';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {PosSecaoAvulsaoProposicao, Proposicao} from '@/views/ordemDia/types/Proposicao';
-import {IdsVisibilidade} from '@/models/IdsVisibilidade';
+import {IdsVisibilidade} from '@/core/IdsVisibilidade';
 
 type RoteiroKey = keyof Roteiro;
 
@@ -25,6 +25,7 @@ export type ProposicaoSlide = {
     ementa: string; 
     labelCampoOrdemDia?: string;
     campoOrdemDia?: string;
+    uuidSecaoRoteiro: string;
 }
 
 export type RoteiroSlide = { 
@@ -145,7 +146,7 @@ class SlideFactory {
                     "indiceSubsessao": indexSubsessao,
                 }
                 subsessao.proposicoes.forEach((proposicao, indexProposicao) => {
-                    if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao))){
+                    if(proposicao.roteiro.isVisivel){
                         
                         let proposicaoBaseSlide= {
                             ... slideOrdemDiaBase,
@@ -155,14 +156,15 @@ class SlideFactory {
                             "codProposicao": proposicao.codProposicao
                         }
 
-                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'ementa'))){
+                        if(proposicao.roteiro.ementa.isVisivel){
                             this.slides.push({
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
                                 proposicaoSlide: {
                                     ... proposicaoBaseSlide,
                                     "labelCampoOrdemDia": "Ementa",
-                                    "campoOrdemDia": "ementa"
+                                    "campoOrdemDia": "ementa",
+                                    uuidSecaoRoteiro: proposicao.roteiro.ementa.uuid
                                 }
                             });
                         }
@@ -171,29 +173,31 @@ class SlideFactory {
 
                         this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.RETIRADA_PAUTA);
 
-                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, PosSecaoAvulsaoProposicao.SECOES_EMENTA, slideBase, proposicaoBaseSlide);
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_EMENTA, slideBase, proposicaoBaseSlide);
 
 
-                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'parecerDoRelator'))){
+                        if(proposicao.roteiro.parecerDoRelator.isVisivel){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
                                 proposicaoSlide: {
                                     ... proposicaoBaseSlide,
                                     "labelCampoOrdemDia": "Leitura do Parecer",
-                                    "campoOrdemDia": "parecerDoRelator"
+                                    "campoOrdemDia": "parecerDoRelator",
+                                    uuidSecaoRoteiro: proposicao.roteiro.parecerDoRelator.uuid
+
                                 }
                             });
                         }
 
-                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR, slideBase, proposicaoBaseSlide);
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR, slideBase, proposicaoBaseSlide);
 
                         this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO);
 
                         this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.ADIAMENTO_DISCUSSAO);
 
         
-                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'discussao'))){
+                        if(proposicao.roteiro.discussao.isVisivel){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -201,11 +205,12 @@ class SlideFactory {
                                     ... proposicaoBaseSlide,
                                     "labelCampoOrdemDia": "Discussão",
                                     "campoOrdemDia": "discussao",
+                                    uuidSecaoRoteiro: proposicao.roteiro.discussao.uuid
                                 }
                             });
                         }
 
-                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO, slideBase, proposicaoBaseSlide);
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO, slideBase, proposicaoBaseSlide);
 
                         //TODO incluir quando for comissão.
                         // if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica'))){
@@ -220,43 +225,45 @@ class SlideFactory {
                         //     });
                         // }
 
-                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, PosSecaoAvulsaoProposicao.SECOES_REPLICA, slideBase, proposicaoBaseSlide);
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_REPLICA, slideBase, proposicaoBaseSlide);
 
-                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'anuncioVotacao'))){
+                        if(proposicao.roteiro.anuncioVotacao.isVisivel){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
                                 proposicaoSlide: {
                                     ... proposicaoBaseSlide,
                                     "labelCampoOrdemDia": "Anúncio da votação",
-                                    "campoOrdemDia": "anuncioVotacao"
+                                    "campoOrdemDia": "anuncioVotacao",
+                                    uuidSecaoRoteiro: proposicao.roteiro.anuncioVotacao.uuid
                                 }
                             });
                         }
 
-                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO, slideBase, proposicaoBaseSlide);
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO, slideBase, proposicaoBaseSlide);
 
                         this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO);
 
                         this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.ADIAMENTO_VOTACAO);
 
-                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'andamento'))){
+                        if(proposicao.roteiro.encaminhamento.isVisivel){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
                                 proposicaoSlide: {
                                     ... proposicaoBaseSlide,
                                     "labelCampoOrdemDia": "Encaminhamento",
-                                    "campoOrdemDia": "andamento",
+                                    "campoOrdemDia": "encaminhamento",
+                                    uuidSecaoRoteiro: proposicao.roteiro.encaminhamento.uuid
                                 }
                             });
                         }
 
-                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO, slideBase, proposicaoBaseSlide);
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO, slideBase, proposicaoBaseSlide);
 
                         this.buildProcedimentaisSlides(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.VOTACAO_NOMINAL);
 
-                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'bancada'))){
+                        if(proposicao.roteiro.bancada.isVisivel){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -264,13 +271,14 @@ class SlideFactory {
                                     ... proposicaoBaseSlide,
                                     "labelCampoOrdemDia": "Orientação de bancada",
                                     "campoOrdemDia": "bancada",
+                                    uuidSecaoRoteiro: proposicao.roteiro.bancada.uuid
                                 }
                             });
                         }
 
-                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, PosSecaoAvulsaoProposicao.SECOES_BANCADA, slideBase, proposicaoBaseSlide);
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_BANCADA, slideBase, proposicaoBaseSlide);
 
-                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'votacao'))){
+                        if(proposicao.roteiro.votacao.isVisivel){
                             this.slides.push({ 
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
@@ -278,24 +286,26 @@ class SlideFactory {
                                     ... proposicaoBaseSlide,
                                     "labelCampoOrdemDia": "Votação",
                                     "campoOrdemDia": "votacao",
+                                    uuidSecaoRoteiro: proposicao.roteiro.votacao.uuid
                                 }
                             });
                         }
 
-                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, PosSecaoAvulsaoProposicao.SECOES_VOTACAO, slideBase, proposicaoBaseSlide);
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_VOTACAO, slideBase, proposicaoBaseSlide);
 
                         this.buildSlidesDestaques(roteiro, slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.DESTAQUE);
 
-                        this.incluirSecaoAvulsaOrdemDia(roteiro, proposicao, PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL, slideBase, proposicaoBaseSlide);
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL, slideBase, proposicaoBaseSlide);
 
-                        if(roteiro.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'redacaoFinal'))){
+                        if(proposicao.roteiro.redacaoFinal.isVisivel){
                             this.slides.push({
                                 ... slideBase,
                                 "conteudo": 'ordemDia',
                                 proposicaoSlide: {
                                     ... proposicaoBaseSlide,
                                     "labelCampoOrdemDia": "Redação Final",
-                                    "campoOrdemDia": "redacaoFinal"
+                                    "campoOrdemDia": "redacaoFinal",
+                                    uuidSecaoRoteiro: proposicao.roteiro.redacaoFinal.uuid
                                 }
                             });
                         }
@@ -457,19 +467,19 @@ class SlideFactory {
         }
     }
 
-    incluirSecaoAvulsaOrdemDia(roteiro: Roteiro,proposicao: Proposicao, campoSecaoAvulsa: PosSecaoAvulsaoProposicao, slideBase, proposicaoBaseSlide){
+    incluirSecaoAvulsaOrdemDia(proposicao: Proposicao, campoSecaoAvulsa: PosSecaoAvulsaoProposicao, slideBase, proposicaoBaseSlide){
         if(proposicao.roteiro.secoesAvulsas[campoSecaoAvulsa]){
             for(const [index, secoes] of proposicao.roteiro.secoesAvulsas[campoSecaoAvulsa].entries()){
-                if(roteiro.recuperarVisibilidade(secoes.uuid)){
+                if(secoes.isVisivel){
                     this.slides.push({
                         ... slideBase,
                         "conteudo": 'ordemDia',
                         indiceSecaoAvulsa: index,
-                        uuidSecaoAvulsa: secoes.uuid,
                         proposicaoSlide: {
                             ... proposicaoBaseSlide,
                             "labelCampoOrdemDia": secoes.titulo,
-                            campoOrdemDia: campoSecaoAvulsa
+                            campoOrdemDia: campoSecaoAvulsa,
+                            uuidSecaoRoteiro: secoes.uuid
                         }
                     });
                 }

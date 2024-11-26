@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
-import VisibilidadeElementoWrapper from '@/components/VisibilidadeElementoWrapper.vue';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
-import {SecaoAvulsa} from '@/models/roteiro';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 
 export interface ItemSecaoAvulsaNavegacaoProps {
-  secoesAvulsas: SecaoAvulsa[];
+  secoesAvulsas: SecaoRoteiro[];
   codSecaoEmApresentacao?: string;
 }
 
@@ -24,7 +24,7 @@ const emit = defineEmits(['apresentarSecao']);
         <div :class="{'screen-sharing-div': secao.uuid == codSecaoEmApresentacao}"
              class="secao-avulsa-container d-flex justify-content-between align-items-center">
           <div>
-            <VisibilidadeElementoWrapper :id="`${secao.uuid}`" />
+            <VisibilidadeElemento :id="`${secao.uuid}`" v-model="secao.isVisivel"/>
             <LinkMenuLateral id="" :titulo="`${secao.titulo}`"
                              :ancora="`${secao.uuid}`"
                              :is-apresentando="secao.uuid == codSecaoEmApresentacao"/>

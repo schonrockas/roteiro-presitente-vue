@@ -1,6 +1,6 @@
-import {SecaoAvulsa} from '@/models/roteiro';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {Procedimental, RoteiroProcedimental, TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
 export enum PosSecaoAvulsaoProposicao {
   SECOES_PARECER_DO_RELATOR = "SECOES_PARECER_DO_RELATOR",
@@ -15,21 +15,26 @@ export enum PosSecaoAvulsaoProposicao {
 
 }
 
+export type CamposRoteiroProposicao = "parecerDoRelator" | "votacao" | "anuncioVotacao" | "bancada" | "discussao"
+                                      | "encaminhamento" | "encerramentoDiscussao" | "ementa" | "replica" | 'redacaoFinal';
+
 export type RoteiroProposicao = {
-   parecerDoRelator: string;
-   votacao: string;
-   anuncioVotacao: string;
-   bancada: string;
-   discussao: string;
-   andamento: string;
-   encerramentoDiscussao: string;
-   ementa: string;
-   replica: string;
-   redacaoFinal: string;
+   uuid: string;
+   parecerDoRelator: SecaoRoteiro;
+   votacao: SecaoRoteiro;
+   anuncioVotacao: SecaoRoteiro;
+   bancada: SecaoRoteiro;
+   discussao: SecaoRoteiro;
+   encaminhamento: SecaoRoteiro;
+   encerramentoDiscussao: SecaoRoteiro;
+   ementa: SecaoRoteiro;
+   replica: SecaoRoteiro;
+   redacaoFinal: SecaoRoteiro;
    adicionadaManualmente: boolean;
    roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
-   oradores: Record<TipoListaOrador, Orador[]>
-   secoesAvulsas: Record<PosSecaoAvulsaoProposicao, SecaoAvulsa[]>
+   oradores: Record<TipoListaOrador, Orador[]>;
+   secoesAvulsas: Record<PosSecaoAvulsaoProposicao, SecaoRoteiro[]>;
+   isVisivel: true;
 
 }
 

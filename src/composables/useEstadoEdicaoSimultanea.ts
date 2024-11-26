@@ -1,5 +1,4 @@
 import {ref} from 'vue';
-import IndexingUtils from '@/utils/indexing';
 
 
 export type dadosEdicao = {
@@ -8,7 +7,6 @@ export type dadosEdicao = {
 }
  
 const estadoSecoesRoteiro = ref(new Map<string, dadosEdicao>());
-const estadoSecoesOrdemDia = ref(new Map<number, Map<string, dadosEdicao>>());
 const estadoSecoesProcedimentais = ref(new Map<string, Map<string, dadosEdicao>>());
 const mensagemEdicao = '%s está editando esta seção do documento.';
 const contador = ref(0);
@@ -21,10 +19,6 @@ export function useEstadoEdicaoSimultanea() {
         for(const key of estadoSecoesRoteiro.value.keys()){
             estadoSecoesRoteiro.value.set(key, {emEdicao: false, msgEdicao: ''});
           }
-      }
-      
-      const resetarEstadoSecoesOrdemDia = () => {
-        resetarMapOfMap(estadoSecoesOrdemDia);
       }
 
       const resetarEstadoSecoesProcedimentais = () => {
@@ -44,14 +38,8 @@ export function useEstadoEdicaoSimultanea() {
             {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', sessionIdRemetente)});
       }
 
-      const adicionarMensagemEdicaoOrdemDia = (campo : string, message) => {
-          let indexUnico = IndexingUtils.calcularIndexUnico(message.indexSessao, message.indexSubsessao, message.indexProposicao);
-          let estadoCampos = estadoSecoesOrdemDia.value.get(indexUnico);
-          if(!estadoCampos){
-            estadoCampos = new Map();
-            estadoSecoesOrdemDia.value.set(indexUnico, estadoCampos);
-          }                         
-          estadoCampos.set(campo, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
+      const adicionarMensagemEdicaoOrdemDia = (uuid : string, message) => {
+        estadoSecoesRoteiro.value.set(uuid, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', message.sessionId)});
       }
 
       const adicionarMensagemEdicaoProcedimentais = (sessionId: string, codArquivoAutenticado: string, campo: string ) => {
@@ -75,10 +63,8 @@ export function useEstadoEdicaoSimultanea() {
         contador,
         emEdicao,
         estadoSecoesRoteiro,
-        estadoSecoesOrdemDia,
         estadoSecoesProcedimentais,
         resetarEstadoSecoesRoteiro,
-        resetarEstadoSecoesOrdemDia,
         resetarEstadoSecoesProcedimentais,
         adicionarMensagemEdicaoRoteiro,
         adicionarMensagemEdicaoOrdemDia,

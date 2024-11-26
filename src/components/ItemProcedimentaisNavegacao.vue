@@ -6,7 +6,7 @@ import {RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import {computed} from 'vue';
 import LinkGroup from '@/components/LinkGroup.vue';
-import {IdsVisibilidade} from '@/models/IdsVisibilidade';
+import {IdsVisibilidade} from '@/core/IdsVisibilidade';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 
 export interface ItemProcedimentaisNavegacaoProps {

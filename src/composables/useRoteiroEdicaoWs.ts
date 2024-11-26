@@ -1,6 +1,6 @@
-import Roteiro from "@/models/roteiro";
-import { computed, Ref } from 'vue';
-import { useEstadoEdicaoSimultanea } from "./useEstadoEdicaoSimultanea";
+import Roteiro from '@/views/roteiro/domain/roteiro';
+import {computed, Ref} from 'vue';
+import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import WebSocketService from '@/services/websocketService';
 
 const {emEdicao, contador, adicionarMensagemEdicaoRoteiro} = useEstadoEdicaoSimultanea();

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import Roteiro from '@/models/roteiro';
+import Roteiro from '@/views/roteiro/domain/roteiro';
 import axios from '@/plugins/axios';
-import arquivoService from '@/services/arquivoService';
-import { onMounted, ref } from 'vue';
+import {onMounted, ref} from 'vue';
 import VuePdfEmbed from 'vue-pdf-embed';
 
 export interface VisualizadorPdfProps {

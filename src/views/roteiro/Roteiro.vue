@@ -14,8 +14,8 @@ import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
-import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from '@/models/roteiro';
-import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from '@/models/textoPadraoEnum';
+import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from '@/views/roteiro/domain/roteiro';
+import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from '@/core/textoPadraoEnum';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/arquivoService';
 import WebSocketService from '@/services/websocketService';
@@ -25,6 +25,7 @@ import OrdemDia from '@/views/ordemDia/OrdemDia.vue';
 import {computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch} from 'vue';
 import {useRoute, useRouter} from 'vue-router';
 import VisualizadorPDF from '../pdf/VisualizadorPDF.vue';
+import AlertBanner from '@/components/AlertBanner.vue';
 
 const store = useRoteiroStore();
 const sessionId = ref('');
@@ -127,7 +128,7 @@ const salvar = (showMessage: boolean) => {
 
 
 const {estadoSecoesRoteiro, contador,  emEdicao,
-  resetarEstadoSecoesRoteiro, resetarEstadoSecoesOrdemDia,
+  resetarEstadoSecoesRoteiro,
   resetarEstadoSecoesProcedimentais, setarSessionId
 } = useEstadoEdicaoSimultanea();
 
@@ -160,7 +161,6 @@ watch(contador, (novoValor) => {
       contador.value = 0;
       emEdicao.value = false;
       resetarEstadoSecoesRoteiro();
-      resetarEstadoSecoesOrdemDia();
       resetarEstadoSecoesProcedimentais();
     }
 });

@@ -1,4 +1,4 @@
-import Roteiro from '@/models/roteiro';
+import Roteiro from '@/views/roteiro/domain/roteiro';
 import {defineStore} from 'pinia';
 import {computed, reactive} from 'vue';
 
@@ -7,7 +7,6 @@ export const useRoteiroStore = defineStore('roteiro', () => {
   const exibicoes = reactive<{ [key: string]: boolean }>({});
   const roteiroEmEdicao = reactive<Roteiro>(new Roteiro());
   const secoesAvulsasMenu = reactive<{ uuid: string, titulo: string }[]>([]);
-  const visibilidadeColapsos = reactive<Record<string, boolean>>({});
 
   function adicionarSecaoAvulsaMenu(secao: { uuid: string, titulo: string }) {
     secoesAvulsasMenu.push(secao);
@@ -20,9 +19,7 @@ export const useRoteiroStore = defineStore('roteiro', () => {
     }
   }
  
-  const alterarVisibilidadeMenuLateral = (id: string, visivel: boolean) => {
-    return visibilidadeColapsos[id] = visivel; // Atualiza o estado de visibilidade do colapso
-  };
+
 
   function alternarVisibilidade(item: string) {
     const componente = roteiroEmEdicao.visibilidadeComponentes.find(c => c.elemento === item);
@@ -56,8 +53,6 @@ export const useRoteiroStore = defineStore('roteiro', () => {
     recuperarVisibilidade,
     secoesAvulsasMenu,
     adicionarSecaoAvulsaMenu,
-    removerSecaoAvulsaMenu,
-    alterarVisibilidadeMenuLateral,
-    visibilidadeColapsos
+    removerSecaoAvulsaMenu
   };
 });

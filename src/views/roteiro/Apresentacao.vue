@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Roteiro from '@/models/roteiro';
+import Roteiro from '@/views/roteiro/domain/roteiro';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
 import {onBeforeMount, onMounted, onUnmounted, ref} from 'vue';
@@ -16,7 +16,7 @@ import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {AvancarSlideMessage, useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
 import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
-import {RoteiroSlide, slideFactory} from '@/models/slideFactory';
+import {RoteiroSlide, slideFactory} from '@/views/roteiro/domain/slideFactory';
 import {MensagemVisibilidade, useVisibilidade} from '@/composables/useVisibilidadeWs';
 
 
@@ -122,7 +122,7 @@ const handleVisibilidadeApresentacao = (mensagem: MensagemVisibilidade) => {
   slides.value.forEach((slide, index) => {
     if((slide.conteudo == mensagem.idCampo
         || slide.uuidSecaoAvulsa == mensagem.idCampo
-        || (slide.proposicaoSlide?.campoOrdemDia == nomeCampo &&slide.proposicaoSlide?.codProposicao == parseInt(id))
+        || (slide.proposicaoSlide?.campoOrdemDia == nomeCampo && slide.proposicaoSlide?.codProposicao == parseInt(id))
         || (slide.procedimentalSlide?.uuidRoteiroProcedimental == id && (!nomeCampo || slide.procedimentalSlide?.campoProcedimental == nomeCampo)))
       && !mensagem.isVisivel) {
       slides.value.splice(index, 1);
@@ -151,8 +151,7 @@ const handleAvancarParaSlide = (mensagem : AvancarSlideMessage) => {
       }
     }
 
-    if(slide.proposicaoSlide?.codProposicao === mensagem.codProposicao
-        && slide.proposicaoSlide?.campoOrdemDia === mensagem.campo){
+    if(slide.proposicaoSlide?.uuidSecaoRoteiro === mensagem.uuidSecaoRoteiro){
       currentSlide.value = index;
       enviarApresentandoMessage(slides.value[currentSlide.value]);
       return;

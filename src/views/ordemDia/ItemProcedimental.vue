@@ -9,7 +9,7 @@ import Oradores from '@/views/orador/Oradores.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {Procedimental, RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {Orador} from '@/views/orador/types/Orador';
-import {IdsVisibilidade} from '@/models/IdsVisibilidade';
+import {IdsVisibilidade} from '@/core/IdsVisibilidade';
 
 export interface ItemProcedimentalProps {
   procedimentais: Procedimental[];
@@ -82,7 +82,7 @@ onMounted(() => {
 </script>
 <template >
       <CollapseWrapper :collapse-id="`collapse-${id}`"
-                       :id="`procedimental-`+id"
+                       :id="id"
                        :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid"
                        v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid))"
                        :label="`Requerimento de ${procedimentais[0].tipo}`">

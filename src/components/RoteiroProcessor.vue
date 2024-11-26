@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import Roteiro from '@/models/roteiro';
-import axios from '@/plugins/axios';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { ref } from 'vue';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {ref} from 'vue';
 
 const store = useRoteiroStore();
 

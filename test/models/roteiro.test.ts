@@ -1,4 +1,4 @@
-import Roteiro, {Proposicao, Sessao} from '@/models/roteiro';
+import Roteiro, {Proposicao, Sessao} from '../../src/views/roteiro/domain/roteiro';
 import {describe, expect, it} from 'vitest';
 
 

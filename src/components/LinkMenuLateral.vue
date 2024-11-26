@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import 'animate.css';
 import {useScrollToElement} from '@/composables/useScrollToElement';
+import {useScrollingStore} from '@/stores/useScrollingStore';
+import {nextTick} from 'vue';
 
 const {scrollToElement} = useScrollToElement();
 
@@ -8,7 +10,7 @@ export interface LinkMenuLateralProps {
   id: string,
   titulo?: string,
   placeholder?: string,
-  ancora?: string,
+  ancora: string,
   isApresentando?: boolean}
 
 const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
@@ -18,8 +20,11 @@ const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
 
 const emit = defineEmits(['keyup', 'blur', 'click']);
 
+const {setScrolledElement} = useScrollingStore();
 
-const handleClick = () => {
+const handleClick = async () => {
+  setScrolledElement(props.ancora);
+  await nextTick();
   scrollToElement(props.ancora);
   // alert(props.ancora);
   emit('click');

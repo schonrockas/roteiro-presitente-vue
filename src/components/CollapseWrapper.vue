@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onUpdated, ref, watch } from 'vue';
+import {computed} from 'vue';
+import {useScrollingStore} from '@/stores/useScrollingStore';
 
 
 export interface CollapseWrapperProps {
@@ -11,8 +12,7 @@ export interface CollapseWrapperProps {
 
   const props = defineProps<CollapseWrapperProps>() ;
 
-
-  const visivel = defineModel<boolean>();
+  const {isIdSelected} = useScrollingStore();
 
   const emit = defineEmits(['hide','show', 'shown']);
 
@@ -32,9 +32,11 @@ export interface CollapseWrapperProps {
     emit('show', props.collapseId);
   }
 
-  watch(() => props.abrirCollapse, (novoValor) => {
-    visivel.value = novoValor;
+  const visivel = computed(() => {
+    return props.abrirCollapse || isIdSelected(props.id);
   });
+
+
 
 </script>
 

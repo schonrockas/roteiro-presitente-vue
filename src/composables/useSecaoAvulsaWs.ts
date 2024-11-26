@@ -1,7 +1,8 @@
 import WebSocketService from '@/services/websocketService';
-import { computed, Ref } from "vue";
-import { useEstadoEdicaoSimultanea } from "./useEstadoEdicaoSimultanea";
-import Roteiro, { SecaoAvulsa, TipoSecaoAvulsaRoteiro } from "@/models/roteiro";
+import {computed, Ref} from 'vue';
+import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
+import Roteiro, {TipoSecaoAvulsaRoteiro} from '@/views/roteiro/domain/roteiro';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
 const {emEdicao, contador, adicionarMensagemEdicaoRoteiro} = useEstadoEdicaoSimultanea();
 
@@ -29,7 +30,7 @@ export function useSecaoAvulsaWs(roteiro: Roteiro, sessionId: Ref<string>){
         () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/secaoAvulsa/excluir`
     );
       
-    const enviarAtualizacaoSecaoAvulsa = (secaoAvulsa: SecaoAvulsa, tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro) => {
+    const enviarAtualizacaoSecaoAvulsa = (secaoAvulsa: SecaoRoteiro, tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro) => {
         if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoSecaoAvulsa.value, {
                 codigoSecao: secaoAvulsa.uuid, 
@@ -44,7 +45,7 @@ export function useSecaoAvulsaWs(roteiro: Roteiro, sessionId: Ref<string>){
         if(message.sessionId !== sessionId.value){
             contador.value = 0;
             emEdicao.value = true;
-            roteiro.atualizarSecaoAvulsa({uuid: message.codigoSecao, valor: message.valor, titulo: message.titulo}, message.tipoSecaoAvulsa)
+            roteiro.atualizarSecaoAvulsa({uuid: message.codigoSecao, valor: message.valor, titulo: message.titulo, isVisivel: true}, message.tipoSecaoAvulsa)
             adicionarMensagemEdicaoRoteiro(message.codigoSecao, message.sessionId);
         }
     }
