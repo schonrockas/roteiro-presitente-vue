@@ -3,8 +3,11 @@ import {ref, watch} from 'vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import MenuNevagacao from '@/components/MenuNavegacao.vue';
+import {useModeloStore} from '@/stores/useModeloStore';
+import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 
 const store = useRoteiroStore();
+const {roteiroProposicao} = useModeloStore();
 const key = ref(0);
 
 const {
@@ -59,6 +62,12 @@ watch(() => store.roteiroEmEdicao, () => {
                 :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
                 :secao-avulsa-em-apresentacao="secaoAvulsaEmApresentacao"
               ></MenuNevagacao>
+          </li>
+
+          <li v-if="roteiroProposicao.isVisivel">
+            <RoteiroProposicaoNavegacao :roteiroProposicao="roteiroProposicao"
+                                        :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+            />
           </li>
         </ul>
       </div>

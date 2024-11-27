@@ -129,7 +129,7 @@ const salvar = (showMessage: boolean) => {
 
 const {estadoSecoesRoteiro, contador,  emEdicao,
   resetarEstadoSecoesRoteiro,
-  resetarEstadoSecoesProcedimentais, setarSessionId
+  setarSessionId
 } = useEstadoEdicaoSimultanea();
 
 const {enviarAtualizacaoCampo, enviarAtualizacaoMotivoCancelamento, handleMensagemRoteiro, topicoRoteiroCampo} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
@@ -161,7 +161,6 @@ watch(contador, (novoValor) => {
       contador.value = 0;
       emEdicao.value = false;
       resetarEstadoSecoesRoteiro();
-      resetarEstadoSecoesProcedimentais();
     }
 });
 
@@ -201,6 +200,9 @@ const atualizarOradores = async () => {
   }
 }
 let intervalId;
+
+let pingIntervalId: ReturnType<typeof setInterval>;
+
 //Mounted | Unmounted
 onMounted( async () => {
   if(isEdicao.value){
@@ -229,6 +231,8 @@ onMounted( async () => {
       
     }
   }
+  checkServiceStatus();
+  pingIntervalId = setInterval(checkServiceStatus, 10000); // Verifica a cada 10 segundos
 });
 
 onBeforeUnmount(() => {
@@ -251,16 +255,9 @@ const checkServiceStatus = async () => {
   }
 };
 
-let pingIntervalId: ReturnType<typeof setInterval>;
 
-onMounted(() => {
-  checkServiceStatus();
-  pingIntervalId = setInterval(checkServiceStatus, 10000); // Verifica a cada 10 segundos
-});
 
-onBeforeUnmount(() => {
-  clearInterval(pingIntervalId);
-});
+
 
 </script>
 

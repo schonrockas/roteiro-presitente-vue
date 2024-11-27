@@ -26,7 +26,7 @@ const isVisivel = defineModel<boolean>({required: false});
   <li class="nav-item sub-title flex-container" :id="`item-${id}`">
     <LinkGroup :enabledCollapse="enableCollapse" :is-apresentando="isApresentando">
       <VisibilidadeElemento v-model="isVisivel"/>
-      <LinkMenuLateral :id="`botao-link-${id}`" :titulo="titulo" :ancora="ancora" :is-apresentando="isApresentando"/>
+      <LinkMenuLateral :titulo="titulo" :ancora="ancora" :is-apresentando="isApresentando"/>
       <template #toggle-button>
         <JumpToSlideIcon :isApresentando="isApresentando" @apresentarSecao="() => emit('apresentarSecao')" />
       </template>

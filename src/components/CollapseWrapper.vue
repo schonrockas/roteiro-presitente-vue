@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import {computed} from 'vue';
+import {computed, ref} from 'vue';
 import {useScrollingStore} from '@/stores/useScrollingStore';
 
 
 export interface CollapseWrapperProps {
-      collapseId: string;
       label: string;
       abrirCollapse?:boolean;
       id:string
@@ -21,21 +20,27 @@ export interface CollapseWrapperProps {
   }
 
   const collapseFechado = () => {
-    emit('hide', props.collapseId)
+    emit('hide', props.id)
   }
 
   const enviarEventoShowFinalizado = () => {
-    emit('shown', props.collapseId);
+    emit('shown', props.id);
   }
 
   const collapseAberto = () => {
-    emit('show', props.collapseId);
+    emit('show', props.id);
   }
 
+  const visibilidadeBotao = ref<boolean>(false);
+
   const visivel = computed(() => {
-    return props.abrirCollapse || isIdSelected(props.id);
+    return props.abrirCollapse || isIdSelected(props.id) || visibilidadeBotao;
   });
 
+
+  const toggleVisibilidadeBotao = () => {
+    visibilidadeBotao.value = !visibilidadeBotao.value;
+  }
 
 
 </script>
@@ -43,21 +48,21 @@ export interface CollapseWrapperProps {
 <template>
   <div class="accordion">
     <BCard no-body class="mb-2">
-      <BCardHeader header-tag="header" class="p-0" role="tab" :id="`${id}`">
-        <BButton block variant="success" v-b-toggle="collapseId" class="botao-accordion p-2"
+      <BCardHeader header-tag="header" class="p-0" role="tab" :id="`anchor-${id}`">
+        <BButton block variant="success" @click="toggleVisibilidadeBotao" class="botao-accordion p-2"
                   :id="`btn-dados-${removerEspacoesEmBranco(label)}`">
           <div class="d-flex justify-content-between align-items-center pl-3 py-2">
             <span>{{label}}</span>
-            <font-awesome-icon icon="fas fa-chevron-down" class="when-open float-right seta-accordion pt-1"
+            <font-awesome-icon v-if="visivel" icon="fas fa-chevron-down" class="when-open float-right seta-accordion pt-1"
                                alt="Seta fechar collapse" title="Fechar"  />
 
-            <font-awesome-icon icon="fas fa-chevron-right" class="when-closed float-right seta-accordion pt-1"
+            <font-awesome-icon v-if="!visivel" icon="fas fa-chevron-right" class="when-closed float-right seta-accordion pt-1"
                                alt="Seta abrir collapse" title="Abrir"  />
           </div>
         </BButton>
       </BCardHeader>
       <BCollapse @show="collapseAberto" @shown="enviarEventoShowFinalizado"
-                  @hide="collapseFechado" :id="collapseId" role="tabpanel"
+                  @hide="collapseFechado" :id="id" role="tabpanel"
                  v-model="visivel">
         <slot name="conteudo"></slot>
       </BCollapse>

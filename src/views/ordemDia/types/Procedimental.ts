@@ -1,12 +1,14 @@
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
 export type RoteiroProcedimental = {
   uuid: string;
-  anuncio: string;
-  encaminhamento: string;
-  orientacaoBancada: string;
-  votacao: string;
-  oradores: Orador[]
+  anuncio: SecaoRoteiro;
+  encaminhamento: SecaoRoteiro;
+  orientacaoBancada: SecaoRoteiro;
+  votacao: SecaoRoteiro;
+  oradores: Orador[];
+  isVisivel: boolean;
 }
 
 export enum TipoProcedimental {

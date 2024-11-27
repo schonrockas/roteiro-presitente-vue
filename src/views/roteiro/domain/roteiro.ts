@@ -308,7 +308,7 @@ export class Orgao {
                     const oradoresInfo = this.construirHtmlOradores(
                       proposicao.roteiro.oradores[tipoProcedimentalToTipoListaOrador[TipoProcedimental.DESTAQUE]]?.filter(orador => destaque?.labelDestaque.includes(orador.nomeDestaque))
                     );
-                    return `<strong>${destaque?.roteiro.encaminhamento}</strong>
+                    return `<strong>${destaque?.roteiro.encaminhamento.valor}</strong>
                             </br>${oradoresInfo}`;
                 }
                 return destaque?.roteiro[campoProcedimental];
@@ -320,11 +320,11 @@ export class Orgao {
                       proposicao.roteiro.oradores[tipoProcedimentalToTipoListaOrador[tipoProcedimental]]
                     );
                     return `<strong>${proposicao.roteiro.roteirosProcedimentais[tipoProcedimental]
-                      .encaminhamento}</strong>
+                      .encaminhamento.valor}</strong>
                             </br>${oradoresInfo}`;
                 }
                 return proposicao.roteiro.roteirosProcedimentais[tipoProcedimental]
-                  [campoProcedimental];
+                  [campoProcedimental].valor;
             }
 
             return "";

@@ -7,7 +7,6 @@ import {nextTick} from 'vue';
 const {scrollToElement} = useScrollToElement();
 
 export interface LinkMenuLateralProps {
-  id: string,
   titulo?: string,
   placeholder?: string,
   ancora: string,
@@ -20,9 +19,10 @@ const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
 
 const emit = defineEmits(['keyup', 'blur', 'click']);
 
-const {setScrolledElement} = useScrollingStore();
+const {setScrolledElement, $reset} = useScrollingStore();
 
 const handleClick = async () => {
+  $reset();
   setScrolledElement(props.ancora);
   await nextTick();
   scrollToElement(props.ancora);

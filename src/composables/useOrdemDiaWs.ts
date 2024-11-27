@@ -36,7 +36,7 @@ export function useOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String>){
                                             [message.indexProposicao].roteiro
                                             [k];
                 secaoRoteiro.valor = message.campoValor[k];
-                adicionarMensagemEdicaoOrdemDia(secaoRoteiro.uuid, message);
+                adicionarMensagemEdicaoOrdemDia(secaoRoteiro.uuid, message.sessionId);
             }
         }
     };

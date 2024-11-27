@@ -2,9 +2,10 @@ import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import {computed, Ref} from 'vue';
 import WebSocketService from '@/services/websocketService';
 import Roteiro from '@/views/roteiro/domain/roteiro';
-import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
+import {RoteiroProcedimental, TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
-const {emEdicao, contador, adicionarMensagemEdicaoProcedimentais} = useEstadoEdicaoSimultanea();
+const {emEdicao, contador, adicionarMensagemEdicaoOrdemDia} = useEstadoEdicaoSimultanea();
 
 export type AtualizacaoProcedimentalMessage = {
     sessionId: string;
@@ -13,8 +14,8 @@ export type AtualizacaoProcedimentalMessage = {
     indexProposicao: number;
     indexProcedimental: number;
     tipoProcedimental: string;
-    codRoteiroProcedimental: string;
-    campoValor: Record<string, string>;
+    uuidSecaoRoteiro: string;
+    valor: string;
 }
 
 export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
@@ -28,6 +29,25 @@ export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
           .sendMessage(topicoProcedimental.value, message);
         }
       }
+
+    const isSecaoRoteiro = (value: any): value is SecaoRoteiro => {
+        return value && typeof value === "object"
+          && "uuid" in value
+          && "valor" in value
+          && "isVisivel" in value;
+    }
+
+    const atualizarCampoRoteiro = (sessionId: string,uuidSecaoRoteiro: string, roteiroProcedimental: RoteiroProcedimental, novoValor: string) => {
+        Object.keys(roteiroProcedimental).forEach(k => {
+
+            const value = roteiroProcedimental[k];
+
+            if(isSecaoRoteiro(value) && value.uuid === uuidSecaoRoteiro) {
+                value.valor = novoValor;
+                adicionarMensagemEdicaoOrdemDia(value.uuid, sessionId);
+            }
+        });
+    }
       
     const handleMensagemProcedimental = (message: AtualizacaoProcedimentalMessage) => {
         if(message.sessionId !== sessionId.value){
@@ -40,19 +60,14 @@ export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
             if(message.tipoProcedimental === TipoProcedimental.DESTAQUE && proposicao.procedimentais){
                 const procedimental = proposicao.procedimentais[TipoProcedimental.DESTAQUE][message.indexProcedimental];
                 if(!procedimental) return;
-                let key = Object.keys(message.campoValor);
-                for(let k of key){
-                    procedimental.roteiro[k] = message.campoValor[k];
-                    adicionarMensagemEdicaoProcedimentais(message.sessionId, procedimental.roteiro.uuid, k);
-                }
+                atualizarCampoRoteiro(message.sessionId, message.uuidSecaoRoteiro, procedimental.roteiro, message.valor);
+
+
             }
             else if(proposicao.roteiro.roteirosProcedimentais){
-                const roteirosProcedimentai = proposicao.roteiro.roteirosProcedimentais[message.tipoProcedimental];
-                let key = Object.keys(message.campoValor);
-                for(let k of key){
-                    roteirosProcedimentai[k] = message.campoValor[k];
-                    adicionarMensagemEdicaoProcedimentais(message.sessionId, message.codRoteiroProcedimental, k);
-                }
+                const roteirosProcedimental = proposicao.roteiro.roteirosProcedimentais[message.tipoProcedimental];
+                atualizarCampoRoteiro(message.sessionId, message.uuidSecaoRoteiro, roteirosProcedimental, message.valor);
+
             }
         }
     }

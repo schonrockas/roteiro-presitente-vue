@@ -24,8 +24,8 @@ const emit = defineEmits(['apresentarSecao']);
         <div :class="{'screen-sharing-div': secao.uuid == codSecaoEmApresentacao}"
              class="secao-avulsa-container d-flex justify-content-between align-items-center">
           <div>
-            <VisibilidadeElemento :id="`${secao.uuid}`" v-model="secao.isVisivel"/>
-            <LinkMenuLateral id="" :titulo="`${secao.titulo}`"
+            <VisibilidadeElemento v-model="secao.isVisivel"/>
+            <LinkMenuLateral :titulo="`${secao.titulo}`"
                              :ancora="`${secao.uuid}`"
                              :is-apresentando="secao.uuid == codSecaoEmApresentacao"/>
           </div>

@@ -42,7 +42,7 @@ watch(() => props.secaoRoteiroEmApresentacao, async (novoValor) => {
   }
 });
 
-const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApresentacao(props.roteiro);
+const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
 
 </script>
@@ -126,23 +126,21 @@ const {enviarMensagemAvancarSlide, procedimentalEmApresentacao} = useHandleApres
           <li class="nav-item sub-title flex-container" >
             <LinkGroup :enabledCollapse="true"
                        :abrir-collapse="secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)">
+
               <template v-slot:link-pai>
                 <VisibilidadeElemento :id="IdsVisibilidade.proposicao(proposicao.codProposicao)" v-model="proposicao.roteiro.isVisivel"/>
 
-                <LinkMenuLateral id=""
-                                 @click=""
+                <LinkMenuLateral
                                  :titulo="`${proposicao.tituloFormatado}`"
-                                 :ancora="`div-proposicao-${proposicao.codProposicao}`"/>
+                                 :ancora="`anchor-${proposicao.roteiro.uuid}`"/>
 
               </template>
 
 
                 <RoteiroProposicaoNavegacao :roteiroProposicao="proposicao.roteiro"
-                                         :secao-em-apresentacao="secaoRoteiroEmApresentacao"
-                                         :procedimental-em-apresentacao="procedimentalEmApresentacao"
-                                         :secao-avulsa-em-apresentacao="secaoAvulsaEmApresentacao"
-                @apresentar-campo-proposicao="payload => enviarMensagemAvancarSlide(payload)"
-                @apresentar-item-procedimental="payload => enviarMensagemAvancarSlide(payload)" />
+                                         :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+                                          @apresentar-secao-roteiro="payload => enviarMensagemAvancarSlide(payload)"
+                />
 
             </LinkGroup>
           </li>

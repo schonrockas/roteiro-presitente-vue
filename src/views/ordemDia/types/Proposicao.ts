@@ -31,13 +31,31 @@ export type RoteiroProposicao = {
    replica: SecaoRoteiro;
    redacaoFinal: SecaoRoteiro;
    adicionadaManualmente: boolean;
-   roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental>;
-   oradores: Record<TipoListaOrador, Orador[]>;
-   secoesAvulsas: Record<PosSecaoAvulsaoProposicao, SecaoRoteiro[]>;
-   isVisivel: true;
+   roteirosProcedimentais:  Record<TipoProcedimental, RoteiroProcedimental> | {};
+   oradores: Record<TipoListaOrador, Orador[]> | {};
+   secoesAvulsas: Record<PosSecaoAvulsaoProposicao, SecaoRoteiro[]> | {};
+   isVisivel: boolean;
 
 }
 
+export const RoteiroProposicaoInicial: RoteiroProposicao = {
+  uuid: "",
+  parecerDoRelator: {uuid: '', valor: '', isVisivel: false, titulo: ''},
+  votacao: {uuid: '', valor: '', isVisivel: false, titulo: ''},
+  anuncioVotacao:{uuid: '', valor: '', isVisivel: false, titulo: ''},
+  bancada: {uuid: '', valor: '', isVisivel: false, titulo: ''},
+  discussao: {uuid: '', valor: '', isVisivel: false, titulo: ''},
+  encaminhamento: {uuid: '', valor: '', isVisivel: false, titulo: ''},
+  encerramentoDiscussao: {uuid: '', valor: '', isVisivel: false, titulo: ''},
+  ementa: {uuid: '', valor: '', isVisivel: false, titulo: ''},
+  replica: {uuid: '', valor: '', isVisivel: false, titulo: ''},
+  redacaoFinal: {uuid: '', valor: '', isVisivel: false, titulo: ''},
+  adicionadaManualmente: false,
+  roteirosProcedimentais: {},
+  oradores: {},
+  secoesAvulsas: {},
+  isVisivel: false
+}
 export type Proposicao = {
   nomeAutor: string;
   prefixoAutor: string;

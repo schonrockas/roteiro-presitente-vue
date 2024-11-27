@@ -20,7 +20,7 @@ export const useRoteiroStore = defineStore('roteiro', () => {
   }
  
 
-
+ // TODO remover esses métodos de visibilidade.
   function alternarVisibilidade(item: string) {
     const componente = roteiroEmEdicao.visibilidadeComponentes.find(c => c.elemento === item);
 

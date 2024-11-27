@@ -24,6 +24,7 @@
     "forceConsistentCasingInFileNames": true,
     "noImplicitOverride": true,
     "strictNullChecks": true,
+    "noEmitOnError": true,
     "plugins": [
       {
         "name": "ts-lit-plugin",

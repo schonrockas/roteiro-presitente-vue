@@ -2,7 +2,7 @@ import {defineStore} from 'pinia';
 import {ref} from 'vue';
 
 export const useScrollingStore = defineStore('scrolling', () => {
-  let scrolledElement =  ref("");
+  const scrolledElement =  ref("");
 
   const setScrolledElement = (uuid: string) => {
      scrolledElement.value = uuid;
@@ -19,7 +19,8 @@ export const useScrollingStore = defineStore('scrolling', () => {
   return {
     scrolledElement,
     isIdSelected,
-    setScrolledElement
+    setScrolledElement,
+    $reset
   }
 
 });

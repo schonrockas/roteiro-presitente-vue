@@ -1,26 +1,30 @@
 <script setup lang="ts">
-import {computed, ref, useTemplateRef} from 'vue';
-import RoteiroProposicao from '@/views/ordemDia/RoteiroProposicaoForm.vue';
+import {computed, onUnmounted, ref, useTemplateRef} from 'vue';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
-import {Proposicao} from '@/views/ordemDia/types/Proposicao';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 import {BButton, BFormGroup, BFormInput, BTable, BTooltip, useModalController} from 'bootstrap-vue-next';
 import {getTipoProposicaoKeyByValue} from '@/views/modelos/types';
+import {useModeloStore} from '@/stores/useModeloStore';
+import RoteiroProposicaoForm from '@/views/ordemDia/RoteiroProposicaoForm.vue';
+import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 
-const proposicao = ref<Proposicao | null>(null);
 const processando = ref(false);
+
+const {roteiroProposicao, $reset} = useModeloStore();
 
 const msg = useCustomToast();
 
+
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
+
 
 const obterModeloRoteiro = async () => {
   try {
     processando.value = true;
-    const {data} = await axios.get<Proposicao>(`/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`);
-    proposicao.value = data;
+    const {data} = await axios.get<RoteiroProposicao>(`/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`);
+    Object.assign(roteiroProposicao, data);
   } catch (error){
     msg.showError(tratarErroPadrao(error));
   } finally {
@@ -32,7 +36,7 @@ const salvarModelo = async () => {
   try {
     processando.value = true;
     await axios.post(`/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`,
-          proposicao.value.roteiro);
+      roteiroProposicao);
     msg.showSuccess("Modelo salvo com sucesso.");
   } catch (e){
     msg.showError(tratarErroPadrao(e));
@@ -112,7 +116,7 @@ const deletarTipoSelecionado = async () => {
       await axios.delete(`/v1/modelo/orgao/tipoModeloRoteiro/${tipoProposicaoSelecionada.value}`);
       await modelosSelect.value.obterTiposModelo();
       tipoProposicaoSelecionada.value = null;
-      proposicao.value = null;
+      $reset();
       msg.showSuccess("Tipo modelo deletado com sucesso.");
     }
   } catch (e){
@@ -121,6 +125,11 @@ const deletarTipoSelecionado = async () => {
     salvandoTipoModelo.value = false;
   }
 }
+
+onUnmounted(() => {
+  console.log("chamou o unmounted");
+  $reset();
+});
 </script>
 
 <template>
@@ -193,7 +202,7 @@ const deletarTipoSelecionado = async () => {
     <div v-if="processando" class="d-flex justify-content-center mt-4" >
       <BFormInput variant="success" />
     </div>
-    <div v-if="proposicao && !processando" class="mt-4">
+    <div v-if="roteiroProposicao.isVisivel && !processando" class="mt-4">
       <div class="row">
         <div class="col-4">
           <font-awesome-icon id="tooltip-icon" :icon="['fas', 'circle-question']" />
@@ -221,7 +230,7 @@ const deletarTipoSelecionado = async () => {
 
 
       </div>
-      <RoteiroProposicao v-model="proposicao" />
+      <RoteiroProposicaoForm v-model="roteiroProposicao" />
       <div class="button-container ml-4">
         <button class="btn btn-primary" @click="salvarModelo">Save</button>
       </div>

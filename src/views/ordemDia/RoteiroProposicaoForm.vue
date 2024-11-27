@@ -4,7 +4,12 @@ import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
-import {CamposRoteiroProposicao, PosSecaoAvulsaoProposicao, Proposicao} from '@/views/ordemDia/types/Proposicao';
+import {
+  CamposRoteiroProposicao,
+  PosSecaoAvulsaoProposicao,
+  RoteiroProposicao,
+} from '@/views/ordemDia/types/Proposicao';
+import {onMounted} from 'vue';
 
 export interface RoteiroProposicaoFormProps {
   idSecaoEmApresentacao?: string,
@@ -17,7 +22,7 @@ const props = defineProps<RoteiroProposicaoFormProps>();
 
 const store = useRoteiroStore();
 
-const proposicao = defineModel<Proposicao>({required:true});
+const roteiroProposicao = defineModel<RoteiroProposicao>({required:true});
 
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
@@ -47,20 +52,24 @@ export interface RoteiroProposicaoEmit {
 
 const emit = defineEmits<RoteiroProposicaoEmit>();
 
+onMounted(() => {
+  console.log("roteiro proposicao form montado");
+});
+
 </script>
 
 <template>
 <div>
   <SecaoDocumento
-    v-show="proposicao.roteiro.ementa.isVisivel"
-    :id="proposicao.roteiro.ementa.uuid"
-    :ancora="proposicao.roteiro.ementa.uuid"
+    v-show="roteiroProposicao.ementa.isVisivel"
+    :id="roteiroProposicao.ementa.uuid"
+    :ancora="roteiroProposicao.ementa.uuid"
     titulo="Ementa"
-    :msg-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.ementa.uuid)?.msgEdicao"
-    :em-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.ementa.uuid)?.emEdicao"
-    :is-apresentando="idSecaoEmApresentacao === proposicao.roteiro.ementa.uuid"
-    v-model="proposicao.roteiro.ementa.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'ementa', valorCampo: proposicao.roteiro.ementa.valor})"
+    :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.ementa.uuid)?.msgEdicao"
+    :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.ementa.uuid)?.emEdicao"
+    :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.ementa.uuid"
+    v-model="roteiroProposicao.ementa.valor"
+    @keyup="() => emit('editando' , {nomeCampo: 'ementa', valorCampo: roteiroProposicao.ementa.valor})"
     @blur="emit('blur')"/>
 
   <slot name="procedimental-retirada-pauta"></slot>
@@ -69,62 +78,62 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
   <SecaoAvulsa
     @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_EMENTA})"
     @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_EMENTA})"
-    :uuid-elemento-pai="proposicao.roteiro.uuid"
-    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_EMENTA]" />
+    :uuid-elemento-pai="roteiroProposicao.uuid"
+    v-model="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_EMENTA]" />
 
   <SecaoDocumento
-    v-show="proposicao.roteiro.parecerDoRelator.isVisivel"
-    :id="proposicao.roteiro.parecerDoRelator.uuid"
-    :ancora="proposicao.roteiro.parecerDoRelator.uuid"
+    v-show="roteiroProposicao.parecerDoRelator.isVisivel"
+    :id="roteiroProposicao.parecerDoRelator.uuid"
+    :ancora="roteiroProposicao.parecerDoRelator.uuid"
     titulo="Leitura do Parecer"
-    :msg-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.parecerDoRelator.uuid)?.msgEdicao"
-    :em-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.parecerDoRelator.uuid)?.emEdicao"
-    :is-apresentando="idSecaoEmApresentacao === proposicao.roteiro.parecerDoRelator.uuid"
-    v-model="proposicao.roteiro.parecerDoRelator.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'parecerDoRelator',valorCampo: proposicao.roteiro.parecerDoRelator.valor})"
+    :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.parecerDoRelator.uuid)?.msgEdicao"
+    :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.parecerDoRelator.uuid)?.emEdicao"
+    :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.parecerDoRelator.uuid"
+    v-model="roteiroProposicao.parecerDoRelator.valor"
+    @keyup="() => emit('editando' , {nomeCampo: 'parecerDoRelator',valorCampo: roteiroProposicao.parecerDoRelator.valor})"
     @blur="emit('blur')"/>
 
   <SecaoAvulsa
     @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR})"
     @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR})"
-    :uuid-elemento-pai="proposicao.roteiro.uuid"
-    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR]" />
+    :uuid-elemento-pai="roteiroProposicao.uuid"
+    v-model="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR]" />
 
   <slot name="procedimental-adiamento-discussao"></slot>
 
 
   <SecaoDocumento
-    v-show="proposicao.roteiro.discussao.isVisivel"
-    :id="proposicao.roteiro.discussao.uuid"
-    :ancora="proposicao.roteiro.discussao.uuid"
+    v-show="roteiroProposicao.discussao.isVisivel"
+    :id="roteiroProposicao.discussao.uuid"
+    :ancora="roteiroProposicao.discussao.uuid"
     titulo="Discussão"
-    :msg-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.discussao.uuid)?.msgEdicao"
-    :em-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.discussao.uuid)?.emEdicao"
-    :is-apresentando="idSecaoEmApresentacao === proposicao.roteiro.discussao.uuid"
-    v-model="proposicao.roteiro.discussao.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'discussao',valorCampo: proposicao.roteiro.discussao.valor})"
+    :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.discussao.uuid)?.msgEdicao"
+    :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.discussao.uuid)?.emEdicao"
+    :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.discussao.uuid"
+    v-model="roteiroProposicao.discussao.valor"
+    @keyup="() => emit('editando' , {nomeCampo: 'discussao',valorCampo: roteiroProposicao.discussao.valor})"
     @blur="emit('blur')" />
 
   <slot name="oradores-discussao"></slot>
 
   <SecaoDocumento
-    v-show="proposicao.roteiro.discussao.isVisivel"
-    :id="proposicao.roteiro.encerramentoDiscussao.uuid"
-    :ancora="proposicao.roteiro.encerramentoDiscussao.uuid"
+    v-show="roteiroProposicao.discussao.isVisivel"
+    :id="roteiroProposicao.encerramentoDiscussao.uuid"
+    :ancora="roteiroProposicao.encerramentoDiscussao.uuid"
     titulo="Discussão (encerramento)"
-    :msg-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.encerramentoDiscussao.uuid)?.msgEdicao"
-    :em-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.encerramentoDiscussao.uuid)?.emEdicao"
-    :is-apresentando="idSecaoEmApresentacao === proposicao.roteiro.discussao.uuid"
-    v-model="proposicao.roteiro.encerramentoDiscussao.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'encerramentoDiscussao',valorCampo: proposicao.roteiro.encerramentoDiscussao.valor})"
+    :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.encerramentoDiscussao.uuid)?.msgEdicao"
+    :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.encerramentoDiscussao.uuid)?.emEdicao"
+    :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.discussao.uuid"
+    v-model="roteiroProposicao.encerramentoDiscussao.valor"
+    @keyup="() => emit('editando' , {nomeCampo: 'encerramentoDiscussao',valorCampo: roteiroProposicao.encerramentoDiscussao.valor})"
     @blur="emit('blur')" />
 
 
   <SecaoAvulsa
     @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO})"
     @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO})"
-    :uuid-elemento-pai="proposicao.roteiro.uuid"
-    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO]" />
+    :uuid-elemento-pai="roteiroProposicao.uuid"
+    v-model="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO]" />
 
   <slot name="procedimental-encerramento-discussao"></slot>
 
@@ -140,96 +149,96 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 <!--                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"-->
 <!--    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao-->
 <!--                                    && proposicaoEmApresentacao.campoOrdemDia === 'replica'"-->
-<!--    v-model="proposicao.roteiro.replica"-->
-<!--    @keyup="() => emit('editando' , {nomeCampo: 'replica',valorCampo: proposicao.roteiro.replica})"-->
+<!--    v-model="roteiroProposicao.replica"-->
+<!--    @keyup="() => emit('editando' , {nomeCampo: 'replica',valorCampo: roteiroProposicao.replica})"-->
 <!--    @blur="emit('blur')"/>-->
 
 <!--  <SecaoAvulsa-->
 <!--    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"-->
 <!--    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesReplica'})"-->
 <!--    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesReplica'})"-->
-<!--    v-model="proposicao.roteiro.secoesReplica" />-->
+<!--    v-model="roteiroProposicao.secoesReplica" />-->
 
   <slot name="procedimental-adiamento-votacao"></slot>
 
   <SecaoDocumento
-    v-show="proposicao.roteiro.anuncioVotacao.isVisivel"
-    :id="proposicao.roteiro.anuncioVotacao.uuid"
-    :ancora="proposicao.roteiro.anuncioVotacao.uuid"
+    v-show="roteiroProposicao.anuncioVotacao.isVisivel"
+    :id="roteiroProposicao.anuncioVotacao.uuid"
+    :ancora="roteiroProposicao.anuncioVotacao.uuid"
     titulo="Anúncio da Votação"
-    :msg-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.anuncioVotacao.uuid)?.msgEdicao"
-    :em-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.anuncioVotacao.uuid)?.emEdicao"
-    :is-apresentando="idSecaoEmApresentacao === proposicao.roteiro.anuncioVotacao.uuid"
-    v-model="proposicao.roteiro.anuncioVotacao.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'anuncioVotacao',valorCampo: proposicao.roteiro.anuncioVotacao.valor})"
+    :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.anuncioVotacao.uuid)?.msgEdicao"
+    :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.anuncioVotacao.uuid)?.emEdicao"
+    :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.anuncioVotacao.uuid"
+    v-model="roteiroProposicao.anuncioVotacao.valor"
+    @keyup="() => emit('editando' , {nomeCampo: 'anuncioVotacao',valorCampo: roteiroProposicao.anuncioVotacao.valor})"
     @blur="emit('blur')"/>
 
 
   <SecaoAvulsa
     @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO})"
     @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO})"
-    :uuid-elemento-pai="proposicao.roteiro.uuid"
-    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO]" />
+    :uuid-elemento-pai="roteiroProposicao.uuid"
+    v-model="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO]" />
 
   <SecaoDocumento
-    v-show="proposicao.roteiro.encaminhamento.isVisivel"
-    :id="proposicao.roteiro.encaminhamento.uuid"
-    :ancora="proposicao.roteiro.encaminhamento.uuid"
+    v-show="roteiroProposicao.encaminhamento.isVisivel"
+    :id="roteiroProposicao.encaminhamento.uuid"
+    :ancora="roteiroProposicao.encaminhamento.uuid"
     titulo="Encaminhamento"
-    :msg-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.encaminhamento.uuid)?.msgEdicao"
-    :em-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.encaminhamento.uuid)?.emEdicao"
-    :is-apresentando="idSecaoEmApresentacao === proposicao.roteiro.encaminhamento.uuid"
-    v-model="proposicao.roteiro.encaminhamento.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'encaminhamento',valorCampo: proposicao.roteiro.encaminhamento.valor})"
+    :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.encaminhamento.uuid)?.msgEdicao"
+    :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.encaminhamento.uuid)?.emEdicao"
+    :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.encaminhamento.uuid"
+    v-model="roteiroProposicao.encaminhamento.valor"
+    @keyup="() => emit('editando' , {nomeCampo: 'encaminhamento',valorCampo: roteiroProposicao.encaminhamento.valor})"
     @blur="emit('blur')"/>
 
   <SecaoAvulsa
     @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO})"
     @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO})"
-    :uuid-elemento-pai="proposicao.roteiro.uuid"
-    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO]" />
+    :uuid-elemento-pai="roteiroProposicao.uuid"
+    v-model="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO]" />
 
   <slot name="oradores-encaminhamento"></slot>
 
   <slot name="procedimental-votacao-nominal"></slot>
 
   <SecaoDocumento
-    v-show="proposicao.roteiro.bancada.isVisivel"
-    :id="proposicao.roteiro.bancada.uuid"
-    :ancora="proposicao.roteiro.bancada.uuid"
+    v-show="roteiroProposicao.bancada.isVisivel"
+    :id="roteiroProposicao.bancada.uuid"
+    :ancora="roteiroProposicao.bancada.uuid"
     titulo="Orientação de bancada"
-    :msg-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.bancada.uuid)?.msgEdicao"
-    :em-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.bancada.uuid)?.emEdicao"
-    :is-apresentando="idSecaoEmApresentacao === proposicao.roteiro.bancada.uuid"
-    v-model="proposicao.roteiro.bancada.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'bancada',valorCampo: proposicao.roteiro.bancada.valor})"
+    :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.bancada.uuid)?.msgEdicao"
+    :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.bancada.uuid)?.emEdicao"
+    :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.bancada.uuid"
+    v-model="roteiroProposicao.bancada.valor"
+    @keyup="() => emit('editando' , {nomeCampo: 'bancada',valorCampo: roteiroProposicao.bancada.valor})"
     @blur="emit('blur')" />
 
   <SecaoAvulsa
     @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_BANCADA})"
     @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_BANCADA})"
-    :uuid-elemento-pai="proposicao.roteiro.uuid"
-    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_BANCADA]" />
+    :uuid-elemento-pai="roteiroProposicao.uuid"
+    v-model="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_BANCADA]" />
 
   <SecaoDocumento
-    v-show="proposicao.roteiro.votacao.isVisivel"
-    :id="proposicao.roteiro.votacao.uuid"
-    :ancora="proposicao.roteiro.votacao.uuid"
+    v-show="roteiroProposicao.votacao.isVisivel"
+    :id="roteiroProposicao.votacao.uuid"
+    :ancora="roteiroProposicao.votacao.uuid"
     titulo="Votação"
-    :msg-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.votacao.uuid)?.msgEdicao"
-    :em-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.votacao.uuid)?.emEdicao"
-    :is-apresentando="idSecaoEmApresentacao === proposicao.roteiro.votacao.uuid"
+    :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.votacao.uuid)?.msgEdicao"
+    :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.votacao.uuid)?.emEdicao"
+    :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.votacao.uuid"
     :is-votacao="true"
-    v-model="proposicao.roteiro.votacao.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'votacao',valorCampo: proposicao.roteiro.votacao.valor})"
+    v-model="roteiroProposicao.votacao.valor"
+    @keyup="() => emit('editando' , {nomeCampo: 'votacao',valorCampo: roteiroProposicao.votacao.valor})"
     @blur="emit('blur')"/>
 
 
   <SecaoAvulsa
     @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_VOTACAO})"
     @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_VOTACAO})"
-    :uuid-elemento-pai="proposicao.roteiro.uuid"
-    v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_VOTACAO]" />
+    :uuid-elemento-pai="roteiroProposicao.uuid"
+    v-model="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_VOTACAO]" />
 
   <slot name="procedimental-votacao-nominal-destaques"></slot>
 
@@ -238,15 +247,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
 
   <SecaoDocumento
-    v-show="proposicao.roteiro.redacaoFinal.isVisivel"
-    :id="proposicao.roteiro.redacaoFinal.uuid"
-    :ancora="proposicao.roteiro.redacaoFinal.uuid"
+    v-show="roteiroProposicao.redacaoFinal.isVisivel"
+    :id="roteiroProposicao.redacaoFinal.uuid"
+    :ancora="roteiroProposicao.redacaoFinal.uuid"
     titulo="Redação Final"
-    :msg-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.redacaoFinal.uuid)?.msgEdicao"
-    :em-edicao="estadoSecoesRoteiro.get(proposicao.roteiro.redacaoFinal.uuid)?.emEdicao"
-    :is-apresentando="idSecaoEmApresentacao === proposicao.roteiro.redacaoFinal.uuid"
-    v-model="proposicao.roteiro.redacaoFinal.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'redacaoFinal',valorCampo: proposicao.roteiro.redacaoFinal.valor})"
+    :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.redacaoFinal.uuid)?.msgEdicao"
+    :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.redacaoFinal.uuid)?.emEdicao"
+    :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.redacaoFinal.uuid"
+    v-model="roteiroProposicao.redacaoFinal.valor"
+    @keyup="() => emit('editando' , {nomeCampo: 'redacaoFinal',valorCampo: roteiroProposicao.redacaoFinal.valor})"
     @blur="emit('blur')"/>
 
 </div>

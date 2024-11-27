@@ -3,16 +3,11 @@ import WebSocketService from '@/services/websocketService';
 import {RoteiroSlide} from '@/views/roteiro/domain/slideFactory';
 import Roteiro from '@/views/roteiro/domain/roteiro';
 
-export type ProcedimentalEmApresentacao = {
-    uuidRoteiroProcedimental: string;
-    campoProcedimental: string;
-}
 
 export type ApresentacaoMessage = {
     sessionId: string;
     campoEmApresentacao: string;
     uuidSecaoRoteiro: string;
-    uuidRoteiroProcedimental: string;
     uuidSecaoAvulsa: string;
     campoProcedimental: string;
 }
@@ -31,7 +26,6 @@ type AvancarSlideParam = Omit<AvancarSlideMessage, 'sessionId'>;
 const campoEmApresentacao = ref< string | undefined>();
 const secaoRoteiroEmApresentacao = ref<string | undefined>();
 const secaoAvulsaEmApresentacao = ref<string | undefined>();
-const procedimentalEmApresentacao = ref<ProcedimentalEmApresentacao | undefined>();
 
 export function useHandleApresentacao(roteiro?: Roteiro | null){
     const topicoApresentacao = computed(
@@ -51,7 +45,6 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
             WebSocketService.sendMessage(topicoApresentacao.value,
                     {
                         campoEmApresentacao: conteudoSlide.conteudo,
-                        uuidRoteiroProcedimental: conteudoSlide.procedimentalSlide?.uuidRoteiroProcedimental,
                         campoProcedimental: conteudoSlide.procedimentalSlide?.campoProcedimental,
                         uuidSecaoRoteiro: conteudoSlide.proposicaoSlide?.uuidSecaoRoteiro,
                         uuidSecaoAvulsa: conteudoSlide.uuidSecaoAvulsa
@@ -60,11 +53,6 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     }
 
     const handleMensagemApresentacao = (message: ApresentacaoMessage) => {
-
-        procedimentalEmApresentacao.value = {
-            uuidRoteiroProcedimental: message.uuidRoteiroProcedimental,
-            campoProcedimental: message.campoProcedimental
-        };
 
         secaoRoteiroEmApresentacao.value = message.uuidSecaoRoteiro;
 
@@ -84,7 +72,6 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     const $resetCamposApresentacao = () => {
         campoEmApresentacao.value = '';
         secaoRoteiroEmApresentacao.value = undefined;
-        procedimentalEmApresentacao.value = undefined;
         secaoAvulsaEmApresentacao.value = undefined;
     }
 
@@ -96,7 +83,6 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         isApresentando,
         campoEmApresentacao,
         secaoRoteiroEmApresentacao,
-        procedimentalEmApresentacao,
         secaoAvulsaEmApresentacao,
         enviarApresentandoMessage,
         handleMensagemApresentacao,
