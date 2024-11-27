@@ -54,6 +54,7 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
   <CollapseWrapper
     v-for="(destaque, index) in destaques"
     :collapse-id="`collapse-${destaque.codArquivoAutenticado}`"
+    :isRascunho=false
     :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid"
     v-model="visibilidadesProcedimentais[destaque.roteiro.uuid]"
     v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'ementa'))"

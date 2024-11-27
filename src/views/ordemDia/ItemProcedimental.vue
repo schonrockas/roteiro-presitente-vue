@@ -74,6 +74,7 @@ onMounted(() => {
 </script>
 <template >
       <CollapseWrapper :id="id"
+                       :isRascunho=false
                        :abrir-collapse="uuidSecaoRoteiro?.includes(roteiroProcedimental.uuid)"
                        v-show="roteiroProcedimental.isVisivel"
                        :label="`Requerimento de ${procedimentais[0].tipo}`">

@@ -104,6 +104,7 @@ const emitirMudancaDestaque = (indexSessao, indexSubsessao,
 const proposicaoSelecionada = ref<SelectOption>();
 const exibirSelectProposicao = ref(false);
 
+
 const adicionarProposicao = () => {
   if(proposicaoSelecionada.value){
     procesando.value = true;
@@ -235,11 +236,18 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
 <!--          TODO: Mudar verificacao visibildiade collapso para uuid contains-->
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
                           :abrir-collapse="secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)"
-                          :label="proposicao.tituloFormatado"
+                           :isRascunho="sessao.letra === 'X'"
+                           :indexSessao = indexSessao
+                           :indexSubsessao = indexSubsessao
+                           :indexProposicao = indexProposicao
+                           :label="proposicao.tituloFormatado"
                           :id="proposicao.roteiro.uuid"
                           v-show="proposicao.roteiro.isVisivel">
             <template #conteudo>
+              <div class="mt-2">
+              </div>
               <div class="d-flex justify-content-start mt-4">
+
                 <button class="btn btn-success btn-sm d-flex align-items-center position-relative"
                         title="Aplicar Modelo">
                   <font-awesome-icon icon="fa-plus" class="me-2" />
@@ -255,7 +263,9 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
 
                   </div>
                 </button>
+
               </div>
+
               <div class="mt-2">
                 <p>{{proposicao.subTitulo}}</p>
                     <RoteiroProposicaoForm
@@ -472,8 +482,12 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
 <!--                      </template>-->
                     </RoteiroProposicaoForm>
               </div>
+
             </template>
+
+
           </CollapseWrapper>
+
         </div>
       </div>
     </div>
