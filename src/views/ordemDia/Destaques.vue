@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {defineModel, ref} from 'vue';
-import {ProcedimentalEmApresentacao} from '@/composables/useHandleApresentacao';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
@@ -39,7 +38,7 @@ const emitirAtualizacao = (indexProcedimental, campo, valor) => {
 
 const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
 
-const {estadoSecoesProcedimentais} = useEstadoEdicaoSimultanea();
+const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 const obterOradoresDoDestaque = (labelDestaque: string) => {
   if(props.oradores && props.oradores.length > 0){
