@@ -87,6 +87,7 @@ onMounted(() => {
 </script>
 <template >
       <CollapseWrapper :collapse-id="`collapse-${id}`"
+                      :isRascunho=false
                        :id="`procedimental-`+id"
                        :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === roteiroProcedimental.uuid"
                        v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(roteiroProcedimental.uuid))"

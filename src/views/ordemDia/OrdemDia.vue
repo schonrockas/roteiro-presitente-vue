@@ -111,6 +111,7 @@ const emitirMudancaDestaque = (indexSessao, indexSubsessao,
 const proposicaoSelecionada = ref<SelectOption>();
 const exibirSelectProposicao = ref(false);
 
+
 const adicionarProposicao = () => {
   if(proposicaoSelecionada.value){
     procesando.value = true;
@@ -238,16 +239,26 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
 
         <h5 >{{`${sessao.letra} - ${sessao.titulo}`}}</h5>
         <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
-          <span class="text-danger"><strong>{{subsessao.titulo}}</strong></span>
+          
+          <span class="text-danger"><strong>{{subsessao.titulo}}</strong> </span>
+          
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
                           :collapse-id="`proposicao-${proposicao.codProposicao}`"
                           :abrir-collapse="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao"
                           v-model="store.visibilidadeColapsos[proposicao.codProposicao]"
                           :label="proposicao.tituloFormatado" 
                           :id="`div-proposicao-${proposicao.codProposicao}`"
+                          :isRascunho="sessao.letra === 'X'"
+                          :indexSessao = indexSessao
+                          :indexSubsessao = indexSubsessao
+                          :indexProposicao = indexProposicao
                           v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao))">
+                          
             <template #conteudo>
+              <div class="mt-2">               
+              </div>
               <div class="d-flex justify-content-start mt-4">
+                
                 <button class="btn btn-success btn-sm d-flex align-items-center position-relative"
                         title="Aplicar Modelo">
                   <font-awesome-icon icon="fa-plus" class="me-2" />
@@ -261,9 +272,11 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                         @change="() => aplicarModeloRoteiro(proposicao)"/>
                     </div>
 
-                  </div>
+                  </div>                  
                 </button>
+                
               </div>
+              
               <div class="mt-2">
                 <p>{{proposicao.subTitulo}}</p>
                     <RoteiroProposicaoForm
@@ -505,8 +518,12 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                       </template>
                     </RoteiroProposicaoForm>
               </div>
+              
             </template>
+           
+            
           </CollapseWrapper>
+          
         </div>
       </div>
     </div>

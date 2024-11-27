@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import { useCustomToast } from '@/utils/messageToast';
 import { onUpdated, ref, watch } from 'vue';
 
 
@@ -6,14 +8,20 @@ export interface CollapseWrapperProps {
       collapseId: string;
       label: string;
       abrirCollapse?:boolean;
-      id:string
+      id:string;
+      isRascunho: boolean;
+      indexSessao: number;
+      indexSubsessao: number;
+      indexProposicao: number;
   }
 
+  
   const props = defineProps<CollapseWrapperProps>() ;
 
 
   const visivel = defineModel<boolean>();
-
+  const store = useRoteiroStore();
+  const msg = useCustomToast();
   const emit = defineEmits(['hide','show', 'shown']);
 
   const removerEspacoesEmBranco = (valor : string) => {
@@ -36,6 +44,11 @@ export interface CollapseWrapperProps {
     visivel.value = novoValor;
   });
 
+  const removerProposicao = (indexSessao: number, indexSubsessao: number, indexProposicao: number) => {
+  store.roteiroEmEdicao.ordemDia[indexSessao].subsessao[indexSubsessao].proposicoes.splice(indexProposicao, 1);
+  msg.showSuccess('Proposição removida com sucesso.');
+};
+
 </script>
 
 <template>
@@ -51,6 +64,13 @@ export interface CollapseWrapperProps {
 
             <font-awesome-icon icon="fas fa-chevron-right" class="when-closed float-right seta-accordion pt-1"
                                alt="Seta abrir collapse" title="Abrir"  />
+                  
+                               <div v-if="isRascunho">
+                                <BButton variant="link" class="rounded-pill p-0"@click="removerProposicao(props.indexSessao, indexSubsessao, indexProposicao)">
+            <font-awesome-icon :icon="['fas', 'trash-can']" alt="Excluir roteiro" title="Excluir" style="color: #dc3505;" />
+          </BButton>
+                               
+            </div>
           </div>
         </BButton>
       </BCardHeader>
