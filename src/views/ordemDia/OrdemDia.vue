@@ -11,7 +11,7 @@ import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import Destaques from '@/views/ordemDia/Destaques.vue';
 import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useRoute} from 'vue-router';
-
+import {TextoPadrao} from '@/models/textoPadraoEnum';
 import RoteiroProposicaoForm, {
   EditProposicaoMsg,
   EditSecaoAvulsaMsg,
@@ -286,7 +286,10 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                         <ItemProcedimental
                           :id="`votacao-nominal-retirada-pauta-${proposicao.codProposicao}`"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
-                          :cod-proposicao="proposicao.codProposicao"
+                          :discussao="TextoPadrao.ItemProcedimentalVotacaoNominal
+                            .replace('{numeroProjeto}', proposicao.nomeProposicao || 'Nome do Projeto Indisponível')
+                            .replace('{nomeAutor}', proposicao.nomeAutor || 'Autor Indisponível')"
+                          :cod-proposicao="proposicao.codProposicao"                         
                           v-if="proposicao.procedimentais
                                  && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
                           :procedimentais="proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
@@ -301,6 +304,9 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                           :id="`retirada-pauta-${proposicao.codProposicao}`"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                           :cod-proposicao="proposicao.codProposicao"
+                          :discussao="TextoPadrao.RetiradaPauta
+                          .replace('{numeroProjeto}', proposicao.nomeProposicao || 'Nome do Projeto Indisponível')
+                          .replace('{nomeAutor}', proposicao.nomeAutor)"
                           v-if="proposicao.procedimentais
                                 && proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
                           :procedimentais="proposicao.procedimentais[TipoProcedimental.RETIRADA_PAUTA]"
@@ -315,7 +321,8 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                       <template #procedimental-adiamento-discussao>
                         <ItemProcedimental
                           :id="`votacao-nominal-adiamento-discussao-${proposicao.codProposicao}`"
-                          :cod-proposicao="proposicao.codProposicao"
+                          :cod-proposicao="proposicao.codProposicao"                  
+                          :discussao="TextoPadrao.NominalAdiantamentoDiscussao.replace('{nomeAutor}', proposicao.nomeAutor)"      
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                           v-if="proposicao.procedimentais
                                 && proposicao.procedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
@@ -328,7 +335,11 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                           @blur="emit('blur')"/>
 
                         <ItemProcedimental
-                          :id="`adiamento-${proposicao.codProposicao}`"
+                          :id="`adiamento-${proposicao.codProposicao}`"                          
+                          :discussao="TextoPadrao.AdiamentoDiscussao
+                            .replace('{numeroProjeto}', proposicao.nomeProposicao || 'Nome do Projeto Indisponível')
+                            .replace('{numeroSessao}', ' ')
+                            .replace('{nomeAutor}', proposicao.nomeAutor)"                           
                           :cod-proposicao="proposicao.codProposicao"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                           v-if="proposicao.procedimentais
@@ -390,6 +401,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                         <ItemProcedimental
                           :id="`votacao-nominal-adiamento-votacao-${proposicao.codProposicao}`"
                           class="mt-4"
+                          :discussao="TextoPadrao.NominalAdiantamentoVotacao.replace('{nomeAutor}', proposicao.nomeAutor)"
                           :cod-proposicao="proposicao.codProposicao"
                           :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                           v-if="proposicao.procedimentais
@@ -405,6 +417,9 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                         <ItemProcedimental
                             :id="`adiamentoVotacao-${proposicao.codProposicao}`"
                             :cod-proposicao="proposicao.codProposicao"
+                            :discussao="TextoPadrao.AdiamentoVotacao.replace('{nomeAutor}', proposicao.nomeAutor) 
+                            .replace('{numeroProjeto}', proposicao.nomeProposicao || 'Nome do Projeto Indisponível')
+                            .replace('{numeroSessao}', ' ')"
                             v-show="store.recuperarVisibilidade('adiamentoVotacao-' + proposicao.codProposicao)"
                             :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
                             v-if="proposicao.procedimentais

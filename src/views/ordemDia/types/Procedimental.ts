@@ -38,6 +38,7 @@ export const tipoProcedimentalToTipoListaOrador: Record<TipoProcedimental, TipoL
 
 export type Procedimental = {
   idItemPastaPlenario: number;
+  descricaoTipoDestaque: string;
   descricao: string;
   autor: string;
   idSituacao: number;

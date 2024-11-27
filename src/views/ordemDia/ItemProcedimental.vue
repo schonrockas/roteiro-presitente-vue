@@ -18,7 +18,9 @@ export interface ItemProcedimentalProps {
   oradores?: Orador[]
   codProposicao: number;
   id: string;
+  discussao: string;
 }
+
 
 const props = defineProps<ItemProcedimentalProps>();
 const store = useRoteiroStore();
@@ -76,6 +78,9 @@ onMounted(() => {
     const nomeAutor = props.procedimentais[0].autor;
     roteiroProcedimental.value.encaminhamento = incluirNomeAutor(roteiroProcedimental.value.encaminhamento, nomeAutor);
     roteiroProcedimental.value.votacao = incluirNomeAutor(roteiroProcedimental.value.votacao, nomeAutor);
+  }
+  if (!roteiroProcedimental.value.anuncio) {
+    roteiroProcedimental.value.anuncio =  props.discussao;
   }
 });
 

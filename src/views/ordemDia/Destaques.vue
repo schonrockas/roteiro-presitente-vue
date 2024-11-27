@@ -48,7 +48,25 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
   return [];
 }
 
+const obterDescricaoDestaque = (destaque) => {
+  switch (destaque.descricaoTipoDestaque) {
+    
+    case '161, I':
+    console.log(destaque.descricaoTipoDestaque);
+      return `REQUER DESTAQUE PARA VOTAÇÃO EM SEPARADO DO ${destaque.roteiro.anuncio}`;
+     
+    case '161, II':
+      return `REQUER DESTAQUE PARA VOTAÇÃO DA EMENDA DE PLENÁRIO DE Nº ${destaque.roteiro.anuncio}`;
+    case '161, IV':
+      return `REQUER DESTAQUE DE PREFERÊNCIA PARA ________`;
+    default:
+      return `Descrição não encontrada para o tipo ${destaque.descricaoTipoDestaque}`;
+  }
+};
 
+destaques.value.forEach(destaque => {
+  destaque.descricao = obterDescricaoDestaque(destaque);
+});
 </script>
 
 <template>
@@ -68,7 +86,7 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
           :ancora="`proc-anuncio-${destaque.roteiro.uuid}`"
           titulo="Anúncio"
           v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'anuncio'))"
-          v-model="destaque.roteiro.anuncio"
+         v-model="destaque.descricao"
           :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
                              && procedimentalEmApresentacao.campoProcedimental === 'anuncio'"
           :msg-edicao="estadoSecoesProcedimentais

@@ -103,6 +103,7 @@ export class Orgao {
 
     export type Procedimental = {
         idItemPastaPlenario: number;
+        descricaoTipoDestaque: string;
         descricao: string;
         autor: string;
         idSituacao: number;

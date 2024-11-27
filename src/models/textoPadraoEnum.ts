@@ -12,7 +12,19 @@ export enum TextoPadrao {
       "ESTÁ ENCERRADA A SESSÃO\n",
     BrevesComunicacoes = "PASSA-SE ÀS BREVES COMUNICAÇÕES. ",
     Introducao = "A LISTA DE PRESENÇA REGISTRA O COMPARECIMENTO DE ______ SENHORAS DEPUTADAS E SENHORES DEPUTADOS. \n\n " +
-      "PASSA-SE À ORDEM DO DIA. "
+      "PASSA-SE À ORDEM DO DIA. ",
+    ItemProcedimentalVotacaoNominal = "REQUER A VOTAÇÃO NOMINAL DO REQUERIMENTO QUE SOLICITA A RETIRADA DE PAUTA DO {numeroProjeto} \n" + 
+    "Autor: {nomeAutor}",
+    NominalAdiantamentoDiscussao = "REQUER A VOTAÇÃO NOMINAL DO ADIAMENTO DE DISCUSSÃO.\n" + 
+    "Autor: {nomeAutor}",
+    NominalAdiantamentoVotacao = "REQUER A VOTAÇÃO NOMINAL DO ADIAMENTO DE VOTAÇÃO.\n"+ 
+    "Autor: {nomeAutor}",
+    RetiradaPauta = "REQUER A RETIRADA DO {numeroProjeto} DA PAUTA DA PRESENTE SESSÃO.\n"+ 
+    "Autor: {nomeAutor}",
+    AdiamentoDiscussao = "REQUER ADIAMENTO POR {numeroSessao} SESSÃO(ÕES) DA DISCUSSÃO DO {numeroProjeto}, CONSTANTE DA PAUTA DA PRESENTE SESSÃO.\n"+ 
+    "Autor: {nomeAutor}",
+    AdiamentoVotacao = "REQUER ADIAMENTO POR {numeroSessao} SESSÃO(ÕES) DA VOTAÇÃO DO {numeroProjeto}, CONSTANTE DA PAUTA DA PRESENTE SESSÃO\n" + 
+    "Autor: {nomeAutor}"
 }
 
 export enum MotivoCancelamento {
