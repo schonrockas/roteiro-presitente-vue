@@ -28,7 +28,7 @@ export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
           WebSocketService
           .sendMessage(topicoProcedimental.value, message);
         }
-      }
+    }
 
     const isSecaoRoteiro = (value: any): value is SecaoRoteiro => {
         return value && typeof value === "object"
@@ -58,9 +58,9 @@ export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
                                         [message.indexProposicao];
 
             if(message.tipoProcedimental === TipoProcedimental.DESTAQUE){
-                const roteiro = proposicao.roteiro.destaquesRoteiros[message.indexProcedimental];
-                if(!roteiro) return;
-                atualizarCampoRoteiro(message.sessionId, message.uuidSecaoRoteiro, roteiro, message.valor);
+                const roteiroProcedimental = proposicao.roteiro.destaquesRoteiros[message.indexProcedimental];
+                if(!roteiroProcedimental) return;
+                atualizarCampoRoteiro(message.sessionId, message.uuidSecaoRoteiro, roteiroProcedimental, message.valor);
             }
             else if(proposicao.roteiro.roteirosProcedimentais){
                 const roteirosProcedimental = proposicao.roteiro.roteirosProcedimentais[message.tipoProcedimental];

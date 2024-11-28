@@ -95,10 +95,10 @@ const emitirMudancaProcedimental = (indexSessao, indexSubsessao,
 
 const emitirMudancaDestaque = (indexSessao, indexSubsessao,
                                indexProposicao, tipoProcedimental, indexProcedimental,
-                               uuid, valor) => {
+                               uuidSecaoRoteiro, valor) => {
   emit('mudancaProcedimental', {
     indexSessao, indexSubsessao, indexProposicao, tipoProcedimental, indexProcedimental,
-    uuid, valor
+    uuidSecaoRoteiro, valor
   });
 }
 
