@@ -24,6 +24,7 @@ import {TipoListaOrador} from '@/views/orador/types/Orador';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 import {useCustomToast} from '@/utils/messageToast';
+import Destaques from '@/views/ordemDia/Destaques.vue';
 
 const store = useRoteiroStore();
 const sessionId = ref('');
@@ -94,10 +95,10 @@ const emitirMudancaProcedimental = (indexSessao, indexSubsessao,
 
 const emitirMudancaDestaque = (indexSessao, indexSubsessao,
                                indexProposicao, tipoProcedimental, indexProcedimental,
-                               nomeCampo, valor) => {
+                               uuid, valor) => {
   emit('mudancaProcedimental', {
     indexSessao, indexSubsessao, indexProposicao, tipoProcedimental, indexProcedimental,
-    [nomeCampo] : valor
+    uuid, valor
   });
 }
 
@@ -459,27 +460,27 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
 
                       </template>
 
-<!--                      <template #procedimental-destaques>-->
-<!--                        <Destaques-->
-<!--                          v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"-->
-<!--                          :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"-->
-<!--                          v-model="proposicao.procedimentais[TipoProcedimental.DESTAQUE]"-->
-<!--                          :procedimental-em-apresentacao="procedimentalEmApresentacao"-->
-<!--                          :oradores="proposicao.roteiro.oradores[TipoListaOrador.DESTAQUES]"-->
-<!--                          @mudanca-item-procedimental="(campoValor) => emitirMudancaDestaque(indexSessao, indexSubsessao, indexProposicao,-->
-<!--                                            TipoProcedimental.DESTAQUE, campoValor.indexProcedimental, campoValor.campo, campoValor.valor)"-->
-<!--                          @blur="emit('blur')"-->
-<!--                        />-->
-<!--                        <SecaoAvulsa-->
-<!--                          v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"-->
-<!--                          @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,-->
-<!--                                          indexProposicao, secao.uuid, secao.titulo,-->
-<!--                                          secao.valor, PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"-->
-<!--                          @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao,-->
-<!--                                          indexProposicao, indiceSecao,-->
-<!--                                          PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"-->
-<!--                          v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL]" />-->
-<!--                      </template>-->
+                      <template #procedimental-destaques>
+                        <Destaques
+                          v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
+                          :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente || 1"
+                          v-model="proposicao.roteiro.destaquesRoteiros"
+                          :uuid-secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
+                          :oradores="proposicao.roteiro.oradores[TipoListaOrador.DESTAQUES]"
+                          @mudanca-item-procedimental="(campoValor) => emitirMudancaDestaque(indexSessao, indexSubsessao, indexProposicao,
+                                            TipoProcedimental.DESTAQUE, campoValor.indexProcedimental, campoValor.uuid, campoValor.valor)"
+                          @blur="emit('blur')"
+                        />
+                        <SecaoAvulsa
+                          v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
+                          @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
+                                          indexProposicao, secao.uuid, secao.titulo,
+                                          secao.valor, PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"
+                          @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao,
+                                          indexProposicao, indiceSecao,
+                                          PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"
+                          v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL]" />
+                      </template>
                     </RoteiroProposicaoForm>
               </div>
 

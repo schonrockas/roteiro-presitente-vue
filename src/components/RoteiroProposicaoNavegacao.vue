@@ -4,6 +4,7 @@ import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import ItemProcedimentaisNavegacao from '@/components/ItemProcedimentaisNavegacao.vue';
+import ItemProcedimentaisNavegacaoDestaque from '@/components/ItemProcedimentaisNavegacaoDestaque.vue';
 
 export interface RoteiroProposicaoNavegacaoProps {
   uuidSecaoEmApresentacao?: string,
@@ -188,16 +189,12 @@ const emitApresentarSecao = (uuid: string) => {
                          @apresentar-secao="() => emitApresentarSecao(roteiroProposicao.votacao.uuid)"/>
 
 
-<!--      <ItemProcedimentaisNavegacaoDestaque-->
-<!--        v-if="roteiroProposicao.procedimentais && roteiroProposicao.procedimentais[TipoProcedimental.DESTAQUE]-->
-<!--                        && roteiroProposicao.procedimentais && roteiroProposicao.procedimentais[TipoProcedimental.DESTAQUE].length > 0"-->
-<!--        :procedimentais="roteiroProposicao.procedimentais[TipoProcedimental.DESTAQUE]"-->
-<!--        :procedimental-em-apresentacao="procedimentalEmApresentacao"-->
-<!--        :enable-collapse="true"-->
-<!--        :ancora="`destaque-${roteiroProposicao.codProposicao}`"-->
-<!--        :abrir-collapse="proposicaoEmApresentacao?.codProposicao === roteiroProposicao.codProposicao"-->
-<!--        @apresentar-secao="(payload) => emit('apresentarItemProcedimental',{codProcedimental: payload.idProcedimental, campo: payload.campo})"-->
-<!--      />-->
+      <ItemProcedimentaisNavegacaoDestaque
+        v-if="roteiroProposicao.destaquesRoteiros && roteiroProposicao.destaquesRoteiros.length > 0"
+        :roteiros="roteiroProposicao.destaquesRoteiros"
+        :uuid-secao-roteiro-em-apresentacao="uuidSecaoEmApresentacao"
+        @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
+      />
 
       <ItemSecaoAvulsaNavegacao
         :secoes-avulsas="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_VOTACAO]"

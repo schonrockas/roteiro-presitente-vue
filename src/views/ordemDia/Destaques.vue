@@ -1,44 +1,38 @@
 <script setup lang="ts">
-import {defineModel, ref} from 'vue';
+import {defineModel} from 'vue';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
-import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import Oradores from '@/views/orador/Oradores.vue';
-import {Procedimental} from '@/views/ordemDia/types/Procedimental';
+import {RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {Orador} from '@/views/orador/types/Orador';
-import {IdsVisibilidade} from '@/core/IdsVisibilidade';
 
 export interface DestaquesProps {
-    procedimentalEmApresentacao?: ProcedimentalEmApresentacao;
+    uuidSecaoRoteiroEmApresentacao?: string;
     oradores?: Orador[];
     codRoteiro: number;
 }
 
 const props = defineProps<DestaquesProps>();
 
-const destaques = defineModel<Procedimental[]>({required:true});
+const destaques = defineModel<RoteiroProcedimental[]>({required:true});
 
 export type DestaqueUpdateMsg = {
   indexProcedimental: number;
-  campo: string;
+  uuid: string;
   valor: string;
 }
 
-export interface ItemProcedimentalEmits {
+export interface DestaquesEmits {
   (event: 'mudancaItemProcedimental', payload: DestaqueUpdateMsg) : void;
   (event: 'blur') : void;
 }
 
-const emit = defineEmits<ItemProcedimentalEmits>();
-const store = useRoteiroStore();
-const emitirAtualizacao = (indexProcedimental, campo, valor) => {
-  emit('mudancaItemProcedimental', { indexProcedimental, campo, valor});
+const emit = defineEmits<DestaquesEmits>();
+
+const emitirAtualizacao = (indexProcedimental, uuid, valor) => {
+  emit('mudancaItemProcedimental', { indexProcedimental, uuid, valor});
 }
-
-const visibilidadesProcedimentais = ref<Record<string, boolean>>({});
-
-const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 const obterOradoresDoDestaque = (labelDestaque: string) => {
   if(props.oradores && props.oradores.length > 0){
@@ -47,103 +41,92 @@ const obterOradoresDoDestaque = (labelDestaque: string) => {
   return [];
 }
 
+const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
+
 
 </script>
 
 <template>
   <CollapseWrapper
-    v-for="(destaque, index) in destaques"
-    :collapse-id="`collapse-${destaque.codArquivoAutenticado}`"
+    v-for="(destaqueRoteiro, index) in destaques"
+    :collapse-id="destaqueRoteiro.uuid"
     :isRascunho=false
-    :abrir-collapse="procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid"
-    v-model="visibilidadesProcedimentais[destaque.roteiro.uuid]"
-    v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'ementa'))"
-    :id="`${destaque.codArquivoAutenticado}`"
-    :label="`${destaque.labelDestaque}`">
+    :abrir-collapse="uuidSecaoRoteiroEmApresentacao?.includes(destaqueRoteiro.uuid)"
+    v-show="destaqueRoteiro.isVisivel"
+    :id="destaqueRoteiro.uuid"
+    :label="`${destaqueRoteiro.titulo}`">
     <template #conteudo >
       <div class="collapse-content" >
 
         <SecaoDocumento
-          :id="`anuncio-${destaque.codArquivoAutenticado}`"
-          :ancora="`proc-anuncio-${destaque.roteiro.uuid}`"
+          :id="destaqueRoteiro.anuncio.uuid"
           titulo="Anúncio"
-          v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'anuncio'))"
-          v-model="destaque.roteiro.anuncio"
-          :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
-                             && procedimentalEmApresentacao.campoProcedimental === 'anuncio'"
-          :msg-edicao="estadoSecoesProcedimentais
-                    .get(destaque.roteiro.uuid)?.get('anuncio')?.msgEdicao"
-          :em-edicao="estadoSecoesProcedimentais
-                    .get(destaque.roteiro.uuid)?.get('anuncio')?.emEdicao"
-          @keyup="() => emitirAtualizacao(index, 'anuncio',
-                                destaque.roteiro.anuncio)"
+          v-show="destaqueRoteiro.anuncio.isVisivel"
+          v-model="destaqueRoteiro.anuncio.valor"
+          :is-apresentando="uuidSecaoRoteiroEmApresentacao === destaqueRoteiro.anuncio.uuid"
+          :msg-edicao="estadoSecoesRoteiro
+                    .get(destaqueRoteiro.anuncio.uuid)?.msgEdicao"
+          :em-edicao="estadoSecoesRoteiro
+                    .get(destaqueRoteiro.anuncio.uuid)?.emEdicao"
+          @keyup="() => emitirAtualizacao(index, destaqueRoteiro.anuncio.uuid,
+                                destaqueRoteiro.anuncio.valor)"
           @blur="emit('blur')"
-
         />
-        <SecaoDocumento
-          :id="`encaminhamento-${destaque.codArquivoAutenticado}`"
-          :ancora="`proc-encaminhamento-${destaque.roteiro.uuid}`"
-          titulo="Encaminhamento"
-          v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'encaminhamento'))"
-          v-model="destaque.roteiro.encaminhamento"
-          :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
-                             && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
-          :msg-edicao="estadoSecoesProcedimentais
-                    .get(destaque.roteiro.uuid)?.get('encaminhamento')?.msgEdicao"
-          :em-edicao="estadoSecoesProcedimentais
-                    .get(destaque.roteiro.uuid)?.get('encaminhamento')?.emEdicao"
-          @keyup="() => emitirAtualizacao(index, 'encaminhamento',
-                                destaque.roteiro.encaminhamento)"
-          @blur="emit('blur')"
 
+        <SecaoDocumento
+          :id="destaqueRoteiro.encaminhamento.uuid"
+          titulo="Encaminhamento"
+          v-show="destaqueRoteiro.encaminhamento.isVisivel"
+          v-model="destaqueRoteiro.encaminhamento.valor"
+          :is-apresentando="uuidSecaoRoteiroEmApresentacao === destaqueRoteiro.encaminhamento.uuid"
+          :msg-edicao="estadoSecoesRoteiro
+                    .get(destaqueRoteiro.encaminhamento.uuid)?.msgEdicao"
+          :em-edicao="estadoSecoesRoteiro
+                    .get(destaqueRoteiro.encaminhamento.uuid)?.emEdicao"
+          @keyup="() => emitirAtualizacao(index, destaqueRoteiro.encaminhamento.uuid,
+                                destaqueRoteiro.encaminhamento.valor)"
+          @blur="emit('blur')"
         />
 
         <Oradores
           class="mt-2"
-          v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'encaminhamento'))"
+          v-show="destaqueRoteiro.encaminhamento.isVisivel"
           :cod-roteiro="codRoteiro"
           v-if="oradores && oradores.length > 0"
-          :oradores="obterOradoresDoDestaque(destaque.labelDestaque)"
-          :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
-                             && procedimentalEmApresentacao.campoProcedimental === 'encaminhamento'"
-          :tipo="destaque.tipo"
-          :labelDestaque="destaque.labelDestaque"
+          :oradores="obterOradoresDoDestaque(destaqueRoteiro.titulo)"
+          :is-apresentando="uuidSecaoRoteiroEmApresentacao === destaqueRoteiro.encaminhamento.uuid"
+          tipo="DESTAQUE"
+          :labelDestaque="destaqueRoteiro.titulo"
         />
 
         <SecaoDocumento
-          :id="`orientacaoBancada-${destaque.codArquivoAutenticado}`"
-          :ancora="`proc-orientacaoBancada-${destaque.roteiro.uuid}`"
+          :id="destaqueRoteiro.orientacaoBancada.uuid"
           titulo="Orientação de Bancada"
-          v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'orientacaoBancada'))"
-          v-model="destaque.roteiro.orientacaoBancada"
-          :is-apresentando="procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
-                              && procedimentalEmApresentacao.campoProcedimental === 'orientacaoBancada'"
-          :msg-edicao="estadoSecoesProcedimentais
-                    .get(destaque.roteiro.uuid)?.get('orientacaoBancada')?.msgEdicao"
-          :em-edicao="estadoSecoesProcedimentais
-                    .get(destaque.roteiro.uuid)?.get('orientacaoBancada')?.emEdicao"
-          @keyup="() => emitirAtualizacao(index,'orientacaoBancada',
-                              destaque.roteiro.orientacaoBancada)"
+          v-show="destaqueRoteiro.orientacaoBancada.isVisivel"
+          v-model="destaqueRoteiro.orientacaoBancada.valor"
+          :is-apresentando="uuidSecaoRoteiroEmApresentacao === destaqueRoteiro.orientacaoBancada.uuid"
+          :msg-edicao="estadoSecoesRoteiro
+                    .get(destaqueRoteiro.orientacaoBancada.uuid)?.msgEdicao"
+          :em-edicao="estadoSecoesRoteiro
+                    .get(destaqueRoteiro.orientacaoBancada.uuid)?.emEdicao"
+          @keyup="() => emitirAtualizacao(index, destaqueRoteiro.orientacaoBancada.uuid,
+                                destaqueRoteiro.orientacaoBancada.valor)"
           @blur="emit('blur')"
         />
 
         <SecaoDocumento
-          :id="`votacao-${destaque.codArquivoAutenticado}`"
-          :ancora="`proc-votacao-${destaque.roteiro.uuid}`"
+          :id="destaqueRoteiro.votacao.uuid"
           titulo="Votação"
-          :is-votacao="true"
-          v-show="store.recuperarVisibilidade(IdsVisibilidade.procedimental(destaque.roteiro.uuid, 'votacao'))"
-          v-model="destaque.roteiro.votacao"
-          :is-apresentando=" procedimentalEmApresentacao?.uuidRoteiroProcedimental === destaque.roteiro.uuid
-                             && procedimentalEmApresentacao.campoProcedimental === 'votacao'"
-          :msg-edicao="estadoSecoesProcedimentais
-                    .get(destaque.roteiro.uuid)?.get('votacao')?.msgEdicao"
-          :em-edicao="estadoSecoesProcedimentais
-                    .get(destaque.roteiro.uuid)?.get('votacao')?.emEdicao"
-          @keyup="() => emitirAtualizacao(index, 'votacao',
-                                destaque.roteiro.votacao)"
+          v-show="destaqueRoteiro.votacao.isVisivel"
+          v-model="destaqueRoteiro.votacao.valor"
+          :is-apresentando="uuidSecaoRoteiroEmApresentacao === destaqueRoteiro.votacao.uuid"
+          :msg-edicao="estadoSecoesRoteiro
+                    .get(destaqueRoteiro.votacao.uuid)?.msgEdicao"
+          :em-edicao="estadoSecoesRoteiro
+                    .get(destaqueRoteiro.votacao.uuid)?.emEdicao"
+          @keyup="() => emitirAtualizacao(index, destaqueRoteiro.votacao.uuid,
+                                destaqueRoteiro.votacao.valor)"
           @blur="emit('blur')"
-
         />
 
       </div>

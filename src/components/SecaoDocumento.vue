@@ -14,7 +14,7 @@ export interface SecaoDocumentoProps{
   msgEdicao?: string,
   isApresentando?: boolean,
   ancora?: string,
-  isVotacao: boolean
+  isVotacao?: boolean
 
 }
 

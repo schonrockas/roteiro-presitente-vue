@@ -57,17 +57,14 @@ export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
                                         [message.indexSubsessao].proposicoes
                                         [message.indexProposicao];
 
-            if(message.tipoProcedimental === TipoProcedimental.DESTAQUE && proposicao.procedimentais){
-                const procedimental = proposicao.procedimentais[TipoProcedimental.DESTAQUE][message.indexProcedimental];
-                if(!procedimental) return;
-                atualizarCampoRoteiro(message.sessionId, message.uuidSecaoRoteiro, procedimental.roteiro, message.valor);
-
-
+            if(message.tipoProcedimental === TipoProcedimental.DESTAQUE){
+                const roteiro = proposicao.roteiro.destaquesRoteiros[message.indexProcedimental];
+                if(!roteiro) return;
+                atualizarCampoRoteiro(message.sessionId, message.uuidSecaoRoteiro, roteiro, message.valor);
             }
             else if(proposicao.roteiro.roteirosProcedimentais){
                 const roteirosProcedimental = proposicao.roteiro.roteirosProcedimentais[message.tipoProcedimental];
                 atualizarCampoRoteiro(message.sessionId, message.uuidSecaoRoteiro, roteirosProcedimental, message.valor);
-
             }
         }
     }

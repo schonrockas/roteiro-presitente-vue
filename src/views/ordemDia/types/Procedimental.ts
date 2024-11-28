@@ -9,6 +9,7 @@ export type RoteiroProcedimental = {
   votacao: SecaoRoteiro;
   oradores: Orador[];
   isVisivel: boolean;
+  titulo: string;
 }
 
 export enum TipoProcedimental {
@@ -48,5 +49,4 @@ export type Procedimental = {
   codArquivoAutenticado: string;
   labelDestaque: string;
   descricaoDestaque: string;
-  roteiro: RoteiroProcedimental;
 }

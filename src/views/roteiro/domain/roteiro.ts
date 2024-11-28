@@ -300,18 +300,16 @@ export class Orgao {
             const proposicao = this.ordemDia[indiceSessao].subsessao[indiceSubsessao].proposicoes[indiceProposicao];
 
             if(tipoProcedimental === TipoProcedimental.DESTAQUE){
-                const destaque = proposicao.procedimentais?.DESTAQUE[indiceProcedimental];
-                if(campoProcedimental == 'ementa'){
-                    return `<strong>${destaque?.labelDestaque}</strong></br>${destaque?.descricao}`;
-                }
+                const destaque = proposicao.roteiro.destaquesRoteiros[indiceProcedimental];
+
                 if(campoProcedimental == 'encaminhamento'){
                     const oradoresInfo = this.construirHtmlOradores(
-                      proposicao.roteiro.oradores[tipoProcedimentalToTipoListaOrador[TipoProcedimental.DESTAQUE]]?.filter(orador => destaque?.labelDestaque.includes(orador.nomeDestaque))
+                      proposicao.roteiro.oradores[tipoProcedimentalToTipoListaOrador[TipoProcedimental.DESTAQUE]]?.filter(orador => destaque?.titulo.includes(orador.nomeDestaque))
                     );
-                    return `<strong>${destaque?.roteiro.encaminhamento.valor}</strong>
+                    return `<strong>${destaque?.encaminhamento.valor}</strong>
                             </br>${oradoresInfo}`;
                 }
-                return destaque?.roteiro[campoProcedimental];
+                return destaque[campoProcedimental].valor;
             }
 
             if(proposicao.roteiro.roteirosProcedimentais){

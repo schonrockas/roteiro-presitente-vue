@@ -35,6 +35,7 @@ export type RoteiroProposicao = {
    oradores: Record<TipoListaOrador, Orador[]> | {};
    secoesAvulsas: Record<PosSecaoAvulsaoProposicao, SecaoRoteiro[]> | {};
    isVisivel: boolean;
+   destaquesRoteiros: RoteiroProcedimental[];
 
 }
 
@@ -54,7 +55,8 @@ export const RoteiroProposicaoInicial: RoteiroProposicao = {
   roteirosProcedimentais: {},
   oradores: {},
   secoesAvulsas: {},
-  isVisivel: false
+  isVisivel: false,
+  destaquesRoteiros: []
 }
 export type Proposicao = {
   nomeAutor: string;

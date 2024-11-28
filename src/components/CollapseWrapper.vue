@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue';
 import {useScrollingStore} from '@/stores/useScrollingStore';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { useCustomToast } from '@/utils/messageToast';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {useCustomToast} from '@/utils/messageToast';
 
 export interface CollapseWrapperProps {
       label: string;
       abrirCollapse?:boolean;
       id:string;
       isRascunho: boolean;
-      indexSessao: number;
-      indexSubsessao: number;
-      indexProposicao: number;
+      indexSessao?: number;
+      indexSubsessao?: number;
+      indexProposicao?: number;
   }
 
 
@@ -20,7 +20,6 @@ export interface CollapseWrapperProps {
   const {isIdSelected} = useScrollingStore();
 
 
-  const visivel = defineModel<boolean>();
   const store = useRoteiroStore();
   const msg = useCustomToast();
   const emit = defineEmits(['hide','show', 'shown']);
