@@ -5,6 +5,7 @@ import {PosSecaoAvulsaoProposicao, Proposicao} from '@/views/ordemDia/types/Prop
 import {TipoProcedimental, tipoProcedimentalToTipoListaOrador} from '@/views/ordemDia/types/Procedimental';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import {v4 as uuidv4} from 'uuid';
 
 export class Orgao {
             id: number | undefined;
@@ -108,19 +109,19 @@ export class Orgao {
         codRoteiroPresidente: number | null | undefined = null;
         apelido : string | null = null;
         destino: Destino | null = null;
-        vocativo: string | null = null;
+        vocativo: SecaoRoteiro | null = null;
         categoriaOrgao: CategoriaOrgao | null = null;
         reuniao: Reuniao | null = null;
-        abertura: string;
-        linkExpediente: string | null = null;
-        atas: string;
-        expediente: string;
-        brevesComunicacoes: string | null = null;
-        introducaoOrdemDia: string | null = null;
+        abertura: SecaoRoteiro;
+        linkExpediente: SecaoRoteiro | null = null;
+        atas: SecaoRoteiro;
+        expediente: SecaoRoteiro;
+        brevesComunicacoes: SecaoRoteiro;
+        introducaoOrdemDia: SecaoRoteiro;
         inversaoPautas: any[] = [];
         inversaoPautasItems: any[] = [];
         ordemDia: Sessao[] = [];
-        encerramento: string;
+        encerramento: SecaoRoteiro;
         motivoCancelamento: string | null = null;
         tipoCancelamento : string | null = null;
         secoesAbertura: SecaoRoteiro[] = [];
@@ -135,48 +136,48 @@ export class Orgao {
             this.apelido = TextoPadrao.Apelido
             .replace("{dataHora}", DateUtils
                 .formatarData(new Date(), 'dd/MM/yyyy hh:mm'));
-            this.abertura = TextoPadrao.Abertura;
-            this.atas = TextoPadrao.Atas;
-            this.expediente = TextoPadrao.Expediente;
-            this.encerramento = TextoPadrao.Encerramento;
-            this.brevesComunicacoes = TextoPadrao.BrevesComunicacoes;
-            this.introducaoOrdemDia = TextoPadrao.Introducao;
+            this.abertura = {valor: TextoPadrao.Abertura, titulo: 'abertura', isVisivel: true, uuid: uuidv4()};
+            this.atas = {valor: TextoPadrao.Atas, titulo: 'atas', isVisivel: true, uuid: uuidv4()};
+            this.expediente = {valor: TextoPadrao.Expediente, titulo: 'expediente', isVisivel: true, uuid: uuidv4()};
+            this.encerramento = {valor: TextoPadrao.Encerramento, titulo: 'encerramento', isVisivel: true, uuid: uuidv4()};
+            this.brevesComunicacoes = {valor: TextoPadrao.BrevesComunicacoes, titulo: 'brevesComunicacoes', isVisivel: true, uuid: uuidv4()};
+            this.introducaoOrdemDia = {valor: TextoPadrao.Introducao, titulo: 'introducaoOrdemDia', isVisivel: true, uuid: uuidv4()};
         }
 
-        buildPlenario(): void {
-            const categoriaOrgao = "PLEN";
-
-            const orgao = {
-                id: 180,
-                idOrgaoPai: 0,
-                tipoOrgao: 4,
-                nome: "Plenário",
-                nomePrincipal: "Plenário",
-                apelido: "PLENÁRIO",
-                sigla: "PLEN",
-                ativo: true,
-                impremeNumeroAvulsoNaPauta: false,
-                codOrgaoLegislativo: 0,
-                secretario: "",
-                codLocalReuniao: 0,
-                recebeRequerimentos: false,
-                recebeEmendas: false,
-                recebeTramitacao: false,
-                descricaoTipo: "",
-                siglaEApelido: "PLEN - Plenário"
-            };
-
-            const destino: Destino = {
-                categoriaOrgao: CategoriaOrgao.Plenario,
-                orgao: orgao
-            };
-
-            this.destino = destino;
-            this.categoriaOrgao = CategoriaOrgao.Plenario;
-            const vocativo = this.vocativo;
-            this.vocativo = "XXXX";
-            this.vocativo = vocativo;
-        }
+        // buildPlenario(): void {
+        //     const categoriaOrgao = "PLEN";
+        //
+        //     const orgao = {
+        //         id: 180,
+        //         idOrgaoPai: 0,
+        //         tipoOrgao: 4,
+        //         nome: "Plenário",
+        //         nomePrincipal: "Plenário",
+        //         apelido: "PLENÁRIO",
+        //         sigla: "PLEN",
+        //         ativo: true,
+        //         impremeNumeroAvulsoNaPauta: false,
+        //         codOrgaoLegislativo: 0,
+        //         secretario: "",
+        //         codLocalReuniao: 0,
+        //         recebeRequerimentos: false,
+        //         recebeEmendas: false,
+        //         recebeTramitacao: false,
+        //         descricaoTipo: "",
+        //         siglaEApelido: "PLEN - Plenário"
+        //     };
+        //
+        //     const destino: Destino = {
+        //         categoriaOrgao: CategoriaOrgao.Plenario,
+        //         orgao: orgao
+        //     };
+        //
+        //     this.destino = destino;
+        //     this.categoriaOrgao = CategoriaOrgao.Plenario;
+        //     const vocativo = this.vocativo;
+        //     this.vocativo = "XXXX";
+        //     this.vocativo = vocativo;
+        // }
 
         adicionarProposicaoRascunho(proposicao : Proposicao){
             let indexRascunho = this.ordemDia.findIndex(sessao => sessao.titulo === this.sessaoRascunho);

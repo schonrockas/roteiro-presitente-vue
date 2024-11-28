@@ -197,13 +197,13 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
 
       <SecaoDocumento
               v-if="sessoes.length > 0"
-              id="introducaoOrdemDia"
-              v-show="store.recuperarVisibilidade('introducaoOrdemDia')"
+              :id="store.roteiroEmEdicao.introducaoOrdemDia.uuid"
+              :ancora="store.roteiroEmEdicao.introducaoOrdemDia.uuid"
+              v-show="store.roteiroEmEdicao.introducaoOrdemDia.isVisivel"
               key="introducaoOrdemDia"
-              ancora="introducaoOrdemDia"
               titulo="Introdução"
               :row="3"
-              v-model="store.roteiroEmEdicao.introducaoOrdemDia"
+              v-model="store.roteiroEmEdicao.introducaoOrdemDia.valor"
               :is-apresentando="campoEmApresentacao === 'introducaoOrdemDia'"
               :em-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.emEdicao"
               :msg-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.msgEdicao"

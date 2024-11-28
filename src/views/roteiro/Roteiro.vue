@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import AutocompleteAsync, {SelectOption} from '@/components/AutocompleteAsync.vue';
 import InputEditavel from '@/components/InputEditavel.vue';
-import InputLink from '@/components/InputLink.vue';
 import MenuRoteiro from '@/components/MenuRoteiro.vue';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
@@ -67,11 +66,11 @@ const atualizarReuniao = async () => {
   try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${reuniaoSelecionada.value?.value}`);
 
-      store.roteiroEmEdicao.abertura = store.roteiroEmEdicao.abertura
+      store.roteiroEmEdicao.abertura.valor = store.roteiroEmEdicao.abertura.valor
           .replace("{titulo}", data.titulo.toUpperCase())
           .replace("{nomePrincipal}", store.roteiroEmEdicao.categoriaOrgao.toUpperCase());
 
-      store.roteiroEmEdicao.atas = store.roteiroEmEdicao.atas
+      store.roteiroEmEdicao.atas.valor = store.roteiroEmEdicao.atas.valor
           .replace("{numReuniao}", data.numero )
           .replace("{tituloReuniao}", data.titulo.toUpperCase())
           .replace("{dataReuniao}", data.dataReuniao);
@@ -93,13 +92,13 @@ const atualizarReuniao = async () => {
 
 watch(() => store.roteiroEmEdicao.tipoCancelamento, (novoValor) => {
   if(novoValor === TipoEncerramento.Encerramento && !isEdicao){
-    store.roteiroEmEdicao.encerramento = TextoPadrao.Encerramento;
+    store.roteiroEmEdicao.encerramento.valor = TextoPadrao.Encerramento;
   }
 });
 
 const formatarMotivoCancelamento = () => {
   if(store.roteiroEmEdicao.motivoCancelamento && !isEdicao.value) {
-    store.roteiroEmEdicao.encerramento = TextoCancelamento[store.roteiroEmEdicao.motivoCancelamento];
+    store.roteiroEmEdicao.encerramento.valor = TextoCancelamento[store.roteiroEmEdicao.motivoCancelamento];
   }
   if(isEdicao.value){
     enviarAtualizacaoMotivoCancelamento();
@@ -293,16 +292,17 @@ const checkServiceStatus = async () => {
 
         <div class="card mt-4 p-2">
           <h5 class="card-title">Seções do Documento</h5>
+
           <SecaoDocumento
-              v-show="store.recuperarVisibilidade('abertura')"
+              v-show="store.roteiroEmEdicao.abertura.isVisivel"
               key="abertura"
-              id="abertura"
-              ancora="div-secao-abertura"
+              :id="store.roteiroEmEdicao.abertura.uuid"
+              ancora="store.roteiroEmEdicao.abertura.uuid"
               titulo="Abertura"
               :is-apresentando="campoEmApresentacao === 'abertura'"
               :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
               :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
-              v-model="store.roteiroEmEdicao.abertura"
+              v-model="store.roteiroEmEdicao.abertura.valor"
               @keyup="() => enviarAtualizacaoCampo('abertura')"
               @blur="() => enviarTerminoEdicaoCampo()"
           />
@@ -315,12 +315,12 @@ const checkServiceStatus = async () => {
                   v-model="store.roteiroEmEdicao.secoesAbertura" />
                 
           <SecaoDocumento
-                v-show="store.recuperarVisibilidade('atas')"
-                id="atas"
+                v-show="store.roteiroEmEdicao.atas.isVisivel"
+                :id="store.roteiroEmEdicao.atas.uuid"
                 key="atas"
-                ancora="div-secao-atas"
+                :ancora="store.roteiroEmEdicao.atas.uuid"
                 titulo="Atas"
-                v-model="store.roteiroEmEdicao.atas"
+                v-model="store.roteiroEmEdicao.atas.valor"
                 :is-apresentando="campoEmApresentacao === 'atas'"
                 :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
@@ -334,29 +334,29 @@ const checkServiceStatus = async () => {
                   @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesAtas')"
                   v-model="store.roteiroEmEdicao.secoesAtas" />
 
-         
-          <SecaoDocumento
-              v-if="false"
-              id="expediente"
-              v-show="store.recuperarVisibilidade('expediente')"
-              key="expediente" 
-              ancora="div-secao-expediente"
-              titulo="Expediente"
-              :row="3"
-              v-model="store.roteiroEmEdicao.expediente"
-              :is-apresentando="campoEmApresentacao === 'expediente'"
-              :em-edicao="estadoSecoesRoteiro.get('expediente')?.emEdicao"
-              :msg-edicao="estadoSecoesRoteiro.get('expediente')?.msgEdicao"
-              @keyup="() => enviarAtualizacaoCampo('expediente')"
-              @blur="() => enviarTerminoEdicaoCampo()"/>
+<!--                   TODO: Montar quando for roteiro de comissão-->
+<!--          <SecaoDocumento-->
+<!--              v-if="false"-->
+<!--              id="expediente"-->
+<!--              v-show="store.recuperarVisibilidade('expediente')"-->
+<!--              key="expediente" -->
+<!--              ancora="div-secao-expediente"-->
+<!--              titulo="Expediente"-->
+<!--              :row="3"-->
+<!--              v-model="store.roteiroEmEdicao.expediente"-->
+<!--              :is-apresentando="campoEmApresentacao === 'expediente'"-->
+<!--              :em-edicao="estadoSecoesRoteiro.get('expediente')?.emEdicao"-->
+<!--              :msg-edicao="estadoSecoesRoteiro.get('expediente')?.msgEdicao"-->
+<!--              @keyup="() => enviarAtualizacaoCampo('expediente')"-->
+<!--              @blur="() => enviarTerminoEdicaoCampo()"/>-->
 
         <SecaoDocumento
-                v-show="store.recuperarVisibilidade('brevesComunicacoes')"
-                id="brevesComunicacoes"
+                v-show="store.roteiroEmEdicao.brevesComunicacoes.isVisivel"
+                :id="store.roteiroEmEdicao.brevesComunicacoes.uuid"
                 key="brevesComunicacoes"
-                ancora="brevesComunicacoes"
+                :ancora="store.roteiroEmEdicao.brevesComunicacoes.uuid"
                 titulo="Breves Comunicações"
-                v-model="store.roteiroEmEdicao.brevesComunicacoes"
+                v-model="store.roteiroEmEdicao.brevesComunicacoes.valor"
                 :is-apresentando="campoEmApresentacao === 'brevesComunicacoes'"
                 :em-edicao="estadoSecoesRoteiro.get('brevesComunicacoes')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('brevesComunicacoes')?.msgEdicao"
@@ -364,26 +364,26 @@ const checkServiceStatus = async () => {
                 @blur="() => enviarTerminoEdicaoCampo()"/>
 
           
-          <SecaoDocumento
-                v-if="false"
-                v-show="store.recuperarVisibilidade('linkExpediente')"
-                key="linkExpediente"
-                ancora="div-secao-linkExpediente"
-                id="linkExpediente"
-                titulo="Link Expediente"
-                :row="1"
-                :esconder-text-area="true"
-                v-model="store.roteiroEmEdicao.linkExpediente">
-                <template #conteudoSecao>
-                  <InputLink label="Link Expediente"
-                  v-model="store.roteiroEmEdicao.linkExpediente"
-                  :em-edicao="estadoSecoesRoteiro.get('linkExpediente')?.emEdicao"
-                  :msg-edicao="estadoSecoesRoteiro.get('linkExpediente')?.msgEdicao"
-                  @blur="() => enviarTerminoEdicaoCampo()"
-                  @keyup="() => enviarAtualizacaoCampo('linkExpediente')"
-                  ></InputLink>
-                </template>
-          </SecaoDocumento>
+<!--          <SecaoDocumento-->
+<!--                v-if="false"-->
+<!--                v-show="store.recuperarVisibilidade('linkExpediente')"-->
+<!--                key="linkExpediente"-->
+<!--                ancora="div-secao-linkExpediente"-->
+<!--                id="linkExpediente"-->
+<!--                titulo="Link Expediente"-->
+<!--                :row="1"-->
+<!--                :esconder-text-area="true"-->
+<!--                v-model="store.roteiroEmEdicao.linkExpediente">-->
+<!--                <template #conteudoSecao>-->
+<!--                  <InputLink label="Link Expediente"-->
+<!--                  v-model="store.roteiroEmEdicao.linkExpediente"-->
+<!--                  :em-edicao="estadoSecoesRoteiro.get('linkExpediente')?.emEdicao"-->
+<!--                  :msg-edicao="estadoSecoesRoteiro.get('linkExpediente')?.msgEdicao"-->
+<!--                  @blur="() => enviarTerminoEdicaoCampo()"-->
+<!--                  @keyup="() => enviarAtualizacaoCampo('linkExpediente')"-->
+<!--                  ></InputLink>-->
+<!--                </template>-->
+<!--          </SecaoDocumento>-->
 
 
           <SecaoAvulsa
@@ -411,7 +411,7 @@ const checkServiceStatus = async () => {
             @blur="enviarTerminoEdicaoCampo" />       
               
              
-          <div v-show="store.recuperarVisibilidade('encerramento')"
+          <div v-show="store.roteiroEmEdicao.encerramento.isVisivel"
               key="encerramento" id="div-secao-encerramento">
             <div class="card mt-4">              
               <div class="card-body">                
@@ -443,14 +443,14 @@ const checkServiceStatus = async () => {
             </div>
 
             <SecaoDocumento
-                id="encerramento"
+                :id="store.roteiroEmEdicao.encerramento.uuid"
                 v-if="store.roteiroEmEdicao.tipoCancelamento
                 && (store.roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
                           || (store.roteiroEmEdicao.motivoCancelamento))"
                 :titulo="store.roteiroEmEdicao.tipoCancelamento"
                 :row="3"
                 :is-apresentando="campoEmApresentacao === 'encerramento'"
-                v-model="store.roteiroEmEdicao.encerramento"
+                v-model="store.roteiroEmEdicao.encerramento.valor"
                 :em-edicao="estadoSecoesRoteiro.get('encerramento')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('encerramento')?.msgEdicao"
                 @blur="() => enviarTerminoEdicaoCampo()"

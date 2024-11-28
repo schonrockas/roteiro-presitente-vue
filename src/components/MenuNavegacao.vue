@@ -43,8 +43,9 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
 <template>
   <ItemMenuNavegacao titulo="Abertura"
-                     id="abertura"
-                     ancora="div-secao-abertura"
+                     :id="roteiro.abertura.uuid"
+                     :ancora="roteiro.abertura.uuid"
+                     v-model="roteiro.abertura.isVisivel"
                      :enableCollapse="false"
                      :is-apresentando="campoEmApresentacao === 'abertura'"
                      @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'abertura'})"/>
@@ -56,8 +57,9 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
   ></ItemSecaoAvulsaNavegacao>
 
   <ItemMenuNavegacao titulo="Atas"
-                     id="atas"
-                     ancora="div-secao-atas"
+                     :id="roteiro.atas.uuid"
+                     :ancora="roteiro.atas.uuid"
+                     v-model="roteiro.atas.isVisivel"
                      :enableCollapse="false"
                      :is-apresentando="campoEmApresentacao === 'atas'"
                      @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'atas'})"
@@ -69,30 +71,33 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
     @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
   ></ItemSecaoAvulsaNavegacao>
 
-  <ItemMenuNavegacao
-                     v-if="false"
-                     titulo="Expediente"
-                     id="expediente"
-                     ancora="div-secao-expediente"
-                     :enableCollapse="false"
-                     :is-apresentando="campoEmApresentacao === 'expediente'"
-                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'expediente'})"
-  />
+<!--  <ItemMenuNavegacao-->
+<!--                     v-if="false"-->
+<!--                     titulo="Expediente"-->
+<!--                     :id="roteiro.expediente.uuid"-->
+<!--                     :ancora="roteiro.expediente.uuid"-->
+<!--                     v-model="roteiro.expediente.isVisivel"-->
+<!--                     :enableCollapse="false"-->
+<!--                     :is-apresentando="campoEmApresentacao === 'expediente'"-->
+<!--                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'expediente'})"-->
+<!--  />-->
 
-  <ItemMenuNavegacao 
-                     v-if="false"
-                     titulo="Link Expediente"
-                     id="linkExpediente"
-                     ancora="div-secao-linkExpediente"
-                     :enableCollapse="false"
-                     :is-apresentando="campoEmApresentacao === 'expediente'"
-                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'linkExpediente'})"
-  />
+<!--  <ItemMenuNavegacao -->
+<!--                     v-if="false"-->
+<!--                     titulo="Link Expediente"-->
+<!--                     :id="roteiro.linkExpediente.uuid"-->
+<!--                     :ancora="roteiro.linkExpediente.uuid"-->
+<!--                     v-model="roteiro.linkExpediente.isVisivel"-->
+<!--                     :enableCollapse="false"-->
+<!--                     :is-apresentando="campoEmApresentacao === 'expediente'"-->
+<!--                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'linkExpediente'})"-->
+<!--  />-->
 
   <ItemMenuNavegacao
                      titulo="Breves Comunicações"
-                     id="brevesComunicacoes"
-                     ancora="brevesComunicacoes"
+                     :id="roteiro.brevesComunicacoes.uuid"
+                     :ancora="roteiro.brevesComunicacoes.uuid"
+                     v-model="roteiro.brevesComunicacoes.isVisivel"
                      :enableCollapse="false"
                      :is-apresentando="campoEmApresentacao === 'brevesComunicacoes'"
                      @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'brevesComunicacoes'})"
@@ -100,8 +105,9 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
   <ItemMenuNavegacao
                      titulo="Introdução à Ordem do Dia"
-                     id="introducaoOrdemDia"
-                     ancora="introducaoOrdemDia"
+                     :id="roteiro.introducaoOrdemDia.uuid"
+                     :ancora="roteiro.introducaoOrdemDia.uuid"
+                     v-model="roteiro.introducaoOrdemDia.isVisivel"
                      :enableCollapse="false"
                      :is-apresentando="campoEmApresentacao === 'introducaoOrdemDia'"
                      @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'introducaoOrdemDia'})"
@@ -144,8 +150,9 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
   </div>
 
   <ItemMenuNavegacao titulo="Tipo de Finalização"
-                     id="andamento"
-                     ancora="div-secao-encerramento"
+                     :id="roteiro.encerramento.uuid"
+                     :ancora="roteiro.encerramento.uuid"
+                     v-model="roteiro.encerramento.isVisivel"
                      :enableCollapse="false"
                      :is-apresentando="campoEmApresentacao === 'encerramento'"
                      @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'encerramento'})"
