@@ -149,7 +149,7 @@ const {enviarAtualizacaoProcedimental,
   handleMensagemProcedimental, topicoProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
 const {isApresentando, campoEmApresentacao,
-  handleMensagemApresentacao, topicoApresentacao, secaoAvulsaEmApresentacao, $resetCamposApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+  handleMensagemApresentacao, topicoApresentacao, $resetCamposApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const {handleMessagemOrador, topicoOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
 

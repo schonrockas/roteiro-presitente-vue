@@ -12,7 +12,6 @@ const key = ref(0);
 
 const {
       campoEmApresentacao ,
-      secaoAvulsaEmApresentacao,
       secaoRoteiroEmApresentacao
 } = useHandleApresentacao(store.roteiroEmEdicao);
 
@@ -60,7 +59,6 @@ watch(() => store.roteiroEmEdicao, () => {
                 :roteiro="store.roteiroEmEdicao"
                 :campo-em-apresentacao="campoEmApresentacao"
                 :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
-                :secao-avulsa-em-apresentacao="secaoAvulsaEmApresentacao"
               ></MenuNevagacao>
           </li>
 

@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<ItemMenuNavegacaoProps>(), {
 
 const emit = defineEmits(['apresentarSecao']);
 
-const isVisivel = defineModel<boolean>({required: false});
+const isVisivel = defineModel<boolean>({required: true});
 
 </script>
 

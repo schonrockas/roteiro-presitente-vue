@@ -25,7 +25,6 @@ type AvancarSlideParam = Omit<AvancarSlideMessage, 'sessionId'>;
 
 const campoEmApresentacao = ref< string | undefined>();
 const secaoRoteiroEmApresentacao = ref<string | undefined>();
-const secaoAvulsaEmApresentacao = ref<string | undefined>();
 
 export function useHandleApresentacao(roteiro?: Roteiro | null){
     const topicoApresentacao = computed(
@@ -46,8 +45,7 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
                     {
                         campoEmApresentacao: conteudoSlide.conteudo,
                         campoProcedimental: conteudoSlide.procedimentalSlide?.campoProcedimental,
-                        uuidSecaoRoteiro: conteudoSlide.proposicaoSlide?.uuidSecaoRoteiro,
-                        uuidSecaoAvulsa: conteudoSlide.uuidSecaoAvulsa
+                        uuidSecaoRoteiro: conteudoSlide.uuidSecaoRoteiro
                     });
         }
     }
@@ -55,8 +53,6 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     const handleMensagemApresentacao = (message: ApresentacaoMessage) => {
 
         secaoRoteiroEmApresentacao.value = message.uuidSecaoRoteiro;
-
-        secaoAvulsaEmApresentacao.value = message.uuidSecaoAvulsa;
 
         campoEmApresentacao.value = message.campoEmApresentacao;
     }
@@ -72,7 +68,6 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     const $resetCamposApresentacao = () => {
         campoEmApresentacao.value = '';
         secaoRoteiroEmApresentacao.value = undefined;
-        secaoAvulsaEmApresentacao.value = undefined;
     }
 
 
@@ -83,7 +78,6 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         isApresentando,
         campoEmApresentacao,
         secaoRoteiroEmApresentacao,
-        secaoAvulsaEmApresentacao,
         enviarApresentandoMessage,
         handleMensagemApresentacao,
         setProposicaoEmApresentacao,

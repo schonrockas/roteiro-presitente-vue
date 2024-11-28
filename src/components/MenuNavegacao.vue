@@ -14,7 +14,6 @@ import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 
 export interface MenuNavegacaoProps{
   campoEmApresentacao?: string | null,
-  secaoAvulsaEmApresentacao?: string,
   secaoRoteiroEmApresentacao?: string,
   roteiro: Roteiro
 }
@@ -29,11 +28,6 @@ watch(() => props.campoEmApresentacao, (novoValor) => {
   }
 });
 
-watch(() => props.secaoAvulsaEmApresentacao, (novoValor) => {
-  if(novoValor){
-    scrollToElement("item-"+props.secaoAvulsaEmApresentacao, false);
-  }
-});
 
 watch(() => props.secaoRoteiroEmApresentacao, async (novoValor) => {
   if(novoValor){
@@ -57,7 +51,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
   <ItemSecaoAvulsaNavegacao
     :secoes-avulsas="roteiro.secoesAbertura"
-    :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
   ></ItemSecaoAvulsaNavegacao>
 
@@ -71,7 +65,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
   <ItemSecaoAvulsaNavegacao
     :secoes-avulsas="roteiro.secoesAtas"
-    :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
   ></ItemSecaoAvulsaNavegacao>
 
@@ -115,7 +109,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
   <ItemSecaoAvulsaNavegacao
     :secoes-avulsas="roteiro.secoesLinkExpediente"
-    :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
   ></ItemSecaoAvulsaNavegacao>
 
@@ -159,7 +153,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
 
   <ItemSecaoAvulsaNavegacao
     :secoes-avulsas="roteiro.secoesEncerramento"
-    :cod-secao-em-apresentacao="secaoAvulsaEmApresentacao"
+    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
     ></ItemSecaoAvulsaNavegacao>
 </template>

@@ -136,22 +136,22 @@ const handleAvancarParaSlide = (mensagem : AvancarSlideMessage) => {
   if(mensagem.sessionId === sessionId.value) return;
 
   slides.value.forEach((slide, index) => {
-    if(slide.uuidSecaoAvulsa === mensagem.codSecaoAvulsa){
+    if(slide.uuidSecaoRoteiro === mensagem.codSecaoAvulsa){
       currentSlide.value = index;
       enviarApresentandoMessage(slides.value[currentSlide.value]);
       return;
     }
 
-    if(slide.procedimentalSlide) {
-      if (slide.procedimentalSlide?.uuidRoteiroProcedimental === mensagem.codProcedimental
-        && slide.procedimentalSlide?.campoProcedimental === mensagem.campo) {
-        currentSlide.value = index;
-        enviarApresentandoMessage(slides.value[currentSlide.value]);
-        return;
-      }
-    }
+    // if(slide.procedimentalSlide) {
+    //   if (slide.procedimentalSlide?.uuidRoteiroProcedimental === mensagem.codProcedimental
+    //     && slide.procedimentalSlide?.campoProcedimental === mensagem.campo) {
+    //     currentSlide.value = index;
+    //     enviarApresentandoMessage(slides.value[currentSlide.value]);
+    //     return;
+    //   }
+    // }
 
-    if(slide.proposicaoSlide?.uuidSecaoRoteiro === mensagem.uuidSecaoRoteiro){
+    if(slide.uuidSecaoRoteiro === mensagem.uuidSecaoRoteiro){
       currentSlide.value = index;
       enviarApresentandoMessage(slides.value[currentSlide.value]);
       return;
