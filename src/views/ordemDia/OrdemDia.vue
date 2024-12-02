@@ -179,6 +179,26 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
   }
 }
 
+const removerProposicao = (sessao, subsessao, proposicao) => {
+  const indexSessao = sessoes.value.indexOf(sessao);
+  const indexSubsessao = sessao.subsessao.indexOf(subsessao);
+  const indexProposicao = subsessao.proposicoes.indexOf(proposicao);
+
+  if (indexSessao !== -1 && indexSubsessao !== -1 && indexProposicao !== -1) {
+    store.roteiroEmEdicao.ordemDia[indexSessao].subsessao[indexSubsessao].proposicoes.splice(indexProposicao, 1);
+
+    if (store.roteiroEmEdicao.ordemDia[indexSessao].subsessao[indexSubsessao].proposicoes.length === 0) {
+      store.roteiroEmEdicao.ordemDia[indexSessao].subsessao.splice(indexSubsessao, 1);
+
+      if (store.roteiroEmEdicao.ordemDia[indexSessao].subsessao.length === 0) {
+        store.roteiroEmEdicao.ordemDia.splice(indexSessao, 1);
+      }
+    }
+
+    msg.showSuccess('Proposição e seção removidas com sucesso.');
+  }
+};
+
 </script>
 
 <template>
@@ -209,7 +229,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
               :msg-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.msgEdicao"
               @keyup="() => enviarAtualizacaoCampo('introducaoOrdemDia')"/>
 
-      <div v-if="exibirSelectProposicao" class="row">
+      <div v-if="exibirSelectProposicao" class="row mt-4">
           <div class="col-10">
             <AutocompleteAsync id="plenario-reuniao" 
                               api-url="/v1/ordemDia/proposicoes.select" 
@@ -234,13 +254,10 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
         <h5 >{{`${sessao.letra} - ${sessao.titulo}`}}</h5>
         <div v-for="(subsessao, indexSubsessao) in sessao.subsessao">
           <span class="text-danger"><strong>{{subsessao.titulo}}</strong></span>
-<!--          TODO: Mudar verificacao visibildiade collapso para uuid contains-->
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
                           :abrir-collapse="secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)"
                            :isRascunho="sessao.letra === 'X'"
-                           :indexSessao = indexSessao
-                           :indexSubsessao = indexSubsessao
-                           :indexProposicao = indexProposicao
+                            @removerProposicao="removerProposicao(sessao, subsessao, proposicao)"
                            :label="proposicao.tituloFormatado"
                           :id="proposicao.roteiro.uuid"
                           v-show="proposicao.roteiro.isVisivel">

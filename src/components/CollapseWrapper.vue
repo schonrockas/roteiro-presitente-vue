@@ -9,9 +9,6 @@ export interface CollapseWrapperProps {
       abrirCollapse?:boolean;
       id:string;
       isRascunho: boolean;
-      indexSessao?: number;
-      indexSubsessao?: number;
-      indexProposicao?: number;
   }
 
 
@@ -19,10 +16,7 @@ export interface CollapseWrapperProps {
 
   const {isIdSelected} = useScrollingStore();
 
-
-  const store = useRoteiroStore();
-  const msg = useCustomToast();
-  const emit = defineEmits(['hide','show', 'shown']);
+  const emit = defineEmits(['hide','show', 'shown', 'removerProposicao']);
 
   const removerEspacoesEmBranco = (valor : string) => {
     return valor.replace(/\s/g, "");
@@ -52,10 +46,7 @@ export interface CollapseWrapperProps {
   }
 
 
-  const removerProposicao = (indexSessao: number, indexSubsessao: number, indexProposicao: number) => {
-  store.roteiroEmEdicao.ordemDia[indexSessao].subsessao[indexSubsessao].proposicoes.splice(indexProposicao, 1);
-  msg.showSuccess('Proposição removida com sucesso.');
-};
+  
 
 </script>
 
@@ -63,33 +54,63 @@ export interface CollapseWrapperProps {
   <div class="accordion">
     <BCard no-body class="mb-2">
       <BCardHeader header-tag="header" class="p-0" role="tab" :id="`anchor-${id}`">
-        <BButton block variant="success" @click="toggleVisibilidadeBotao" class="botao-accordion p-2"
-                  :id="`btn-dados-${removerEspacoesEmBranco(label)}`">
-          <div class="d-flex justify-content-between align-items-center pl-3 py-2">
-            <span>{{label}}</span>
-            <font-awesome-icon v-if="visivel" icon="fas fa-chevron-down" class="when-open float-right seta-accordion pt-1"
-                               alt="Seta fechar collapse" title="Fechar"  />
-
-            <font-awesome-icon v-if="!visivel" icon="fas fa-chevron-right" class="when-closed float-right seta-accordion pt-1"
-                               alt="Seta abrir collapse" title="Abrir"  />
-
-                               <div v-if="isRascunho">
-                                <BButton variant="link" class="rounded-pill p-0"@click="removerProposicao(props.indexSessao, indexSubsessao, indexProposicao)">
-            <font-awesome-icon :icon="['fas', 'trash-can']" alt="Excluir roteiro" title="Excluir" style="color: #dc3505;" />
+        <div class="d-flex align-items-center">
+          <!-- Botão de exclusão -->
+          <BButton
+            v-if="isRascunho"
+            variant="link"
+            class="rounded-pill p-0 me-2"
+            @click="$emit('removerProposicao')"
+          >
+            <font-awesome-icon
+              :icon="['fas', 'trash-can']"
+              alt="Excluir roteiro"
+              title="Excluir"
+              style="color: #dc3505;"
+            />
           </BButton>
 
+          <BButton
+            block
+            variant="success"
+            @click="toggleVisibilidadeBotao"
+            class="botao-accordion p-2 flex-grow-1"
+            :id="`btn-dados-${removerEspacoesEmBranco(label)}`"
+          >
+            <div class="d-flex justify-content-between align-items-center">
+              <span>{{ label }}</span>
+              <font-awesome-icon
+                v-if="visivel"
+                icon="fas fa-chevron-down"
+                class="when-open float-right seta-accordion pt-1"
+                alt="Seta fechar collapse"
+                title="Fechar"
+              />
+              <font-awesome-icon
+                v-if="!visivel"
+                icon="fas fa-chevron-right"
+                class="when-closed float-right seta-accordion pt-1"
+                alt="Seta abrir collapse"
+                title="Abrir"
+              />
             </div>
-          </div>
-        </BButton>
+          </BButton>
+        </div>
       </BCardHeader>
-      <BCollapse @show="collapseAberto" @shown="enviarEventoShowFinalizado"
-                  @hide="collapseFechado" :id="id" role="tabpanel"
-                 v-model="visivel">
+      <BCollapse
+        @show="collapseAberto"
+        @shown="enviarEventoShowFinalizado"
+        @hide="collapseFechado"
+        :id="id"
+        role="tabpanel"
+        v-model="visivel"
+      >
         <slot name="conteudo"></slot>
       </BCollapse>
     </BCard>
   </div>
 </template>
+
 
 <style scoped>
 
@@ -119,4 +140,6 @@ export interface CollapseWrapperProps {
 .accordion > .card {
   border: none
 }
+
+
 </style>
