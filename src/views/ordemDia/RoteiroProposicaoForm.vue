@@ -64,7 +64,7 @@ onMounted(() => {
     v-show="roteiroProposicao.ementa.isVisivel"
     :id="roteiroProposicao.ementa.uuid"
     :ancora="roteiroProposicao.ementa.uuid"
-    titulo="Ementa"
+    titulo="Anúncio da Matéria"
     :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.ementa.uuid)?.msgEdicao"
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.ementa.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.ementa.uuid"
