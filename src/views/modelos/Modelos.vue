@@ -101,9 +101,6 @@ const salvarTipoModelo = async () => {
     salvandoTipoModelo.value = false;
   }
 }
-const showDeletar = computed(() => {
-  return  getTipoProposicaoKeyByValue(Number(tipoProposicaoSelecionada.value)) === '';
-});
 
 const {confirm} = useModalController();
 
@@ -127,7 +124,6 @@ const deletarTipoSelecionado = async () => {
 }
 
 onUnmounted(() => {
-  console.log("chamou o unmounted");
   $reset();
 });
 </script>
@@ -159,7 +155,7 @@ onUnmounted(() => {
             <font-awesome-icon :icon="['fas', 'minus']" v-else/>
           </BButton>
           <BButton id="removeTipoBtn"
-                   v-if="tipoProposicaoSelecionada && showDeletar"
+                   v-if="tipoProposicaoSelecionada"
                    class="ml-2"
                    variant="danger" :disabled="salvandoTipoModelo"
                    title="Deletar modelo selecionado"

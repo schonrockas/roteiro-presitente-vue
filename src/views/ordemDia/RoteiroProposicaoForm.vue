@@ -192,13 +192,14 @@ onMounted(() => {
     @keyup="() => emit('editando' , {nomeCampo: 'encaminhamento',valorCampo: roteiroProposicao.encaminhamento.valor})"
     @blur="emit('blur')"/>
 
+  <slot name="oradores-encaminhamento"></slot>
+
   <SecaoAvulsa
     @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO})"
     @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO})"
     :uuid-elemento-pai="roteiroProposicao.uuid"
     v-model="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO]" />
 
-  <slot name="oradores-encaminhamento"></slot>
 
   <slot name="procedimental-votacao-nominal"></slot>
 
