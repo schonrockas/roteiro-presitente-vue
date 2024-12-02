@@ -52,10 +52,6 @@ export interface RoteiroProposicaoEmit {
 
 const emit = defineEmits<RoteiroProposicaoEmit>();
 
-onMounted(() => {
-  console.log("roteiro proposicao form montado");
-});
-
 </script>
 
 <template>
