@@ -279,10 +279,10 @@ export class Orgao {
                 return this[slide.conteudo as TipoSecaoAvulsaRoteiro][slide.indiceSecaoAvulsa].valor;
             }
 
-            const campoRoteiroPresidente= this[slide.conteudo];
+            const campoRoteiroPresidente= this[slide.conteudo] as SecaoRoteiro;
 
             if(campoRoteiroPresidente){
-                return campoRoteiroPresidente as string;
+                return campoRoteiroPresidente.valor;
             }
 
             return "";

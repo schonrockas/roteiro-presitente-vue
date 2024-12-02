@@ -292,7 +292,7 @@ class SlideFactory {
 
                         this.buildSlidesDestaques(slideBase, proposicaoBaseSlide, proposicao, TipoProcedimental.DESTAQUE);
 
-                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL, slideBase, proposicaoBaseSlide);
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_DESTAQUES, slideBase, proposicaoBaseSlide);
 
                         if(proposicao.roteiro.redacaoFinal.isVisivel){
                             this.slides.push({
@@ -306,6 +306,8 @@ class SlideFactory {
                                 }
                             });
                         }
+
+                        this.incluirSecaoAvulsaOrdemDia(proposicao, PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL, slideBase, proposicaoBaseSlide);
                     }
                 });
             });

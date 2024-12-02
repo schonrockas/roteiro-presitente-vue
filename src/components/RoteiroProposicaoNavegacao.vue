@@ -25,7 +25,7 @@ const emitApresentarSecao = (uuid: string) => {
 </script>
 
 <template>
-  <ul>
+  <div>
       <ItemMenuNavegacao :id="roteiroProposicao.ementa.uuid"
                          :is-apresentando="uuidSecaoEmApresentacao === roteiroProposicao.ementa.uuid"
                          :enable-collapse="false" titulo="Ementa"
@@ -40,7 +40,6 @@ const emitApresentarSecao = (uuid: string) => {
         :uuid-secao-em-apresentacao="uuidSecaoEmApresentacao"
         @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
         :titulo="`Requerimento de VOTAÇÃO NOMINAL RETIRADA DE PAUTA`">
-
       </ItemProcedimentaisNavegacao>
 
       <ItemProcedimentaisNavegacao
@@ -203,7 +202,7 @@ const emitApresentarSecao = (uuid: string) => {
       ></ItemSecaoAvulsaNavegacao>
 
       <ItemSecaoAvulsaNavegacao
-        :secoes-avulsas="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL]"
+        :secoes-avulsas="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_DESTAQUES]"
         :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
         @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
       ></ItemSecaoAvulsaNavegacao>
@@ -214,7 +213,13 @@ const emitApresentarSecao = (uuid: string) => {
                          :ancora="roteiroProposicao.redacaoFinal.uuid"
                          v-model="roteiroProposicao.redacaoFinal.isVisivel"
                          @apresentar-secao="() => emitApresentarSecao(roteiroProposicao.redacaoFinal.uuid)"/>
-  </ul>
+
+      <ItemSecaoAvulsaNavegacao
+        :secoes-avulsas="roteiroProposicao.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL]"
+        :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
+        @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
+      ></ItemSecaoAvulsaNavegacao>
+  </div>
 </template>
 
 <style scoped>

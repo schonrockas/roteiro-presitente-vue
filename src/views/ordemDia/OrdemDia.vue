@@ -475,11 +475,11 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao) => {
                           v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
                           @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
                                           indexProposicao, secao.uuid, secao.titulo,
-                                          secao.valor, PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"
+                                          secao.valor, PosSecaoAvulsaoProposicao.SECOES_DESTAQUES)"
                           @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao,
                                           indexProposicao, indiceSecao,
-                                          PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"
-                          v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL]" />
+                                          PosSecaoAvulsaoProposicao.SECOES_DESTAQUES)"
+                          v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_DESTAQUES]" />
                       </template>
                     </RoteiroProposicaoForm>
               </div>
