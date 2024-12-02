@@ -59,7 +59,9 @@ const toggleText = () => {
 };
 
 const toggleButtonText = computed(() => {
-  return toggleState.value ? 'Nominal' : 'Simbólica';
+  const valor = toggleState.value ? 'Nominal' : 'Simbólica';
+  emit('keyup');
+  return valor;
 });
 
 </script>
