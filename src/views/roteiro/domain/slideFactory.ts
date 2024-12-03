@@ -48,13 +48,17 @@ class SlideFactory {
     buildSlides(roteiro: Roteiro): RoteiroSlide[]{
         this.slides = [];
 
-        if(roteiro.recuperarVisibilidade('abertura')){
-            this.slides.push({ "titulo": "Abertura", "conteudo": 'abertura'});
+        if(roteiro.abertura.isVisivel){
+            this.slides.push({ 
+                  "titulo": roteiro.abertura.titulo, 
+                  "conteudo": 'abertura',
+                  uuidSecaoRoteiro: roteiro.abertura.uuid
+                });
         }
         
         if(roteiro.secoesAbertura){
             for(const [index, secoesAbertura] of roteiro.secoesAbertura.entries()){
-                if(roteiro.recuperarVisibilidade(secoesAbertura.uuid)){
+                if(secoesAbertura.isVisivel){
                     this.slides.push({
                         "titulo": secoesAbertura.titulo, 
                         "conteudo": 'secoesAbertura', 
@@ -66,13 +70,17 @@ class SlideFactory {
             }
         }
         
-        if(roteiro.recuperarVisibilidade('atas')){
-            this.slides.push({ "titulo": "Atas", "conteudo": 'atas'});
+        if(roteiro.atas.isVisivel){
+            this.slides.push({ 
+                "titulo": roteiro.atas.titulo, 
+                "conteudo": 'atas',
+                uuidSecaoRoteiro: roteiro.atas.uuid
+            });
         }
 
         if(roteiro.secoesAtas){
             for(const [index, secoesAtas] of roteiro.secoesAtas.entries()){
-                if(roteiro.recuperarVisibilidade(secoesAtas.uuid)){
+                if(secoesAtas.isVisivel){
                     this.slides.push({
                         "titulo": secoesAtas.titulo, 
                         "conteudo": 'secoesAtas', "indiceSecaoAvulsa": index,
@@ -88,17 +96,25 @@ class SlideFactory {
         // }
 
         //TODO Verificar quando for roteiro de plenário.
-        if(roteiro.recuperarVisibilidade('brevesComunicacoes')){
-            this.slides.push({ "titulo": "Breves Comunicações", "conteudo": 'brevesComunicacoes'});
+        if(roteiro.brevesComunicacoes.isVisivel){
+            this.slides.push({ 
+                "titulo": roteiro.brevesComunicacoes.titulo, 
+                "conteudo": 'brevesComunicacoes',
+                uuidSecaoRoteiro: roteiro.brevesComunicacoes.uuid
+            });
         }
 
-        if(roteiro.recuperarVisibilidade('introducaoOrdemDia')){
-            this.slides.push({ "titulo": "Introdução Ordem do Dia", "conteudo": 'introducaoOrdemDia'});
+        if(roteiro.introducaoOrdemDia.isVisivel){
+            this.slides.push({ 
+                "titulo": roteiro.introducaoOrdemDia.titulo, 
+                "conteudo": 'introducaoOrdemDia',
+                uuidSecaoRoteiro: roteiro.introducaoOrdemDia.uuid
+            });
         }
 
         if(roteiro.secoesLinkExpediente){
             for(const [index, secao] of roteiro.secoesLinkExpediente.entries()){
-                if(roteiro.recuperarVisibilidade(secao.uuid)){
+                if(secao.isVisivel){
                     this.slides.push({
                         "titulo": secao.titulo, 
                         "conteudo": 'secoesLinkExpediente', 
@@ -111,13 +127,17 @@ class SlideFactory {
         
         this.buildOrdemDiaSlides(roteiro);
         
-        if(roteiro.recuperarVisibilidade('encerramento')){
-            this.slides.push({ "titulo": "Encerramento", "conteudo": 'encerramento'});
+        if(roteiro.encerramento.isVisivel){
+            this.slides.push({ 
+                "titulo": "Encerramento", 
+                "conteudo": 'encerramento',
+                uuidSecaoRoteiro: roteiro.encerramento.uuid
+            });
         }
 
         if(roteiro.secoesEncerramento){
             for(const [index, secao] of roteiro.secoesEncerramento.entries()){
-                if(roteiro.recuperarVisibilidade(secao.uuid)){
+                if(secao.isVisivel){
                     this.slides.push({
                         "titulo": secao.titulo, 
                         "conteudo": 'secoesEncerramento', 

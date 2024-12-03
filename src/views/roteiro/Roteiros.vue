@@ -35,7 +35,7 @@ async function buscarDados() {
     const dataParam = dataSelecionada.value ? dataSelecionada.value.toISOString() : '';
     roteiros.value = await roteiroService.getRoteirosSalvos(dataParam, textoBuscaApelido.value) as RoteiroItemGrid[];;
   } catch (error) {
-    msg.showError(tratarErroPadrao(error));
+    showError(tratarErroPadrao(error));
   } finally {
     buscandoDados.value = false;
   }

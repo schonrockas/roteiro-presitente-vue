@@ -2,7 +2,7 @@ import {TextoPadrao} from '@/core/textoPadraoEnum';
 import DateUtils from '@/utils/date';
 import {RoteiroSlide} from '@/views/roteiro/domain/slideFactory';
 import {PosSecaoAvulsaoProposicao, Proposicao} from '@/views/ordemDia/types/Proposicao';
-import {TipoProcedimental, tipoProcedimentalToTipoListaOrador} from '@/views/ordemDia/types/Procedimental';
+import {RoteiroProcedimental, TipoProcedimental, tipoProcedimentalToTipoListaOrador} from '@/views/ordemDia/types/Procedimental';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {v4 as uuidv4} from 'uuid';
@@ -435,6 +435,13 @@ export class Orgao {
             }
         }
 
+        isSecaoRoteiro(value: any): value is SecaoRoteiro {
+            return value && typeof value === "object"
+              && "uuid" in value
+              && "valor" in value
+              && "isVisivel" in value;
+        }
+
         atualizarSecaoAvulsa(secaoAvulsa: SecaoRoteiro, tipo:TipoSecaoAvulsaRoteiro){
             const secaoExistente = this[tipo].filter(secao => secao.uuid === secaoAvulsa.uuid);
 
@@ -450,23 +457,80 @@ export class Orgao {
             this[tipo].splice(indexSecao, 1);
         }
 
-        recuperarVisibilidade(identificador: string): boolean {
-            const componente = this.visibilidadeComponentes.find(c => c.elemento === identificador);
-            return componente ? componente.visivel : true;
-        }
-
         setVisibilidadeComponente(identificador: string, visivel: boolean) {
-            const componente = this.visibilidadeComponentes.find(c => c.elemento === identificador);
-            if (componente) {
-                componente.visivel = visivel;
-            } else {
-                this.visibilidadeComponentes.push({ elemento: identificador, visivel: visivel });
-            }
-        }
+            const updateVisibility = (secao: SecaoRoteiro | null) => {
+                if (secao && secao.uuid === identificador) {
+                  secao.isVisivel = visivel;
+                }
+              };
+          
+              // Check each property of type SecaoRoteiro
+              updateVisibility(this.abertura);
+              updateVisibility(this.linkExpediente);
+              updateVisibility(this.atas);
+              updateVisibility(this.expediente);
+              updateVisibility(this.brevesComunicacoes);
+              updateVisibility(this.introducaoOrdemDia);
+              updateVisibility(this.encerramento);
+          
+              // Check arrays of SecaoRoteiro
+              this.secoesAbertura.forEach(updateVisibility);
+              this.secoesAtas.forEach(updateVisibility);
+              this.secoesEncerramento.forEach(updateVisibility);
+              this.secoesLinkExpediente.forEach(updateVisibility);
 
-        getVisibilidadeComponente(identificador: string): boolean {
-            const componente = this.visibilidadeComponentes.find(c => c.elemento === identificador);
-            return componente ? componente.visivel : true;
+              // Check SecaoRoteiro in ordemDia's proposicoes
+                this.ordemDia.forEach(sessao => {
+                    sessao.subsessao.forEach(subsessao => {
+                        subsessao.proposicoes.forEach(proposicao => {
+                            const roteiro = proposicao.roteiro;
+                            if(roteiro && roteiro.uuid === identificador){
+                                roteiro.isVisivel = visivel;
+                                return;
+                            }
+                            updateVisibility(roteiro.parecerDoRelator);
+                            updateVisibility(roteiro.votacao);
+                            updateVisibility(roteiro.anuncioVotacao);
+                            updateVisibility(roteiro.bancada);
+                            updateVisibility(roteiro.discussao);
+                            updateVisibility(roteiro.encaminhamento);
+                            updateVisibility(roteiro.encerramentoDiscussao);
+                            updateVisibility(roteiro.ementa);
+                            updateVisibility(roteiro.replica);
+                            updateVisibility(roteiro.redacaoFinal);
+
+                            Object.values(roteiro.secoesAvulsas).forEach(secoes => {
+                                secoes.forEach(updateVisibility);
+                            });
+
+                             // Check SecaoRoteiro in roteirosProcedimentais
+                            Object.values(roteiro.roteirosProcedimentais).forEach((procedimental: RoteiroProcedimental) => {
+                                if(procedimental && procedimental.uuid === identificador){
+                                    procedimental.isVisivel = visivel;
+                                    return;
+                                }
+                                updateVisibility(procedimental.anuncio);
+                                updateVisibility(procedimental.encaminhamento);
+                                updateVisibility(procedimental.orientacaoBancada);
+                                updateVisibility(procedimental.votacao);
+                            });
+
+                            // Check SecaoRoteiro in destaquesRoteiros
+                            roteiro.destaquesRoteiros.forEach(destaque => {
+                                if(destaque && destaque.uuid === identificador){
+                                    destaque.isVisivel = visivel;
+                                    return;
+                                }
+                                updateVisibility(destaque.anuncio);
+                                updateVisibility(destaque.encaminhamento);
+                                updateVisibility(destaque.orientacaoBancada);
+                                updateVisibility(destaque.votacao);
+                            });
+
+                            
+                    });                    
+                    });
+                });
         }
     }
 

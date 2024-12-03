@@ -128,7 +128,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                        :abrir-collapse="secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)">
 
               <template v-slot:link-pai>
-                <VisibilidadeElemento :id="IdsVisibilidade.proposicao(proposicao.codProposicao)" v-model="proposicao.roteiro.isVisivel"/>
+                <VisibilidadeElemento :id-secao-roteiro="proposicao.roteiro.uuid" v-model="proposicao.roteiro.isVisivel"/>
 
                 <LinkMenuLateral
                                  :titulo="`${proposicao.tituloFormatado}`"

@@ -28,7 +28,7 @@ const emitApresentarSecao = (uuid: string) => {
   <div>
       <ItemMenuNavegacao :id="roteiroProposicao.ementa.uuid"
                          :is-apresentando="uuidSecaoEmApresentacao === roteiroProposicao.ementa.uuid"
-                         :enable-collapse="false" titulo="Ementa"
+                         :enable-collapse="false" :titulo="roteiroProposicao.ementa.titulo"
                          :ancora="roteiroProposicao.ementa.uuid"
                          v-model="roteiroProposicao.ementa.isVisivel"
                          @apresentar-secao="() => emitApresentarSecao(roteiroProposicao.ementa.uuid)"/>
@@ -58,7 +58,7 @@ const emitApresentarSecao = (uuid: string) => {
 
       <ItemMenuNavegacao :id="roteiroProposicao.parecerDoRelator.uuid"
                          :is-apresentando="uuidSecaoEmApresentacao === roteiroProposicao.parecerDoRelator.uuid"
-                         :enable-collapse="false" titulo="Parecer do Relator"
+                         :enable-collapse="false" :titulo="roteiroProposicao.parecerDoRelator.titulo"
                          :ancora="roteiroProposicao.parecerDoRelator.uuid"
                          v-model="roteiroProposicao.parecerDoRelator.isVisivel"
                          @apresentar-secao="() => emit('apresentarSecaoRoteiro',{uuidSecaoRoteiro: roteiroProposicao.parecerDoRelator.uuid})"/>
@@ -89,7 +89,7 @@ const emitApresentarSecao = (uuid: string) => {
 
       <ItemMenuNavegacao :id="roteiroProposicao.discussao.uuid"
                          :is-apresentando="uuidSecaoEmApresentacao === roteiroProposicao.discussao.uuid"
-                         :enable-collapse="false" titulo="Discussão"
+                         :enable-collapse="false" :titulo="roteiroProposicao.discussao.titulo"
                          :ancora="roteiroProposicao.discussao.uuid"
                          v-model="roteiroProposicao.discussao.isVisivel"
                          @apresentar-secao="() => emitApresentarSecao(roteiroProposicao.discussao.uuid)"/>
@@ -117,7 +117,7 @@ const emitApresentarSecao = (uuid: string) => {
 
       <ItemMenuNavegacao :id="roteiroProposicao.anuncioVotacao.uuid"
                          :is-apresentando="uuidSecaoEmApresentacao === roteiroProposicao.anuncioVotacao.uuid"
-                         :enable-collapse="false" titulo="Anúncio de Votação"
+                         :enable-collapse="false" :titulo="roteiroProposicao.anuncioVotacao.titulo"
                          :ancora="roteiroProposicao.anuncioVotacao.uuid"
                          v-model="roteiroProposicao.anuncioVotacao.isVisivel"
                          @apresentar-secao="() => emitApresentarSecao(roteiroProposicao.anuncioVotacao.uuid)"/>
@@ -147,7 +147,7 @@ const emitApresentarSecao = (uuid: string) => {
 
       <ItemMenuNavegacao :id="roteiroProposicao.encaminhamento.uuid"
                          :is-apresentando="uuidSecaoEmApresentacao === roteiroProposicao.encaminhamento.uuid"
-                         :enable-collapse="false" titulo="Encaminhamento"
+                         :enable-collapse="false" :titulo="roteiroProposicao.encaminhamento.titulo"
                          :ancora="roteiroProposicao.encaminhamento.uuid"
                          v-model="roteiroProposicao.encaminhamento.isVisivel"
                          @apresentar-secao="() => emitApresentarSecao(roteiroProposicao.encaminhamento.uuid)"/>
@@ -168,7 +168,7 @@ const emitApresentarSecao = (uuid: string) => {
 
       <ItemMenuNavegacao :id="roteiroProposicao.bancada.uuid"
                          :is-apresentando="uuidSecaoEmApresentacao === roteiroProposicao.bancada.uuid"
-                         :enable-collapse="false" titulo="Orientação de Bancada"
+                         :enable-collapse="false" :titulo="roteiroProposicao.bancada.titulo"
                          :ancora="roteiroProposicao.bancada.uuid"
                          v-model="roteiroProposicao.bancada.isVisivel"
                          @apresentar-secao="() => emitApresentarSecao(roteiroProposicao.bancada.uuid)"/>
@@ -209,7 +209,7 @@ const emitApresentarSecao = (uuid: string) => {
 
       <ItemMenuNavegacao :id="roteiroProposicao.redacaoFinal.uuid"
                          :is-apresentando="uuidSecaoEmApresentacao === roteiroProposicao.redacaoFinal.uuid"
-                         :enable-collapse="false" titulo="Redação Final"
+                         :enable-collapse="false" :titulo="roteiroProposicao.redacaoFinal.titulo"
                          :ancora="roteiroProposicao.redacaoFinal.uuid"
                          v-model="roteiroProposicao.redacaoFinal.isVisivel"
                          @apresentar-secao="() => emitApresentarSecao(roteiroProposicao.redacaoFinal.uuid)"/>
