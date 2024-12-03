@@ -464,7 +464,6 @@ export class Orgao {
                 }
               };
           
-              // Check each property of type SecaoRoteiro
               updateVisibility(this.abertura);
               updateVisibility(this.linkExpediente);
               updateVisibility(this.atas);
@@ -473,13 +472,11 @@ export class Orgao {
               updateVisibility(this.introducaoOrdemDia);
               updateVisibility(this.encerramento);
           
-              // Check arrays of SecaoRoteiro
               this.secoesAbertura.forEach(updateVisibility);
               this.secoesAtas.forEach(updateVisibility);
               this.secoesEncerramento.forEach(updateVisibility);
               this.secoesLinkExpediente.forEach(updateVisibility);
 
-              // Check SecaoRoteiro in ordemDia's proposicoes
                 this.ordemDia.forEach(sessao => {
                     sessao.subsessao.forEach(subsessao => {
                         subsessao.proposicoes.forEach(proposicao => {
@@ -503,7 +500,6 @@ export class Orgao {
                                 secoes.forEach(updateVisibility);
                             });
 
-                             // Check SecaoRoteiro in roteirosProcedimentais
                             Object.values(roteiro.roteirosProcedimentais).forEach((procedimental: RoteiroProcedimental) => {
                                 if(procedimental && procedimental.uuid === identificador){
                                     procedimental.isVisivel = visivel;
@@ -515,11 +511,9 @@ export class Orgao {
                                 updateVisibility(procedimental.votacao);
                             });
 
-                            // Check SecaoRoteiro in destaquesRoteiros
                             roteiro.destaquesRoteiros.forEach(destaque => {
                                 if(destaque && destaque.uuid === identificador){
                                     destaque.isVisivel = visivel;
-                                    return;
                                 }
                                 updateVisibility(destaque.anuncio);
                                 updateVisibility(destaque.encaminhamento);

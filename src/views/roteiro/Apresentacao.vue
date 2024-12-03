@@ -111,6 +111,7 @@ const handleVisibilidadeApresentacao = (mensagem: MensagemVisibilidade) => {
 
   store.roteiroEmEdicao.setVisibilidadeComponente(mensagem.idCampo, mensagem.isVisivel);
 
+
   if(mensagem.isVisivel){
     slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
     enviarApresentandoMessage(slides.value[currentSlide.value]);
@@ -130,11 +131,11 @@ const handleAvancarParaSlide = (mensagem : AvancarSlideMessage) => {
   if(mensagem.sessionId === sessionId.value) return;
 
   slides.value.forEach((slide, index) => {
-    if(slide.uuidSecaoRoteiro === mensagem.codSecaoAvulsa){
-      currentSlide.value = index;
-      enviarApresentandoMessage(slides.value[currentSlide.value]);
-      return;
-    }
+    // if(slide.uuidSecaoRoteiro === mensagem.codSecaoAvulsa){
+    //   currentSlide.value = index;
+    //   enviarApresentandoMessage(slides.value[currentSlide.value]);
+    //   return;
+    // }
 
     if(slide.uuidSecaoRoteiro === mensagem.uuidSecaoRoteiro){
       currentSlide.value = index;
@@ -142,11 +143,11 @@ const handleAvancarParaSlide = (mensagem : AvancarSlideMessage) => {
       return;
     }
 
-    if(slide.conteudo === mensagem.campo){
-      currentSlide.value = index;
-      enviarApresentandoMessage(slides.value[currentSlide.value]);
-      return;
-    }
+    // if(slide.conteudo === mensagem.campo){
+    //   currentSlide.value = index;
+    //   enviarApresentandoMessage(slides.value[currentSlide.value]);
+    //   return;
+    // }
 
 
   });

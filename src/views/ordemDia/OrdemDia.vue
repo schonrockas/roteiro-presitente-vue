@@ -151,7 +151,7 @@ const isEdicao = computed(() => {
   return !!route.params.codRoteiroPresidente
 });
 
-const {campoEmApresentacao, secaoRoteiroEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+const {secaoRoteiroEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 const {confirm, hide} = useModalController();
@@ -224,7 +224,7 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
               titulo="Introdução"
               :row="3"
               v-model="store.roteiroEmEdicao.introducaoOrdemDia.valor"
-              :is-apresentando="campoEmApresentacao === 'introducaoOrdemDia'"
+              :is-apresentando="store.roteiroEmEdicao.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
               :em-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.emEdicao"
               :msg-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.msgEdicao"
               @keyup="() => enviarAtualizacaoCampo('introducaoOrdemDia')"/>

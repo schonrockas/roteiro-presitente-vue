@@ -11,7 +11,6 @@ const {roteiroProposicao} = useModeloStore();
 const key = ref(0);
 
 const {
-      campoEmApresentacao ,
       secaoRoteiroEmApresentacao
 } = useHandleApresentacao(store.roteiroEmEdicao);
 
@@ -57,7 +56,6 @@ watch(() => store.roteiroEmEdicao, () => {
           <li v-if="store.roteiroEmEdicao.categoriaOrgao">
             <MenuNevagacao
                 :roteiro="store.roteiroEmEdicao"
-                :campo-em-apresentacao="campoEmApresentacao"
                 :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
               ></MenuNevagacao>
           </li>

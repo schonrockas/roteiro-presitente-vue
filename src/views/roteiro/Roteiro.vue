@@ -147,7 +147,7 @@ const {enviarAtualizacaoSecaoAvulsaOrdemDia,  handleMensagemOrdemDiaSecaoAvulsa,
 const {enviarAtualizacaoProcedimental, 
   handleMensagemProcedimental, topicoProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
 
-const {isApresentando, campoEmApresentacao,
+const {isApresentando, secaoRoteiroEmApresentacao,
   handleMensagemApresentacao, topicoApresentacao, $resetCamposApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const {handleMessagemOrador, topicoOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
@@ -299,7 +299,7 @@ const checkServiceStatus = async () => {
               :id="store.roteiroEmEdicao.abertura.uuid"
               ancora="store.roteiroEmEdicao.abertura.uuid"
               titulo="Abertura"
-              :is-apresentando="campoEmApresentacao === 'abertura'"
+              :is-apresentando="store.roteiroEmEdicao.abertura.uuid === secaoRoteiroEmApresentacao"
               :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
               :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
               v-model="store.roteiroEmEdicao.abertura.valor"
@@ -321,7 +321,7 @@ const checkServiceStatus = async () => {
                 :ancora="store.roteiroEmEdicao.atas.uuid"
                 titulo="Atas"
                 v-model="store.roteiroEmEdicao.atas.valor"
-                :is-apresentando="campoEmApresentacao === 'atas'"
+                :is-apresentando="store.roteiroEmEdicao.atas.uuid === secaoRoteiroEmApresentacao"
                 :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
                     @keyup="() => enviarAtualizacaoCampo('atas')"
@@ -357,7 +357,7 @@ const checkServiceStatus = async () => {
                 :ancora="store.roteiroEmEdicao.brevesComunicacoes.uuid"
                 titulo="Breves Comunicações"
                 v-model="store.roteiroEmEdicao.brevesComunicacoes.valor"
-                :is-apresentando="campoEmApresentacao === 'brevesComunicacoes'"
+                :is-apresentando="store.roteiroEmEdicao.brevesComunicacoes.uuid === secaoRoteiroEmApresentacao"
                 :em-edicao="estadoSecoesRoteiro.get('brevesComunicacoes')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('brevesComunicacoes')?.msgEdicao"
                 @keyup="() => enviarAtualizacaoCampo('brevesComunicacoes')"
@@ -449,7 +449,7 @@ const checkServiceStatus = async () => {
                           || (store.roteiroEmEdicao.motivoCancelamento))"
                 :titulo="store.roteiroEmEdicao.tipoCancelamento"
                 :row="3"
-                :is-apresentando="campoEmApresentacao === 'encerramento'"
+                :is-apresentando="store.roteiroEmEdicao.encerramento.uuid === secaoRoteiroEmApresentacao"
                 v-model="store.roteiroEmEdicao.encerramento.valor"
                 :em-edicao="estadoSecoesRoteiro.get('encerramento')?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get('encerramento')?.msgEdicao"

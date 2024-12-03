@@ -13,7 +13,6 @@ import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 
 export interface MenuNavegacaoProps{
-  campoEmApresentacao?: string | null,
   secaoRoteiroEmApresentacao?: string,
   roteiro: Roteiro
 }
@@ -22,17 +21,10 @@ const props = defineProps<MenuNavegacaoProps>();
 
 const {scrollToElement} = useScrollToElement();
 
-watch(() => props.campoEmApresentacao, (novoValor) => {
-  if(novoValor){
-    scrollToElement("item-"+props.campoEmApresentacao, false);
-  }
-});
-
-
 watch(() => props.secaoRoteiroEmApresentacao, async (novoValor) => {
   if(novoValor){
     await nextTick();
-    scrollToElement(novoValor, false);
+    scrollToElement(`item-${novoValor}`, false);
   }
 });
 
@@ -47,13 +39,13 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                      :ancora="roteiro.abertura.uuid"
                      v-model="roteiro.abertura.isVisivel"
                      :enableCollapse="false"
-                     :is-apresentando="campoEmApresentacao === 'abertura'"
-                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'abertura'})"/>
+                     :is-apresentando="roteiro.abertura.uuid === secaoRoteiroEmApresentacao"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.abertura.uuid})"/>
 
   <ItemSecaoAvulsaNavegacao
     :secoes-avulsas="roteiro.secoesAbertura"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
-    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})"
   ></ItemSecaoAvulsaNavegacao>
 
   <ItemMenuNavegacao titulo="Atas"
@@ -61,14 +53,14 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                      :ancora="roteiro.atas.uuid"
                      v-model="roteiro.atas.isVisivel"
                      :enableCollapse="false"
-                     :is-apresentando="campoEmApresentacao === 'atas'"
-                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'atas'})"
+                     :is-apresentando="roteiro.atas.uuid === secaoRoteiroEmApresentacao"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.atas.uuid})"
   />
 
   <ItemSecaoAvulsaNavegacao
     :secoes-avulsas="roteiro.secoesAtas"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
-    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})"
   ></ItemSecaoAvulsaNavegacao>
 
 <!--  <ItemMenuNavegacao-->
@@ -99,8 +91,8 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                      :ancora="roteiro.brevesComunicacoes.uuid"
                      v-model="roteiro.brevesComunicacoes.isVisivel"
                      :enableCollapse="false"
-                     :is-apresentando="campoEmApresentacao === 'brevesComunicacoes'"
-                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'brevesComunicacoes'})"
+                     :is-apresentando="roteiro.brevesComunicacoes.uuid === secaoRoteiroEmApresentacao"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.brevesComunicacoes.uuid})"
   />
 
   <ItemMenuNavegacao
@@ -109,14 +101,14 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                      :ancora="roteiro.introducaoOrdemDia.uuid"
                      v-model="roteiro.introducaoOrdemDia.isVisivel"
                      :enableCollapse="false"
-                     :is-apresentando="campoEmApresentacao === 'introducaoOrdemDia'"
-                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'introducaoOrdemDia'})"
+                     :is-apresentando="roteiro.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.introducaoOrdemDia.uuid})"
   />
 
   <ItemSecaoAvulsaNavegacao
     :secoes-avulsas="roteiro.secoesLinkExpediente"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
-    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})"
   ></ItemSecaoAvulsaNavegacao>
 
   <div v-if="roteiro.ordemDia.length > 0">
@@ -154,14 +146,14 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
                      :ancora="roteiro.encerramento.uuid"
                      v-model="roteiro.encerramento.isVisivel"
                      :enableCollapse="false"
-                     :is-apresentando="campoEmApresentacao === 'encerramento'"
-                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'encerramento'})"
+                     :is-apresentando="roteiro.encerramento.uuid === secaoRoteiroEmApresentacao"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.encerramento.uuid})"
   />
 
   <ItemSecaoAvulsaNavegacao
     :secoes-avulsas="roteiro.secoesEncerramento"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
-    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({codSecaoAvulsa: uuid})"
+    @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})"
     ></ItemSecaoAvulsaNavegacao>
 </template>
 
