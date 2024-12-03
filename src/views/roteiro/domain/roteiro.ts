@@ -107,7 +107,7 @@ export class Orgao {
 
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
-        apelido : string | null = null;
+        apelido : SecaoRoteiro;
         destino: Destino | null = null;
         vocativo: SecaoRoteiro | null = null;
         categoriaOrgao: CategoriaOrgao | null = null;
@@ -133,10 +133,9 @@ export class Orgao {
         readonly sessaoRascunho = "Rascunho";
 
         constructor() {
-            this.apelido = TextoPadrao.Apelido
-            .replace("{dataHora}", DateUtils
-                .formatarData(new Date(), 'dd/MM/yyyy hh:mm'));
-            this.abertura = {valor: TextoPadrao.Abertura, titulo: 'abertura', isVisivel: true, uuid: uuidv4()};
+            this.apelido = {valor:  TextoPadrao.Apelido.replace("{dataHora}", DateUtils
+                .formatarData(new Date(), 'dd/MM/yyyy hh:mm')), titulo: 'Apelido', isVisivel: true, uuid: uuidv4()};
+            this.abertura = {valor: TextoPadrao.Abertura, titulo: 'Abertura', isVisivel: true, uuid: uuidv4()};
             this.atas = {valor: TextoPadrao.Atas, titulo: 'atas', isVisivel: true, uuid: uuidv4()};
             this.expediente = {valor: TextoPadrao.Expediente, titulo: 'expediente', isVisivel: true, uuid: uuidv4()};
             this.encerramento = {valor: TextoPadrao.Encerramento, titulo: 'encerramento', isVisivel: true, uuid: uuidv4()};
@@ -455,6 +454,23 @@ export class Orgao {
 
         removerSecaoAvulsa(indexSecao: number, tipo: TipoSecaoAvulsaRoteiro){
             this[tipo].splice(indexSecao, 1);
+        }
+
+        atualizarSecaoRoteiro(identificador: string, valor: string){
+            const updateSecaoRoteiro = (secao: SecaoRoteiro | null) => {
+                if (secao && secao.uuid === identificador) {
+                    secao.valor = valor;
+                }
+            };
+    
+            for (const key in this) {
+                if (this.hasOwnProperty(key)) {
+                    const value = this[key];
+                    if (this.isSecaoRoteiro(value)) {
+                        updateSecaoRoteiro(value);
+                    }
+                }
+            }
         }
 
         setVisibilidadeComponente(identificador: string, visivel: boolean) {

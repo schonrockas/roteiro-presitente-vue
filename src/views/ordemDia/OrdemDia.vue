@@ -52,12 +52,13 @@ watch(() => props.processandoOrdemDia, (novoValor) => {
 
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
-const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao, nomeCampo, valor) => {
+const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao, idCampo, valor) => {
     emit('mudancaOrdemDia', {
       'indexSessao': indexSessao,
       'indexSubsessao': indexSubsessao,
       'indexProposicao': indexProposicao,
-      [nomeCampo] : valor
+      uuidSecaoRoteiro: idCampo,
+      valor: valor
     });
 }
 
@@ -225,9 +226,10 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
               :row="3"
               v-model="store.roteiroEmEdicao.introducaoOrdemDia.valor"
               :is-apresentando="store.roteiroEmEdicao.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
-              :em-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.emEdicao"
-              :msg-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.msgEdicao"
-              @keyup="() => enviarAtualizacaoCampo('introducaoOrdemDia')"/>
+              :em-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.introducaoOrdemDia.uuid)?.emEdicao"
+              :msg-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.introducaoOrdemDia.uuid)?.msgEdicao"
+              @keyup="() => enviarAtualizacaoCampo(store.roteiroEmEdicao.introducaoOrdemDia.uuid, 
+                              store.roteiroEmEdicao.introducaoOrdemDia.valor)"/>
 
       <div v-if="exibirSelectProposicao" class="row mt-4">
           <div class="col-10">
@@ -294,7 +296,7 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
                       :index-sessao="indexSessao"
                       :id-secao-em-apresentacao="secaoRoteiroEmApresentacao"
                       @editando="(editProposicao: EditProposicaoMsg) => emitirModificacaoOrdemDia(indexSessao,
-                                  indexSubsessao, indexProposicao, editProposicao.nomeCampo, editProposicao.valorCampo)"
+                                  indexSubsessao, indexProposicao, editProposicao.idCampo, editProposicao.valorCampo)"
                       @editSecaoAvulsa = "(editSecaoAvulsa: EditSecaoAvulsaMsg) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
                                           indexProposicao, editSecaoAvulsa.uuid, editSecaoAvulsa.titulo,
                                           editSecaoAvulsa.valor, editSecaoAvulsa.tipoSecao)"

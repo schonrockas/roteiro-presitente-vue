@@ -27,7 +27,7 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({required:true});
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 export type EditProposicaoMsg = {
-  nomeCampo: CamposRoteiroProposicao,
+  idCampo: string,
   valorCampo: string
 }
 
@@ -65,7 +65,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.ementa.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.ementa.uuid"
     v-model="roteiroProposicao.ementa.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'ementa', valorCampo: roteiroProposicao.ementa.valor})"
+    @keyup="() => emit('editando' , {idCampo: roteiroProposicao.ementa.uuid, valorCampo: roteiroProposicao.ementa.valor})"
     @blur="emit('blur')"/>
 
   <slot name="procedimental-retirada-pauta"></slot>
@@ -86,7 +86,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.parecerDoRelator.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.parecerDoRelator.uuid"
     v-model="roteiroProposicao.parecerDoRelator.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'parecerDoRelator',valorCampo: roteiroProposicao.parecerDoRelator.valor})"
+    @keyup="() => emit('editando' , {idCampo: roteiroProposicao.parecerDoRelator.uuid,valorCampo: roteiroProposicao.parecerDoRelator.valor})"
     @blur="emit('blur')"/>
 
   <SecaoAvulsa
@@ -107,7 +107,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.discussao.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.discussao.uuid"
     v-model="roteiroProposicao.discussao.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'discussao',valorCampo: roteiroProposicao.discussao.valor})"
+    @keyup="() => emit('editando' , {idCampo: roteiroProposicao.discussao.uuid,valorCampo: roteiroProposicao.discussao.valor})"
     @blur="emit('blur')" />
 
   <slot name="oradores-discussao"></slot>
@@ -121,7 +121,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.encerramentoDiscussao.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.discussao.uuid"
     v-model="roteiroProposicao.encerramentoDiscussao.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'encerramentoDiscussao',valorCampo: roteiroProposicao.encerramentoDiscussao.valor})"
+    @keyup="() => emit('editando' , {idCampo: roteiroProposicao.encerramentoDiscussao.uuid,valorCampo: roteiroProposicao.encerramentoDiscussao.valor})"
     @blur="emit('blur')" />
 
 
@@ -166,7 +166,8 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.anuncioVotacao.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.anuncioVotacao.uuid"
     v-model="roteiroProposicao.anuncioVotacao.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'anuncioVotacao',valorCampo: roteiroProposicao.anuncioVotacao.valor})"
+    @keyup="() => emit('editando' , {idCampo: roteiroProposicao.anuncioVotacao.uuid, 
+                            valorCampo: roteiroProposicao.anuncioVotacao.valor})"
     @blur="emit('blur')"/>
 
 
@@ -185,7 +186,8 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.encaminhamento.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.encaminhamento.uuid"
     v-model="roteiroProposicao.encaminhamento.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'encaminhamento',valorCampo: roteiroProposicao.encaminhamento.valor})"
+    @keyup="() => emit('editando' , {idCampo: roteiroProposicao.encaminhamento.uuid,
+                        valorCampo: roteiroProposicao.encaminhamento.valor})"
     @blur="emit('blur')"/>
 
   <slot name="oradores-encaminhamento"></slot>
@@ -208,7 +210,8 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.bancada.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.bancada.uuid"
     v-model="roteiroProposicao.bancada.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'bancada',valorCampo: roteiroProposicao.bancada.valor})"
+    @keyup="() => emit('editando' , {idCampo: roteiroProposicao.bancada.uuid, 
+                      valorCampo: roteiroProposicao.bancada.valor})"
     @blur="emit('blur')" />
 
   <SecaoAvulsa
@@ -227,7 +230,8 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.votacao.uuid"
     :is-votacao="true"
     v-model="roteiroProposicao.votacao.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'votacao',valorCampo: roteiroProposicao.votacao.valor})"
+    @keyup="() => emit('editando' , {idCampo: roteiroProposicao.votacao.uuid,
+                        valorCampo: roteiroProposicao.votacao.valor})"
     @blur="emit('blur')"/>
 
 
@@ -252,7 +256,8 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.redacaoFinal.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.redacaoFinal.uuid"
     v-model="roteiroProposicao.redacaoFinal.valor"
-    @keyup="() => emit('editando' , {nomeCampo: 'redacaoFinal',valorCampo: roteiroProposicao.redacaoFinal.valor})"
+    @keyup="() => emit('editando' , {idCampo: roteiroProposicao.redacaoFinal.uuid,
+                              valorCampo: roteiroProposicao.redacaoFinal.valor})"
     @blur="emit('blur')"/>
 
     <SecaoAvulsa
