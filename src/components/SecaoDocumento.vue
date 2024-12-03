@@ -56,11 +56,11 @@ const scrollToElement = (id: string) => {
 
 const toggleText = () => {
   value.value = toggleState.value ? TextoVotacao.Nominal : TextoVotacao.Simbolica;
+  emit('keyup');
 };
 
 const toggleButtonText = computed(() => {
   const valor = toggleState.value ? 'Nominal' : 'Simbólica';
-  emit('keyup');
   return valor;
 });
 
