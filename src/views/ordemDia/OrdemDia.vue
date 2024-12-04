@@ -111,8 +111,13 @@ const adicionarProposicao = () => {
     procesando.value = true;
     axios.get<Proposicao>(`/v1/ordemDia/proposicoes/${proposicaoSelecionada.value.value}/orgao/180`)
       .then(({data}) => {
-        store.roteiroEmEdicao.adicionarProposicaoRascunho(data);
-        proposicaoSelecionada.value = undefined;
+        try {
+          store.roteiroEmEdicao.adicionarProposicaoRascunho(data);
+          proposicaoSelecionada.value = undefined;
+          msg.showSuccess("Proposição adicionada com sucesso!");
+        } catch (error) {
+          msg.showError((error as Error).message);
+        }
       }).catch(error => {
         msg.showError(tratarErroPadrao(error));
       })

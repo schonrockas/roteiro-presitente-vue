@@ -6,6 +6,9 @@ import {TipoProcedimental, tipoProcedimentalToTipoListaOrador} from '@/views/ord
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {v4 as uuidv4} from 'uuid';
+import { useCustomToast } from '@/utils/messageToast';
+
+const msg = useCustomToast();
 
 export class Orgao {
             id: number | undefined;
@@ -195,6 +198,15 @@ export class Orgao {
                     titulo: "",
                     proposicoes: []
                 });
+            }
+            const proposicoes = this.ordemDia[indexRascunho].subsessao[0].proposicoes;
+
+            const jaAdicionada = proposicoes.some(
+                p => p.codProposicao === proposicao.codProposicao 
+            );
+        
+            if (jaAdicionada) {
+                throw new Error(`A proposição ${proposicao.nomeProposicaoExtenso} já foi adicionada.`);
             }
 
             proposicao.roteiro.adicionadaManualmente = true;

@@ -59,7 +59,7 @@ export interface CollapseWrapperProps {
           <BButton
             v-if="isRascunho"
             variant="link"
-            class="rounded-pill p-0 me-2"
+            class="botao-excluir rounded-pill p-0 me-2"
             @click="$emit('removerProposicao')"
           >
             <font-awesome-icon
@@ -70,6 +70,7 @@ export interface CollapseWrapperProps {
             />
           </BButton>
 
+          <!-- Botão principal do accordion -->
           <BButton
             block
             variant="success"
@@ -138,7 +139,29 @@ export interface CollapseWrapperProps {
 }
 
 .accordion > .card {
-  border: none
+  border: none;
+}
+
+.align-items-center{
+  background-color: transparent;
+}
+
+
+.botao-excluir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px; 
+  width: 30px; 
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.botao-excluir font-awesome-icon {
+  margin: auto;
 }
 
 
