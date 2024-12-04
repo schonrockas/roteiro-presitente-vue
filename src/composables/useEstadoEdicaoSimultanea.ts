@@ -25,7 +25,7 @@ export function useEstadoEdicaoSimultanea() {
             {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', sessionIdRemetente)});
       }
 
-      const adicionarMensagemEdicaoOrdemDia = (uuid : string, sessionId) => {
+      const adicionarMensagemEdicaoOrdemDia = (uuid : string, sessionId: string) => {
         estadoSecoesRoteiro.value.set(uuid, {emEdicao: true, msgEdicao: mensagemEdicao.replace('%s', sessionId)});
       }
 

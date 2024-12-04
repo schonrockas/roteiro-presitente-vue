@@ -2,7 +2,7 @@ import {TextoPadrao} from '@/core/textoPadraoEnum';
 import DateUtils from '@/utils/date';
 import {RoteiroSlide} from '@/views/roteiro/domain/slideFactory';
 import {PosSecaoAvulsaoProposicao, Proposicao} from '@/views/ordemDia/types/Proposicao';
-import {TipoProcedimental, tipoProcedimentalToTipoListaOrador} from '@/views/ordemDia/types/Procedimental';
+import {RoteiroProcedimental, TipoProcedimental, tipoProcedimentalToTipoListaOrador} from '@/views/ordemDia/types/Procedimental';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {v4 as uuidv4} from 'uuid';
@@ -110,7 +110,7 @@ export class Orgao {
 
     export default class Roteiro{
         codRoteiroPresidente: number | null | undefined = null;
-        apelido : string | null = null;
+        apelido : SecaoRoteiro;
         destino: Destino | null = null;
         vocativo: SecaoRoteiro | null = null;
         categoriaOrgao: CategoriaOrgao | null = null;
@@ -136,10 +136,9 @@ export class Orgao {
         readonly sessaoRascunho = "Rascunho";
 
         constructor() {
-            this.apelido = TextoPadrao.Apelido
-            .replace("{dataHora}", DateUtils
-                .formatarData(new Date(), 'dd/MM/yyyy hh:mm'));
-            this.abertura = {valor: TextoPadrao.Abertura, titulo: 'abertura', isVisivel: true, uuid: uuidv4()};
+            this.apelido = {valor:  TextoPadrao.Apelido.replace("{dataHora}", DateUtils
+                .formatarData(new Date(), 'dd/MM/yyyy hh:mm')), titulo: 'Apelido', isVisivel: true, uuid: uuidv4()};
+            this.abertura = {valor: TextoPadrao.Abertura, titulo: 'Abertura', isVisivel: true, uuid: uuidv4()};
             this.atas = {valor: TextoPadrao.Atas, titulo: 'atas', isVisivel: true, uuid: uuidv4()};
             this.expediente = {valor: TextoPadrao.Expediente, titulo: 'expediente', isVisivel: true, uuid: uuidv4()};
             this.encerramento = {valor: TextoPadrao.Encerramento, titulo: 'encerramento', isVisivel: true, uuid: uuidv4()};
@@ -291,10 +290,10 @@ export class Orgao {
                 return this[slide.conteudo as TipoSecaoAvulsaRoteiro][slide.indiceSecaoAvulsa].valor;
             }
 
-            const campoRoteiroPresidente= this[slide.conteudo];
+            const campoRoteiroPresidente= this[slide.conteudo] as SecaoRoteiro;
 
             if(campoRoteiroPresidente){
-                return campoRoteiroPresidente as string;
+                return campoRoteiroPresidente.valor;
             }
 
             return "";
@@ -447,6 +446,13 @@ export class Orgao {
             }
         }
 
+        isSecaoRoteiro(value: any): value is SecaoRoteiro {
+            return value && typeof value === "object"
+              && "uuid" in value
+              && "valor" in value
+              && "isVisivel" in value;
+        }
+
         atualizarSecaoAvulsa(secaoAvulsa: SecaoRoteiro, tipo:TipoSecaoAvulsaRoteiro){
             const secaoExistente = this[tipo].filter(secao => secao.uuid === secaoAvulsa.uuid);
 
@@ -462,23 +468,91 @@ export class Orgao {
             this[tipo].splice(indexSecao, 1);
         }
 
-        recuperarVisibilidade(identificador: string): boolean {
-            const componente = this.visibilidadeComponentes.find(c => c.elemento === identificador);
-            return componente ? componente.visivel : true;
-        }
-
-        setVisibilidadeComponente(identificador: string, visivel: boolean) {
-            const componente = this.visibilidadeComponentes.find(c => c.elemento === identificador);
-            if (componente) {
-                componente.visivel = visivel;
-            } else {
-                this.visibilidadeComponentes.push({ elemento: identificador, visivel: visivel });
+        atualizarSecaoRoteiro(identificador: string, valor: string){
+            const updateSecaoRoteiro = (secao: SecaoRoteiro | null) => {
+                if (secao && secao.uuid === identificador) {
+                    secao.valor = valor;
+                }
+            };
+    
+            for (const key in this) {
+                if (this.hasOwnProperty(key)) {
+                    const value = this[key];
+                    if (this.isSecaoRoteiro(value)) {
+                        updateSecaoRoteiro(value);
+                    }
+                }
             }
         }
 
-        getVisibilidadeComponente(identificador: string): boolean {
-            const componente = this.visibilidadeComponentes.find(c => c.elemento === identificador);
-            return componente ? componente.visivel : true;
+        setVisibilidadeComponente(identificador: string, visivel: boolean) {
+            const updateVisibility = (secao: SecaoRoteiro | null) => {
+                if (secao && secao.uuid === identificador) {
+                  secao.isVisivel = visivel;
+                }
+              };
+          
+              updateVisibility(this.abertura);
+              updateVisibility(this.linkExpediente);
+              updateVisibility(this.atas);
+              updateVisibility(this.expediente);
+              updateVisibility(this.brevesComunicacoes);
+              updateVisibility(this.introducaoOrdemDia);
+              updateVisibility(this.encerramento);
+          
+              this.secoesAbertura.forEach(updateVisibility);
+              this.secoesAtas.forEach(updateVisibility);
+              this.secoesEncerramento.forEach(updateVisibility);
+              this.secoesLinkExpediente.forEach(updateVisibility);
+
+                this.ordemDia.forEach(sessao => {
+                    sessao.subsessao.forEach(subsessao => {
+                        subsessao.proposicoes.forEach(proposicao => {
+                            const roteiro = proposicao.roteiro;
+                            if(roteiro && roteiro.uuid === identificador){
+                                roteiro.isVisivel = visivel;
+                                return;
+                            }
+                            updateVisibility(roteiro.parecerDoRelator);
+                            updateVisibility(roteiro.votacao);
+                            updateVisibility(roteiro.anuncioVotacao);
+                            updateVisibility(roteiro.bancada);
+                            updateVisibility(roteiro.discussao);
+                            updateVisibility(roteiro.encaminhamento);
+                            updateVisibility(roteiro.encerramentoDiscussao);
+                            updateVisibility(roteiro.ementa);
+                            updateVisibility(roteiro.replica);
+                            updateVisibility(roteiro.redacaoFinal);
+
+                            Object.values(roteiro.secoesAvulsas).forEach(secoes => {
+                                secoes.forEach(updateVisibility);
+                            });
+
+                            Object.values(roteiro.roteirosProcedimentais).forEach((procedimental: RoteiroProcedimental) => {
+                                if(procedimental && procedimental.uuid === identificador){
+                                    procedimental.isVisivel = visivel;
+                                    return;
+                                }
+                                updateVisibility(procedimental.anuncio);
+                                updateVisibility(procedimental.encaminhamento);
+                                updateVisibility(procedimental.orientacaoBancada);
+                                updateVisibility(procedimental.votacao);
+                            });
+
+                            roteiro.destaquesRoteiros.forEach(destaque => {
+                                if(destaque && destaque.uuid === identificador){
+                                    destaque.isVisivel = visivel;
+                                }
+                                updateVisibility(destaque.anuncio);
+                                updateVisibility(destaque.encaminhamento);
+                                updateVisibility(destaque.orientacaoBancada);
+                                updateVisibility(destaque.votacao);
+                            });
+
+                            
+                    });                    
+                    });
+                });
         }
     }
 

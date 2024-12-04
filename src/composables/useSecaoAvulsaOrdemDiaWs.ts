@@ -67,7 +67,7 @@ export function useSecaoAvulsaOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String
                 secoesAvulsas.push(secaoAvulsa);
             }
             
-            adicionarMensagemEdicaoOrdemDia(message.codigoSecao, message);
+            adicionarMensagemEdicaoOrdemDia(message.codigoSecao, message.sessionId);
             
         }
     }

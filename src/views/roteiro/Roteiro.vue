@@ -27,6 +27,7 @@ import VisualizadorPDF from '../pdf/VisualizadorPDF.vue';
 import AlertBanner from '@/components/AlertBanner.vue';
 
 const store = useRoteiroStore();
+const {roteiroEmEdicao} = store;
 const sessionId = ref('');
 
 export interface RoteiroProps {
@@ -55,7 +56,7 @@ const obterRoteiroParaEdicao = () => {
   processandoObterRoteiro.value = true;
   axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`)
       .then(({data}) => {
-        Object.assign(store.roteiroEmEdicao, data);
+        Object.assign(roteiroEmEdicao, data);
         reuniaoSelecionada.value = data.reuniaoSelect;
       }).catch((error) => {
         msg.showError(tratarErroPadrao(error));
@@ -66,21 +67,21 @@ const atualizarReuniao = async () => {
   try {
       const {data} = await axios.get<Reuniao>(`/v1/reunioes/${reuniaoSelecionada.value?.value}`);
 
-      store.roteiroEmEdicao.abertura.valor = store.roteiroEmEdicao.abertura.valor
+      roteiroEmEdicao.abertura.valor = roteiroEmEdicao.abertura.valor
           .replace("{titulo}", data.titulo.toUpperCase())
-          .replace("{nomePrincipal}", store.roteiroEmEdicao.categoriaOrgao.toUpperCase());
+          .replace("{nomePrincipal}", roteiroEmEdicao.categoriaOrgao.toUpperCase());
 
-      store.roteiroEmEdicao.atas.valor = store.roteiroEmEdicao.atas.valor
+      roteiroEmEdicao.atas.valor = roteiroEmEdicao.atas.valor
           .replace("{numReuniao}", data.numero )
           .replace("{tituloReuniao}", data.titulo.toUpperCase())
           .replace("{dataReuniao}", data.dataReuniao);
 
-      store.roteiroEmEdicao.reuniao = data;
+      roteiroEmEdicao.reuniao = data;
       // axios.get(`/v1/procedimental/reuniao/${data.codigo}`);
       processandoOrdemDia.value = true;
       axios.get<Sessao[]>(`/v1/ordemDia/orgao/180/reuniao/${data.codigo}`)
           .then(({data}) => {
-            store.roteiroEmEdicao.mergeOrdemDia(data);
+            roteiroEmEdicao.mergeOrdemDia(data);
           }).catch(error => msg.showError(tratarErroPadrao(error)))
           .finally(() => processandoOrdemDia.value = false);
 
@@ -90,15 +91,15 @@ const atualizarReuniao = async () => {
 }
 
 
-watch(() => store.roteiroEmEdicao.tipoCancelamento, (novoValor) => {
+watch(() => roteiroEmEdicao.tipoCancelamento, (novoValor) => {
   if(novoValor === TipoEncerramento.Encerramento && !isEdicao){
-    store.roteiroEmEdicao.encerramento.valor = TextoPadrao.Encerramento;
+    roteiroEmEdicao.encerramento.valor = TextoPadrao.Encerramento;
   }
 });
 
 const formatarMotivoCancelamento = () => {
-  if(store.roteiroEmEdicao.motivoCancelamento && !isEdicao.value) {
-    store.roteiroEmEdicao.encerramento.valor = TextoCancelamento[store.roteiroEmEdicao.motivoCancelamento];
+  if(roteiroEmEdicao.motivoCancelamento && !isEdicao.value) {
+    roteiroEmEdicao.encerramento.valor = TextoCancelamento[roteiroEmEdicao.motivoCancelamento];
   }
   if(isEdicao.value){
     enviarAtualizacaoMotivoCancelamento();
@@ -107,7 +108,7 @@ const formatarMotivoCancelamento = () => {
 
 const salvar = (showMessage: boolean) => {
   processandoMenuLateral.value = true;
-  axios.put("/v1/roteiros", store.roteiroEmEdicao)
+  axios.put("/v1/roteiros", roteiroEmEdicao)
     .then(({data}) => {
       if(!isEdicao.value){
         router.push(`/${data}`);
@@ -131,28 +132,28 @@ const {estadoSecoesRoteiro, contador,  emEdicao,
   setarSessionId
 } = useEstadoEdicaoSimultanea();
 
-const {enviarAtualizacaoCampo, enviarAtualizacaoMotivoCancelamento, handleMensagemRoteiro, topicoRoteiroCampo} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
+const {enviarAtualizacaoCampo, enviarAtualizacaoMotivoCancelamento, handleMensagemRoteiro, topicoRoteiroCampo} = useRoteiroEdicaoWs(roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoSecaoAvulsa, 
   handleMensagemSecaoAvulsa, topicoSecaoAvulsaExcluir, 
-  handleExclusaoSecaoAvulsa, enviarExclusaoSecaoAvulsa, topicoSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
+  handleExclusaoSecaoAvulsa, enviarExclusaoSecaoAvulsa, topicoSecaoAvulsa} = useSecaoAvulsaWs(roteiroEmEdicao, sessionId);
 
 const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia, 
-        topicoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+        topicoOrdemDia} = useOrdemDiaWs(roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoSecaoAvulsaOrdemDia,  handleMensagemOrdemDiaSecaoAvulsa,
   topicoSecaoAvulsaOrdemDia, topicoExclusaoSecaoAvulsaOrdemDia, handleExcluirSecaoOrdemDia,
-  enviarExclusaoSecaoAvulsaOrdemDia} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+  enviarExclusaoSecaoAvulsaOrdemDia} = useSecaoAvulsaOrdemDiaWs(roteiroEmEdicao, sessionId);
 
 const {enviarAtualizacaoProcedimental, 
-  handleMensagemProcedimental, topicoProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
+  handleMensagemProcedimental, topicoProcedimental} = useProcedimentalWs(roteiroEmEdicao, sessionId);
 
-const {isApresentando, campoEmApresentacao,
-  handleMensagemApresentacao, topicoApresentacao, $resetCamposApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+const {isApresentando, secaoRoteiroEmApresentacao,
+  handleMensagemApresentacao, topicoApresentacao, $resetCamposApresentacao} = useHandleApresentacao(roteiroEmEdicao);
 
-const {handleMessagemOrador, topicoOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
+const {handleMessagemOrador, topicoOrador} = useOradorWs(roteiroEmEdicao, sessionId);
 
-const {topicoVisibilidade, handleMensagemVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
+const {topicoVisibilidade, handleMensagemVisibilidade} = useVisibilidade(roteiroEmEdicao);
 
 
 watch(contador, (novoValor) => {
@@ -177,8 +178,8 @@ const atualizarOrdemDia = async () => {
   processandoMenuLateral.value = true;
   processandoOrdemDia.value = true;
   try{
-    const {data} = await axios.get(`/v1/roteiros/${store.roteiroEmEdicao.codRoteiroPresidente}/ordemDia`);
-    store.roteiroEmEdicao.mergeOrdemDia(data);
+    const {data} = await axios.get(`/v1/roteiros/${roteiroEmEdicao.codRoteiroPresidente}/ordemDia`);
+    roteiroEmEdicao.mergeOrdemDia(data);
   } catch (error){
     msg.showError(tratarErroPadrao(error));
   } finally {
@@ -207,7 +208,7 @@ onMounted( async () => {
   if(isEdicao.value){
     obterRoteiroParaEdicao();
     const codRoteiro = props.codRoteiroPresidente;
-    store.roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
+    roteiroEmEdicao.codRoteiroPresidente = codRoteiro;
     if(codRoteiro){
 
       sessionId.value = await WebSocketService.connect();
@@ -268,18 +269,20 @@ const checkServiceStatus = async () => {
     </div>
     <div v-else class="row">
       <div class="col-9 mt-4 overflow-y-auto menu-items">
-        <InputEditavel class="mb-4" v-model="store.roteiroEmEdicao.apelido" @keyup="() => enviarAtualizacaoCampo('apelido')"/>
+        <InputEditavel class="mb-4" v-model="roteiroEmEdicao.apelido.valor" 
+            @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.apelido.uuid, 
+                              roteiroEmEdicao.apelido.valor)"/>
         <div class="card">
           <div class="card-body">
             <h5 class="card-title">Orgão <span class="text-danger">*</span></h5>
             <div>
-              <BFormRadio v-model="store.roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Plenario">Plenário</BFormRadio>
-              <BFormRadio v-model="store.roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Comissao">Comissão</BFormRadio>
+              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Plenario">Plenário</BFormRadio>
+              <BFormRadio v-model="roteiroEmEdicao.categoriaOrgao" name="tipoOrgao" :value="CategoriaOrgao.Comissao">Comissão</BFormRadio>
             </div>
           </div>
         </div>
 
-        <div v-if="store.roteiroEmEdicao.categoriaOrgao">
+        <div v-if="roteiroEmEdicao.categoriaOrgao">
           <div class="card mt-4 p-2">
             <h5 class="card-title">Sessão/Reunião</h5>
             <div class="card-body">
@@ -294,16 +297,16 @@ const checkServiceStatus = async () => {
           <h5 class="card-title">Seções do Documento</h5>
 
           <SecaoDocumento
-              v-show="store.roteiroEmEdicao.abertura.isVisivel"
+              v-show="roteiroEmEdicao.abertura.isVisivel"
               key="abertura"
-              :id="store.roteiroEmEdicao.abertura.uuid"
-              ancora="store.roteiroEmEdicao.abertura.uuid"
+              :id="roteiroEmEdicao.abertura.uuid"
+              :ancora="roteiroEmEdicao.abertura.uuid"
               titulo="Abertura"
-              :is-apresentando="campoEmApresentacao === 'abertura'"
-              :em-edicao="estadoSecoesRoteiro.get('abertura')?.emEdicao"
-              :msg-edicao="estadoSecoesRoteiro.get('abertura')?.msgEdicao"
-              v-model="store.roteiroEmEdicao.abertura.valor"
-              @keyup="() => enviarAtualizacaoCampo('abertura')"
+              :is-apresentando="roteiroEmEdicao.abertura.uuid === secaoRoteiroEmApresentacao"
+              :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.abertura.uuid)?.emEdicao"
+              :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.abertura.uuid)?.msgEdicao"
+              v-model="roteiroEmEdicao.abertura.valor"
+              @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.abertura.uuid, roteiroEmEdicao.abertura.valor)"
               @blur="() => enviarTerminoEdicaoCampo()"
           />
 
@@ -312,19 +315,19 @@ const checkServiceStatus = async () => {
                   @blur="() => enviarTerminoEdicaoCampo()"
                   @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAbertura')" 
                   @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesAbertura')"
-                  v-model="store.roteiroEmEdicao.secoesAbertura" />
+                  v-model="roteiroEmEdicao.secoesAbertura" />
                 
           <SecaoDocumento
-                v-show="store.roteiroEmEdicao.atas.isVisivel"
-                :id="store.roteiroEmEdicao.atas.uuid"
+                v-show="roteiroEmEdicao.atas.isVisivel"
+                :id="roteiroEmEdicao.atas.uuid"
                 key="atas"
-                :ancora="store.roteiroEmEdicao.atas.uuid"
+                :ancora="roteiroEmEdicao.atas.uuid"
                 titulo="Atas"
-                v-model="store.roteiroEmEdicao.atas.valor"
-                :is-apresentando="campoEmApresentacao === 'atas'"
-                :em-edicao="estadoSecoesRoteiro.get('atas')?.emEdicao"
-                :msg-edicao="estadoSecoesRoteiro.get('atas')?.msgEdicao"
-                    @keyup="() => enviarAtualizacaoCampo('atas')"
+                v-model="roteiroEmEdicao.atas.valor"
+                :is-apresentando="roteiroEmEdicao.atas.uuid === secaoRoteiroEmApresentacao"
+                :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.atas.uuid)?.emEdicao"
+                :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.atas.uuid)?.msgEdicao"
+                    @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.atas.uuid, roteiroEmEdicao.atas.valor)"
                 @blur="() => enviarTerminoEdicaoCampo()"/>
           
           <SecaoAvulsa
@@ -332,7 +335,7 @@ const checkServiceStatus = async () => {
                   @blur="() => enviarTerminoEdicaoCampo()"
                   @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAtas')" 
                   @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesAtas')"
-                  v-model="store.roteiroEmEdicao.secoesAtas" />
+                  v-model="roteiroEmEdicao.secoesAtas" />
 
 <!--                   TODO: Montar quando for roteiro de comissão-->
 <!--          <SecaoDocumento-->
@@ -343,7 +346,7 @@ const checkServiceStatus = async () => {
 <!--              ancora="div-secao-expediente"-->
 <!--              titulo="Expediente"-->
 <!--              :row="3"-->
-<!--              v-model="store.roteiroEmEdicao.expediente"-->
+<!--              v-model="roteiroEmEdicao.expediente"-->
 <!--              :is-apresentando="campoEmApresentacao === 'expediente'"-->
 <!--              :em-edicao="estadoSecoesRoteiro.get('expediente')?.emEdicao"-->
 <!--              :msg-edicao="estadoSecoesRoteiro.get('expediente')?.msgEdicao"-->
@@ -351,16 +354,17 @@ const checkServiceStatus = async () => {
 <!--              @blur="() => enviarTerminoEdicaoCampo()"/>-->
 
         <SecaoDocumento
-                v-show="store.roteiroEmEdicao.brevesComunicacoes.isVisivel"
-                :id="store.roteiroEmEdicao.brevesComunicacoes.uuid"
+                v-show="roteiroEmEdicao.brevesComunicacoes.isVisivel"
+                :id="roteiroEmEdicao.brevesComunicacoes.uuid"
                 key="brevesComunicacoes"
-                :ancora="store.roteiroEmEdicao.brevesComunicacoes.uuid"
+                :ancora="roteiroEmEdicao.brevesComunicacoes.uuid"
                 titulo="Breves Comunicações"
-                v-model="store.roteiroEmEdicao.brevesComunicacoes.valor"
-                :is-apresentando="campoEmApresentacao === 'brevesComunicacoes'"
-                :em-edicao="estadoSecoesRoteiro.get('brevesComunicacoes')?.emEdicao"
-                :msg-edicao="estadoSecoesRoteiro.get('brevesComunicacoes')?.msgEdicao"
-                @keyup="() => enviarAtualizacaoCampo('brevesComunicacoes')"
+                v-model="roteiroEmEdicao.brevesComunicacoes.valor"
+                :is-apresentando="roteiroEmEdicao.brevesComunicacoes.uuid === secaoRoteiroEmApresentacao"
+                :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.brevesComunicacoes.uuid)?.emEdicao"
+                :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.brevesComunicacoes.uuid)?.msgEdicao"
+                @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.brevesComunicacoes.uuid, 
+                            roteiroEmEdicao.brevesComunicacoes.valor)"
                 @blur="() => enviarTerminoEdicaoCampo()"/>
 
           
@@ -373,10 +377,10 @@ const checkServiceStatus = async () => {
 <!--                titulo="Link Expediente"-->
 <!--                :row="1"-->
 <!--                :esconder-text-area="true"-->
-<!--                v-model="store.roteiroEmEdicao.linkExpediente">-->
+<!--                v-model="roteiroEmEdicao.linkExpediente">-->
 <!--                <template #conteudoSecao>-->
 <!--                  <InputLink label="Link Expediente"-->
-<!--                  v-model="store.roteiroEmEdicao.linkExpediente"-->
+<!--                  v-model="roteiroEmEdicao.linkExpediente"-->
 <!--                  :em-edicao="estadoSecoesRoteiro.get('linkExpediente')?.emEdicao"-->
 <!--                  :msg-edicao="estadoSecoesRoteiro.get('linkExpediente')?.msgEdicao"-->
 <!--                  @blur="() => enviarTerminoEdicaoCampo()"-->
@@ -392,12 +396,12 @@ const checkServiceStatus = async () => {
                   @blur="() => enviarTerminoEdicaoCampo()"
                   @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesLinkExpediente')" 
                   @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesLinkExpediente')"
-                  v-model="store.roteiroEmEdicao.secoesLinkExpediente" />
+                  v-model="roteiroEmEdicao.secoesLinkExpediente" />
 
-            <div class="card mt-4 p-2" v-if="store.roteiroEmEdicao.reuniao && store.roteiroEmEdicao.inversaoPautas.length > 0">
+            <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao && roteiroEmEdicao.inversaoPautas.length > 0">
               <h5 class="card-title">Inversão de pauta</h5>
               <div class="card-body">
-                <SecaoDocumento id="secaoInversaoPauta" :row="3" v-model="store.roteiroEmEdicao.inversaoPautas" />
+                <SecaoDocumento id="secaoInversaoPauta" :row="3" v-model="roteiroEmEdicao.inversaoPautas" />
               </div>
             </div>
 
@@ -411,28 +415,28 @@ const checkServiceStatus = async () => {
             @blur="enviarTerminoEdicaoCampo" />       
               
              
-          <div v-show="store.roteiroEmEdicao.encerramento.isVisivel"
+          <div v-show="roteiroEmEdicao.encerramento.isVisivel"
               key="encerramento" id="div-secao-encerramento">
             <div class="card mt-4">              
               <div class="card-body">                
                 <h5 class="card-title">Tipo de Finalização <span class="text-danger">*</span></h5>               
                 <div>
-                  <BFormRadio v-model="store.roteiroEmEdicao.tipoCancelamento"
+                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
                               name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
                               :value="TipoEncerramento.Encerramento">Encerramento</BFormRadio>
-                  <BFormRadio v-model="store.roteiroEmEdicao.tipoCancelamento"
+                  <BFormRadio v-model="roteiroEmEdicao.tipoCancelamento"
                               name="tipoFinalizacao" @change="() => enviarAtualizacaoCampo('tipoCancelamento')"
                               :value="TipoEncerramento.Cancelamento">Cancelamento</BFormRadio>
                   </div>                
               </div>
             </div>
 
-            <div class="card mt-4" v-if="store.roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Cancelamento">
+            <div class="card mt-4" v-if="roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Cancelamento">
               <div class="card-body">
                 <h5 class="card-title">Motivo</h5>
                 <b-form-select
                   @change="formatarMotivoCancelamento"
-                  v-model="store.roteiroEmEdicao.motivoCancelamento"
+                  v-model="roteiroEmEdicao.motivoCancelamento"
                   :options="[
                     { value: MotivoCancelamento.FaltaQuorum, text: MotivoCancelamento.FaltaQuorum },
                     { value: MotivoCancelamento.AberturaOrdemDia, text: MotivoCancelamento.AberturaOrdemDia },
@@ -443,30 +447,31 @@ const checkServiceStatus = async () => {
             </div>
 
             <SecaoDocumento
-                :id="store.roteiroEmEdicao.encerramento.uuid"
-                v-if="store.roteiroEmEdicao.tipoCancelamento
-                && (store.roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
-                          || (store.roteiroEmEdicao.motivoCancelamento))"
-                :titulo="store.roteiroEmEdicao.tipoCancelamento"
+                :id="roteiroEmEdicao.encerramento.uuid"
+                v-if="roteiroEmEdicao.tipoCancelamento
+                && (roteiroEmEdicao.tipoCancelamento === TipoEncerramento.Encerramento
+                          || (roteiroEmEdicao.motivoCancelamento))"
+                :titulo="roteiroEmEdicao.tipoCancelamento"
                 :row="3"
-                :is-apresentando="campoEmApresentacao === 'encerramento'"
-                v-model="store.roteiroEmEdicao.encerramento.valor"
-                :em-edicao="estadoSecoesRoteiro.get('encerramento')?.emEdicao"
-                :msg-edicao="estadoSecoesRoteiro.get('encerramento')?.msgEdicao"
+                :is-apresentando="roteiroEmEdicao.encerramento.uuid === secaoRoteiroEmApresentacao"
+                v-model="roteiroEmEdicao.encerramento.valor"
+                :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.encerramento.uuid)?.emEdicao"
+                :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.encerramento.uuid)?.msgEdicao"
                 @blur="() => enviarTerminoEdicaoCampo()"
-                @keyup="() => enviarAtualizacaoCampo('encerramento')"/>
+                @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.encerramento.uuid, 
+                            roteiroEmEdicao.encerramento.valor)"/>
           </div>
           <SecaoAvulsa
                   :estado-edicao="estadoSecoesRoteiro"
                   @blur="() => enviarTerminoEdicaoCampo()"
                   @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo, 'secoesEncerramento')" 
-                  v-model="store.roteiroEmEdicao.secoesEncerramento" />
+                  v-model="roteiroEmEdicao.secoesEncerramento" />
       
         </div>
       </div>
       </div>
       <div class="col-3">
-        <MenuRoteiro :roteiro-em-edicao="store.roteiroEmEdicao"
+        <MenuRoteiro :roteiro-em-edicao="roteiroEmEdicao"
                      :is-apresentando="isApresentando"
                      @salvar="() => salvar(true)"
                      @gerar-pdf="() => showModal = true" 
@@ -475,7 +480,7 @@ const checkServiceStatus = async () => {
                      :processando="processandoMenuLateral" />
         <b-modal v-model="showModal" size="xl" title="Visualizar PDF" hide-footer>
             <VisualizadorPDF v-if="showModal" 
-              :roteiro-em-edicao="store.roteiroEmEdicao" 
+              :roteiro-em-edicao="roteiroEmEdicao" 
               @download="(arquivo) => {arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo)}"/>
         </b-modal>
       </div>

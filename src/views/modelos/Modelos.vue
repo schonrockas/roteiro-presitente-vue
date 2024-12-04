@@ -48,8 +48,8 @@ const salvarModelo = async () => {
 const placeholdersInfo = ref([
   { placeholder: '${numeroProposicao}', description: 'Será substituído pelo Número da proposição' },
   { placeholder: '${anoProposicao}', description: 'Será substituído pelo Ano da proposição' },
-  { placeholder: '${topico}', description: 'Será substituído pelo Situação da sessão' },
-  { placeholder: '${topicoPai}', description: 'Será substituído pelo Fase da subsessão' },
+  { placeholder: '${situacao}', description: 'Será substituído pelo Situação da sessão' },
+  { placeholder: '${fase}', description: 'Será substituído pelo Fase da subsessão' },
   { placeholder: '${ementa}', description: 'Será substituído pela Ementa da proposição' },
   { placeholder: '${nomeAutor}', description: 'Será substituído pelo Nome do autor' },
   { placeholder: '${prefixoAutor}', description: 'Será substituído pelo Prefixo do autor' },
@@ -101,9 +101,6 @@ const salvarTipoModelo = async () => {
     salvandoTipoModelo.value = false;
   }
 }
-const showDeletar = computed(() => {
-  return  getTipoProposicaoKeyByValue(Number(tipoProposicaoSelecionada.value)) === '';
-});
 
 const {confirm} = useModalController();
 
@@ -127,7 +124,6 @@ const deletarTipoSelecionado = async () => {
 }
 
 onUnmounted(() => {
-  console.log("chamou o unmounted");
   $reset();
 });
 </script>
@@ -159,7 +155,7 @@ onUnmounted(() => {
             <font-awesome-icon :icon="['fas', 'minus']" v-else/>
           </BButton>
           <BButton id="removeTipoBtn"
-                   v-if="tipoProposicaoSelecionada && showDeletar"
+                   v-if="tipoProposicaoSelecionada"
                    class="ml-2"
                    variant="danger" :disabled="salvandoTipoModelo"
                    title="Deletar modelo selecionado"

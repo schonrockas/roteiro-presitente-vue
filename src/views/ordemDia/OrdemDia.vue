@@ -52,12 +52,13 @@ watch(() => props.processandoOrdemDia, (novoValor) => {
 
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
-const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao, nomeCampo, valor) => {
+const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao, idCampo, valor) => {
     emit('mudancaOrdemDia', {
       'indexSessao': indexSessao,
       'indexSubsessao': indexSubsessao,
       'indexProposicao': indexProposicao,
-      [nomeCampo] : valor
+      uuidSecaoRoteiro: idCampo,
+      valor: valor
     });
 }
 
@@ -156,7 +157,7 @@ const isEdicao = computed(() => {
   return !!route.params.codRoteiroPresidente
 });
 
-const {campoEmApresentacao, secaoRoteiroEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+const {secaoRoteiroEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 const {confirm, hide} = useModalController();
@@ -229,10 +230,11 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
               titulo="Introdução"
               :row="3"
               v-model="store.roteiroEmEdicao.introducaoOrdemDia.valor"
-              :is-apresentando="campoEmApresentacao === 'introducaoOrdemDia'"
-              :em-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.emEdicao"
-              :msg-edicao="estadoSecoesRoteiro.get('introducaoOrdemDia')?.msgEdicao"
-              @keyup="() => enviarAtualizacaoCampo('introducaoOrdemDia')"/>
+              :is-apresentando="store.roteiroEmEdicao.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
+              :em-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.introducaoOrdemDia.uuid)?.emEdicao"
+              :msg-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.introducaoOrdemDia.uuid)?.msgEdicao"
+              @keyup="() => enviarAtualizacaoCampo(store.roteiroEmEdicao.introducaoOrdemDia.uuid, 
+                              store.roteiroEmEdicao.introducaoOrdemDia.valor)"/>
 
       <div v-if="exibirSelectProposicao" class="row mt-4">
           <div class="col-10">
@@ -299,7 +301,7 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
                       :index-sessao="indexSessao"
                       :id-secao-em-apresentacao="secaoRoteiroEmApresentacao"
                       @editando="(editProposicao: EditProposicaoMsg) => emitirModificacaoOrdemDia(indexSessao,
-                                  indexSubsessao, indexProposicao, editProposicao.nomeCampo, editProposicao.valorCampo)"
+                                  indexSubsessao, indexProposicao, editProposicao.idCampo, editProposicao.valorCampo)"
                       @editSecaoAvulsa = "(editSecaoAvulsa: EditSecaoAvulsaMsg) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
                                           indexProposicao, editSecaoAvulsa.uuid, editSecaoAvulsa.titulo,
                                           editSecaoAvulsa.valor, editSecaoAvulsa.tipoSecao)"
@@ -497,11 +499,11 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
                           v-if="proposicao.procedimentais &&  proposicao.procedimentais[TipoProcedimental.DESTAQUE]"
                           @keyup="(secao) => emitirMudancaSecaoAvulsa(indexSessao, indexSubsessao,
                                           indexProposicao, secao.uuid, secao.titulo,
-                                          secao.valor, PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"
+                                          secao.valor, PosSecaoAvulsaoProposicao.SECOES_DESTAQUES)"
                           @remove="(indiceSecao) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao,
                                           indexProposicao, indiceSecao,
-                                          PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL)"
-                          v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL]" />
+                                          PosSecaoAvulsaoProposicao.SECOES_DESTAQUES)"
+                          v-model="proposicao.roteiro.secoesAvulsas[PosSecaoAvulsaoProposicao.SECOES_DESTAQUES]" />
                       </template>
                     </RoteiroProposicaoForm>
               </div>
