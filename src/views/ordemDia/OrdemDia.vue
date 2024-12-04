@@ -266,20 +266,16 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
               </div>
               <div class="d-flex justify-content-start mt-4">
 
-                <button class="btn btn-success btn-sm d-flex align-items-center position-relative"
+                <button class="btn btn-outline-primary btn-sm d-flex align-items-center position-relative"
                         title="Aplicar Modelo">
-                  <font-awesome-icon icon="fa-plus" class="me-2" />
-                  <div class="slide-text">
-                    <div class="row">
-                      <div class="col-2"> Aplicar Modelo:</div>
-
-                      <TiposModelosSelect
-                        class="col-10"
-                        v-model="tipoProposicaoSelecionada"
-                        @change="() => aplicarModeloRoteiro(proposicao)"/>
-                    </div>
-
-                  </div>
+                  <font-awesome-icon icon="fa-file-alt" class="me-2" />
+                  <span class="slide-text">
+                    Aplicar Modelo
+                  </span>
+                  <TiposModelosSelect
+                    class="ms-2"
+                    v-model="tipoProposicaoSelecionada"
+                    @change="() => aplicarModeloRoteiro(proposicao)"/>
                 </button>
 
               </div>
@@ -517,16 +513,27 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
   max-width: 0;
   overflow: hidden;
   white-space: nowrap;
-  transition: max-width 0.5s ease, opacity 0.5s ease;
+  transition: max-width 0.3s ease, opacity 0.3s ease;
   opacity: 0;
 }
 
 .btn:hover .slide-text {
-  max-width: 200px;
+  max-width: 300px;
+  width: 200px;
   opacity: 1;
 }
 
 .position-relative {
   position: relative;
+}
+
+.btn-outline-primary {
+  border-color: #007bff;
+  color: #007bff;
+}
+
+.btn-outline-primary:hover {
+  background-color: #007bff;
+  color: #fff;
 }
 </style>

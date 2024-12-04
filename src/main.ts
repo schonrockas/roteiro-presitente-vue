@@ -30,6 +30,7 @@ import {
     faEye,
     faEyeSlash,
     faFilePdf,
+    faFileAlt, // Adicione esta linha
     faLink,
     faMinus,
     faPlus,
@@ -45,7 +46,7 @@ const app = createApp(App);
 library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronUp,
     faChevronRight, faEye, faEyeSlash, faPlus, faMinus, faCompress, faExpand, faArrowRight, 
     faArrowLeft,faChevronRight, faEye, faEyeSlash, faCircleQuestion,
-    faPlus, faMinus, faUpRightFromSquare, faCopy, faCircle, faArrowDown, faDesktop, faTv, faCirclePlay);
+    faPlus, faMinus, faUpRightFromSquare, faCopy, faCircle, faArrowDown, faDesktop, faTv, faCirclePlay, faFileAlt); // Adicione faFileAlt aqui
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 

@@ -129,7 +129,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="row overflow-y-auto menu-items">
+  <div class="row overflow-y-auto menu-items mb-5">
     <div class="mt-4">
       <h2>Cadastrar / Editar Modelos</h2>
       <div class="row mt-4">
@@ -227,8 +227,8 @@ onUnmounted(() => {
 
       </div>
       <RoteiroProposicaoForm v-model="roteiroProposicao" />
-      <div class="button-container ml-4">
-        <button class="btn btn-primary" @click="salvarModelo">Save</button>
+      <div class="floating-bar">
+        <button class="btn btn-primary" @click="salvarModelo">Salvar</button>
       </div>
     </div>
   </div>
@@ -238,8 +238,34 @@ onUnmounted(() => {
 .button-container {
   display: flex;
   justify-content: left;
-  position: absolute;
   bottom: 10px;
   width: 100%;
+}
+
+.floating-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 1200px;
+  background-color: white;
+  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 20px;
+  z-index: 1000;
+}
+
+.button-container {
+  display: flex;
+  justify-content: left;
+  bottom: 10px;
+  width: 100%;
+}
+
+.menu-items{
+  margin-left: 5px;
+  padding-bottom: 100px;
 }
 </style>
