@@ -2,6 +2,7 @@ import {computed, Ref} from 'vue';
 import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import WebSocketService from '@/services/websocketService';
 import Roteiro from '@/views/roteiro/domain/roteiro';
+import { SecaoRoteiro } from '@/core/secaoRoteiro';
 
 const {emEdicao, contador, adicionarMensagemEdicaoOrdemDia} = useEstadoEdicaoSimultanea();
 
@@ -10,6 +11,8 @@ export type OrdemDoDiaMessage = {
     indexSessao: number,
     indexSubsessao: number,
     indexProposicao: number,
+    uuidSecaoRoteiro: string,
+    valor: string
 
 }
 
@@ -19,25 +22,36 @@ export function useOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String>){
         () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/ordemDia/atualizar`
     );
 
-    const enviarAtualizacaoOrdemDia = (msgOrdemDia) => {
+    const enviarAtualizacaoOrdemDia = (msgOrdemDia: OrdemDoDiaMessage) => {
         if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
         }
     };
     
-    const handleMensagemOrdemDia = (message) => {
+    const handleMensagemOrdemDia = (message: OrdemDoDiaMessage) => {
         if(message.sessionId !== sessionId.value){
             contador.value = 0;
             emEdicao.value = true;
-            let key = Object.keys(message.campoValor);
-            for(let k of key){
-                const secaoRoteiro = roteiro.ordemDia[message.indexSessao].subsessao
+            const roteiroProposicao = roteiro.ordemDia[message.indexSessao].subsessao
                                             [message.indexSubsessao].proposicoes
-                                            [message.indexProposicao].roteiro
-                                            [k];
-                secaoRoteiro.valor = message.campoValor[k];
-                adicionarMensagemEdicaoOrdemDia(secaoRoteiro.uuid, message.sessionId);
+                                            [message.indexProposicao].roteiro;
+
+            const updateSecaoRoteiro = (secao: SecaoRoteiro | null) => {
+                if (secao && secao.uuid === message.uuidSecaoRoteiro) {
+                    secao.valor = message.valor;
+                }
+            };
+
+            for (const key in roteiroProposicao) {
+                if (roteiroProposicao.hasOwnProperty(key)) {
+                    const value = roteiroProposicao[key];
+                    if (roteiro.isSecaoRoteiro(value)) {
+                        updateSecaoRoteiro(value);
+                    }
+                }
             }
+            
+            adicionarMensagemEdicaoOrdemDia(message.uuidSecaoRoteiro, message.sessionId);
         }
     };
 

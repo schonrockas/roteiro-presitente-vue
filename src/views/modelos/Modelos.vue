@@ -48,8 +48,8 @@ const salvarModelo = async () => {
 const placeholdersInfo = ref([
   { placeholder: '${numeroProposicao}', description: 'Será substituído pelo Número da proposição' },
   { placeholder: '${anoProposicao}', description: 'Será substituído pelo Ano da proposição' },
-  { placeholder: '${topico}', description: 'Será substituído pelo Situação da sessão' },
-  { placeholder: '${topicoPai}', description: 'Será substituído pelo Fase da subsessão' },
+  { placeholder: '${situacao}', description: 'Será substituído pelo Situação da sessão' },
+  { placeholder: '${fase}', description: 'Será substituído pelo Fase da subsessão' },
   { placeholder: '${ementa}', description: 'Será substituído pela Ementa da proposição' },
   { placeholder: '${nomeAutor}', description: 'Será substituído pelo Nome do autor' },
   { placeholder: '${prefixoAutor}', description: 'Será substituído pelo Prefixo do autor' },

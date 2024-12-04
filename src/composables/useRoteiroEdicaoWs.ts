@@ -5,16 +5,22 @@ import WebSocketService from '@/services/websocketService';
 
 const {emEdicao, contador, adicionarMensagemEdicaoRoteiro} = useEstadoEdicaoSimultanea();
 
+export type CampoRoteiroMessage = {
+    sessionId: string;
+    uuidSecaoRoteiro: string;
+    valor: string;
+}
+
 export function useRoteiroEdicaoWs(roteiro: Roteiro, sessionId: Ref<string>){
 
     const topicoRoteiroCampo = computed(
         () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/atualizar`
     );
     
-    const enviarAtualizacaoCampo = (campo: string) => {
+    const enviarAtualizacaoCampo = (idCampo: string, valorCampo: string) => {
         if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoRoteiroCampo.value,
-                    {[campo]: roteiro[campo]});
+                    {uuidSecaoRoteiro: idCampo, valor: valorCampo});
         }
     };
 
@@ -25,13 +31,10 @@ export function useRoteiroEdicaoWs(roteiro: Roteiro, sessionId: Ref<string>){
       
     const handleMensagemRoteiro = (message) => {
         if(message.sessionId !== sessionId.value){
-            let keys = Object.keys(message.campoValor);
             contador.value = 0;
             emEdicao.value = true;
-            for(let k of keys){
-                roteiro[k] = message.campoValor[k];
-                adicionarMensagemEdicaoRoteiro(k, message.sessionId);
-            }
+            roteiro.atualizarSecaoRoteiro(message.uuidSecaoRoteiro, message.valor);
+            adicionarMensagemEdicaoRoteiro(message.uuidSecaoRoteiro,message.sessionId);
         }
     };
 

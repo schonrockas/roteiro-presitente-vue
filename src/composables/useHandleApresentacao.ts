@@ -6,24 +6,17 @@ import Roteiro from '@/views/roteiro/domain/roteiro';
 
 export type ApresentacaoMessage = {
     sessionId: string;
-    campoEmApresentacao: string;
     uuidSecaoRoteiro: string;
-    uuidSecaoAvulsa: string;
-    campoProcedimental: string;
 }
 
 export type AvancarSlideMessage = {
     sessionId?: string;
-    campo?: string;
-    codSecaoAvulsa?: string;
-    codProcedimental?:string;
     uuidSecaoRoteiro?: string;
 }
 
 type AvancarSlideParam = Omit<AvancarSlideMessage, 'sessionId'>;
 
 
-const campoEmApresentacao = ref< string | undefined>();
 const secaoRoteiroEmApresentacao = ref<string | undefined>();
 
 export function useHandleApresentacao(roteiro?: Roteiro | null){
@@ -36,15 +29,13 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     );
 
     const isApresentando = computed(
-        () => campoEmApresentacao.value !== undefined && campoEmApresentacao.value.length > 0
+        () => secaoRoteiroEmApresentacao.value !== undefined && secaoRoteiroEmApresentacao.value.length > 0
     );
 
     const enviarApresentandoMessage = (conteudoSlide : RoteiroSlide) => {
         if(roteiro?.codRoteiroPresidente){
             WebSocketService.sendMessage(topicoApresentacao.value,
                     {
-                        campoEmApresentacao: conteudoSlide.conteudo,
-                        campoProcedimental: conteudoSlide.procedimentalSlide?.campoProcedimental,
                         uuidSecaoRoteiro: conteudoSlide.uuidSecaoRoteiro
                     });
         }
@@ -53,8 +44,6 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     const handleMensagemApresentacao = (message: ApresentacaoMessage) => {
 
         secaoRoteiroEmApresentacao.value = message.uuidSecaoRoteiro;
-
-        campoEmApresentacao.value = message.campoEmApresentacao;
     }
 
     const setProposicaoEmApresentacao = (uuidSecaoRoteiro: string) => {
@@ -66,17 +55,13 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
     }
 
     const $resetCamposApresentacao = () => {
-        campoEmApresentacao.value = '';
         secaoRoteiroEmApresentacao.value = undefined;
     }
-
-
-
+    
     return {
         topicoApresentacao,
         topicoAvancarSlide,
         isApresentando,
-        campoEmApresentacao,
         secaoRoteiroEmApresentacao,
         enviarApresentandoMessage,
         handleMensagemApresentacao,

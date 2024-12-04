@@ -19,6 +19,7 @@ export type AtualizacaoProcedimentalMessage = {
 }
 
 export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
+
     const topicoProcedimental = computed(
         () => `roteiroPresidente/${roteiro.codRoteiroPresidente}/procedimentais/atualizar`
       );
@@ -29,20 +30,13 @@ export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
           .sendMessage(topicoProcedimental.value, message);
         }
     }
-
-    const isSecaoRoteiro = (value: any): value is SecaoRoteiro => {
-        return value && typeof value === "object"
-          && "uuid" in value
-          && "valor" in value
-          && "isVisivel" in value;
-    }
-
+    
     const atualizarCampoRoteiro = (sessionId: string,uuidSecaoRoteiro: string, roteiroProcedimental: RoteiroProcedimental, novoValor: string) => {
         Object.keys(roteiroProcedimental).forEach(k => {
 
             const value = roteiroProcedimental[k];
 
-            if(isSecaoRoteiro(value) && value.uuid === uuidSecaoRoteiro) {
+            if(roteiro.isSecaoRoteiro(value) && value.uuid === uuidSecaoRoteiro) {
                 value.valor = novoValor;
                 adicionarMensagemEdicaoOrdemDia(value.uuid, sessionId);
             }

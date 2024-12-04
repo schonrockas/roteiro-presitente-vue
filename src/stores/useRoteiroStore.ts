@@ -18,22 +18,6 @@ export const useRoteiroStore = defineStore('roteiro', () => {
       secoesAvulsasMenu.splice(index, 1);
     }
   }
- 
-
- // TODO remover esses métodos de visibilidade.
-  function alternarVisibilidade(item: string) {
-    const componente = roteiroEmEdicao.visibilidadeComponentes.find(c => c.elemento === item);
-
-    if (componente) {
-      componente.visivel = !componente.visivel;
-    } else {
-      roteiroEmEdicao.visibilidadeComponentes.push({ elemento: item, visivel: false });
-    }
-  }
-
-  function recuperarVisibilidade(item: string) : boolean{
-      return roteiroEmEdicao.recuperarVisibilidade(item);
-  }
 
   function $reset() {
     Object.assign(roteiroEmEdicao, new Roteiro());
@@ -41,16 +25,14 @@ export const useRoteiroStore = defineStore('roteiro', () => {
 
   const isEdicao = computed(() => {
     return roteiroEmEdicao.codRoteiroPresidente !== null
-      && roteiroEmEdicao.codRoteiroPresidente !== undefined;
+           && roteiroEmEdicao.codRoteiroPresidente !== undefined;
   });
 
   return {
     isEdicao,
     $reset,
     exibicoes,
-    alternarVisibilidade,
     roteiroEmEdicao,
-    recuperarVisibilidade,
     secoesAvulsasMenu,
     adicionarSecaoAvulsaMenu,
     removerSecaoAvulsaMenu

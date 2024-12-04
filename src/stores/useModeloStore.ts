@@ -8,7 +8,6 @@ export const useModeloStore = defineStore('modelo', () => {
 
   function $reset() {
     Object.assign(roteiroProposicao, {...RoteiroProposicaoInicial});
-    console.log("reset modelo", roteiroProposicao);
   }
 
   return {

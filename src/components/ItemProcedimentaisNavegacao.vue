@@ -38,7 +38,7 @@ const isApresentandoProcedimental = computed(() => {
         <template v-slot:link-pai>
           <div class="d-flex justify-content-between align-items-center w-100">
             <div class="mr-auto">
-              <VisibilidadeElemento v-model="roteiroProcedimental.isVisivel"/>
+              <VisibilidadeElemento :id-secao-roteiro="roteiroProcedimental.uuid" v-model="roteiroProcedimental.isVisivel"/>
             </div>
             <div class="mx-auto">
               <LinkMenuLateral @click="" :titulo="titulo" :ancora="`anchor-${roteiroProcedimental.uuid}`"  />

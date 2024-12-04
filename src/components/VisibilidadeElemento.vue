@@ -1,12 +1,26 @@
 <script setup lang="ts">
-import {defineModel} from 'vue';
+import { useVisibilidade } from '@/composables/useVisibilidadeWs';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import {defineModel, nextTick} from 'vue';
 
 const visibilidade = defineModel<boolean>({required: true});
 
+const {roteiroEmEdicao} = useRoteiroStore();
 
-const alternarVisibilidade = () => {
+const {enviarMensagemVisibilidade} = useVisibilidade(roteiroEmEdicao);
+
+export interface VisibilidadeElementoProps {
+  idSecaoRoteiro: string
+}
+
+const props = defineProps<VisibilidadeElementoProps>();
+
+const alternarVisibilidade =  async () => {
   visibilidade.value = !visibilidade.value;
+  await nextTick();
+  enviarMensagemVisibilidade(props.idSecaoRoteiro, visibilidade.value);
 };
+
 </script>
 
 <template>
