@@ -2,7 +2,7 @@
 import {computed, defineModel, ref, watch} from 'vue';
 import {BFormCheckbox, BFormGroup, BFormTextarea} from 'bootstrap-vue-next';
 import {TextoVotacao} from '@/core/textoPadraoEnum';
-
+import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 
 export interface SecaoDocumentoProps{
   id: string,
@@ -31,7 +31,8 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(),
 
 const value = defineModel({required: true});
 
-const emit = defineEmits(['keyup', 'blur']);
+const emit = defineEmits(['keyup', 'blur', 'apresentarSecao']);
+
 
 const disabled = ref(false);
 
@@ -71,6 +72,9 @@ const toggleButtonText = computed(() => {
     <div class="col-xs-12 col-md-12">
       <div class="d-flex align-items-center">
         <h5 class="card-title" v-if="props.titulo">{{ props.titulo }}</h5>
+        <div class="icon-apresentacao">
+          <JumpToSlideIcon :isApresentando="props.isApresentando" @apresentarSecao="() => emit('apresentarSecao')" />
+        </div>
         <BFormCheckbox v-if="isVotacao" v-model="toggleState" @change="toggleText" class="ms-2" switch>
           {{ toggleButtonText }}
         </BFormCheckbox>
@@ -101,5 +105,7 @@ const toggleButtonText = computed(() => {
 </template>
 
 <style scoped>
-
+.icon-apresentacao{
+  margin-left: 10px;
+}
 </style>

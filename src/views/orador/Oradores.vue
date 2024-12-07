@@ -13,6 +13,7 @@ export interface OradoresProps {
   tipo?: string,
   labelDestaque?: string
 }
+const sessionId = ref(Math.random().toString(36).substr(2, 9)); // Gera um ID de sessão único
 
 const props = withDefaults(defineProps<OradoresProps>(), {
   isApresentando: false,
@@ -44,9 +45,13 @@ const enviarAtualizacaoExibirOrador = (orador: Orador) => {
 
 const oradoresAtualizados = ref<Orador[]>(props.oradores);
 const isUpdating = ref(false); // Variável reativa para controlar o estado do loader
+const {topicoAtualizarOradores} = useAtualizarOradoresWs(props.codRoteiro ?? 0, sessionId);
 
 onMounted(() => {
   oradoresAtualizados.value = props.oradores;
+  WebSocketService.subscribe(topicoAtualizarOradores.value, (message) => {
+      atualizarOradores(false); // Não enviar mensagem WebSocket ao atualizar
+  });
 });
 
 watch(() => props.oradores, (newValue) => {
@@ -65,7 +70,7 @@ const { enviarMensagemAtualizarOradores } = useAtualizarOradoresWs(props.codRote
 
 let intervalId: ReturnType<typeof setInterval>;
 
-const atualizarOradores = () => {
+const atualizarOradores = (sendWebSocketMessage = true) => {
   isUpdating.value = true; // Mostra o loader
   const tipoListaOrador = oradoresAtualizados.value[0].nomeTipoLista;
   axios
@@ -78,7 +83,9 @@ const atualizarOradores = () => {
         });
       }
       oradoresAtualizados.value = data[tipoListaOrador];
-      enviarMensagemAtualizarOradores();
+      if (sendWebSocketMessage) {
+        enviarMensagemAtualizarOradores();
+      }
     })
     .catch(error => {
       console.error('Erro ao atualizar oradores:', error);
@@ -119,11 +126,11 @@ watch(() => props.isApresentando, (newValue) => {
               {{ 'A favor:' }}
             </template>
             <template #cell(situacaoChamado)="data">
-              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isChamado">
+              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isChamado" :disabled="true">
               </BFormCheckbox>
             </template>
             <template #cell(situacaoFalou)="data">
-              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isFalou">
+              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isFalou" :disabled="true">
               </BFormCheckbox>
             </template>
           </BTable>
@@ -136,11 +143,11 @@ watch(() => props.isApresentando, (newValue) => {
               {{ 'Contra:' }}
             </template>
             <template #cell(situacaoChamado)="data">
-              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isChamado">
+              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isChamado" :disabled="true">
               </BFormCheckbox>
             </template>
             <template #cell(situacaoFalou)="data">
-              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isFalou">
+              <BFormCheckbox @change="() => enviarAtualizacaoExibirOrador(data.item)" v-model="data.item.isFalou" :disabled="true">
               </BFormCheckbox>
             </template>
           </BTable>

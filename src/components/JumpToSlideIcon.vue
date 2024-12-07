@@ -9,9 +9,7 @@ const emit = defineEmits(['apresentarSecao']);
 <template>
   <div class="icon-container">
     <div class="vertical-separator"></div>
-    <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']"
-                       :class="[isApresentando ? 'apresentando' : '']"
-                       @click="emit('apresentarSecao')" />
+    <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']" :class="[isApresentando ? 'apresentando' : '']" @click="emit('apresentarSecao')" />
   </div>
 </template>
 
