@@ -36,9 +36,14 @@ onUnmounted(() => {
 </script>
 
 <template>
+ 
+ 
   <component :is="layout || 'div'">
+    
     <template v-if="!layout"> 
-      <Header></Header>
+      <div >
+    <Header></Header>
+  </div>
       <div class="container-fluid">
         <div class="row">
           <div class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral">
