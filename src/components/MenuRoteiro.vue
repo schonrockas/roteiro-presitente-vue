@@ -62,7 +62,7 @@ const copiarLink = () => {
         type="button"
         :disabled="processando"
         @click="emit('atualizarOrdemDia')"
-        v-if="roteiroEmEdicao.codRoteiroPresidente"
+        v-if="roteiroEmEdicao.codRoteiroPresidente && roteiroEmEdicao.reuniao"
         class="btn btn-warning btn-block mb-2 col-12">
         <BSpinner small v-if="processando"/>
         <ReloadIcon v-else :size="27"/>
@@ -74,7 +74,7 @@ const copiarLink = () => {
         type="button"
         :disabled="processando"
         @click="emit('atualizarOradores')"
-        v-if="roteiroEmEdicao.codRoteiroPresidente"
+         v-if="roteiroEmEdicao.codRoteiroPresidente && roteiroEmEdicao.reuniao"
         class="btn btn-info btn-block mb-2 col-12">
         <BSpinner small v-if="processando"/>
         <ReloadIcon v-else :size="27"/>
