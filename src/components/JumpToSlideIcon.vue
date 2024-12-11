@@ -1,13 +1,19 @@
 <script setup lang="ts">
+
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+
+
 const props = defineProps<{
   isApresentando: boolean;
 }>();
+
+const {isApresentando : renderizarApresentacao} = useHandleApresentacao();
 
 const emit = defineEmits(['apresentarSecao']);
 </script>
 
 <template>
-  <div class="icon-container">
+  <div class="icon-container" v-show="renderizarApresentacao">
     <div class="vertical-separator"></div>
     <font-awesome-icon class="jum-to-slide-icon" :icon="['fa', 'circle-play']" :class="[isApresentando ? 'apresentando' : '']" @click="emit('apresentarSecao')" />
   </div>

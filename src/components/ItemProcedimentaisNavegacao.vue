@@ -32,11 +32,11 @@ const isApresentandoProcedimental = computed(() => {
 
 <template>
   <div v-if="roteiroProcedimental">
-    <div class="nav-item sub-title flex-container" :id="`item-${roteiroProcedimental.uuid}`">
+    <div class="nav-item sub-title flex-container item-procedimental" :id="`item-${roteiroProcedimental.uuid}`">
       <LinkGroup :enabledCollapse="enableCollapse"
                  :abrir-collapse="isApresentandoProcedimental">
         <template v-slot:link-pai>
-          <div class="d-flex justify-content-between align-items-center w-100">
+          <div class="d-flex justify-content-between align-items-center w-100 ">
             <div class="mr-auto">
               <VisibilidadeElemento :id-secao-roteiro="roteiroProcedimental.uuid" v-model="roteiroProcedimental.isVisivel"/>
             </div>
@@ -114,4 +114,11 @@ const isApresentandoProcedimental = computed(() => {
   justify-content: space-between;
   align-items: center;
 }
+
+.item-procedimental {
+  margin-left: 2em;
+}
+
+
+
 </style>

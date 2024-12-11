@@ -157,7 +157,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
     ></ItemSecaoAvulsaNavegacao>
 </template>
 
-<style scoped>
+<style>
 
 .flex-container {
   display: flex;
@@ -169,7 +169,7 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
   display: block;
 }
 
-.nav-item.sub-title.flex-container>ul {
+.nav-item li {
   padding-left: 2em;
 }
 
