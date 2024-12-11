@@ -135,7 +135,7 @@ const { enviarAtualizacaoSecaoAvulsaOrdemDia, handleMensagemOrdemDiaSecaoAvulsa,
 const { enviarAtualizacaoProcedimental,
   handleMensagemProcedimental, topicoProcedimental } = useProcedimentalWs(roteiroEmEdicao, sessionId);
 
-const { isApresentando, secaoRoteiroEmApresentacao,
+const { isApresentando, secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide,
   handleMensagemApresentacao, topicoApresentacao, $resetCamposApresentacao } = useHandleApresentacao(roteiroEmEdicao);
 
 const { handleMessagemOrador, topicoOrador } = useOradorWs(roteiroEmEdicao, sessionId);
@@ -307,6 +307,7 @@ const obterRoteiroOrgao = async () => {
               :msg-edicao="estadoSecoesRoteiro.get(roteiro.abertura.uuid)?.msgEdicao"
               v-model="roteiro.abertura.valor"
               @keyup="() => enviarAtualizacaoCampo(roteiro.abertura.uuid, roteiro.abertura.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.abertura.uuid})"
               @blur="() => enviarTerminoEdicaoCampo()" />
 
             <SecaoAvulsa :estado-edicao="estadoSecoesRoteiro" @blur="() => enviarTerminoEdicaoCampo()"
@@ -326,6 +327,7 @@ const obterRoteiroOrgao = async () => {
             <SecaoAvulsa :estado-edicao="estadoSecoesRoteiro" @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="(secaoAvulsa) => enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAtas')"
               @remove="(index) => enviarExclusaoSecaoAvulsa(index, 'secoesAtas')"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.atas.uuid})"
               v-model="roteiro.secoesAtas" />
 
             <SecaoDocumento v-if="roteiro.expediente" v-show="roteiro.expediente.isVisivel"
@@ -359,8 +361,9 @@ const obterRoteiroOrgao = async () => {
               v-model="roteiro.brevesComunicacoes.valor"
               :is-apresentando="roteiro.brevesComunicacoes.uuid === secaoRoteiroEmApresentacao"
               :em-edicao="estadoSecoesRoteiro.get(roteiro.brevesComunicacoes.uuid)?.emEdicao"
-              :msg-edicao="estadoSecoesRoteiro.get(roteiro.brevesComunicacoes.uuid)?.msgEdicao" @keyup="() => roteiro.brevesComunicacoes 
-                      ? enviarAtualizacaoCampo(roteiro.brevesComunicacoes.uuid, roteiro.brevesComunicacoes.valor) : null"
+              :msg-edicao="estadoSecoesRoteiro.get(roteiro.brevesComunicacoes.uuid)?.msgEdicao" 
+              @keyup="() => roteiro.brevesComunicacoes ? enviarAtualizacaoCampo(roteiro.brevesComunicacoes.uuid, roteiro.brevesComunicacoes.valor) : null"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.brevesComunicacoes?.uuid})"
               @blur="() => enviarTerminoEdicaoCampo()" />
 
             <SecaoAvulsa v-if="false" :estado-edicao="estadoSecoesRoteiro" @blur="() => enviarTerminoEdicaoCampo()"
@@ -416,8 +419,10 @@ const obterRoteiroOrgao = async () => {
                 v-model="roteiro.encerramento.valor"
                 :em-edicao="estadoSecoesRoteiro.get(roteiro.encerramento.uuid)?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get(roteiro.encerramento.uuid)?.msgEdicao"
-                @blur="() => enviarTerminoEdicaoCampo()" @keyup="() => enviarAtualizacaoCampo(roteiro.encerramento.uuid,
-                  roteiro.encerramento.valor)" />
+                @blur="() => enviarTerminoEdicaoCampo()" 
+                @keyup="() => enviarAtualizacaoCampo(roteiro.encerramento.uuid,
+                  roteiro.encerramento.valor)"
+                @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.encerramento.uuid})" />
             </div>
             <SecaoAvulsa :estado-edicao="estadoSecoesRoteiro" @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="(codigo) => enviarAtualizacaoSecaoAvulsa(codigo, 'secoesEncerramento')"

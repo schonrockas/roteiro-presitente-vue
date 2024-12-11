@@ -35,7 +35,11 @@ const isVisivel = defineModel<boolean>({required: true});
 </template>
 
 <style scoped>
+nav-item {
+  margin-top: 3px;
+}
 
-
-
+.collapse-header {
+  padding-left: 2em;
+}
 </style>

@@ -156,7 +156,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     ></ItemSecaoAvulsaNavegacao>
 </template>
 
-<style scoped>
+<style>
 
 .flex-container {
   display: flex;
@@ -168,7 +168,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
   display: block;
 }
 
-.nav-item.sub-title.flex-container>ul {
+.nav-item li {
   padding-left: 2em;
 }
 

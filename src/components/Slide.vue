@@ -120,7 +120,7 @@ export interface SlideProps {
 }
 
 .oradores-table-container {
-    max-height: 400px;
+    max-height: 100%;
     overflow-y: auto;
     border: 1px solid #ddd;
     border-radius: 8px;
