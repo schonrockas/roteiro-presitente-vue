@@ -357,7 +357,7 @@ export class Orgao {
             
             if (slide.proposicaoSlide) {
                 const { indiceSessao, indiceSubsessao, indiceProposicao } = slide.proposicaoSlide;
-                const proposicao = this.ordemDia[indiceSessao].subsessao[indiceSubsessao].proposicoes[indiceProposicao];
+                const proposicao = this.roteiro.ordemDia[indiceSessao].subsessao[indiceSubsessao].proposicoes[indiceProposicao];
                 await this.atualizarOradores(proposicao);
                 console.log("schonrock", "proposicao", proposicao);
             }
