@@ -16,8 +16,8 @@ export type AvancarSlideMessage = {
 
 type AvancarSlideParam = Omit<AvancarSlideMessage, 'sessionId'>;
 
-
 const secaoRoteiroEmApresentacao = ref<string | undefined>();
+
 
 export function useHandleApresentacao(roteiro?: Roteiro | null){
     const topicoApresentacao = computed(
@@ -50,8 +50,10 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
         secaoRoteiroEmApresentacao.value = uuidSecaoRoteiro;
     }
 
-    const enviarMensagemAvancarSlide = (param: AvancarSlideParam) => {
+    const enviarMensagemAvancarSlide = (param: AvancarSlideParam) => { 
+        if(param.uuidSecaoRoteiro){
             WebSocketService.sendMessage(topicoAvancarSlide.value, param);
+        }
     }
 
     const $resetCamposApresentacao = () => {

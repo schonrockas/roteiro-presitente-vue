@@ -17,24 +17,27 @@ export function useRoteiroEdicaoWs(roteiro: Roteiro, sessionId: Ref<string>){
         () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/atualizar`
     );
     
-    const enviarAtualizacaoCampo = (idCampo: string, valorCampo: string) => {
-        if(roteiro?.codRoteiroPresidente){
+    const enviarAtualizacaoCampo = (idCampo: string | undefined, valorCampo: string | undefined) => {
+        if(roteiro?.codRoteiroPresidente && idCampo !== undefined && idCampo !== null){
             WebSocketService.sendMessage(topicoRoteiroCampo.value,
                     {uuidSecaoRoteiro: idCampo, valor: valorCampo});
         }
     };
 
-    const enviarAtualizacaoMotivoCancelamento = () => {
-        WebSocketService.sendMessage(topicoRoteiroCampo.value,
-            {motivoCancelamento: roteiro?.motivoCancelamento});
+    const enviarAtualizacaoMotivoCancelamento = (valor: string | undefined) => {
+        if(valor){
+            WebSocketService.sendMessage(topicoRoteiroCampo.value,
+                {motivoCancelamento: valor});
+        }
     }
       
+    
     const handleMensagemRoteiro = (message) => {
         if(message.sessionId !== sessionId.value){
             contador.value = 0;
             emEdicao.value = true;
             roteiro.atualizarSecaoRoteiro(message.uuidSecaoRoteiro, message.valor);
-            adicionarMensagemEdicaoRoteiro(message.uuidSecaoRoteiro,message.sessionId);
+            adicionarMensagemEdicaoRoteiro(message.uuidSecaoRoteiro, message.sessionId);
         }
     };
 

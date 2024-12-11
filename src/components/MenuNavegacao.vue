@@ -1,20 +1,19 @@
 <script setup lang="ts">
 
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
-import Roteiro from '@/views/roteiro/domain/roteiro';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
-import {nextTick, watch} from 'vue';
+import {computed, nextTick, watch} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
-import {IdsVisibilidade} from '@/core/IdsVisibilidade';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import LinkGroup from '@/components/LinkGroup.vue';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
+import RoteiroPresidente, { Roteiro } from '@/views/roteiro/domain/roteiro';
 
 export interface MenuNavegacaoProps{
   secaoRoteiroEmApresentacao?: string,
-  roteiro: Roteiro
+  roteiroPresidente: RoteiroPresidente
 }
 
 const props = defineProps<MenuNavegacaoProps>();
@@ -28,8 +27,10 @@ watch(() => props.secaoRoteiroEmApresentacao, async (novoValor) => {
   }
 });
 
-const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
+const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiroPresidente);
 
+// Access properties directly to maintain reactivity
+const roteiro = computed(() => props.roteiroPresidente.roteiro);
 
 </script>
 
@@ -63,46 +64,44 @@ const {enviarMensagemAvancarSlide} = useHandleApresentacao(props.roteiro);
     @apresentar-secao="(uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})"
   ></ItemSecaoAvulsaNavegacao>
 
-<!--  <ItemMenuNavegacao-->
-<!--                     v-if="false"-->
-<!--                     titulo="Expediente"-->
-<!--                     :id="roteiro.expediente.uuid"-->
-<!--                     :ancora="roteiro.expediente.uuid"-->
-<!--                     v-model="roteiro.expediente.isVisivel"-->
-<!--                     :enableCollapse="false"-->
-<!--                     :is-apresentando="campoEmApresentacao === 'expediente'"-->
-<!--                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'expediente'})"-->
-<!--  />-->
+  <ItemMenuNavegacao  v-if="roteiro.expediente"
+                      titulo="Expediente"
+                     :id="roteiro.expediente.uuid"
+                     :ancora="roteiro.expediente.uuid"
+                     v-model="roteiro.expediente.isVisivel"
+                     :enableCollapse="false"
+                     :is-apresentando="roteiro.expediente.uuid === secaoRoteiroEmApresentacao"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.expediente?.uuid})"
+  />
 
-<!--  <ItemMenuNavegacao -->
-<!--                     v-if="false"-->
-<!--                     titulo="Link Expediente"-->
-<!--                     :id="roteiro.linkExpediente.uuid"-->
-<!--                     :ancora="roteiro.linkExpediente.uuid"-->
-<!--                     v-model="roteiro.linkExpediente.isVisivel"-->
-<!--                     :enableCollapse="false"-->
-<!--                     :is-apresentando="campoEmApresentacao === 'expediente'"-->
-<!--                     @apresentar-secao="() => enviarMensagemAvancarSlide({campo: 'linkExpediente'})"-->
-<!--  />-->
-
-  <ItemMenuNavegacao
+  <ItemMenuNavegacao v-if="roteiro.linkExpediente"
+                     titulo="Link Expediente"
+                     :id="roteiro.linkExpediente.uuid"
+                     :ancora="roteiro.linkExpediente.uuid"
+                     v-model="roteiro.linkExpediente.isVisivel"
+                     :enableCollapse="false"
+                     :is-apresentando="roteiro.linkExpediente.uuid === secaoRoteiroEmApresentacao"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.linkExpediente?.uuid})"
+  />
+  
+  <ItemMenuNavegacao v-if="roteiro.brevesComunicacoes"
                      titulo="Breves Comunicações"
                      :id="roteiro.brevesComunicacoes.uuid"
                      :ancora="roteiro.brevesComunicacoes.uuid"
                      v-model="roteiro.brevesComunicacoes.isVisivel"
                      :enableCollapse="false"
                      :is-apresentando="roteiro.brevesComunicacoes.uuid === secaoRoteiroEmApresentacao"
-                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.brevesComunicacoes.uuid})"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.brevesComunicacoes?.uuid})"
   />
 
-  <ItemMenuNavegacao
+  <ItemMenuNavegacao  v-if="roteiro.introducaoOrdemDia"
                      titulo="Introdução à Ordem do Dia"
                      :id="roteiro.introducaoOrdemDia.uuid"
                      :ancora="roteiro.introducaoOrdemDia.uuid"
                      v-model="roteiro.introducaoOrdemDia.isVisivel"
                      :enableCollapse="false"
                      :is-apresentando="roteiro.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
-                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.introducaoOrdemDia.uuid})"
+                     @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.introducaoOrdemDia?.uuid})"
   />
 
   <ItemSecaoAvulsaNavegacao

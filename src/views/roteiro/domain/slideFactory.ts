@@ -169,7 +169,7 @@ class SlideFactory {
                         let proposicaoBaseSlide= {
                             ... slideOrdemDiaBase,
                             "nomeProposicao": `ITEM ${proposicao.ordemItem} - ${proposicao.nomeProposicao}`,
-                            "ementa": proposicao.sinopse, 
+                            "ementa": proposicao.roteiro.ementa.valor, 
                             "indiceProposicao": indexProposicao,
                             "codProposicao": proposicao.codProposicao
                         }

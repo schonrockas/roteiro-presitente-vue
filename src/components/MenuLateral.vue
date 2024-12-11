@@ -17,7 +17,7 @@ const {
 
 watch(() => store.roteiroEmEdicao, () => {
   key.value += 1;
-});
+}, {deep: true});
 
 
 </script>
@@ -53,9 +53,9 @@ watch(() => store.roteiroEmEdicao, () => {
             <hr>
           </li>
 
-          <li v-if="store.roteiroEmEdicao.categoriaOrgao">
+          <li v-if="store.roteiroEmEdicao.codOrgao">
             <MenuNevagacao
-                :roteiro="store.roteiroEmEdicao"
+                :roteiro-presidente="store.roteiroEmEdicao"
                 :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
               ></MenuNevagacao>
           </li>
