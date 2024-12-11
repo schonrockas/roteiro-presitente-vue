@@ -170,6 +170,10 @@ watch(currentSlide, async () => {
   await updateSlideConteudo();
 });
 
+watch(() => store.roteiroEmEdicao, async () => {
+  await updateSlideConteudo();
+}, { deep: true });
+
 onMounted(async () => {
   window.addEventListener('keydown', handleKeyDown);
   await obterRoteiroParaEdicao();

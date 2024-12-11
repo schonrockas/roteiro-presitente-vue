@@ -326,7 +326,9 @@ export class Orgao {
             this[tipo].splice(indexSecao, 1);
         }
 
-        atualizarSecaoRoteiro(identificador: string, valor: string){
+        atualizarSecaoRoteiro(identificador: string, valor: string) {
+            console.log(identificador, valor);
+            console.log("Schonrock");
             const updateSecaoRoteiro = (secao: SecaoRoteiro | null) => {
                 if (secao && secao.uuid === identificador) {
                     secao.valor = valor;
@@ -338,6 +340,12 @@ export class Orgao {
                     const value = this[key];
                     if (this.isSecaoRoteiro(value)) {
                         updateSecaoRoteiro(value);
+                    } else if (Array.isArray(value)) {
+                        value.forEach((item: any) => {
+                            if (this.isSecaoRoteiro(item)) {
+                                updateSecaoRoteiro(item);
+                            }
+                        });
                     }
                 }
             }
