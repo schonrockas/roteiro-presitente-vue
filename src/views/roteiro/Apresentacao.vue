@@ -131,24 +131,11 @@ const handleAvancarParaSlide = (mensagem : AvancarSlideMessage) => {
   if(mensagem.sessionId === sessionId.value) return;
 
   slides.value.forEach((slide, index) => {
-    // if(slide.uuidSecaoRoteiro === mensagem.codSecaoAvulsa){
-    //   currentSlide.value = index;
-    //   enviarApresentandoMessage(slides.value[currentSlide.value]);
-    //   return;
-    // }
-
     if(slide.uuidSecaoRoteiro === mensagem.uuidSecaoRoteiro){
       currentSlide.value = index;
       enviarApresentandoMessage(slides.value[currentSlide.value]);
       return;
     }
-
-    // if(slide.conteudo === mensagem.campo){
-    //   currentSlide.value = index;
-    //   enviarApresentandoMessage(slides.value[currentSlide.value]);
-    //   return;
-    // }
-
 
   });
 }
@@ -168,10 +155,6 @@ onMounted(async () => {
   WebSocketService.subscribe(topicoAvancarSlide.value, handleAvancarParaSlide);
   WebSocketService.subscribe(topicoAtualizarOradores.value, handleMessagemAtualizarOradores);
   enviarApresentandoMessage(slides.value[currentSlide.value]);
-});
-
-onBeforeMount(() => {
-  enviarApresentandoMessage({});
 });
 
 onUnmounted(() => {

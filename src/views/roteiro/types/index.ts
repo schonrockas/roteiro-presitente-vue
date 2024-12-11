@@ -1,9 +1,8 @@
 type RoteiroItemGrid = {
     codRoteiroPresidente: number,
-    codReuniao: number,
-    codOrgao: number,
+    codigoReuniao: number,
+    codigoOrgao: number,
     apelido: string,
-    metadados: string,
-    datRoteiro: number[],
+    dataCriacao: string,
     tipoCancelamento: string
 }

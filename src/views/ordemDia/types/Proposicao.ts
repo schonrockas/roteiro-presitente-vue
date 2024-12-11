@@ -63,11 +63,9 @@ export type Proposicao = {
   nomeAutor: string;
   prefixoAutor: string;
   nomeProposicao: string;
-  ementa: string;
   nomeProposicaoExtenso: string;
   ordemItem: number;
   codProposicao: number;
-  sinopse: string;
   subTitulo: string;
   tituloFormatado: string;
   roteiro: RoteiroProposicao;

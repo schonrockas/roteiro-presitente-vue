@@ -13,10 +13,10 @@ const router = useRouter();
 const { showSuccess, showError} = useCustomToast();
 
 const camposTabela: Exclude<TableFieldRaw<RoteiroItemGrid>, string>[] = [
-  { key: 'datRoteiro', label: 'Data', sortable: true },
-  { key: 'apelidoRoteiro', label: 'Apelido', sortable: false },
-  { key: 'codReuniao', label: 'Código Reunião', sortable: false },
-  { key: 'codOrgao', label: 'Código Órgão', sortable: false },
+  { key: 'dataCriacao', label: 'Data', sortable: true },
+  { key: 'apelido', label: 'Apelido', sortable: false },
+  { key: 'codigoReuniao', label: 'Código Reunião', sortable: false },
+  { key: 'codigoOrgao', label: 'Código Órgão', sortable: false },
   { key: 'tipoCancelamento', label: 'Tipo de Finalização', sortable: false },
   { key: 'acao', label: 'Ação', sortable: false }
 ];
@@ -24,6 +24,7 @@ const camposTabela: Exclude<TableFieldRaw<RoteiroItemGrid>, string>[] = [
 const {confirm} = useModalController();
 const buscandoDados = ref(false);
 const textoBuscaApelido = ref<string>('');
+
 async function buscarDados() {
   if (dataSelecionada.value === null && !textoBuscaApelido.value) {
     showError('Nenhum parâmetro selecionado!');

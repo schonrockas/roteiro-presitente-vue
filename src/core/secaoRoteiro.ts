@@ -1,8 +1,8 @@
 export type SecaoRoteiro = {
-  toggleState: boolean;
+  toggleState?: boolean;
   uuid: string;
   titulo: string;
   valor: string;
   isVisivel: boolean;
-  isVotacao: boolean;
+  isVotacao?: boolean;
 }

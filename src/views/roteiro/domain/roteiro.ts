@@ -1,4 +1,3 @@
-import {TextoPadrao} from '@/core/textoPadraoEnum';
 import DateUtils from '@/utils/date';
 import {RoteiroSlide} from '@/views/roteiro/domain/slideFactory';
 import {PosSecaoAvulsaoProposicao, Proposicao} from '@/views/ordemDia/types/Proposicao';
@@ -7,6 +6,8 @@ import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {v4 as uuidv4} from 'uuid';
 import { useCustomToast } from '@/utils/messageToast';
+import OrdemDia from '@/views/ordemDia/OrdemDia.vue';
+import { SelectOption } from '@/components/AutocompleteAsync.vue';
 
 const msg = useCustomToast();
 
@@ -30,18 +31,16 @@ export class Orgao {
             siglaEApelido: string | undefined;
     }
 
-    export class Destino {
-        categoriaOrgao: string = "";
-        orgao: Orgao = new Orgao();
-    }
-
     export type Reuniao = {
         codigo: string;
         codOrgao: string;
         titulo: string;
         numero: number;
+        numeroLegislatura: number;
+        numeroSessaoLegislativa: number;
+        tema: string;
         dataReuniao: string;
-        dataReuniaoFormatada: string;
+        tituloDataToString: string;
     }
 
     export interface Autor {
@@ -69,8 +68,8 @@ export class Orgao {
     }
 
     export enum CategoriaOrgao {
-        Plenario = "PLEN",
-        Comissao = "COM"
+        Plenario = 180,
+        Comissao = 1
 
     }
 
@@ -108,42 +107,110 @@ export class Orgao {
         visivel: boolean;
     }
 
-    export default class Roteiro{
-        codRoteiroPresidente: number | null | undefined = null;
-        apelido : SecaoRoteiro;
-        destino: Destino | null = null;
-        vocativo: SecaoRoteiro | null = null;
-        categoriaOrgao: CategoriaOrgao | null = null;
-        reuniao: Reuniao | null = null;
+    export type Roteiro = {
+        version: number;
         abertura: SecaoRoteiro;
-        linkExpediente: SecaoRoteiro | null = null;
-        atas: SecaoRoteiro;
-        expediente: SecaoRoteiro;
-        brevesComunicacoes: SecaoRoteiro;
-        introducaoOrdemDia: SecaoRoteiro;
-        inversaoPautas: any[] = [];
-        inversaoPautasItems: any[] = [];
-        ordemDia: Sessao[] = [];
+        apelido: SecaoRoteiro;
+        atas: SecaoRoteiro; 
         encerramento: SecaoRoteiro;
-        motivoCancelamento: string | null = null;
-        tipoCancelamento : string | null = null;
-        secoesAbertura: SecaoRoteiro[] = [];
-        secoesAtas: SecaoRoteiro[] = [];
-        secoesEncerramento: SecaoRoteiro[] = [];
-        secoesLinkExpediente: SecaoRoteiro[] = [];
-        visibilidadeComponentes: VisibilidadeComponente[] = [];
+        expediente?: SecaoRoteiro;
+        linkExpediente?: SecaoRoteiro;
+        brevesComunicacoes?: SecaoRoteiro;
+        introducaoOrdemDia?: SecaoRoteiro;
+        ordemDia: Sessao[];
+        secoesAbertura: SecaoRoteiro[];
+        secoesAtas: SecaoRoteiro[];
+        secoesEncerramento: SecaoRoteiro[];
+        secoesLinkExpediente: SecaoRoteiro[];
+        secoesTipoFinalizacao: SecaoRoteiro[];
+        tipoCancelamento: string;
+    }
+
+    export const roteiroPadrao : Roteiro = {
+        version: 1.0,
+        apelido: {
+            valor: 'Apelido (substituir)',
+            titulo: 'Apelido',
+            isVisivel: true,
+            uuid: uuidv4()
+        },
+        abertura: {
+            valor: '',
+            titulo: 'Abertura',
+            isVisivel: true,
+            uuid: uuidv4()
+        },
+        atas: {
+            valor: '',
+            titulo: 'Atas',
+            isVisivel: true,
+            uuid: uuidv4()
+        },
+        encerramento: {
+            valor: '',
+            titulo: 'Encerramento',
+            isVisivel: true,
+            uuid: uuidv4()
+        },
+        expediente: {
+            valor: '',
+            titulo: 'Expediente',
+            isVisivel: true,
+            uuid: uuidv4()
+        },
+        introducaoOrdemDia: {
+            valor: '',
+            titulo: 'Introdução Ordem do Dia',
+            isVisivel: true,
+            uuid: uuidv4()
+        },
+        brevesComunicacoes: {
+            valor: '',
+            titulo: 'Breves Comunicações',
+            isVisivel: true,
+            uuid: uuidv4()
+        },
+        linkExpediente: {
+            valor: '',
+            titulo: 'Link Expediente',
+            isVisivel: true,
+            uuid: uuidv4()
+        },
+        ordemDia: [],
+        secoesAbertura: [],
+        secoesAtas: [],
+        secoesEncerramento: [],
+        secoesLinkExpediente: [],
+        secoesTipoFinalizacao: [],
+        tipoCancelamento: ""
+    };
+
+    export default class RoteiroPresidente{
+        codRoteiroPresidente: number | null;
+        codOrgao: number | null;
+        reuniaoSelecionada: SelectOption | null;
+        roteiro: Roteiro;
+
        
         readonly sessaoRascunho = "Rascunho";
 
-        constructor() {
-            this.apelido = {valor:  TextoPadrao.Apelido.replace("{dataHora}", DateUtils
-                .formatarData(new Date(), 'dd/MM/yyyy hh:mm')), titulo: 'Apelido', isVisivel: true, uuid: uuidv4()};
-            this.abertura = {valor: TextoPadrao.Abertura, titulo: 'Abertura', isVisivel: true, uuid: uuidv4()};
-            this.atas = {valor: TextoPadrao.Atas, titulo: 'atas', isVisivel: true, uuid: uuidv4()};
-            this.expediente = {valor: TextoPadrao.Expediente, titulo: 'expediente', isVisivel: true, uuid: uuidv4()};
-            this.encerramento = {valor: TextoPadrao.Encerramento, titulo: 'encerramento', isVisivel: true, uuid: uuidv4()};
-            this.brevesComunicacoes = {valor: TextoPadrao.BrevesComunicacoes, titulo: 'brevesComunicacoes', isVisivel: true, uuid: uuidv4()};
-            this.introducaoOrdemDia = {valor: TextoPadrao.Introducao, titulo: 'introducaoOrdemDia', isVisivel: true, uuid: uuidv4()};
+        constructor(codRoteiro: number | null, codOrgao: number | null, reuniaoSelecionada: SelectOption | null, roteiro: Roteiro = roteiroPadrao){ 
+            this.codRoteiroPresidente = codRoteiro;
+            this.codOrgao = codOrgao;
+            this.reuniaoSelecionada = reuniaoSelecionada;
+            this.roteiro = roteiro;
+            // this.codRoteiroPresidente = null;
+            // this.codOrgao = null;
+            // this.reuniaoSelecionada = null;
+            
+            // this.apelido = {valor:  TextoPadrao.Apelido.replace("{dataHora}", DateUtils
+            //     .formatarData(new Date(), 'dd/MM/yyyy hh:mm')), titulo: 'Apelido', isVisivel: true, uuid: uuidv4()};
+            // this.abertura = {valor: TextoPadrao.Abertura, titulo: 'Abertura', isVisivel: true, uuid: uuidv4()};
+            // this.atas = {valor: TextoPadrao.Atas, titulo: 'atas', isVisivel: true, uuid: uuidv4()};
+            // this.expediente = {valor: TextoPadrao.Expediente, titulo: 'expediente', isVisivel: true, uuid: uuidv4()};
+            // this.encerramento = {valor: TextoPadrao.Encerramento, titulo: 'encerramento', isVisivel: true, uuid: uuidv4()};
+            // this.brevesComunicacoes = {valor: TextoPadrao.BrevesComunicacoes, titulo: 'brevesComunicacoes', isVisivel: true, uuid: uuidv4()};
+            // this.introducaoOrdemDia = {valor: TextoPadrao.Introducao, titulo: 'introducaoOrdemDia', isVisivel: true, uuid: uuidv4()};
         }
 
         // buildPlenario(): void {
@@ -182,23 +249,26 @@ export class Orgao {
         // }
 
         adicionarProposicaoRascunho(proposicao : Proposicao){
-            let indexRascunho = this.ordemDia.findIndex(sessao => sessao.titulo === this.sessaoRascunho);
+            if(!this.roteiro?.ordemDia){
+                return;
+            }
+            let indexRascunho = this.roteiro.ordemDia.findIndex(sessao => sessao.titulo === this.sessaoRascunho);
 
             if(indexRascunho == -1){
-                indexRascunho = this.ordemDia.push({
+                indexRascunho = this.roteiro.ordemDia.push({
                     titulo: this.sessaoRascunho,
                     letra: "X",
                     subsessao: []
                 }) - 1;
             }
 
-            if(!this.ordemDia[indexRascunho].subsessao.length){
-                this.ordemDia[indexRascunho].subsessao.push({
+            if(!this.roteiro.ordemDia[indexRascunho].subsessao.length){
+                this.roteiro.ordemDia[indexRascunho].subsessao.push({
                     titulo: "",
                     proposicoes: []
                 });
             }
-            const proposicoes = this.ordemDia[indexRascunho].subsessao[0].proposicoes;
+            const proposicoes = this.roteiro.ordemDia[indexRascunho].subsessao[0].proposicoes;
 
             const jaAdicionada = proposicoes.some(
                 p => p.codProposicao === proposicao.codProposicao 
@@ -210,17 +280,17 @@ export class Orgao {
 
             proposicao.roteiro.adicionadaManualmente = true;
 
-            this.ordemDia[indexRascunho].subsessao[0].proposicoes.push(proposicao);
+            this.roteiro.ordemDia[indexRascunho].subsessao[0].proposicoes.push(proposicao);
         }
 
         obterProposicoesRascunho() : Proposicao[]{
-            return this.ordemDia.find(sessao => sessao.titulo === this.sessaoRascunho)?.subsessao[0].proposicoes 
+            return this.roteiro?.ordemDia?.find(sessao => sessao.titulo === this.sessaoRascunho)?.subsessao[0].proposicoes 
                     || [];
         }
 
         obterProposicoesMap() {
             const proposicoesMap = new Map<number, Proposicao>();
-            this.ordemDia.forEach(sessao => {
+            this.roteiro?.ordemDia.forEach(sessao => {
                 sessao.subsessao.forEach(subsessao => {
                     subsessao.proposicoes.forEach(proposicao => {
                         proposicoesMap.set(proposicao.codProposicao, proposicao);
@@ -231,11 +301,15 @@ export class Orgao {
         }
 
         mergeOrdemDia(ordemDiaExterno: Sessao[]) : Sessao[]{
+            if(!this.roteiro?.ordemDia){
+                return [];
+            }
+
            const proposicoesMap = this.obterProposicoesMap();
 
            if(!proposicoesMap.size){
-            this.ordemDia = ordemDiaExterno;
-            return this.ordemDia;
+            this.roteiro.ordemDia = ordemDiaExterno;
+            return this.roteiro.ordemDia;
            }
 
             for(const [indexSessaoExterna, sessaoExterna] of ordemDiaExterno.entries()){
@@ -258,7 +332,7 @@ export class Orgao {
             }
           
 
-           this.ordemDia = ordemDiaExterno;
+           this.roteiro.ordemDia = ordemDiaExterno;
 
            
            if(proposicoesMap.size){
@@ -269,10 +343,14 @@ export class Orgao {
                 });
            }
 
-           return this.ordemDia;
+           return this.roteiro.ordemDia;
         }
 
         obterConteudoSlide(slide : RoteiroSlide): string {
+            if(!this.roteiro){
+                return "";
+            }
+
             let conteudoSlide: string | null = "";
             conteudoSlide = this.obterConteudoSlideProcedimental(slide);
 
@@ -287,10 +365,10 @@ export class Orgao {
             }
 
             if(slide.indiceSecaoAvulsa !== null && slide.indiceSecaoAvulsa !== undefined){
-                return this[slide.conteudo as TipoSecaoAvulsaRoteiro][slide.indiceSecaoAvulsa].valor;
+                return this.roteiro[slide.conteudo as TipoSecaoAvulsaRoteiro][slide.indiceSecaoAvulsa].valor;
             }
 
-            const campoRoteiroPresidente= this[slide.conteudo] as SecaoRoteiro;
+            const campoRoteiroPresidente= this.roteiro[slide.conteudo] as SecaoRoteiro;
 
             if(campoRoteiroPresidente){
                 return campoRoteiroPresidente.valor;
@@ -305,11 +383,15 @@ export class Orgao {
                 return null;
             }
 
+            if(!this.roteiro){
+                return "";
+            }
+
             const {indiceSessao, indiceSubsessao, indiceProposicao} = slide.proposicaoSlide;
 
             const {tipoProcedimental, campoProcedimental, indiceProcedimental} = slide.procedimentalSlide;
 
-            const proposicao = this.ordemDia[indiceSessao].subsessao[indiceSubsessao].proposicoes[indiceProposicao];
+            const proposicao = this.roteiro.ordemDia[indiceSessao].subsessao[indiceSubsessao].proposicoes[indiceProposicao];
 
             if(tipoProcedimental === TipoProcedimental.DESTAQUE){
                 const destaque = proposicao.roteiro.destaquesRoteiros[indiceProcedimental];
@@ -344,10 +426,13 @@ export class Orgao {
             if(!slide.proposicaoSlide || !slide.proposicaoSlide.campoOrdemDia){
                 return null;
             }
+            if(!this.roteiro){
+                return "";
+            }
             //Ordem do dia
             const {indiceSessao, indiceSubsessao, indiceProposicao, campoOrdemDia} = slide.proposicaoSlide;
 
-            const proposicao = this.ordemDia[indiceSessao]
+            const proposicao = this.roteiro.ordemDia[indiceSessao]
               .subsessao[indiceSubsessao]
               .proposicoes[indiceProposicao];
 
@@ -454,28 +539,40 @@ export class Orgao {
         }
 
         atualizarSecaoAvulsa(secaoAvulsa: SecaoRoteiro, tipo:TipoSecaoAvulsaRoteiro){
-            const secaoExistente = this[tipo].filter(secao => secao.uuid === secaoAvulsa.uuid);
+            if(!this.roteiro){
+               return;
+            }
+
+            const secaoExistente = this.roteiro[tipo].filter(secao => secao.uuid === secaoAvulsa.uuid);
 
             if(secaoExistente.length > 0){
                 secaoExistente[0].titulo = secaoAvulsa.titulo;
                 secaoExistente[0].valor = secaoAvulsa.valor;
             } else {
-                this[tipo].push(secaoAvulsa);
+                this.roteiro[tipo].push(secaoAvulsa);
             }
         }
 
         removerSecaoAvulsa(indexSecao: number, tipo: TipoSecaoAvulsaRoteiro){
-            this[tipo].splice(indexSecao, 1);
+            if(!this.roteiro){
+                return;
+             }
+
+            this.roteiro[tipo].splice(indexSecao, 1);
         }
 
         atualizarSecaoRoteiro(identificador: string, valor: string){
+            if(!this.roteiro){
+                return;
+             }
+
             const updateSecaoRoteiro = (secao: SecaoRoteiro | null) => {
                 if (secao && secao.uuid === identificador) {
                     secao.valor = valor;
                 }
             };
     
-            for (const key in this) {
+            for (const key in this.roteiro) {
                 if (this.hasOwnProperty(key)) {
                     const value = this[key];
                     if (this.isSecaoRoteiro(value)) {
@@ -486,26 +583,27 @@ export class Orgao {
         }
 
         setVisibilidadeComponente(identificador: string, visivel: boolean) {
-            const updateVisibility = (secao: SecaoRoteiro | null) => {
+            
+            const updateVisibility = (secao: SecaoRoteiro | null | undefined) => {
                 if (secao && secao.uuid === identificador) {
                   secao.isVisivel = visivel;
                 }
               };
           
-              updateVisibility(this.abertura);
-              updateVisibility(this.linkExpediente);
-              updateVisibility(this.atas);
-              updateVisibility(this.expediente);
-              updateVisibility(this.brevesComunicacoes);
-              updateVisibility(this.introducaoOrdemDia);
-              updateVisibility(this.encerramento);
+              updateVisibility(this.roteiro?.abertura);
+              updateVisibility(this.roteiro?.linkExpediente);
+              updateVisibility(this.roteiro?.atas);
+              updateVisibility(this.roteiro?.expediente);
+              updateVisibility(this.roteiro?.brevesComunicacoes);
+              updateVisibility(this.roteiro?.introducaoOrdemDia);
+              updateVisibility(this.roteiro?.encerramento);
           
-              this.secoesAbertura.forEach(updateVisibility);
-              this.secoesAtas.forEach(updateVisibility);
-              this.secoesEncerramento.forEach(updateVisibility);
-              this.secoesLinkExpediente.forEach(updateVisibility);
+              this.roteiro?.secoesAbertura.forEach(updateVisibility);
+              this.roteiro?.secoesAtas.forEach(updateVisibility);
+              this.roteiro?.secoesEncerramento.forEach(updateVisibility);
+              this.roteiro?.secoesLinkExpediente.forEach(updateVisibility);
 
-                this.ordemDia.forEach(sessao => {
+                this.roteiro?.ordemDia.forEach(sessao => {
                     sessao.subsessao.forEach(subsessao => {
                         subsessao.proposicoes.forEach(proposicao => {
                             const roteiro = proposicao.roteiro;
@@ -548,9 +646,7 @@ export class Orgao {
                                 updateVisibility(destaque.orientacaoBancada);
                                 updateVisibility(destaque.votacao);
                             });
-
-                            
-                    });                    
+                        });                    
                     });
                 });
         }
