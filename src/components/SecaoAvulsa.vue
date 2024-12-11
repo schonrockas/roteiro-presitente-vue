@@ -87,19 +87,23 @@ const {secaoRoteiroEmApresentacao} = useHandleApresentacao();
     </button>
   </div>
   <div v-for="secao in secoesAvulsas" :key="secao.uuid" class="mb-3">
+   
     <div class="row mt-4" :id="`${secao.uuid}`" :class="{'screen-sharing-div': secaoRoteiroEmApresentacao === secao.uuid}"  v-show="secao.isVisivel">
       <div class="col-xs-12 col-md-12 position-relative">
         <div class="d-flex justify-content-between align-items-center col-4 mb-2">
+          
           <InputEditavel v-model="secao.titulo" textClass="h5"
                          @keyup="emit('keyup', secao)" 
                          :disabled="estadoSecoesRoteiro.get(secao.uuid)?.emEdicao"/>
+                         <div v-if="secao.isVotacao" class="vertical-separator"></div>
                          <BFormCheckbox 
-                              class="ms-1" 
+                              class="ms-6" 
                               v-if="secao.isVotacao" 
                               v-model="secao.toggleState" 
                               @change="toggleText(secao)" 
                               switch
                             >
+                            
                               {{ secao.toggleState ? 'Nominal' : 'Simbólica' }}
                             </BFormCheckbox>
         </div>
@@ -157,4 +161,11 @@ const {secaoRoteiroEmApresentacao} = useHandleApresentacao();
 .textarea-large {
   height: 150px; /* Altura maior para votação */
 }
+.vertical-separator {
+  width: 1px;
+  height: 20px;
+  background-color: #ccc;
+  margin-right: 10px;
+}
+
 </style>
