@@ -37,7 +37,8 @@ export function useHandleApresentacao(roteiro?: Roteiro | null){
             WebSocketService.sendMessage(topicoApresentacao.value,
                     {
                         uuidSecaoRoteiro: conteudoSlide.uuidSecaoRoteiro
-                    });
+                    }
+            );
         }
     }
 

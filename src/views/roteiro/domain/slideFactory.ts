@@ -1,6 +1,6 @@
-import Roteiro from './roteiro';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {PosSecaoAvulsaoProposicao, Proposicao} from '@/views/ordemDia/types/Proposicao';
+import RoteiroPresidente, { Roteiro } from './roteiro';
 
 type RoteiroKey = keyof Roteiro;
 
@@ -45,8 +45,10 @@ class SlideFactory {
         this.slides = [];
     }
 
-    buildSlides(roteiro: Roteiro): RoteiroSlide[]{
+    buildSlides(roteiroPresidente: RoteiroPresidente): RoteiroSlide[]{
         this.slides = [];
+
+        const {roteiro} = roteiroPresidente;
 
         if(roteiro.abertura.isVisivel){
             this.slides.push({ 
@@ -83,7 +85,8 @@ class SlideFactory {
                 if(secoesAtas.isVisivel){
                     this.slides.push({
                         "titulo": secoesAtas.titulo, 
-                        "conteudo": 'secoesAtas', "indiceSecaoAvulsa": index,
+                        "conteudo": 'secoesAtas', 
+                        "indiceSecaoAvulsa": index,
                         uuidSecaoRoteiro: secoesAtas.uuid
                     });
                 }
@@ -96,7 +99,7 @@ class SlideFactory {
         // }
 
         //TODO Verificar quando for roteiro de plenário.
-        if(roteiro.brevesComunicacoes.isVisivel){
+        if(roteiro.brevesComunicacoes && roteiro.brevesComunicacoes.isVisivel){
             this.slides.push({ 
                 "titulo": roteiro.brevesComunicacoes.titulo, 
                 "conteudo": 'brevesComunicacoes',
@@ -104,7 +107,7 @@ class SlideFactory {
             });
         }
 
-        if(roteiro.introducaoOrdemDia.isVisivel){
+        if(roteiro.introducaoOrdemDia && roteiro.introducaoOrdemDia.isVisivel){
             this.slides.push({ 
                 "titulo": roteiro.introducaoOrdemDia.titulo, 
                 "conteudo": 'introducaoOrdemDia',
