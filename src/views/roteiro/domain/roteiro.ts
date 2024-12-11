@@ -8,7 +8,6 @@ import {v4 as uuidv4} from 'uuid';
 import { useCustomToast } from '@/utils/messageToast';
 import OrdemDia from '@/views/ordemDia/OrdemDia.vue';
 import { SelectOption } from '@/components/AutocompleteAsync.vue';
-import axios from '@/plugins/axios';
 
 const msg = useCustomToast();
 
@@ -347,30 +346,21 @@ export class Orgao {
            return this.roteiro.ordemDia;
         }
 
-        async obterConteudoSlide(slide : RoteiroSlide): Promise<string> {
+        obterConteudoSlide(slide : RoteiroSlide): string {
             if(!this.roteiro){
                 return "";
             }
 
             let conteudoSlide: string | null = "";
-            
-            
-            if (slide.proposicaoSlide) {
-                const { indiceSessao, indiceSubsessao, indiceProposicao } = slide.proposicaoSlide;
-                const proposicao = this.roteiro.ordemDia[indiceSessao].subsessao[indiceSubsessao].proposicoes[indiceProposicao];
-                await this.atualizarOradores(proposicao);
-                console.log("schonrock", "proposicao", proposicao);
-            }
+            conteudoSlide = this.obterConteudoSlideProcedimental(slide);
 
-            conteudoSlide = await this.obterConteudoSlideProcedimental(slide);
-    
-            if (conteudoSlide !== null) {
+            if(conteudoSlide !== null){
                 return conteudoSlide;
             }
-    
-            conteudoSlide = await this.obterConteudoSlideProposicao(slide);
-    
-            if (conteudoSlide !== null) {
+
+            conteudoSlide = this.obterConteudoSlideProposicao(slide);
+
+            if(conteudoSlide !== null){
                 return conteudoSlide;
             }
 
@@ -383,8 +373,9 @@ export class Orgao {
             if(campoRoteiroPresidente){
                 return campoRoteiroPresidente.valor;
             }
-    
+
             return "";
+           
         }
 
         obterConteudoSlideProcedimental(slide : RoteiroSlide) : string | null{
@@ -659,17 +650,7 @@ export class Orgao {
                     });
                 });
         }
-
-        async atualizarOradores(proposicao: Proposicao) {
-            try {
-                const { data } = await axios.get(`/v1/oradores/orgao/180/proposicao/${proposicao.codProposicao}`);
-                proposicao.roteiro.oradores = data;
-            } catch (error) {
-                console.error('Erro ao atualizar oradores:', error);
-            } finally {
-            }
-        }
     }
 
-
+    
 
