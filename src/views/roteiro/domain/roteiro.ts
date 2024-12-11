@@ -573,8 +573,8 @@ export class Orgao {
             };
     
             for (const key in this.roteiro) {
-                if (this.hasOwnProperty(key)) {
-                    const value = this[key];
+                if (this.roteiro.hasOwnProperty(key)) {
+                    const value = this.roteiro[key];
                     if (this.isSecaoRoteiro(value)) {
                         updateSecaoRoteiro(value);
                     }

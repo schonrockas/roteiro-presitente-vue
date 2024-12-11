@@ -32,7 +32,7 @@ export function useOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String>){
         if(message.sessionId !== sessionId.value){
             contador.value = 0;
             emEdicao.value = true;
-            const roteiroProposicao = roteiro.ordemDia[message.indexSessao].subsessao
+            const roteiroProposicao = roteiro.roteiro.ordemDia[message.indexSessao].subsessao
                                             [message.indexSubsessao].proposicoes
                                             [message.indexProposicao].roteiro;
 

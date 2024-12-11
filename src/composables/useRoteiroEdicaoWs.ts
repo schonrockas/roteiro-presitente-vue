@@ -18,7 +18,7 @@ export function useRoteiroEdicaoWs(roteiro: Roteiro, sessionId: Ref<string>){
     );
     
     const enviarAtualizacaoCampo = (idCampo: string | undefined, valorCampo: string | undefined) => {
-        if(roteiro?.codRoteiroPresidente && idCampo && valorCampo){
+        if(roteiro?.codRoteiroPresidente && idCampo !== undefined && idCampo !== null){
             WebSocketService.sendMessage(topicoRoteiroCampo.value,
                     {uuidSecaoRoteiro: idCampo, valor: valorCampo});
         }
