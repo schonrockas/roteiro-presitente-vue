@@ -5,6 +5,7 @@ import { BFormCheckbox, BTable } from 'bootstrap-vue-next';
 import axios from '@/plugins/axios';
 import { useAtualizarOradoresWs } from '@/composables/useAtualizarOradoresWs';
 import { Orador } from '@/views/orador/types/Orador';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
 
 export interface OradoresProps {
   oradores: Orador[],
@@ -13,7 +14,9 @@ export interface OradoresProps {
   tipo?: string,
   labelDestaque?: string
 }
-const sessionId = ref(Math.random().toString(36).substr(2, 9)); // Gera um ID de sessão único
+
+const store = useRoteiroStore();
+
 
 const props = withDefaults(defineProps<OradoresProps>(), {
   isApresentando: false,
@@ -45,13 +48,15 @@ const enviarAtualizacaoExibirOrador = (orador: Orador) => {
 
 const oradoresAtualizados = ref<Orador[]>(props.oradores);
 const isUpdating = ref(false); // Variável reativa para controlar o estado do loader
-const {topicoAtualizarOradores} = useAtualizarOradoresWs(props.codRoteiro ?? 0, sessionId);
+const {topicoAtualizarOradores} = useAtualizarOradoresWs(props.codRoteiro ?? 0);
 
 onMounted(() => {
   oradoresAtualizados.value = props.oradores;
-  WebSocketService.subscribe(topicoAtualizarOradores.value, (message) => {
-      atualizarOradores(false); // Não enviar mensagem WebSocket ao atualizar
-  });
+  if(store.roteiroEmEdicao.value){
+    WebSocketService.subscribe(topicoOradores.value, (message) => {
+      oradoresAtualizados.value = message.oradores;
+    });
+  }
 });
 
 watch(() => props.oradores, (newValue) => {
@@ -66,7 +71,7 @@ const oradoresContrarios = computed(() => {
   return oradoresAtualizados.value.filter(orador => !orador.indFavoravelProposicao);
 });
 
-const { enviarMensagemAtualizarOradores } = useAtualizarOradoresWs(props.codRoteiro ?? 0, ref('sessionId'));
+const { enviarMensagemAtualizarOradores } = useAtualizarOradoresWs(props.codRoteiro ?? 0);
 
 let intervalId: ReturnType<typeof setInterval>;
 
@@ -100,7 +105,7 @@ watch(() => props.isApresentando, (newValue) => {
     atualizarOradores();
     intervalId = setInterval(() => {
       atualizarOradores();
-    }, 10000);
+    }, 600000);
   } else {
     clearInterval(intervalId);
   }

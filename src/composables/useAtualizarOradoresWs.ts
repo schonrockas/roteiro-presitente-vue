@@ -2,7 +2,7 @@ import {computed, Ref} from 'vue';
 import WebSocketService from '@/services/websocketService';
 
 
-export function useAtualizarOradoresWs(codRoteiro : number, sessionId: Ref<string>){
+export function useAtualizarOradoresWs(codRoteiro : number){
 
     const topicoAtualizarOradores = computed(
         () => `roteiroPresidente/${codRoteiro}/oradores/atualizar`
@@ -10,8 +10,7 @@ export function useAtualizarOradoresWs(codRoteiro : number, sessionId: Ref<strin
 
     const enviarMensagemAtualizarOradores = () => {
         const message = {
-            type: 'REQUEST_UPDATE',
-            sessionId: sessionId.value
+            type: 'REQUEST_UPDATE'
         };
         WebSocketService.sendMessage(topicoAtualizarOradores.value, message);
     };

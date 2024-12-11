@@ -1,9 +1,9 @@
 import Roteiro from '@/views/roteiro/domain/roteiro';
-import {computed, Ref} from 'vue';
-import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
+import { computed, Ref } from 'vue';
+import { useEstadoEdicaoSimultanea } from './useEstadoEdicaoSimultanea';
 import WebSocketService from '@/services/websocketService';
 
-const {emEdicao, contador, adicionarMensagemEdicaoRoteiro} = useEstadoEdicaoSimultanea();
+const { emEdicao, contador, adicionarMensagemEdicaoRoteiro } = useEstadoEdicaoSimultanea();
 
 export type CampoRoteiroMessage = {
     sessionId: string;
@@ -11,30 +11,30 @@ export type CampoRoteiroMessage = {
     valor: string;
 }
 
-export function useRoteiroEdicaoWs(roteiro: Roteiro, sessionId: Ref<string>){
+export function useRoteiroEdicaoWs(roteiro: Roteiro, sessionId: Ref<string>) {
 
     const topicoRoteiroCampo = computed(
         () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/atualizar`
     );
-    
+
     const enviarAtualizacaoCampo = (idCampo: string, valorCampo: string) => {
-        if(roteiro?.codRoteiroPresidente){
+        if (roteiro?.codRoteiroPresidente) {
             WebSocketService.sendMessage(topicoRoteiroCampo.value,
-                    {uuidSecaoRoteiro: idCampo, valor: valorCampo});
+                { sessionId: sessionId.value, uuidSecaoRoteiro: idCampo, valor: valorCampo });
         }
     };
 
     const enviarAtualizacaoMotivoCancelamento = () => {
         WebSocketService.sendMessage(topicoRoteiroCampo.value,
-            {motivoCancelamento: roteiro?.motivoCancelamento});
+            { sessionId: sessionId.value, motivoCancelamento: roteiro?.motivoCancelamento });
     }
-      
-    const handleMensagemRoteiro = (message) => {
-        if(message.sessionId !== sessionId.value){
+
+    const handleMensagemRoteiro = (message: CampoRoteiroMessage) => {
+        if (message.sessionId !== sessionId.value) {
             contador.value = 0;
             emEdicao.value = true;
             roteiro.atualizarSecaoRoteiro(message.uuidSecaoRoteiro, message.valor);
-            adicionarMensagemEdicaoRoteiro(message.uuidSecaoRoteiro,message.sessionId);
+            adicionarMensagemEdicaoRoteiro(message.uuidSecaoRoteiro, message.sessionId);
         }
     };
 
@@ -44,6 +44,4 @@ export function useRoteiroEdicaoWs(roteiro: Roteiro, sessionId: Ref<string>){
         enviarAtualizacaoMotivoCancelamento,
         handleMensagemRoteiro
     }
-
-
 }
