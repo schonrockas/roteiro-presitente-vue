@@ -5,7 +5,6 @@ import MenuRoteiro from '@/components/MenuRoteiro.vue';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
-import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
 import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
 import {useProcedimentalWs} from '@/composables/useProcedimentalWs';
@@ -17,6 +16,7 @@ import Roteiro, {CategoriaOrgao, Reuniao, Sessao, TipoEncerramento} from '@/view
 import {MotivoCancelamento, TextoCancelamento, TextoPadrao} from '@/core/textoPadraoEnum';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/arquivoService';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import WebSocketService from '@/services/websocketService';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useCustomToast} from '@/utils/messageToast';
@@ -40,8 +40,6 @@ const reuniaoSelecionada = ref<SelectOption>();
 const msg = useCustomToast();
 const route = useRoute();
 const router = useRouter();
-
-
 
 // Cadastro | Edição
 const processandoMenuLateral = ref(false);
@@ -149,7 +147,8 @@ const {enviarAtualizacaoProcedimental,
   handleMensagemProcedimental, topicoProcedimental} = useProcedimentalWs(roteiroEmEdicao, sessionId);
 
 const {isApresentando, secaoRoteiroEmApresentacao,
-  handleMensagemApresentacao, topicoApresentacao, $resetCamposApresentacao} = useHandleApresentacao(roteiroEmEdicao);
+  handleMensagemApresentacao, topicoApresentacao, $resetCamposApresentacao, enviarMensagemAvancarSlide
+} = useHandleApresentacao(roteiroEmEdicao);
 
 const {handleMessagemOrador, topicoOrador} = useOradorWs(roteiroEmEdicao, sessionId);
 
@@ -307,6 +306,7 @@ const checkServiceStatus = async () => {
               :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.abertura.uuid)?.msgEdicao"
               v-model="roteiroEmEdicao.abertura.valor"
               @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.abertura.uuid, roteiroEmEdicao.abertura.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroEmEdicao.abertura.uuid})"
               @blur="() => enviarTerminoEdicaoCampo()"
           />
 
@@ -327,7 +327,8 @@ const checkServiceStatus = async () => {
                 :is-apresentando="roteiroEmEdicao.atas.uuid === secaoRoteiroEmApresentacao"
                 :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.atas.uuid)?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.atas.uuid)?.msgEdicao"
-                    @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.atas.uuid, roteiroEmEdicao.atas.valor)"
+                  @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.atas.uuid, roteiroEmEdicao.atas.valor)"
+                @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroEmEdicao.atas.uuid})"
                 @blur="() => enviarTerminoEdicaoCampo()"/>
           
           <SecaoAvulsa
@@ -363,8 +364,8 @@ const checkServiceStatus = async () => {
                 :is-apresentando="roteiroEmEdicao.brevesComunicacoes.uuid === secaoRoteiroEmApresentacao"
                 :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.brevesComunicacoes.uuid)?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.brevesComunicacoes.uuid)?.msgEdicao"
-                @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.brevesComunicacoes.uuid, 
-                            roteiroEmEdicao.brevesComunicacoes.valor)"
+                @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.brevesComunicacoes.uuid, roteiroEmEdicao.brevesComunicacoes.valor)"
+                @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroEmEdicao.brevesComunicacoes.uuid})"
                 @blur="() => enviarTerminoEdicaoCampo()"/>
 
           
@@ -458,6 +459,7 @@ const checkServiceStatus = async () => {
                 :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.encerramento.uuid)?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.encerramento.uuid)?.msgEdicao"
                 @blur="() => enviarTerminoEdicaoCampo()"
+                @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroEmEdicao.encerramento.uuid})"
                 @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.encerramento.uuid, 
                             roteiroEmEdicao.encerramento.valor)"/>
           </div>

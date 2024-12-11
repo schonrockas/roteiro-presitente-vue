@@ -4,6 +4,8 @@ import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+
 import {
   CamposRoteiroProposicao,
   PosSecaoAvulsaoProposicao,
@@ -18,6 +20,7 @@ export interface RoteiroProposicaoFormProps {
   indexProposicao?: number
 }
 
+
 const props = defineProps<RoteiroProposicaoFormProps>();
 
 const store = useRoteiroStore();
@@ -25,6 +28,8 @@ const store = useRoteiroStore();
 const roteiroProposicao = defineModel<RoteiroProposicao>({required:true});
 
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
+
+const {enviarMensagemAvancarSlide} = useHandleApresentacao(store.roteiroEmEdicao);
 
 export type EditProposicaoMsg = {
   idCampo: string,
@@ -66,6 +71,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.ementa.uuid"
     v-model="roteiroProposicao.ementa.valor"
     @keyup="() => emit('editando' , {idCampo: roteiroProposicao.ementa.uuid, valorCampo: roteiroProposicao.ementa.valor})"
+    @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProposicao.ementa.uuid})"
     @blur="emit('blur')"/>
 
   <slot name="procedimental-retirada-pauta"></slot>
@@ -86,6 +92,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.parecerDoRelator.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.parecerDoRelator.uuid"
     v-model="roteiroProposicao.parecerDoRelator.valor"
+    @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProposicao.parecerDoRelator.uuid})"
     @keyup="() => emit('editando' , {idCampo: roteiroProposicao.parecerDoRelator.uuid,valorCampo: roteiroProposicao.parecerDoRelator.valor})"
     @blur="emit('blur')"/>
 
@@ -108,6 +115,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.discussao.uuid"
     v-model="roteiroProposicao.discussao.valor"
     @keyup="() => emit('editando' , {idCampo: roteiroProposicao.discussao.uuid,valorCampo: roteiroProposicao.discussao.valor})"
+    @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProposicao.discussao.uuid})"
     @blur="emit('blur')" />
 
   <slot name="oradores-discussao"></slot>
@@ -122,6 +130,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.discussao.uuid"
     v-model="roteiroProposicao.encerramentoDiscussao.valor"
     @keyup="() => emit('editando' , {idCampo: roteiroProposicao.encerramentoDiscussao.uuid,valorCampo: roteiroProposicao.encerramentoDiscussao.valor})"
+    @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProposicao.encerramentoDiscussao.uuid})"
     @blur="emit('blur')" />
 
 
@@ -168,6 +177,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     v-model="roteiroProposicao.anuncioVotacao.valor"
     @keyup="() => emit('editando' , {idCampo: roteiroProposicao.anuncioVotacao.uuid, 
                             valorCampo: roteiroProposicao.anuncioVotacao.valor})"
+    @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProposicao.anuncioVotacao.uuid})"
     @blur="emit('blur')"/>
 
 
@@ -188,6 +198,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     v-model="roteiroProposicao.encaminhamento.valor"
     @keyup="() => emit('editando' , {idCampo: roteiroProposicao.encaminhamento.uuid,
                         valorCampo: roteiroProposicao.encaminhamento.valor})"
+    @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProposicao.encaminhamento.uuid})"
     @blur="emit('blur')"/>
 
   <slot name="oradores-encaminhamento"></slot>
@@ -212,6 +223,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     v-model="roteiroProposicao.bancada.valor"
     @keyup="() => emit('editando' , {idCampo: roteiroProposicao.bancada.uuid, 
                       valorCampo: roteiroProposicao.bancada.valor})"
+    @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProposicao.bancada.uuid})"
     @blur="emit('blur')" />
 
   <SecaoAvulsa
@@ -232,6 +244,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     v-model="roteiroProposicao.votacao.valor"
     @keyup="() => emit('editando' , {idCampo: roteiroProposicao.votacao.uuid,
                         valorCampo: roteiroProposicao.votacao.valor})"
+    @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProposicao.votacao.uuid})"
     @blur="emit('blur')"/>
 
 
@@ -258,6 +271,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     v-model="roteiroProposicao.redacaoFinal.valor"
     @keyup="() => emit('editando' , {idCampo: roteiroProposicao.redacaoFinal.uuid,
                               valorCampo: roteiroProposicao.redacaoFinal.valor})"
+    @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProposicao.redacaoFinal.uuid})"
     @blur="emit('blur')"/>
 
     <SecaoAvulsa

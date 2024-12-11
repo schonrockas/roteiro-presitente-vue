@@ -157,7 +157,7 @@ const isEdicao = computed(() => {
   return !!route.params.codRoteiroPresidente
 });
 
-const {secaoRoteiroEmApresentacao} = useHandleApresentacao(store.roteiroEmEdicao);
+const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 const {confirm, hide} = useModalController();
@@ -233,8 +233,9 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
               :is-apresentando="store.roteiroEmEdicao.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
               :em-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.introducaoOrdemDia.uuid)?.emEdicao"
               :msg-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.introducaoOrdemDia.uuid)?.msgEdicao"
-              @keyup="() => enviarAtualizacaoCampo(store.roteiroEmEdicao.introducaoOrdemDia.uuid, 
-                              store.roteiroEmEdicao.introducaoOrdemDia.valor)"/>
+              @keyup="() => enviarAtualizacaoCampo(store.roteiroEmEdicao.introducaoOrdemDia.uuid, store.roteiroEmEdicao.introducaoOrdemDia.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: store.roteiroEmEdicao.introducaoOrdemDia.uuid})"
+              />
 
       <div v-if="exibirSelectProposicao" class="row mt-4">
           <div class="col-10">
@@ -304,6 +305,7 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
                       @removeSecaoAvulsa="(removSecaoAvulsa: RemovSecaoAvulsaMsg) => emitirExclusaoSecaoAvulsa(indexSessao, indexSubsessao,
                                           indexProposicao, removSecaoAvulsa.indiceSecao,
                                           removSecaoAvulsa.tipoSecao)"
+                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: secaoRoteiroEmApresentacao})"
                       @blur="emit('blur')">
 
                       <template #procedimental-retirada-pauta>

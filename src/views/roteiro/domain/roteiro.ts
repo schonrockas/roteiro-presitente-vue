@@ -7,6 +7,7 @@ import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {v4 as uuidv4} from 'uuid';
 import { useCustomToast } from '@/utils/messageToast';
+import axios from '@/plugins/axios';
 
 const msg = useCustomToast();
 
@@ -272,32 +273,40 @@ export class Orgao {
            return this.ordemDia;
         }
 
-        obterConteudoSlide(slide : RoteiroSlide): string {
+        async obterConteudoSlide(slide: RoteiroSlide): Promise<string> {
             let conteudoSlide: string | null = "";
-            conteudoSlide = this.obterConteudoSlideProcedimental(slide);
-
-            if(conteudoSlide !== null){
-                return conteudoSlide;
+            
+            
+            if (slide.proposicaoSlide) {
+                const { indiceSessao, indiceSubsessao, indiceProposicao } = slide.proposicaoSlide;
+                const proposicao = this.ordemDia[indiceSessao].subsessao[indiceSubsessao].proposicoes[indiceProposicao];
+                await this.atualizarOradores(proposicao);
+                console.log("schonrock", "proposicao", proposicao);
             }
 
-            conteudoSlide = this.obterConteudoSlideProposicao(slide);
-
-            if(conteudoSlide !== null){
+            conteudoSlide = await this.obterConteudoSlideProcedimental(slide);
+    
+            if (conteudoSlide !== null) {
                 return conteudoSlide;
             }
-
-            if(slide.indiceSecaoAvulsa !== null && slide.indiceSecaoAvulsa !== undefined){
+    
+            conteudoSlide = await this.obterConteudoSlideProposicao(slide);
+    
+            if (conteudoSlide !== null) {
+                return conteudoSlide;
+            }
+    
+            if (slide.indiceSecaoAvulsa !== null && slide.indiceSecaoAvulsa !== undefined) {
                 return this[slide.conteudo as TipoSecaoAvulsaRoteiro][slide.indiceSecaoAvulsa].valor;
             }
-
-            const campoRoteiroPresidente= this[slide.conteudo] as SecaoRoteiro;
-
-            if(campoRoteiroPresidente){
+    
+            const campoRoteiroPresidente = this[slide.conteudo] as SecaoRoteiro;
+    
+            if (campoRoteiroPresidente) {
                 return campoRoteiroPresidente.valor;
             }
-
+    
             return "";
-           
         }
 
         obterConteudoSlideProcedimental(slide : RoteiroSlide) : string | null{
@@ -554,7 +563,17 @@ export class Orgao {
                     });
                 });
         }
+
+        async atualizarOradores(proposicao: Proposicao) {
+            try {
+                const { data } = await axios.get(`/v1/oradores/orgao/180/proposicao/${proposicao.codProposicao}`);
+                proposicao.roteiro.oradores = data;
+            } catch (error) {
+                console.error('Erro ao atualizar oradores:', error);
+            } finally {
+            }
+        }
     }
 
-    
+
 

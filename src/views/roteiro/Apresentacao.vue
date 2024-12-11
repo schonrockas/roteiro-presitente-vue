@@ -2,7 +2,7 @@
 import Roteiro from '@/views/roteiro/domain/roteiro';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
-import {onBeforeMount, onMounted, onUnmounted, ref} from 'vue';
+import {onBeforeMount, onMounted, onUnmounted, ref, watch} from 'vue';
 import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
@@ -63,6 +63,7 @@ const {topicoVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
 const handleMessagemAtualizarOradores = async () => {
   try {
     await obterRoteiroParaEdicao();
+    await updateSlideConteudo();
   } catch (error){
     msg.showError(tratarErroPadrao(error));
   }
@@ -78,21 +79,29 @@ const obterRoteiroParaEdicao = async () => {
   }
 }
 
-const nextSlide = () => {
+const slideConteudo = ref<string>('');
+
+const updateSlideConteudo = async () => {
+  slideConteudo.value = await store.roteiroEmEdicao.obterConteudoSlide(slides.value[currentSlide.value]);
+};
+
+const nextSlide = async () => {
     if (currentSlide.value < slides.value.length - 1) {
         currentSlide.value++;
     } else {
         currentSlide.value = 0;
     }
+    await updateSlideConteudo();
     enviarApresentandoMessage(slides.value[currentSlide.value]);
 };
 
-const prevSlide = () => {
+const prevSlide = async () => {
     if (currentSlide.value > 0) {
         currentSlide.value--;
     } else {
         currentSlide.value = slides.value.length - 1;
     }
+    await updateSlideConteudo();
     enviarApresentandoMessage(slides.value[currentSlide.value]);
 };
 
@@ -153,9 +162,18 @@ const handleAvancarParaSlide = (mensagem : AvancarSlideMessage) => {
   });
 }
 
+const obterConteudoSlide = async (slide: RoteiroSlide) => {
+  return await store.roteiroEmEdicao.obterConteudoSlide(slide);
+};
+
+watch(currentSlide, async () => {
+  await updateSlideConteudo();
+});
+
 onMounted(async () => {
   window.addEventListener('keydown', handleKeyDown);
   await obterRoteiroParaEdicao();
+  await updateSlideConteudo();
   sessionId.value = await WebSocketService.connect();
   WebSocketService.subscribe(topicoRoteiroCampo.value, handleMensagemRoteiro);
   WebSocketService.subscribe(topicoOrdemDia.value, handleMensagemOrdemDia);
@@ -186,11 +204,10 @@ onUnmounted(() => {
   <div>
     <div class="slideshow-container" v-if="slides && slides.length > 0" ref="slideRef">
       <div class="slideshow" >
-        <!-- //preciso imprimir a variavel currentSlide aqui -->
-        
+        <!-- {{ slides[currentSlide] }} -->
         <Slide :key="currentSlide" 
                :slide="slides[currentSlide]"
-               :conteudo="store.roteiroEmEdicao.obterConteudoSlide(slides[currentSlide])"/>
+               :conteudo="slideConteudo"/>
       </div>
 
       <div class="page-indicator">

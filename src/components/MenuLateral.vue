@@ -57,7 +57,7 @@ watch(() => store.roteiroEmEdicao, () => {
             <MenuNevagacao
                 :roteiro="store.roteiroEmEdicao"
                 :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
-              ></MenuNevagacao>
+            ></MenuNevagacao>
           </li>
 
           <li v-if="roteiroProposicao.isVisivel">
