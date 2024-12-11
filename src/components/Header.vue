@@ -5,7 +5,7 @@
 <template>
   <div class="container-fluid container--custom">
     <nav class="navbar navbar-expand-lg navbar-dark bg-green">
-      <a class="navbar-brand" href="/">
+      <a class="navbar-brand" href="./index.html">
         <span class="cd-forms__sigla">RP</span>
         <span class="cd-forms__nome">Roteiro Presidente</span>
         <span id="subtituloPagina"></span>

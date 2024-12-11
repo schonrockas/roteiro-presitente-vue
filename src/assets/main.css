@@ -85,7 +85,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    max-height: calc(100vh - 50px);/* Reduza a margem superior */
+    max-height: calc(100vh - 150px);/* Reduza a margem superior */
     overflow-y: auto;
 }        
 .menu-content {
