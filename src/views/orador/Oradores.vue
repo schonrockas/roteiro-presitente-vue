@@ -49,9 +49,10 @@ const {topicoAtualizarOradores} = useAtualizarOradoresWs(props.codRoteiro ?? 0, 
 
 onMounted(() => {
   oradoresAtualizados.value = props.oradores;
-  WebSocketService.subscribe(topicoAtualizarOradores.value, (message) => {
-      atualizarOradores(false); // Não enviar mensagem WebSocket ao atualizar
-  });
+  // WebSocketService.subscribe(topicoAtualizarOradores.value, (message) => {
+  //     atualizarOradores(false); // Não enviar mensagem WebSocket ao atualizar
+  // });
+  
 });
 
 watch(() => props.oradores, (newValue) => {
