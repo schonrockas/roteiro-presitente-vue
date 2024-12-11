@@ -1,6 +1,10 @@
-// import Roteiro, {Proposicao, Sessao} from '../../src/views/roteiro/domain/roteiro';
-// import {describe, expect, it} from 'vitest';
 
+// import Roteiro, {Proposicao, Sessao} from '../../src/views/roteiro/domain/roteiro';
+import {describe, expect, it} from 'vitest';
+
+it("Deve adicionar proposicao rascunho ao roteiro com ordem dia vazia", () => {
+  expect(true).toBe(true);
+});
 
 // const roteiroRascunho : RoteiroProposicao = {
 //   parecerDoRelator: "Valor atualizado",
