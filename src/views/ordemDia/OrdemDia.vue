@@ -25,6 +25,7 @@ import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import Destaques from '@/views/ordemDia/Destaques.vue';
+import { Sessao } from '../roteiro/domain/roteiro';
 
 const store = useRoteiroStore();
 const sessionId = ref('');
@@ -40,8 +41,7 @@ const {enviarAtualizacaoCampo} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessi
 
 const props = defineProps<OrdemDiaProps>();
 
-//TODO rever performance disso.
-const sessoes = computed(() => store.roteiroEmEdicao.roteiro.ordemDia);
+const sessoes = defineModel<Sessao[]>({required: true})
 
 const emit = defineEmits(['mudancaOrdemDia', 'blur', 'mudancaSecaoAvulsa', 
   'exclusaoSecaoAvulsa', 'mudancaProcedimental']);

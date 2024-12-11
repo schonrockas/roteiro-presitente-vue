@@ -375,6 +375,7 @@ const obterRoteiroOrgao = async () => {
             </div> -->
 
             <OrdemDia ref="ordemDia" :processando-ordem-dia="processandoOrdemDia"
+              v-model="roteiroEmEdicao.roteiro.ordemDia"
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
               @exclusao-secao-avulsa="enviarExclusaoSecaoAvulsaOrdemDia" @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @mudanca-procedimental="enviarAtualizacaoProcedimental" @blur="enviarTerminoEdicaoCampo" />
