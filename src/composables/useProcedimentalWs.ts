@@ -44,6 +44,7 @@ export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
     }
       
     const handleMensagemProcedimental = (message: AtualizacaoProcedimentalMessage) => {
+        
         if(message.sessionId !== sessionId.value){
             contador.value = 0;
             emEdicao.value = true;
