@@ -7,6 +7,8 @@ import {BTable} from 'bootstrap-vue-next';
 import Oradores from '@/views/orador/Oradores.vue';
 import {Procedimental, RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {Orador} from '@/views/orador/types/Orador';
+import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 export interface ItemProcedimentalProps {
   procedimentais: Procedimental[];
@@ -70,6 +72,8 @@ onMounted(() => {
     roteiroProcedimental.value.votacao.valor = incluirNomeAutor(roteiroProcedimental.value.votacao.valor, nomeAutor);
   }
 });
+const store = useRoteiroStore();
+const {enviarMensagemAvancarSlide} = useHandleApresentacao(store.roteiroEmEdicao);
 
 </script>
 <template >
@@ -93,6 +97,7 @@ onMounted(() => {
                     .get(roteiroProcedimental.anuncio.uuid)?.emEdicao"
               @keyup="() => emitirAtualizacao(roteiroProcedimental.anuncio.uuid,
                               roteiroProcedimental.anuncio.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProcedimental.anuncio.uuid})"
               @blur="emit('blur')"
             />
 
@@ -118,6 +123,7 @@ onMounted(() => {
                     .get(roteiroProcedimental.encaminhamento.uuid)?.emEdicao"
               @keyup="() => emitirAtualizacao(roteiroProcedimental.encaminhamento.uuid,
                               roteiroProcedimental.encaminhamento.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProcedimental.encaminhamento.uuid})"
               @blur="emit('blur')"
             />
 
@@ -143,6 +149,7 @@ onMounted(() => {
                     .get(roteiroProcedimental.orientacaoBancada.uuid)?.emEdicao"
               @keyup="() => emitirAtualizacao(roteiroProcedimental.orientacaoBancada.uuid,
                               roteiroProcedimental.orientacaoBancada.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProcedimental.orientacaoBancada.uuid})"
               @blur="emit('blur')"
             />
 
@@ -159,6 +166,7 @@ onMounted(() => {
                     .get(roteiroProcedimental.votacao.uuid)?.emEdicao"
               @keyup="() => emitirAtualizacao(roteiroProcedimental.votacao.uuid,
                               roteiroProcedimental.votacao.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroProcedimental.votacao.uuid})"
               @blur="emit('blur')"
             />
           </div>

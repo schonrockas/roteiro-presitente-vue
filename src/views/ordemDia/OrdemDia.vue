@@ -28,16 +28,12 @@ import Destaques from '@/views/ordemDia/Destaques.vue';
 import { Sessao } from '../roteiro/domain/roteiro';
 
 const store = useRoteiroStore();
-const sessionId = ref('');
 
 const msg = useCustomToast();
 
 export interface OrdemDiaProps {
     processandoOrdemDia: boolean
 }
-
-const {enviarAtualizacaoCampo} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
-
 
 const props = defineProps<OrdemDiaProps>();
 
@@ -51,8 +47,6 @@ const procesando = ref(false);
 watch(() => props.processandoOrdemDia, (novoValor) => {
   procesando.value = novoValor;
 });
-
-const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 const emitirModificacaoOrdemDia = (indexSessao, indexSubsessao, indexProposicao, idCampo, valor) => {
     emit('mudancaOrdemDia', {
@@ -107,7 +101,6 @@ const emitirMudancaDestaque = (indexSessao, indexSubsessao,
 
 const proposicaoSelecionada = ref<SelectOption>();
 const exibirSelectProposicao = ref(false);
-
 
 const adicionarProposicao = () => {
   if(proposicaoSelecionada.value){

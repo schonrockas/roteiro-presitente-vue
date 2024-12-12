@@ -7,11 +7,9 @@ import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 
 import {
-  CamposRoteiroProposicao,
   PosSecaoAvulsaoProposicao,
   RoteiroProposicao,
 } from '@/views/ordemDia/types/Proposicao';
-import {onMounted} from 'vue';
 
 export interface RoteiroProposicaoFormProps {
   idSecaoEmApresentacao?: string,
