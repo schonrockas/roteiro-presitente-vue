@@ -25,6 +25,7 @@ import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import Destaques from '@/views/ordemDia/Destaques.vue';
+import { Sessao } from '../roteiro/domain/roteiro';
 
 const store = useRoteiroStore();
 const sessionId = ref('');
@@ -39,7 +40,8 @@ const {enviarAtualizacaoCampo} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessi
 
 
 const props = defineProps<OrdemDiaProps>();
-const sessoes = computed(() => store.roteiroEmEdicao.ordemDia);
+
+const sessoes = defineModel<Sessao[]>({required: true})
 
 const emit = defineEmits(['mudancaOrdemDia', 'blur', 'mudancaSecaoAvulsa', 
   'exclusaoSecaoAvulsa', 'mudancaProcedimental']);
@@ -110,7 +112,7 @@ const exibirSelectProposicao = ref(false);
 const adicionarProposicao = () => {
   if(proposicaoSelecionada.value){
     procesando.value = true;
-    axios.get<Proposicao>(`/v1/ordemDia/proposicoes/${proposicaoSelecionada.value.value}/orgao/180`)
+    axios.get<Proposicao>(`/v1/ordemDia/proposicoes/${proposicaoSelecionada.value.value}/orgao/${store.roteiroEmEdicao.codOrgao}`)
       .then(({data}) => {
         try {
           store.roteiroEmEdicao.adicionarProposicaoRascunho(data);
@@ -128,16 +130,16 @@ const adicionarProposicao = () => {
   }
 }
 
-watch(() => store.roteiroEmEdicao.ordemDia, () => {
+watch(() => store.roteiroEmEdicao.roteiro.ordemDia, () => {
   atualizarOradores();
 });
 
 const atualizarOradores = () => {
   const proposicoes = store.roteiroEmEdicao.obterProposicoesMap();
-  const promises = [];
+  const promises : Promise<void>[] = [];
   for(let proposicao of proposicoes.values()){
     let promise = axios
-    .get(`/v1/oradores/orgao/180/proposicao/${proposicao.codProposicao}`)
+    .get(`/v1/oradores/orgao/${store.roteiroEmEdicao.codOrgao}/proposicao/${proposicao.codProposicao}`)
     .then(({data}) => {
       Object.assign(proposicao.roteiro.oradores, data);
     });
@@ -191,13 +193,13 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
   const indexProposicao = subsessao.proposicoes.indexOf(proposicao);
 
   if (indexSessao !== -1 && indexSubsessao !== -1 && indexProposicao !== -1) {
-    store.roteiroEmEdicao.ordemDia[indexSessao].subsessao[indexSubsessao].proposicoes.splice(indexProposicao, 1);
+    store.roteiroEmEdicao.roteiro.ordemDia[indexSessao].subsessao[indexSubsessao].proposicoes.splice(indexProposicao, 1);
 
-    if (store.roteiroEmEdicao.ordemDia[indexSessao].subsessao[indexSubsessao].proposicoes.length === 0) {
-      store.roteiroEmEdicao.ordemDia[indexSessao].subsessao.splice(indexSubsessao, 1);
+    if (store.roteiroEmEdicao.roteiro.ordemDia[indexSessao].subsessao[indexSubsessao].proposicoes.length === 0) {
+      store.roteiroEmEdicao.roteiro.ordemDia[indexSessao].subsessao.splice(indexSubsessao, 1);
 
-      if (store.roteiroEmEdicao.ordemDia[indexSessao].subsessao.length === 0) {
-        store.roteiroEmEdicao.ordemDia.splice(indexSessao, 1);
+      if (store.roteiroEmEdicao.roteiro.ordemDia[indexSessao].subsessao.length === 0) {
+        store.roteiroEmEdicao.roteiro.ordemDia.splice(indexSessao, 1);
       }
     }
 
@@ -222,20 +224,20 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
     <div v-else class="card-body">
 
       <SecaoDocumento
-              v-if="sessoes.length > 0"
-              :id="store.roteiroEmEdicao.introducaoOrdemDia.uuid"
-              :ancora="store.roteiroEmEdicao.introducaoOrdemDia.uuid"
-              v-show="store.roteiroEmEdicao.introducaoOrdemDia.isVisivel"
+              v-if="sessoes.length > 0 && store.roteiroEmEdicao.roteiro.introducaoOrdemDia"
+              :id="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
+              :ancora="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
+              v-show="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.isVisivel"
               key="introducaoOrdemDia"
               titulo="Introdução"
               :row="3"
-              v-model="store.roteiroEmEdicao.introducaoOrdemDia.valor"
-              :is-apresentando="store.roteiroEmEdicao.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
-              :em-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.introducaoOrdemDia.uuid)?.emEdicao"
-              :msg-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.introducaoOrdemDia.uuid)?.msgEdicao"
-              @keyup="() => enviarAtualizacaoCampo(store.roteiroEmEdicao.introducaoOrdemDia.uuid, store.roteiroEmEdicao.introducaoOrdemDia.valor)"
-              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: store.roteiroEmEdicao.introducaoOrdemDia.uuid})"
-              />
+              v-model="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.valor"
+              :is-apresentando="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
+              :em-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid)?.emEdicao"
+              :msg-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid)?.msgEdicao"
+              @keyup="() => enviarAtualizacaoCampo(store.roteiroEmEdicao.roteiro.introducaoOrdemDia?.uuid, 
+                              store.roteiroEmEdicao.roteiro.introducaoOrdemDia?.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: store.roteiroEmEdicao.roteiro.introducaoOrdemDia?.uuid})"/>
 
       <div v-if="exibirSelectProposicao" class="row mt-4">
           <div class="col-10">
