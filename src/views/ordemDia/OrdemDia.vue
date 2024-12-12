@@ -320,6 +320,7 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
                           :oradores="proposicao.roteiro.oradores[TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA]"
                           @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                                 TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA, campoValor.uuidSecaoRoteiro, campoValor.valor)"
+                          @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA].uuid})"
                           @blur="emit('blur')"/>
 
                         <ItemProcedimental
@@ -333,6 +334,7 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
                           :oradores="proposicao.roteiro.oradores[TipoListaOrador.RETIRADA_PAUTA]"
                           @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                                 TipoProcedimental.RETIRADA_PAUTA, campoValor.uuidSecaoRoteiro, campoValor.valor)"
+                          @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.RETIRADA_PAUTA].uuid})"
                           @blur="emit('blur')"/>
                       </template>
 
@@ -348,6 +350,8 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
                           :oradores="proposicao.roteiro.oradores[TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO]"
                           @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                                 TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO, campoValor.uuidSecaoRoteiro, campoValor.valor)"
+                                                    @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO].uuid})"
+                                                
                           @blur="emit('blur')"/>
 
                         <ItemProcedimental
@@ -361,6 +365,7 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
                           :oradores="proposicao.roteiro.oradores[TipoListaOrador.ADIAMENTO_DISCUSSAO]"
                           @mudanca-item-procedimental="(campoValor) => emitirMudancaProcedimental(indexSessao, indexSubsessao, indexProposicao,
                                                 TipoProcedimental.ADIAMENTO_DISCUSSAO, campoValor.uuidSecaoRoteiro, campoValor.valor)"
+                          @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO].uuid})"
                           @blur="emit('blur')"/>
 
                       </template>
