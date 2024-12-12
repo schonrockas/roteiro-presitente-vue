@@ -84,9 +84,9 @@ const atualizarOradores = (sendWebSocketMessage = true) => {
         });
       }
       oradoresAtualizados.value = data[tipoListaOrador];
-      if (sendWebSocketMessage) {
-        enviarMensagemAtualizarOradores();
-      }
+      // if (sendWebSocketMessage) {
+      //   enviarMensagemAtualizarOradores();
+      // }
     })
     .catch(error => {
       console.error('Erro ao atualizar oradores:', error);
