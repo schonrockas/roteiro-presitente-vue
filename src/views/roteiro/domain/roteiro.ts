@@ -320,10 +320,6 @@ export class Orgao {
                             proposicaoExistente.roteiro.roteirosProcedimentais = proposicaoExterna.roteiro.roteirosProcedimentais;
                             proposicaoExistente.procedimentais = proposicaoExterna.procedimentais;
                             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
-                            //TODO corrigir merge secao avulsa
-                            // if(proposicaoExistente.secaoAvulsa){
-                            //     proposicaoExterna.secaoAvulsa = proposicaoExistente.secaoAvulsa;
-                            // }
 
                             proposicoesMap.delete(proposicaoExterna.codProposicao);
                         }
