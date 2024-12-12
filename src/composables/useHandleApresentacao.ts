@@ -19,13 +19,13 @@ type AvancarSlideParam = Omit<AvancarSlideMessage, 'sessionId'>;
 
 const secaoRoteiroEmApresentacao = ref<string | undefined>();
 
-export function useHandleApresentacao(roteiro?: Roteiro | null){
+export function useHandleApresentacao(roteiro?: Roteiro | null, codRoteiroPresidente?: number){
     const topicoApresentacao = computed(
-        () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/apresentacao`
+        () => `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao`
     );
 
     const topicoAvancarSlide = computed(
-      () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/apresentacao/avancar`
+      () => `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao/avancar`
     );
 
     const isApresentando = computed(

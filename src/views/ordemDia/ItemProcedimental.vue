@@ -7,6 +7,7 @@ import {BTable} from 'bootstrap-vue-next';
 import Oradores from '@/views/orador/Oradores.vue';
 import {Procedimental, RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {Orador} from '@/views/orador/types/Orador';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 
 export interface ItemProcedimentalProps {
   procedimentais: Procedimental[];
@@ -16,8 +17,11 @@ export interface ItemProcedimentalProps {
   id: string;
 }
 
+
 const props = defineProps<ItemProcedimentalProps>();
 const roteiroProcedimental = defineModel<RoteiroProcedimental>({required:true});
+
+const {enviarMensagemAvancarSlide} = useHandleApresentacao(null, props.codRoteiro);
 
 export type ProcedimentalUpdatedMsg = {
   uuidSecaoRoteiro: string;
@@ -87,12 +91,10 @@ onMounted(() => {
               v-show="roteiroProcedimental.anuncio.isVisivel"
               v-model="roteiroProcedimental.anuncio.valor"
               :is-apresentando="uuidSecaoRoteiro === roteiroProcedimental.anuncio.uuid"
-              :msg-edicao="estadoSecoesRoteiro
-                    .get(roteiroProcedimental.anuncio.uuid)?.msgEdicao"
-              :em-edicao="estadoSecoesRoteiro
-                    .get(roteiroProcedimental.anuncio.uuid)?.emEdicao"
-              @keyup="() => emitirAtualizacao(roteiroProcedimental.anuncio.uuid,
-                              roteiroProcedimental.anuncio.valor)"
+              :msg-edicao="estadoSecoesRoteiro.get(roteiroProcedimental.anuncio.uuid)?.msgEdicao"
+              :em-edicao="estadoSecoesRoteiro.get(roteiroProcedimental.anuncio.uuid)?.emEdicao"
+              @keyup="() => emitirAtualizacao(roteiroProcedimental.anuncio.uuid, roteiroProcedimental.anuncio.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro:  roteiroProcedimental.anuncio.uuid})"
               @blur="emit('blur')"
             />
 
@@ -116,8 +118,8 @@ onMounted(() => {
                     .get(roteiroProcedimental.encaminhamento.uuid)?.msgEdicao"
               :em-edicao="estadoSecoesRoteiro
                     .get(roteiroProcedimental.encaminhamento.uuid)?.emEdicao"
-              @keyup="() => emitirAtualizacao(roteiroProcedimental.encaminhamento.uuid,
-                              roteiroProcedimental.encaminhamento.valor)"
+              @keyup="() => emitirAtualizacao(roteiroProcedimental.encaminhamento.uuid, roteiroProcedimental.encaminhamento.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro:  roteiroProcedimental.encaminhamento.uuid})"
               @blur="emit('blur')"
             />
 
@@ -141,8 +143,8 @@ onMounted(() => {
                     .get(roteiroProcedimental.orientacaoBancada.uuid)?.msgEdicao"
               :em-edicao="estadoSecoesRoteiro
                     .get(roteiroProcedimental.orientacaoBancada.uuid)?.emEdicao"
-              @keyup="() => emitirAtualizacao(roteiroProcedimental.orientacaoBancada.uuid,
-                              roteiroProcedimental.orientacaoBancada.valor)"
+              @keyup="() => emitirAtualizacao(roteiroProcedimental.orientacaoBancada.uuid, roteiroProcedimental.orientacaoBancada.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro:  roteiroProcedimental.orientacaoBancada.uuid})"
               @blur="emit('blur')"
             />
 
@@ -157,8 +159,8 @@ onMounted(() => {
                     .get(roteiroProcedimental.votacao.uuid)?.msgEdicao"
               :em-edicao="estadoSecoesRoteiro
                     .get(roteiroProcedimental.votacao.uuid)?.emEdicao"
-              @keyup="() => emitirAtualizacao(roteiroProcedimental.votacao.uuid,
-                              roteiroProcedimental.votacao.valor)"
+              @keyup="() => emitirAtualizacao(roteiroProcedimental.votacao.uuid, roteiroProcedimental.votacao.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro:  roteiroProcedimental.votacao.uuid})"
               @blur="emit('blur')"
             />
           </div>
