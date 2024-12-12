@@ -318,6 +318,7 @@ const obterRoteiroOrgao = async () => {
               :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.atas.uuid)?.emEdicao"
               :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.atas.uuid)?.msgEdicao"
               @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.roteiro.atas.uuid, roteiroEmEdicao.roteiro.atas.valor)"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroEmEdicao.roteiro.atas.uuid})"
               @blur="() => enviarTerminoEdicaoCampo()" />
 
             <SecaoAvulsa :estado-edicao="estadoSecoesRoteiro" @blur="() => enviarTerminoEdicaoCampo()"
@@ -332,8 +333,10 @@ const obterRoteiroOrgao = async () => {
               v-model="roteiroEmEdicao.roteiro.expediente.valor"
               :is-apresentando="roteiroEmEdicao.roteiro.expediente.uuid === secaoRoteiroEmApresentacao"
               :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.expediente.uuid)?.emEdicao"
-              :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.expediente.uuid)?.msgEdicao" @keyup="() => roteiroEmEdicao.roteiro.expediente 
-              ? enviarAtualizacaoCampo(roteiroEmEdicao.roteiro.expediente.uuid, roteiroEmEdicao.roteiro.expediente.valor) : null" @blur="() => enviarTerminoEdicaoCampo()" />
+              :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.expediente.uuid)?.msgEdicao" 
+              @keyup="() => roteiroEmEdicao.roteiro.expediente ? enviarAtualizacaoCampo(roteiroEmEdicao.roteiro.expediente.uuid, roteiroEmEdicao.roteiro.expediente.valor) : null"
+              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroEmEdicao.roteiro.expediente?.uuid})" 
+              @blur="() => enviarTerminoEdicaoCampo()" />
 
             <SecaoDocumento v-if="roteiroEmEdicao.roteiro.linkExpediente" v-show="roteiroEmEdicao.roteiro.linkExpediente.isVisivel" 
               :id="roteiroEmEdicao.roteiro.linkExpediente.uuid"
@@ -343,7 +346,8 @@ const obterRoteiroOrgao = async () => {
                 <InputLink v-if="roteiroEmEdicao.roteiro.linkExpediente" label="Link Expediente" v-model="roteiroEmEdicao.roteiro.linkExpediente.valor"
                   :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.linkExpediente.uuid)?.emEdicao"
                   :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.linkExpediente.uuid)?.msgEdicao"
-                  @blur="() => enviarTerminoEdicaoCampo()" 
+                  @blur="() => enviarTerminoEdicaoCampo()"
+                  @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroEmEdicao.roteiro.linkExpediente?.uuid})" 
                   @keyup="() => roteiroEmEdicao.roteiro.linkExpediente ? enviarAtualizacaoCampo(roteiroEmEdicao.roteiro.linkExpediente.uuid, 
                             roteiroEmEdicao.roteiro.linkExpediente.valor) : null">
                 </InputLink>
@@ -378,7 +382,26 @@ const obterRoteiroOrgao = async () => {
               v-model="roteiroEmEdicao.roteiro.ordemDia"
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
               @exclusao-secao-avulsa="enviarExclusaoSecaoAvulsaOrdemDia" @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
-              @mudanca-procedimental="enviarAtualizacaoProcedimental" @blur="enviarTerminoEdicaoCampo" />
+              @mudanca-procedimental="enviarAtualizacaoProcedimental" @blur="enviarTerminoEdicaoCampo">
+              <template #pre-ordem-dia>
+                <SecaoDocumento
+                  v-if=" store.roteiroEmEdicao.roteiro.ordemDia.length > 0 && store.roteiroEmEdicao.roteiro.introducaoOrdemDia"
+                  :id="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
+                  :ancora="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
+                  v-show="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.isVisivel"
+                  key="introducaoOrdemDia"
+                  titulo="Introdução"
+                  :row="3"
+                  v-model="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.valor"
+                  :is-apresentando="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
+                  :em-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid)?.emEdicao"
+                  :msg-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid)?.msgEdicao"
+                  @keyup="() => enviarAtualizacaoCampo(store.roteiroEmEdicao.roteiro.introducaoOrdemDia?.uuid, 
+                                  store.roteiroEmEdicao.roteiro.introducaoOrdemDia?.valor)"
+                  @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: store.roteiroEmEdicao.roteiro.introducaoOrdemDia?.uuid})"
+                />
+              </template>
+            </OrdemDia>
 
 
             <div v-show="roteiroEmEdicao.roteiro.encerramento.isVisivel" key="encerramento" id="div-secao-encerramento">

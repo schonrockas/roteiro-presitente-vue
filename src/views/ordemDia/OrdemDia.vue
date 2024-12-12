@@ -223,21 +223,7 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
     <BSpinner  v-if="procesando" variant="success"/>
     <div v-else class="card-body">
 
-      <SecaoDocumento
-              v-if="sessoes.length > 0 && store.roteiroEmEdicao.roteiro.introducaoOrdemDia"
-              :id="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
-              :ancora="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
-              v-show="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.isVisivel"
-              key="introducaoOrdemDia"
-              titulo="Introdução"
-              :row="3"
-              v-model="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.valor"
-              :is-apresentando="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
-              :em-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid)?.emEdicao"
-              :msg-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid)?.msgEdicao"
-              @keyup="() => enviarAtualizacaoCampo(store.roteiroEmEdicao.roteiro.introducaoOrdemDia?.uuid, 
-                              store.roteiroEmEdicao.roteiro.introducaoOrdemDia?.valor)"
-              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: store.roteiroEmEdicao.roteiro.introducaoOrdemDia?.uuid})"/>
+      <slot name="pre-ordem-dia"></slot>
 
       <div v-if="exibirSelectProposicao" class="row mt-4">
           <div class="col-10">
