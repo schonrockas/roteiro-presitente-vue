@@ -47,7 +47,7 @@ export function useProcedimentalWs(roteiro: Roteiro, sessionId: Ref<String>){
         if(message.sessionId !== sessionId.value){
             contador.value = 0;
             emEdicao.value = true;
-            const proposicao = roteiro.ordemDia[message.indexSessao].subsessao
+            const proposicao = roteiro.roteiro.ordemDia[message.indexSessao].subsessao
                                         [message.indexSubsessao].proposicoes
                                         [message.indexProposicao];
 

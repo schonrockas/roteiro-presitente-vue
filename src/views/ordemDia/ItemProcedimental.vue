@@ -53,9 +53,9 @@ const incluirNomeAutor = (texto: string, nomeAutor: string) => {
 
 const onRowSelected = (item) => {
   roteiroProcedimental.value.encaminhamento.valor = incluirNomeAutor(roteiroProcedimental.value.encaminhamento.valor, item.autor);
-  emitirAtualizacao(roteiroProcedimental.value.encaminhamento.uuid, roteiroProcedimental.value.encaminhamento);
+  emitirAtualizacao(roteiroProcedimental.value.encaminhamento.uuid, roteiroProcedimental.value.encaminhamento.valor);
   roteiroProcedimental.value.votacao.valor = incluirNomeAutor(roteiroProcedimental.value.votacao.valor, item.autor);
-  emitirAtualizacao(roteiroProcedimental.value.votacao.uuid, roteiroProcedimental.value.votacao);
+  emitirAtualizacao(roteiroProcedimental.value.votacao.uuid, roteiroProcedimental.value.votacao.valor);
 
 }
 
