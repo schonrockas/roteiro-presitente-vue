@@ -170,6 +170,7 @@ const atualizarOrdemDia = async () => {
     processandoOrdemDia.value = false;
   }
 }
+
 const ordemDiaComponent = useTemplateRef('ordemDia');
 
 const atualizarOradores = async () => {
@@ -250,6 +251,11 @@ const obterRoteiroOrgao = async () => {
 
 }
 
+
+const formatarComissaSelecionada = () => {
+  roteiroEmEdicao.codOrgao = Number(roteiroEmEdicao.comissaoSelecionada?.value);
+}
+
 </script>
 
 <template>
@@ -282,6 +288,15 @@ const obterRoteiroOrgao = async () => {
             v-model="roteiroEmEdicao.roteiro.apelido.valor" 
             @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.roteiro.apelido.uuid, roteiroEmEdicao.roteiro.apelido.valor)" 
           />
+
+          <div class="card mt-4 p-2" v-if="codOrgaoSelecionado === CategoriaOrgao.Comissao || roteiroEmEdicao.comissaoSelecionada">
+            <h5 class="card-title">Comissão</h5>
+            <div class="card-body">
+              <AutocompleteAsync id="comissoes" @selecionado="formatarComissaSelecionada"
+                :api-url='`/v1/orgaos/selectOptions`'
+                v-model="roteiroEmEdicao.comissaoSelecionada" />
+            </div>
+          </div>
 
           <div class="card mt-4 p-2">
             <h5 class="card-title">Sessão/Reunião</h5>

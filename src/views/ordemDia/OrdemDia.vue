@@ -18,10 +18,8 @@ import RoteiroProposicaoForm, {
 } from '@/views/ordemDia/RoteiroProposicaoForm.vue';
 
 import {PosSecaoAvulsaoProposicao, Proposicao, RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
-import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {TipoListaOrador} from '@/views/orador/types/Orador';
-import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import Destaques from '@/views/ordemDia/Destaques.vue';
@@ -245,9 +243,9 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
           <span class="text-danger"><strong>{{subsessao.titulo}}</strong></span>
           <CollapseWrapper v-for="(proposicao, indexProposicao) in subsessao.proposicoes"
                           :abrir-collapse="secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)"
-                           :isRascunho="sessao.letra === 'X'"
-                            @removerProposicao="removerProposicao(sessao, subsessao, proposicao)"
-                           :label="proposicao.tituloFormatado"
+                          :isRascunho="sessao.letra === 'X'"
+                          @removerProposicao="removerProposicao(sessao, subsessao, proposicao)"
+                          :label="proposicao.tituloFormatado"
                           :id="proposicao.roteiro.uuid"
                           v-show="proposicao.roteiro.isVisivel">
             <template #conteudo>
