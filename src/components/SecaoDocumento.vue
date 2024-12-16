@@ -8,7 +8,6 @@ import { SecaoRoteiro } from '@/core/secaoRoteiro';
 
 export interface SecaoDocumentoProps {
   id: string;
-  titulo?: string;
   placeholder?: string;
   row?: number;
   esconderTextArea?: boolean;
@@ -18,7 +17,6 @@ export interface SecaoDocumentoProps {
   ancora?: string;
   isVotacao?: boolean;
   isAvulsa?: boolean;
-  secao?: any;
   tituloEditavel?: boolean;
 }
 
@@ -36,8 +34,8 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
 
 const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
 const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);
-const titleInput = ref(props.titulo || '');
-const value = defineModel<string | null>({ required: true });
+
+const secaoRoteiro = defineModel<SecaoRoteiro>({ required: true });
 const disabled = ref(false);
 
 watch(() => props.emEdicao, (novoValor) => {
@@ -47,7 +45,8 @@ watch(() => props.emEdicao, (novoValor) => {
 const removerSecao = () => {
   emit('removerSecao', props.id);
 };
-const toggleState = ref(false);
+
+const mostrarVotacao = ref(false);
 
 const scrollToMenuId = () => {
   if (props.ancora) {
@@ -63,35 +62,23 @@ const scrollToElement = (id: string) => {
 };
 
 const toggleText = () => {
-    if (!value.value || value.value === '') {
-      value.value = TextoVotacao.Simbolica;
+    if (!secaoRoteiro.value?.valor || secaoRoteiro.value?.valor === '') {
+      secaoRoteiro.value.valor = TextoVotacao.Simbolica;
     } else {
-      value.value = value.value === TextoVotacao.Nominal ? TextoVotacao.Simbolica : TextoVotacao.Nominal;
+      secaoRoteiro.value.valor = secaoRoteiro.value.valor === TextoVotacao.Nominal ? TextoVotacao.Simbolica : TextoVotacao.Nominal;
     }
   
-  emit('keyup', value.value);
+  emit('keyup', secaoRoteiro.value.valor);
 };
 
 const textoPadrao = () => {
-    if (!value.value || value.value === '') {
-      value.value = TextoVotacao.Simbolica;
+    if (!secaoRoteiro.value.valor || secaoRoteiro.value.valor === '') {
+      secaoRoteiro.value.valor = TextoVotacao.Simbolica;
     }   
-  emit('keyup', value.value);
+  emit('keyup', secaoRoteiro.value.valor);
 };
 
 
-const inputValue = computed({
-  get() {
-    return props.isAvulsa ? props.secao.titulo : titleInput.value;
-  },
-  set(value) {
-    if (props.isAvulsa) {
-      props.secao.titulo = value;
-    } else {
-      titleInput.value = value;
-    }
-  }
-});
 </script>
 
 <template>
@@ -99,25 +86,26 @@ const inputValue = computed({
     <div class="col-xs-12 col-md-12">
       <div class="d-flex align-items-center">
         <InputEditavel 
-            v-model="inputValue" 
+            v-model="secaoRoteiro.titulo" 
             textClass="h5" 
-            @keyup="emit('keyup', secao)" 
+            @keyup="emit('keyup')" 
             :disabled="!props.tituloEditavel" 
           />
-
+          <div class="icon-apresentacao">
+          <JumpToSlideIcon :isApresentando="props.isApresentando" @apresentarSecao="() => emit('apresentarSecao')" />
+        </div>
         <template v-if="props.isAvulsa">        
+          
           <div v-if="props.isAvulsa" class="vertical-separator"></div>
-          <div class="me-5">
-            <BFormCheckbox  v-model="secao.isVotacao" @change="textoPadrao">
-              Votação
-            </BFormCheckbox>
-          </div>
-          <BFormCheckbox class="ms-6" v-if="secao.isVotacao"  @change="toggleText()"
-            switch>
+          <div class="me-5" v-if="props.isVotacao">
+              <BFormCheckbox  v-model="mostrarVotacao" @change="textoPadrao">
+                Votação
+              </BFormCheckbox>
 
-            {{ value === TextoVotacao.Nominal ? 'Nominal' : 'Simbólica' }}
-          </BFormCheckbox>
-         
+              <BFormCheckbox class="ms-6" v-if="mostrarVotacao"  @change="toggleText()" switch>
+                {{ secaoRoteiro.valor === TextoVotacao.Nominal ? 'Nominal' : 'Simbólica' }}
+              </BFormCheckbox>
+          </div>
           <button @click="removerSecao" class="btn btn-danger btn-sm ms-2" title="Remover Seção" v-if="!isApresentando" >
           <font-awesome-icon icon="fa-trash-can"  />
         </button>
@@ -126,8 +114,18 @@ const inputValue = computed({
       </div>
       <font-awesome-icon v-if="isApresentando" :icon="['fa', 'desktop']" class="screen-sharing-icon efeito-pulse" />
       <b-form-group :label-for="props.id" :invalid-feedback="msgEdicao" :state="!emEdicao" class="mb-0">
-        <b-form-textarea v-if="!esconderTextArea" :id="props.id" v-model="value" :rows="row"
-          :placeholder="props.placeholder" @keyup="emit('keyup')" @blur="emit('blur')" />
+        <BFormTextarea
+            v-if="!esconderTextArea"
+            :id="props.id"
+            v-model="secaoRoteiro.valor"
+            :disabled="disabled"
+            :rows="row"
+            :placeholder="props.placeholder"
+            @keyup="emit('keyup')"
+            @blur="emit('blur')"
+            @click="scrollToMenuId()"
+        />
+        <slot name="conteudoSecao"></slot>
       </b-form-group>
     </div>
   </div>
@@ -136,6 +134,7 @@ const inputValue = computed({
 <style scoped>
 .icon-apresentacao {
   margin-left: 10px;
+  margin-right: 15px;
 }
 
 .vertical-separator {

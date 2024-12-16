@@ -78,22 +78,18 @@ const { secaoRoteiroEmApresentacao } = useHandleApresentacao();
       <span class="slide-text">Adicionar Seção Avulsa</span>
     </button>
   </div>
-  <div v-for="secao in secoesAvulsas" :key="secao.uuid" class="mb-3">
+  <div v-for="(secao, index) in secoesAvulsas" :key="secao.uuid" class="mb-3">
 
     <div class="row mt-4" :id="`${secao.uuid}`"
       v-show="secao.isVisivel">
       <div class="col-xs-12 col-md-12 position-relative">
         <div class="d-flex justify-content-between align-items-center col-4 mb-2">
-
-        </div>
-        <BFormGroup :invalid-feedback="estadoSecoesRoteiro.get(secao.uuid)?.msgEdicao"
-          :state="!estadoSecoesRoteiro.get(secao.uuid)?.emEdicao" class="mb-0">
-          <secao-documento :id="secao.uuid" 
-                          :titulo="secao.titulo" 
+        </div>       
+          <secao-documento :id="secao.uuid"                           
                           :isAvulsa="true" 
                           :tituloEditavel="true"
-                          :secao="secao"
-                          v-model="secao.valor"
+                          v-model="secoesAvulsas[index]"
+                          :isVotacao="true"
                           :isApresentando="secaoRoteiroEmApresentacao === secao.uuid" editableTitle 
                           @removerSecao="removerSecaoAvulsa"
                           @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: secao.uuid})"                          
@@ -101,7 +97,6 @@ const { secaoRoteiroEmApresentacao } = useHandleApresentacao();
                           :msg-edicao="estadoSecoesRoteiro.get(secao.uuid)?.msgEdicao"
                           :em-edicao="estadoSecoesRoteiro.get(secao.uuid)?.emEdicao"
                           @blur="emit('blur')" />
-        </BFormGroup>        
       </div>
     </div>
   </div>

@@ -312,11 +312,10 @@ const formatarComissaSelecionada = () => {
 
             <SecaoDocumento v-show="roteiroEmEdicao.roteiro.abertura.isVisivel" key="abertura"
               :id="roteiroEmEdicao.roteiro.abertura.uuid" :ancora="roteiroEmEdicao.roteiro.abertura.uuid"
-              :titulo="roteiroEmEdicao.roteiro.abertura.titulo"
               :is-apresentando="roteiroEmEdicao.roteiro.abertura.uuid === secaoRoteiroEmApresentacao"
               :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.abertura.uuid)?.emEdicao"
               :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.abertura.uuid)?.msgEdicao"
-              v-model="roteiroEmEdicao.roteiro.abertura.valor"
+              v-model="roteiroEmEdicao.roteiro.abertura"
               @keyup="() => enviarAtualizacaoCampo(roteiroEmEdicao.roteiro.abertura.uuid, roteiroEmEdicao.roteiro.abertura.valor)"
               @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiroEmEdicao.roteiro.abertura.uuid})"
               @blur="() => enviarTerminoEdicaoCampo()" />
@@ -327,8 +326,8 @@ const formatarComissaSelecionada = () => {
               v-model="roteiroEmEdicao.roteiro.secoesAbertura" />
 
             <SecaoDocumento v-show="roteiroEmEdicao.roteiro.atas.isVisivel" :id="roteiroEmEdicao.roteiro.atas.uuid"
-              key="atas" :ancora="roteiroEmEdicao.roteiro.atas.uuid" titulo="Atas"
-              v-model="roteiroEmEdicao.roteiro.atas.valor"
+              key="atas" :ancora="roteiroEmEdicao.roteiro.atas.uuid"
+              v-model="roteiroEmEdicao.roteiro.atas"
               :is-apresentando="roteiroEmEdicao.roteiro.atas.uuid === secaoRoteiroEmApresentacao"
               :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.atas.uuid)?.emEdicao"
               :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.atas.uuid)?.msgEdicao"
@@ -344,8 +343,8 @@ const formatarComissaSelecionada = () => {
 
             <SecaoDocumento v-if="roteiroEmEdicao.roteiro.expediente" v-show="roteiroEmEdicao.roteiro.expediente.isVisivel"
               :id="roteiroEmEdicao.roteiro.expediente.uuid" key="expediente"
-              :ancora="roteiroEmEdicao.roteiro.expediente.uuid" :titulo="roteiroEmEdicao.roteiro.expediente.titulo"
-              v-model="roteiroEmEdicao.roteiro.expediente.valor"
+              :ancora="roteiroEmEdicao.roteiro.expediente.uuid"
+              v-model="roteiroEmEdicao.roteiro.expediente"
               :is-apresentando="roteiroEmEdicao.roteiro.expediente.uuid === secaoRoteiroEmApresentacao"
               :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.expediente.uuid)?.emEdicao"
               :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.expediente.uuid)?.msgEdicao" 
@@ -355,8 +354,8 @@ const formatarComissaSelecionada = () => {
 
             <SecaoDocumento v-if="roteiroEmEdicao.roteiro.linkExpediente" v-show="roteiroEmEdicao.roteiro.linkExpediente.isVisivel" 
               :id="roteiroEmEdicao.roteiro.linkExpediente.uuid"
-              key="linkExpediente" :ancora="roteiroEmEdicao.roteiro.linkExpediente.uuid" :titulo="roteiroEmEdicao.roteiro.linkExpediente.titulo" :row="1"
-              :esconder-text-area="true" v-model="roteiroEmEdicao.roteiro.linkExpediente.valor">
+              key="linkExpediente" :ancora="roteiroEmEdicao.roteiro.linkExpediente.uuid" :row="1"
+              :esconder-text-area="true" v-model="roteiroEmEdicao.roteiro.linkExpediente">
               <template #conteudoSecao>
                 <InputLink v-if="roteiroEmEdicao.roteiro.linkExpediente" label="Link Expediente" v-model="roteiroEmEdicao.roteiro.linkExpediente.valor"
                   :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.linkExpediente.uuid)?.emEdicao"
@@ -372,8 +371,8 @@ const formatarComissaSelecionada = () => {
 
             <SecaoDocumento  v-if="roteiroEmEdicao.roteiro.brevesComunicacoes" v-show="roteiroEmEdicao.roteiro.brevesComunicacoes.isVisivel"
               :id="roteiroEmEdicao.roteiro.brevesComunicacoes.uuid" key="brevesComunicacoes"
-              :ancora="roteiroEmEdicao.roteiro.brevesComunicacoes.uuid" titulo="Breves Comunicações"
-              v-model="roteiroEmEdicao.roteiro.brevesComunicacoes.valor"
+              :ancora="roteiroEmEdicao.roteiro.brevesComunicacoes.uuid"
+              v-model="roteiroEmEdicao.roteiro.brevesComunicacoes"
               :is-apresentando="roteiroEmEdicao.roteiro.brevesComunicacoes.uuid === secaoRoteiroEmApresentacao"
               :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.brevesComunicacoes.uuid)?.emEdicao"
               :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.brevesComunicacoes.uuid)?.msgEdicao" 
@@ -404,10 +403,9 @@ const formatarComissaSelecionada = () => {
                   :id="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
                   :ancora="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
                   v-show="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.isVisivel"
-                  key="introducaoOrdemDia"
-                  titulo="Introdução"
+                  key="introducaoOrdemDia"                  
                   :row="3"
-                  v-model="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.valor"
+                  v-model="store.roteiroEmEdicao.roteiro.introducaoOrdemDia"
                   :is-apresentando="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao"
                   :em-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid)?.emEdicao"
                   :msg-edicao="estadoSecoesRoteiro.get(store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid)?.msgEdicao"
@@ -449,9 +447,9 @@ const formatarComissaSelecionada = () => {
 
               <SecaoDocumento :id="roteiroEmEdicao.roteiro.encerramento.uuid" v-if="roteiroEmEdicao.roteiro.tipoCancelamento
                 && (roteiroEmEdicao.roteiro.tipoCancelamento === TipoEncerramento.Encerramento
-                  || (motivoCancelamento))" :titulo="roteiroEmEdicao.roteiro.tipoCancelamento" :row="3"
+                  || (motivoCancelamento))" :row="3"
                 :is-apresentando="roteiroEmEdicao.roteiro.encerramento.uuid === secaoRoteiroEmApresentacao"
-                v-model="roteiroEmEdicao.roteiro.encerramento.valor"
+                v-model="roteiroEmEdicao.roteiro.encerramento"
                 :em-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.encerramento.uuid)?.emEdicao"
                 :msg-edicao="estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.encerramento.uuid)?.msgEdicao"
                 @blur="() => enviarTerminoEdicaoCampo()" 
