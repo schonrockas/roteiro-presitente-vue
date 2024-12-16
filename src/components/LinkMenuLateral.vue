@@ -7,39 +7,43 @@ import {nextTick} from 'vue';
 const {scrollToElement} = useScrollToElement();
 
 export interface LinkMenuLateralProps {
-  titulo?: string,
-  placeholder?: string,
-  ancora: string,
-  isApresentando?: boolean}
+  titulo?: string;
+  placeholder?: string;
+  ancora: string;
+  isApresentando?: boolean;
+}
 
 const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
   placeholder: `Abrir Link`,
-  isApresentando: false
+  isApresentando: false,
+  titulo: '',
 });
 
 const emit = defineEmits(['keyup', 'blur', 'click']);
 
 const {setScrolledElement, $reset} = useScrollingStore();
 
-const handleClick = async () => {
+const handleClick = async (): Promise<void> => {
   $reset();
   setScrolledElement(props.ancora);
   await nextTick();
   scrollToElement(props.ancora);
   emit('click');
-}
+};
 </script>
 
 <template>
-  <a @click.prevent="handleClick" :menu-id="props.ancora"
-     :class="['btn btn-link', props.isApresentando ? 'apresentando' : '']" >
+  <a
+    :class="['btn btn-link', props.isApresentando ? 'apresentando' : '']"
+    :menu-id="props.ancora"
+    @click.prevent="handleClick"
+  >
     {{ props.titulo || props.placeholder }}
   </a>
 </template>
 
 <style scoped>
 @keyframes shake {
-
   0%,
   100% {
     transform: translateX(0);

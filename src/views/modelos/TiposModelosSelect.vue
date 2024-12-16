@@ -8,34 +8,38 @@ import {useCustomToast} from '@/utils/messageToast';
 const opcoesTipoModelo = ref<SelectOption[]>([]);
 const msg = useCustomToast();
 
-const obterTiposModelo = async () => {
+const obterTiposModelo = async (): Promise<void> => {
   try {
-    const {data} = await axios.get<SelectOption[]>('/v1/modelo/tipoModelo.select');
+    const {data} = await axios.get<SelectOption[]>(
+      '/v1/modelo/tipoModelo.select'
+    );
     opcoesTipoModelo.value = data;
-  } catch(error){
+  } catch (error) {
     msg.showError(tratarErroPadrao(error));
   }
-}
+};
 
-onMounted( () => {
+onMounted(() => {
   obterTiposModelo();
 });
 
 defineExpose({
-  obterTiposModelo
+  obterTiposModelo,
 });
 
-const tipoProposicaoSelecionada = defineModel<SelectOption | null>({required: true});
+const tipoProposicaoSelecionada = defineModel<SelectOption | null>({
+  required: true,
+});
 
-const emit = defineEmits();
+const emit = defineEmits(['change']);
 </script>
 
 <template>
-  <BFormSelect v-model="tipoProposicaoSelecionada"
-               @change="emit('change')"
-               :options="opcoesTipoModelo"></BFormSelect>
+  <BFormSelect
+    v-model="tipoProposicaoSelecionada"
+    :options="opcoesTipoModelo"
+    @change="emit('change')"
+  />
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>

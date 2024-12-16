@@ -2,57 +2,60 @@
 import {computed, ref} from 'vue';
 import {useScrollingStore} from '@/stores/useScrollingStore';
 
-
 export interface CollapseWrapperProps {
-      label: string;
-      abrirCollapse?:boolean;
-      id:string;
-      isRascunho: boolean;
-  }
+  label: string;
+  abrirCollapse?: boolean;
+  id: string;
+  isRascunho: boolean;
+}
 
+const props = defineProps<CollapseWrapperProps>();
 
-  const props = defineProps<CollapseWrapperProps>() ;
+const {isIdSelected} = useScrollingStore();
 
-  const {isIdSelected} = useScrollingStore();
+const emit = defineEmits(['hide', 'show', 'shown', 'removerProposicao']);
 
-  const emit = defineEmits(['hide','show', 'shown', 'removerProposicao']);
+const removerEspacoesEmBranco = (valor: string): string => {
+  return valor.replace(/\s/g, '');
+};
 
-  const removerEspacoesEmBranco = (valor : string) => {
-    return valor.replace(/\s/g, "");
-  }
+const collapseFechado = (): void => {
+  emit('hide', props.id);
+};
 
-  const collapseFechado = () => {
-    emit('hide', props.id)
-  }
+const enviarEventoShowFinalizado = (): void => {
+  emit('shown', props.id);
+};
 
-  const enviarEventoShowFinalizado = () => {
-    emit('shown', props.id);
-  }
+const collapseAberto = (): void => {
+  emit('show', props.id);
+};
 
-  const collapseAberto = () => {
-    emit('show', props.id);
-  }
+const visibilidadeBotao = ref<boolean>(false);
 
-  const visibilidadeBotao = ref<boolean>(false);
+const visivel = computed((): boolean => {
+  return (
+    props.abrirCollapse || isIdSelected(props.id) || visibilidadeBotao.value
+  );
+});
 
-  const visivel = computed(() => {
-    return props.abrirCollapse || isIdSelected(props.id) || visibilidadeBotao;
-  });
-
-
-  const toggleVisibilidadeBotao = () => {
-    visibilidadeBotao.value = !visibilidadeBotao.value;
-  }
-
-
-  
-
+const toggleVisibilidadeBotao = (): void => {
+  visibilidadeBotao.value = !visibilidadeBotao.value;
+};
 </script>
 
 <template>
   <div class="accordion">
-    <BCard no-body class="mb-2">
-      <BCardHeader header-tag="header" class="p-0" role="tab" :id="`anchor-${id}`">
+    <BCard
+      no-body
+      class="mb-2"
+    >
+      <BCardHeader
+        :id="`anchor-${id}`"
+        header-tag="header"
+        class="p-0"
+        role="tab"
+      >
         <div class="d-flex align-items-center">
           <!-- Botão de exclusão -->
           <BButton
@@ -65,17 +68,17 @@ export interface CollapseWrapperProps {
               :icon="['fas', 'trash-can']"
               alt="Excluir roteiro"
               title="Excluir"
-              style="color: #dc3505;"
+              style="color: #dc3505"
             />
           </BButton>
 
           <!-- Botão principal do accordion -->
           <BButton
+            :id="`btn-dados-${removerEspacoesEmBranco(label)}`"
+            class="botao-accordion p-2 flex-grow-1"
             block
             variant="success"
             @click="toggleVisibilidadeBotao"
-            class="botao-accordion p-2 flex-grow-1"
-            :id="`btn-dados-${removerEspacoesEmBranco(label)}`"
           >
             <div class="d-flex justify-content-between align-items-center">
               <span>{{ label }}</span>
@@ -98,26 +101,24 @@ export interface CollapseWrapperProps {
         </div>
       </BCardHeader>
       <BCollapse
+        :id="id"
+        v-model="visivel"
+        role="tabpanel"
         @show="collapseAberto"
         @shown="enviarEventoShowFinalizado"
         @hide="collapseFechado"
-        :id="id"
-        role="tabpanel"
-        v-model="visivel"
       >
-        <slot name="conteudo"></slot>
+        <slot name="conteudo" />
       </BCollapse>
     </BCard>
   </div>
 </template>
 
-
 <style scoped>
-
 .botao-accordion {
   border: 2px solid var(--blue-warm-vivid-blue-warm-vivid-70, #507c3f);
   box-shadow: 0px 3px 6px 0px rgba(19, 81, 180, 0.16);
-  color: #FFF;
+  color: #fff;
   text-align: var(--spacing-horizontal-left);
   display: inline-block;
   background-color: #507c3f;
@@ -134,24 +135,23 @@ export interface CollapseWrapperProps {
 }
 
 .seta-accordion {
-  color: #FFF;
+  color: #fff;
 }
 
 .accordion > .card {
   border: none;
 }
 
-.align-items-center{
+.align-items-center {
   background-color: transparent;
 }
-
 
 .botao-excluir {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 30px; 
-  width: 30px; 
+  height: 30px;
+  width: 30px;
   background-color: transparent;
   border: none;
   padding: 0;
@@ -162,6 +162,4 @@ export interface CollapseWrapperProps {
 .botao-excluir font-awesome-icon {
   margin: auto;
 }
-
-
 </style>

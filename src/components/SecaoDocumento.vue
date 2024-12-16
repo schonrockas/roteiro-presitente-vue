@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, defineModel, ref, watch} from 'vue';
+import {defineModel, ref, watch} from 'vue';
 import {BFormCheckbox, BFormGroup, BFormTextarea} from 'bootstrap-vue-next';
 import {TextoVotacao} from '@/core/textoPadraoEnum';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
@@ -42,26 +42,26 @@ watch(
   }
 );
 
-const removerSecao = () => {
+const removerSecao = (): void => {
   emit('removerSecao', props.id);
 };
 
 const mostrarVotacao = ref(false);
 
-const scrollToMenuId = () => {
+const scrollToMenuId = (): void => {
   if (props.ancora) {
     scrollToElement(props.ancora);
   }
 };
 
-const scrollToElement = (id: string) => {
+const scrollToElement = (id: string): void => {
   const element = document.querySelector(`[menu-id='${id}']`);
   if (element) {
     element.scrollIntoView({behavior: 'smooth'});
   }
 };
 
-const toggleText = () => {
+const toggleText = (): void => {
   if (!secaoRoteiro.value?.valor || secaoRoteiro.value?.valor === '') {
     secaoRoteiro.value.valor = TextoVotacao.Simbolica;
   } else {
@@ -74,7 +74,7 @@ const toggleText = () => {
   emit('keyup', secaoRoteiro.value.valor);
 };
 
-const textoPadrao = () => {
+const textoPadrao = (): void => {
   if (!secaoRoteiro.value.valor || secaoRoteiro.value.valor === '') {
     secaoRoteiro.value.valor = TextoVotacao.Simbolica;
   }

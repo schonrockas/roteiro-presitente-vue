@@ -9,37 +9,50 @@ const props = defineProps<{
 
 const isCollapsed = ref(true);
 
-const toggleCollapse = () => {
+const toggleCollapse = (): void => {
   isCollapsed.value = !isCollapsed.value;
 };
 
-watch(() => props.abrirCollapse, (newValue) => {
-  if(newValue !== undefined){
-    isCollapsed.value = !newValue;
+watch(
+  () => props.abrirCollapse,
+  (newValue) => {
+    if (newValue !== undefined) {
+      isCollapsed.value = !newValue;
+    }
   }
-});
+);
 </script>
 
 <template>
-    <div :class="isApresentando ? 'screen-sharing-div' : 'collapse-header'">
-      <div >
-        <slot name="link-pai" v-if="enabledCollapse"></slot>
-        <slot v-if="!enabledCollapse"></slot>
-      </div>
-      <slot name="toggle-button">
-        <button class="btn btn-link toggle-button" @click="toggleCollapse" v-show="enabledCollapse">
-          <span v-if="isCollapsed">
-            <font-awesome-icon icon="fas fa-chevron-down" />
-          </span>
-          <span v-else>
-            <font-awesome-icon icon="fas fa-chevron-up" />
-          </span>
-        </button>
-      </slot>
+  <div :class="isApresentando ? 'screen-sharing-div' : 'collapse-header'">
+    <div>
+      <slot
+        v-if="enabledCollapse"
+        name="link-pai"
+      />
+      <slot v-if="!enabledCollapse" />
     </div>
-    <div v-if="!isCollapsed" :class="{'screen-sharing-div': isApresentando}">
-      <slot></slot>
-    </div>
+    <slot name="toggle-button">
+      <button
+        v-show="enabledCollapse"
+        class="btn btn-link toggle-button"
+        @click="toggleCollapse"
+      >
+        <span v-if="isCollapsed">
+          <font-awesome-icon icon="fas fa-chevron-down" />
+        </span>
+        <span v-else>
+          <font-awesome-icon icon="fas fa-chevron-up" />
+        </span>
+      </button>
+    </slot>
+  </div>
+  <div
+    v-if="!isCollapsed"
+    :class="{'screen-sharing-div': isApresentando}"
+  >
+    <slot />
+  </div>
 </template>
 
 <style scoped>
@@ -59,7 +72,9 @@ watch(() => props.abrirCollapse, (newValue) => {
   border-radius: 5px;
   cursor: pointer;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .left-content {
@@ -82,11 +97,11 @@ watch(() => props.abrirCollapse, (newValue) => {
   padding-left: 20px; /* Indentação para o conteúdo colapsado */
   margin-top: 10px;
 }
-.collapse-header:hover{
+.collapse-header:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 .debug {
-  border: 2px solid red; 
+  border: 2px solid red;
 }
 </style>

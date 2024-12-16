@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import {ref, watch, computed} from 'vue';
+import {ref, watch} from 'vue';
 import {v4 as uuidv4} from 'uuid';
-import InputEditavel from './InputEditavel.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
-import {BFormGroup} from 'bootstrap-vue-next';
-import {TextoVotacao} from '@/core/textoPadraoEnum';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {ProcedimentalUpdatedMsg} from '@/views/ordemDia/ItemProcedimental.vue';
 
@@ -45,7 +42,7 @@ watch(
   {deep: true}
 );
 
-const adicionarSecaoAvulsa = () => {
+const adicionarSecaoAvulsa = (): void => {
   const novaSecao: SecaoRoteiro = {
     uuid:
       props.uuidElementoPai !== ''
@@ -65,7 +62,7 @@ const adicionarSecaoAvulsa = () => {
   secoesAvulsas.value.push(novaSecao);
 };
 
-const removerSecaoAvulsa = (uuid: string) => {
+const removerSecaoAvulsa = (uuid: string): void => {
   for (const [index, secao] of secoesAvulsas.value.entries()) {
     if (secao.uuid === uuid) {
       secoesAvulsas.value.splice(index, 1);
