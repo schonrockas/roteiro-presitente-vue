@@ -3,7 +3,6 @@ import {computed, defineModel, ref, watch} from 'vue';
 import {BFormCheckbox, BFormGroup, BFormTextarea} from 'bootstrap-vue-next';
 import {TextoVotacao} from '@/core/textoPadraoEnum';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
-import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
 export interface SecaoDocumentoProps {
@@ -31,7 +30,6 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
   tituloEditavel: false,
 });
 
-const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);
 
 const secaoRoteiro = defineModel<SecaoRoteiro>({required: true});
@@ -116,7 +114,8 @@ const textoPadrao = () => {
             >
               Votação
             </BFormCheckbox>
-
+          </div>
+          <div class="me-5">
             <BFormCheckbox
               class="ms-6"
               v-if="mostrarVotacao"
