@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
-import { v4 as uuidv4 } from 'uuid';
+import {ref, watch, computed} from 'vue';
+import {v4 as uuidv4} from 'uuid';
 import InputEditavel from './InputEditavel.vue';
-import { useEstadoEdicaoSimultanea } from '@/composables/useEstadoEdicaoSimultanea';
-import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
-import { SecaoRoteiro } from '@/core/secaoRoteiro';
-import { BFormGroup } from 'bootstrap-vue-next';
-import { TextoVotacao } from '@/core/textoPadraoEnum';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { ProcedimentalUpdatedMsg } from '@/views/ordemDia/ItemProcedimental.vue';
+import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import {BFormGroup} from 'bootstrap-vue-next';
+import {TextoVotacao} from '@/core/textoPadraoEnum';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {ProcedimentalUpdatedMsg} from '@/views/ordemDia/ItemProcedimental.vue';
 
 export interface SecaoAvulsaProps {
   modelValue: SecaoRoteiro[];
@@ -16,37 +16,44 @@ export interface SecaoAvulsaProps {
 }
 
 const store = useRoteiroStore();
-const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
-const {enviarMensagemAvancarSlide} = useHandleApresentacao(store.roteiroEmEdicao);
+const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
+const {enviarMensagemAvancarSlide} = useHandleApresentacao(
+  store.roteiroEmEdicao
+);
 
 const props = withDefaults(defineProps<SecaoAvulsaProps>(), {
-  uuidElementoPai: ''
+  uuidElementoPai: '',
 });
 
 export interface secaoAvulsaEmits {
   (event: 'update:modelValue', payload: SecaoRoteiro[]): void;
-  (event: 'mudancaItemProcedimental', payload: ProcedimentalUpdatedMsg) : void;
+  (event: 'mudancaItemProcedimental', payload: ProcedimentalUpdatedMsg): void;
   (event: 'keyup', payload: SecaoRoteiro): void;
   (event: 'blur'): void;
   (event: 'remove', payload: number): void;
-
 }
 
 const emit = defineEmits<secaoAvulsaEmits>();
 
 const secoesAvulsas = ref<SecaoRoteiro[]>(props.modelValue);
 
-watch(secoesAvulsas, (newVal) => {
-  emit('update:modelValue', newVal);
-}, { deep: true });
+watch(
+  secoesAvulsas,
+  (newVal) => {
+    emit('update:modelValue', newVal);
+  },
+  {deep: true}
+);
 
 const adicionarSecaoAvulsa = () => {
-
   const novaSecao: SecaoRoteiro = {
-    uuid: props.uuidElementoPai !== '' ? props.uuidElementoPai + '@' + uuidv4() : uuidv4(),
+    uuid:
+      props.uuidElementoPai !== ''
+        ? props.uuidElementoPai + '@' + uuidv4()
+        : uuidv4(),
     titulo: 'Titulo (clique para editar)',
     valor: '',
-    isVisivel: true
+    isVisivel: true,
   };
 
   if (!secoesAvulsas.value) {
@@ -67,36 +74,53 @@ const removerSecaoAvulsa = (uuid: string) => {
   }
 };
 
-const { secaoRoteiroEmApresentacao } = useHandleApresentacao();
+const {secaoRoteiroEmApresentacao} = useHandleApresentacao();
 </script>
 
 <template>
   <div class="d-flex justify-content-end mt-4">
-    <button @click="adicionarSecaoAvulsa" class="btn btn-success btn-sm d-flex align-items-center position-relative"
-      title="Adicionar seção avulsa">
-      <font-awesome-icon icon="fa-arrow-left" class="me-2" />
+    <button
+      @click="adicionarSecaoAvulsa"
+      class="btn btn-success btn-sm d-flex align-items-center position-relative"
+      title="Adicionar seção avulsa"
+    >
+      <font-awesome-icon
+        icon="fa-arrow-left"
+        class="me-2"
+      />
       <span class="slide-text">Adicionar Seção Avulsa</span>
     </button>
   </div>
-  <div v-for="(secao, index) in secoesAvulsas" :key="secao.uuid" class="mb-3">
-
-    <div class="row mt-4" :id="`${secao.uuid}`"
-      v-show="secao.isVisivel">
+  <div
+    v-for="(secao, index) in secoesAvulsas"
+    :key="secao.uuid"
+    class="mb-3"
+  >
+    <div
+      class="row mt-4"
+      :id="`${secao.uuid}`"
+      v-show="secao.isVisivel"
+    >
       <div class="col-xs-12 col-md-12 position-relative">
-        <div class="d-flex justify-content-between align-items-center col-4 mb-2">
-        </div>       
-          <secao-documento :id="secao.uuid"                           
-                          :isAvulsa="true" 
-                          :tituloEditavel="true"
-                          v-model="secoesAvulsas[index]"
-                          :isVotacao="true"
-                          :isApresentando="secaoRoteiroEmApresentacao === secao.uuid" editableTitle 
-                          @removerSecao="removerSecaoAvulsa"
-                          @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: secao.uuid})"                          
-                           @keyup="emit('keyup', secao)"
-                          :msg-edicao="estadoSecoesRoteiro.get(secao.uuid)?.msgEdicao"
-                          :em-edicao="estadoSecoesRoteiro.get(secao.uuid)?.emEdicao"
-                          @blur="emit('blur')" />
+        <div
+          class="d-flex justify-content-between align-items-center col-4 mb-2"
+        ></div>
+        <secao-documento
+          :id="secao.uuid"
+          :isAvulsa="true"
+          :tituloEditavel="true"
+          v-model="secoesAvulsas[index]"
+          :isVotacao="true"
+          :isApresentando="secaoRoteiroEmApresentacao === secao.uuid"
+          @removerSecao="removerSecaoAvulsa"
+          @apresentar-secao="
+            () => enviarMensagemAvancarSlide({uuidSecaoRoteiro: secao.uuid})
+          "
+          @keyup="emit('keyup', secao)"
+          :msg-edicao="estadoSecoesRoteiro.get(secao.uuid)?.msgEdicao"
+          :em-edicao="estadoSecoesRoteiro.get(secao.uuid)?.emEdicao"
+          @blur="emit('blur')"
+        />
       </div>
     </div>
   </div>
@@ -106,7 +130,9 @@ const { secaoRoteiroEmApresentacao } = useHandleApresentacao();
   max-width: 0;
   overflow: hidden;
   white-space: nowrap;
-  transition: max-width 0.5s ease, opacity 0.5s ease;
+  transition:
+    max-width 0.5s ease,
+    opacity 0.5s ease;
   opacity: 0;
 }
 

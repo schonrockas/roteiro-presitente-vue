@@ -230,7 +230,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     :msg-edicao="estadoSecoesRoteiro.get(roteiroProposicao.votacao.uuid)?.msgEdicao"
     :em-edicao="estadoSecoesRoteiro.get(roteiroProposicao.votacao.uuid)?.emEdicao"
     :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.votacao.uuid"
-    :isVotacao="true"
+    :is-votacao="true"
     v-model="roteiroProposicao.votacao"
     @keyup="() => emit('editando' , {idCampo: roteiroProposicao.votacao.uuid,
                         valorCampo: roteiroProposicao.votacao.valor})"
