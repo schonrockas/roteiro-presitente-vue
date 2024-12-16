@@ -100,12 +100,13 @@ const textoPadrao = () => {
           <div class="me-5" v-if="props.isVotacao">
               <BFormCheckbox  v-model="mostrarVotacao" @change="textoPadrao">
                 Votação
-              </BFormCheckbox>
-
-              <BFormCheckbox class="ms-6" v-if="mostrarVotacao"  @change="toggleText()" switch>
+              </BFormCheckbox>        
+          </div>
+          <div class="me-5">
+                <BFormCheckbox class="ms-6" v-if="mostrarVotacao"  @change="toggleText()" switch>
                 {{ secaoRoteiro.valor === TextoVotacao.Nominal ? 'Nominal' : 'Simbólica' }}
               </BFormCheckbox>
-          </div>
+              </div>
           <button @click="removerSecao" class="btn btn-danger btn-sm ms-2" title="Remover Seção" v-if="!isApresentando" >
           <font-awesome-icon icon="fa-trash-can"  />
         </button>
