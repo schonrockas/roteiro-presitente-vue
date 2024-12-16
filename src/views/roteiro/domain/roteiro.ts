@@ -190,63 +190,20 @@ export class Orgao {
         codOrgao: number | null;
         reuniaoSelecionada: SelectOption | null;
         roteiro: Roteiro;
+        comissaoSelecionada: SelectOption | null;
 
        
         readonly sessaoRascunho = "Rascunho";
 
-        constructor(codRoteiro: number | null, codOrgao: number | null, reuniaoSelecionada: SelectOption | null, roteiro: Roteiro = roteiroPadrao){ 
+        constructor(codRoteiro: number | null, codOrgao: number | null, reuniaoSelecionada: SelectOption | null, comissaoSelecionada: SelectOption | null,
+            roteiro: Roteiro = roteiroPadrao){ 
+
             this.codRoteiroPresidente = codRoteiro;
             this.codOrgao = codOrgao;
             this.reuniaoSelecionada = reuniaoSelecionada;
             this.roteiro = roteiro;
-            // this.codRoteiroPresidente = null;
-            // this.codOrgao = null;
-            // this.reuniaoSelecionada = null;
-            
-            // this.apelido = {valor:  TextoPadrao.Apelido.replace("{dataHora}", DateUtils
-            //     .formatarData(new Date(), 'dd/MM/yyyy hh:mm')), titulo: 'Apelido', isVisivel: true, uuid: uuidv4()};
-            // this.abertura = {valor: TextoPadrao.Abertura, titulo: 'Abertura', isVisivel: true, uuid: uuidv4()};
-            // this.atas = {valor: TextoPadrao.Atas, titulo: 'atas', isVisivel: true, uuid: uuidv4()};
-            // this.expediente = {valor: TextoPadrao.Expediente, titulo: 'expediente', isVisivel: true, uuid: uuidv4()};
-            // this.encerramento = {valor: TextoPadrao.Encerramento, titulo: 'encerramento', isVisivel: true, uuid: uuidv4()};
-            // this.brevesComunicacoes = {valor: TextoPadrao.BrevesComunicacoes, titulo: 'brevesComunicacoes', isVisivel: true, uuid: uuidv4()};
-            // this.introducaoOrdemDia = {valor: TextoPadrao.Introducao, titulo: 'introducaoOrdemDia', isVisivel: true, uuid: uuidv4()};
+            this.comissaoSelecionada = comissaoSelecionada;
         }
-
-        // buildPlenario(): void {
-        //     const categoriaOrgao = "PLEN";
-        //
-        //     const orgao = {
-        //         id: 180,
-        //         idOrgaoPai: 0,
-        //         tipoOrgao: 4,
-        //         nome: "Plenário",
-        //         nomePrincipal: "Plenário",
-        //         apelido: "PLENÁRIO",
-        //         sigla: "PLEN",
-        //         ativo: true,
-        //         impremeNumeroAvulsoNaPauta: false,
-        //         codOrgaoLegislativo: 0,
-        //         secretario: "",
-        //         codLocalReuniao: 0,
-        //         recebeRequerimentos: false,
-        //         recebeEmendas: false,
-        //         recebeTramitacao: false,
-        //         descricaoTipo: "",
-        //         siglaEApelido: "PLEN - Plenário"
-        //     };
-        //
-        //     const destino: Destino = {
-        //         categoriaOrgao: CategoriaOrgao.Plenario,
-        //         orgao: orgao
-        //     };
-        //
-        //     this.destino = destino;
-        //     this.categoriaOrgao = CategoriaOrgao.Plenario;
-        //     const vocativo = this.vocativo;
-        //     this.vocativo = "XXXX";
-        //     this.vocativo = vocativo;
-        // }
 
         adicionarProposicaoRascunho(proposicao : Proposicao){
             if(!this.roteiro?.ordemDia){
