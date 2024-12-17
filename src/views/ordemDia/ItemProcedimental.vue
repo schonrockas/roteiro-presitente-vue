@@ -12,6 +12,7 @@ import {
 import {Orador} from '@/views/orador/types/Orador';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {useScrollingStore} from '@/stores/useScrollingStore';
 
 export interface ItemProcedimentalProps {
   procedimentais: Procedimental[];
@@ -99,13 +100,17 @@ const store = useRoteiroStore();
 const {enviarMensagemAvancarSlide} = useHandleApresentacao(
   store.roteiroEmEdicao
 );
+const {isIdSelected} = useScrollingStore();
 </script>
 <template>
   <CollapseWrapper
     v-show="roteiroProcedimental.isVisivel"
     :id="id"
     :is-rascunho="false"
-    :abrir-collapse="uuidSecaoRoteiro?.includes(roteiroProcedimental.uuid)"
+    :abrir-collapse="
+      uuidSecaoRoteiro?.includes(roteiroProcedimental.uuid) ||
+      isIdSelected(roteiroProcedimental.uuid)
+    "
     :label="`Requerimento de ${procedimentais[0].tipo}`"
   >
     <template #conteudo>

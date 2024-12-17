@@ -302,7 +302,7 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
         roteiroProposicao.destaquesRoteiros &&
         roteiroProposicao.destaquesRoteiros.length > 0
       "
-      :roteiros="roteiroProposicao.destaquesRoteiros"
+      v-model="roteiroProposicao.destaquesRoteiros"
       :uuid-secao-roteiro-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
     />

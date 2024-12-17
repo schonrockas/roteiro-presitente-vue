@@ -6,6 +6,7 @@ import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea
 import Oradores from '@/views/orador/Oradores.vue';
 import {RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {Orador} from '@/views/orador/types/Orador';
+import {useScrollingStore} from '@/stores/useScrollingStore';
 
 export interface DestaquesProps {
   uuidSecaoRoteiroEmApresentacao?: string;
@@ -44,6 +45,8 @@ const obterOradoresDoDestaque = (labelDestaque: string): Orador[] => {
 };
 
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
+
+const {isIdSelected} = useScrollingStore();
 </script>
 
 <template>
@@ -55,7 +58,8 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
     :collapse-id="destaqueRoteiro.uuid"
     :is-rascunho="false"
     :abrir-collapse="
-      uuidSecaoRoteiroEmApresentacao?.includes(destaqueRoteiro.uuid)
+      uuidSecaoRoteiroEmApresentacao?.includes(destaqueRoteiro.uuid) ||
+      isIdSelected(destaqueRoteiro.uuid)
     "
     :label="`${destaqueRoteiro.titulo}`"
   >

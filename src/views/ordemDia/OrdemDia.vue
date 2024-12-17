@@ -27,6 +27,7 @@ import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import Destaques from '@/views/ordemDia/Destaques.vue';
 import {Sessao} from '../roteiro/domain/roteiro';
+import {useScrollingStore} from '@/stores/useScrollingStore';
 
 const store = useRoteiroStore();
 
@@ -269,6 +270,7 @@ const removerProposicao = (sessao, subsessao, proposicao): void => {
     msg.showSuccess('Proposição e seção removidas com sucesso.');
   }
 };
+const {isIdSelected} = useScrollingStore();
 </script>
 
 <template>
@@ -349,7 +351,8 @@ const removerProposicao = (sessao, subsessao, proposicao): void => {
             :key="proposicao.codProposicao"
             :label="proposicao.tituloFormatado"
             :abrir-collapse="
-              secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)
+              secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid) ||
+              isIdSelected(proposicao.roteiro.uuid)
             "
             :is-rascunho="sessao.letra === 'X'"
             @remover-proposicao="

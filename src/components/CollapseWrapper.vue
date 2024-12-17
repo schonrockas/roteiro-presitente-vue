@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue';
-import {useScrollingStore} from '@/stores/useScrollingStore';
+import {ref, watch} from 'vue';
+
+// import {computed, ref} from 'vue';
+// import {useScrollingStore} from '@/stores/useScrollingStore';
 
 export interface CollapseWrapperProps {
   label: string;
@@ -10,8 +12,6 @@ export interface CollapseWrapperProps {
 }
 
 const props = defineProps<CollapseWrapperProps>();
-
-const {isIdSelected} = useScrollingStore();
 
 const emit = defineEmits(['hide', 'show', 'shown', 'removerProposicao']);
 
@@ -31,17 +31,14 @@ const collapseAberto = (): void => {
   emit('show', props.id);
 };
 
-const visibilidadeBotao = ref<boolean>(false);
+const visivel = ref(props.abrirCollapse);
 
-const visivel = computed((): boolean => {
-  return (
-    props.abrirCollapse || isIdSelected(props.id) || visibilidadeBotao.value
-  );
-});
-
-const toggleVisibilidadeBotao = (): void => {
-  visibilidadeBotao.value = !visibilidadeBotao.value;
-};
+watch(
+  () => props.abrirCollapse,
+  (newValue) => {
+    visivel.value = newValue;
+  }
+);
 </script>
 
 <template>
@@ -75,22 +72,20 @@ const toggleVisibilidadeBotao = (): void => {
           <!-- Botão principal do accordion -->
           <BButton
             :id="`btn-dados-${removerEspacoesEmBranco(label)}`"
+            v-b-toggle="id"
             class="botao-accordion p-2 flex-grow-1"
             block
             variant="success"
-            @click="toggleVisibilidadeBotao"
           >
             <div class="d-flex justify-content-between align-items-center">
               <span>{{ label }}</span>
               <font-awesome-icon
-                v-if="visivel"
                 icon="fas fa-chevron-down"
                 class="when-open float-right seta-accordion pt-1"
                 alt="Seta fechar collapse"
                 title="Fechar"
               />
               <font-awesome-icon
-                v-if="!visivel"
                 icon="fas fa-chevron-right"
                 class="when-closed float-right seta-accordion pt-1"
                 alt="Seta abrir collapse"
