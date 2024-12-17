@@ -28,12 +28,13 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
   isVotacao: false,
   isAvulsa: false,
   tituloEditavel: false,
+  msgEdicao: '',
 });
 
 const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);
 
 const secaoRoteiro = defineModel<SecaoRoteiro>({required: true});
-const disabled = ref(false);
+const disabled = ref(props.emEdicao);
 
 watch(
   () => props.emEdicao,
@@ -84,17 +85,17 @@ const textoPadrao = (): void => {
 
 <template>
   <div
+    :id="id"
     class="row mt-3"
     :class="{'screen-sharing-div': isApresentando}"
-    :id="id"
   >
     <div class="col-xs-12 col-md-12">
       <div class="d-flex align-items-center">
         <InputEditavel
           v-model="secaoRoteiro.titulo"
           textClass="h5"
-          @keyup="emit('keyup')"
           :disabled="!props.tituloEditavel"
+          @keyup="emit('keyup')"
         />
         <div class="icon-apresentacao">
           <JumpToSlideIcon
@@ -103,10 +104,10 @@ const textoPadrao = (): void => {
           />
         </div>
         <template v-if="isVotacao">
-          <div class="vertical-separator"></div>
+          <div class="vertical-separator" />
           <div
-            class="me-5"
             v-if="isVotacao"
+            class="me-5"
           >
             <BFormCheckbox
               v-model="mostrarVotacao"
@@ -130,10 +131,10 @@ const textoPadrao = (): void => {
             </BFormCheckbox>
           </div>
           <button
-            @click="removerSecao"
+            v-if="!isApresentando && props.isAvulsa"
             class="btn btn-danger btn-sm ms-2"
             title="Remover Seção"
-            v-if="!isApresentando && props.isAvulsa"
+            @click="removerSecao"
           >
             <font-awesome-icon icon="fa-trash-can" />
           </button>
@@ -161,7 +162,7 @@ const textoPadrao = (): void => {
           @blur="emit('blur')"
           @click="scrollToMenuId()"
         />
-        <slot name="conteudoSecao"></slot>
+        <slot name="conteudoSecao" />
       </BFormGroup>
     </div>
   </div>

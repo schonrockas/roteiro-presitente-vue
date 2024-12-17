@@ -56,10 +56,8 @@ const adicionarSecaoAvulsa = (): void => {
   if (!secoesAvulsas.value) {
     secoesAvulsas.value = [];
   }
-
-  emit('keyup', novaSecao);
-
   secoesAvulsas.value.push(novaSecao);
+  emit('keyup', novaSecao);
 };
 
 const removerSecaoAvulsa = (uuid: string): void => {
@@ -77,9 +75,9 @@ const {secaoRoteiroEmApresentacao} = useHandleApresentacao();
 <template>
   <div class="d-flex justify-content-end mt-4">
     <button
-      @click="adicionarSecaoAvulsa"
       class="btn btn-success btn-sm d-flex align-items-center position-relative"
       title="Adicionar seção avulsa"
+      @click="adicionarSecaoAvulsa"
     >
       <font-awesome-icon
         icon="fa-arrow-left"
@@ -94,28 +92,28 @@ const {secaoRoteiroEmApresentacao} = useHandleApresentacao();
     class="mb-3"
   >
     <div
-      class="row mt-4"
-      :id="`${secao.uuid}`"
       v-show="secao.isVisivel"
+      :id="`${secao.uuid}`"
+      class="row mt-4"
     >
       <div class="col-xs-12 col-md-12 position-relative">
         <div
           class="d-flex justify-content-between align-items-center col-4 mb-2"
-        ></div>
+        />
         <secao-documento
           :id="secao.uuid"
+          v-model="secoesAvulsas[index]"
           :isAvulsa="true"
           :tituloEditavel="true"
-          v-model="secoesAvulsas[index]"
           :isVotacao="true"
           :isApresentando="secaoRoteiroEmApresentacao === secao.uuid"
-          @removerSecao="removerSecaoAvulsa"
+          :msg-edicao="estadoSecoesRoteiro.get(secao.uuid)?.msgEdicao"
+          :em-edicao="estadoSecoesRoteiro.get(secao.uuid)?.emEdicao"
+          @remover-secao="removerSecaoAvulsa"
           @apresentar-secao="
             () => enviarMensagemAvancarSlide({uuidSecaoRoteiro: secao.uuid})
           "
           @keyup="emit('keyup', secao)"
-          :msg-edicao="estadoSecoesRoteiro.get(secao.uuid)?.msgEdicao"
-          :em-edicao="estadoSecoesRoteiro.get(secao.uuid)?.emEdicao"
           @blur="emit('blur')"
         />
       </div>
