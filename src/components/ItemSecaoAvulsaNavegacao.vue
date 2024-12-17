@@ -22,7 +22,7 @@ const emit = defineEmits(['apresentarSecao']);
       v-for="(secao, indexSecao) in secoesAvulsas"
       :key="indexSecao"
     >
-      <div
+      <li
         :id="`item-${secao.uuid}`"
         class="nav-item sub-title flex-container"
       >
@@ -47,7 +47,7 @@ const emit = defineEmits(['apresentarSecao']);
             @apresentar-secao="() => emit('apresentarSecao', secao.uuid)"
           />
         </div>
-      </div>
+      </li>
     </div>
   </div>
 </template>
