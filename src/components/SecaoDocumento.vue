@@ -99,8 +99,8 @@ const textoPadrao = (): void => {
         />
         <div class="icon-apresentacao">
           <JumpToSlideIcon
-            :isApresentando="props.isApresentando"
-            @apresentarSecao="() => emit('apresentarSecao')"
+            :is-apresentando="props.isApresentando"
+            @apresentar-secao="() => emit('apresentarSecao')"
           />
         </div>
         <template v-if="isVotacao">

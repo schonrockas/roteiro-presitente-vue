@@ -300,7 +300,7 @@ const {isIdSelected} = useScrollingStore();
       v-else
       class="card-body"
     >
-      <slot name="pre-ordem-dia"></slot>
+      <slot name="pre-ordem-dia" />
 
       <div
         v-if="exibirSelectProposicao"
@@ -309,8 +309,8 @@ const {isIdSelected} = useScrollingStore();
         <div class="col-10">
           <AutocompleteAsync
             id="plenario-reuniao"
-            api-url="/v1/ordemDia/proposicoes.select"
             v-model="proposicaoSelecionada"
+            api-url="/v1/ordemDia/proposicoes.select"
             class="mb-4"
           />
         </div>
@@ -401,7 +401,7 @@ const {isIdSelected} = useScrollingStore();
                         editProposicao.valorCampo
                       )
                   "
-                  @editSecaoAvulsa="
+                  @edit-secao-avulsa="
                     (editSecaoAvulsa: EditSecaoAvulsaMsg) =>
                       emitirMudancaSecaoAvulsa(
                         indexSessao,
@@ -413,7 +413,7 @@ const {isIdSelected} = useScrollingStore();
                         editSecaoAvulsa.tipoSecao
                       )
                   "
-                  @removeSecaoAvulsa="
+                  @remove-secao-avulsa="
                     (removSecaoAvulsa: RemovSecaoAvulsaMsg) =>
                       emitirExclusaoSecaoAvulsa(
                         indexSessao,
@@ -444,16 +444,16 @@ const {isIdSelected} = useScrollingStore();
                           TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
                         ].uuid
                       "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
+                        ]
+                      "
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
                       :procedimentais="
                         proposicao.procedimentais[
-                          TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
-                        ]
-                      "
-                      v-model="
-                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
                         ]
                       "
@@ -489,16 +489,16 @@ const {isIdSelected} = useScrollingStore();
                           TipoProcedimental.RETIRADA_PAUTA
                         ].uuid
                       "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.RETIRADA_PAUTA
+                        ]
+                      "
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
                       :procedimentais="
                         proposicao.procedimentais[
-                          TipoProcedimental.RETIRADA_PAUTA
-                        ]
-                      "
-                      v-model="
-                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.RETIRADA_PAUTA
                         ]
                       "
@@ -536,16 +536,16 @@ const {isIdSelected} = useScrollingStore();
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
                         ].uuid
                       "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
+                        ]
+                      "
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
                       :procedimentais="
                         proposicao.procedimentais[
-                          TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
-                        ]
-                      "
-                      v-model="
-                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
                         ]
                       "
@@ -581,16 +581,16 @@ const {isIdSelected} = useScrollingStore();
                           TipoProcedimental.ADIAMENTO_DISCUSSAO
                         ].uuid
                       "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.ADIAMENTO_DISCUSSAO
+                        ]
+                      "
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
                       :procedimentais="
                         proposicao.procedimentais[
-                          TipoProcedimental.ADIAMENTO_DISCUSSAO
-                        ]
-                      "
-                      v-model="
-                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ADIAMENTO_DISCUSSAO
                         ]
                       "
@@ -617,9 +617,6 @@ const {isIdSelected} = useScrollingStore();
 
                   <template #oradores-discussao>
                     <Oradores
-                      v-show="proposicao.roteiro.discussao.isVisivel"
-                      class="mt-2"
-                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       v-if="
                         proposicao.roteiro.oradores[
                           TipoListaOrador.DISCUSSAO
@@ -627,6 +624,9 @@ const {isIdSelected} = useScrollingStore();
                         proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]
                           .length > 0
                       "
+                      v-show="proposicao.roteiro.discussao.isVisivel"
+                      class="mt-2"
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :oradores="
                         proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]
                       "
@@ -652,17 +652,17 @@ const {isIdSelected} = useScrollingStore();
                             .VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
                         ].uuid
                       "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental
+                            .VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
+                        ]
+                      "
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
                       :procedimentais="
                         proposicao.procedimentais[
-                          TipoProcedimental
-                            .VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
-                        ]
-                      "
-                      v-model="
-                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental
                             .VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
                         ]
@@ -699,16 +699,16 @@ const {isIdSelected} = useScrollingStore();
                           TipoProcedimental.ENCERRAMENTO_DISCUSSAO
                         ].uuid
                       "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.ENCERRAMENTO_DISCUSSAO
+                        ]
+                      "
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
                       :procedimentais="
                         proposicao.procedimentais[
-                          TipoProcedimental.ENCERRAMENTO_DISCUSSAO
-                        ]
-                      "
-                      v-model="
-                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ENCERRAMENTO_DISCUSSAO
                         ]
                       "
@@ -746,16 +746,16 @@ const {isIdSelected} = useScrollingStore();
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
                         ].uuid
                       "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
+                        ]
+                      "
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
                       :procedimentais="
                         proposicao.procedimentais[
-                          TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
-                        ]
-                      "
-                      v-model="
-                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
                         ]
                       "
@@ -791,16 +791,16 @@ const {isIdSelected} = useScrollingStore();
                           TipoProcedimental.ADIAMENTO_VOTACAO
                         ].uuid
                       "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.ADIAMENTO_VOTACAO
+                        ]
+                      "
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
                       :procedimentais="
                         proposicao.procedimentais[
-                          TipoProcedimental.ADIAMENTO_VOTACAO
-                        ]
-                      "
-                      v-model="
-                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ADIAMENTO_VOTACAO
                         ]
                       "
@@ -827,9 +827,6 @@ const {isIdSelected} = useScrollingStore();
 
                   <template #oradores-encaminhamento>
                     <Oradores
-                      v-show="proposicao.roteiro.encaminhamento.isVisivel"
-                      class="mt-2"
-                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       v-if="
                         proposicao.roteiro.oradores[
                           TipoListaOrador.ENCAMINHAMENTO
@@ -838,6 +835,9 @@ const {isIdSelected} = useScrollingStore();
                           TipoListaOrador.ENCAMINHAMENTO
                         ].length > 0
                       "
+                      v-show="proposicao.roteiro.encaminhamento.isVisivel"
+                      class="mt-2"
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :oradores="
                         proposicao.roteiro.oradores[
                           TipoListaOrador.ENCAMINHAMENTO
@@ -863,16 +863,16 @@ const {isIdSelected} = useScrollingStore();
                           TipoProcedimental.VOTACAO_NOMINAL
                         ].uuid
                       "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.VOTACAO_NOMINAL
+                        ]
+                      "
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
                       :procedimentais="
                         proposicao.procedimentais[
-                          TipoProcedimental.VOTACAO_NOMINAL
-                        ]
-                      "
-                      v-model="
-                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL
                         ]
                       "
@@ -910,16 +910,16 @@ const {isIdSelected} = useScrollingStore();
                           TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE
                         ].uuid
                       "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE
+                        ]
+                      "
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
                       :procedimentais="
                         proposicao.procedimentais[
-                          TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE
-                        ]
-                      "
-                      v-model="
-                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE
                         ]
                       "
@@ -950,10 +950,10 @@ const {isIdSelected} = useScrollingStore();
                         proposicao.procedimentais &&
                         proposicao.procedimentais[TipoProcedimental.DESTAQUE]
                       "
+                      v-model="proposicao.roteiro.destaquesRoteiros"
                       :cod-roteiro="
                         store.roteiroEmEdicao.codRoteiroPresidente || 1
                       "
-                      v-model="proposicao.roteiro.destaquesRoteiros"
                       :uuid-secao-roteiro-em-apresentacao="
                         secaoRoteiroEmApresentacao
                       "
@@ -979,6 +979,11 @@ const {isIdSelected} = useScrollingStore();
                         proposicao.procedimentais &&
                         proposicao.procedimentais[TipoProcedimental.DESTAQUE]
                       "
+                      v-model="
+                        proposicao.roteiro.secoesAvulsas[
+                          PosSecaoAvulsaoProposicao.SECOES_DESTAQUES
+                        ]
+                      "
                       @keyup="
                         (secao) =>
                           emitirMudancaSecaoAvulsa(
@@ -1000,11 +1005,6 @@ const {isIdSelected} = useScrollingStore();
                             indiceSecao,
                             PosSecaoAvulsaoProposicao.SECOES_DESTAQUES
                           )
-                      "
-                      v-model="
-                        proposicao.roteiro.secoesAvulsas[
-                          PosSecaoAvulsaoProposicao.SECOES_DESTAQUES
-                        ]
                       "
                     />
                   </template>

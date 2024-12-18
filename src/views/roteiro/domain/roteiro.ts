@@ -670,4 +670,120 @@ export default class RoteiroPresidente {
       });
     });
   }
+
+  obterSecoesRoteiro(): SecaoRoteiro[] {
+    const secoesRoteiro: SecaoRoteiro[] = [];
+
+    const {roteiro} = this;
+
+    if (!roteiro) {
+      return secoesRoteiro;
+    }
+
+    const addSecaoSeVisivel = (secao: SecaoRoteiro | undefined): void => {
+      if (secao && secao.isVisivel) {
+        secoesRoteiro.push(secao);
+      }
+    };
+
+    const addSecoesSeVisiveis = (secoes: SecaoRoteiro[]): void => {
+      if (secoes && secoes.length > 0) {
+        secoesRoteiro.push(...secoes.filter((s) => s.isVisivel));
+      }
+    };
+
+    const addSecoesProcedimentais = (
+      roteiroProcedimental: RoteiroProcedimental
+    ): void => {
+      if (roteiroProcedimental) {
+        addSecaoSeVisivel(roteiroProcedimental.anuncio);
+        addSecaoSeVisivel(roteiroProcedimental.encaminhamento);
+        addSecaoSeVisivel(roteiroProcedimental.orientacaoBancada);
+        addSecaoSeVisivel(roteiroProcedimental.votacao);
+      }
+    };
+
+    addSecaoSeVisivel(roteiro.abertura);
+    addSecoesSeVisiveis(roteiro.secoesAbertura);
+    addSecaoSeVisivel(roteiro.atas);
+    addSecoesSeVisiveis(roteiro.secoesAtas);
+    addSecaoSeVisivel(roteiro.brevesComunicacoes);
+    addSecaoSeVisivel(roteiro.expediente);
+    addSecaoSeVisivel(roteiro.linkExpediente);
+    addSecaoSeVisivel(roteiro.introducaoOrdemDia);
+
+    this.roteiro.ordemDia.forEach((sessao) => {
+      sessao.subsessao.forEach((subsessao) => {
+        subsessao.proposicoes.forEach((proposicao) => {
+          addSecaoSeVisivel(proposicao.roteiro.ementa);
+          addSecoesProcedimentais(
+            proposicao.roteiro.roteirosProcedimentais[
+              TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
+            ]
+          );
+          addSecoesProcedimentais(
+            proposicao.roteiro.roteirosProcedimentais[
+              TipoProcedimental.RETIRADA_PAUTA
+            ]
+          );
+          addSecoesSeVisiveis(proposicao.roteiro.secoesAvulsas.SECOES_EMENTA);
+          addSecaoSeVisivel(proposicao.roteiro.parecerDoRelator);
+          addSecoesSeVisiveis(
+            proposicao.roteiro.secoesAvulsas.SECOES_PARECER_DO_RELATOR
+          );
+          addSecoesProcedimentais(
+            proposicao.roteiro.roteirosProcedimentais[
+              TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
+            ]
+          );
+          addSecoesProcedimentais(
+            proposicao.roteiro.roteirosProcedimentais[
+              TipoProcedimental.ADIAMENTO_DISCUSSAO
+            ]
+          );
+          addSecaoSeVisivel(proposicao.roteiro.discussao);
+          addSecaoSeVisivel(proposicao.roteiro.encerramentoDiscussao);
+          addSecoesSeVisiveis(
+            proposicao.roteiro.secoesAvulsas.SECOES_ENCERRAMENTO_DISCUSSAO
+          );
+          addSecoesProcedimentais(
+            proposicao.roteiro.roteirosProcedimentais[
+              TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
+            ]
+          );
+          addSecoesProcedimentais(
+            proposicao.roteiro.roteirosProcedimentais[
+              TipoProcedimental.ADIAMENTO_VOTACAO
+            ]
+          );
+          addSecaoSeVisivel(proposicao.roteiro.anuncioVotacao);
+          addSecoesSeVisiveis(
+            proposicao.roteiro.secoesAvulsas.SECOES_ANUNCIO_VOTACAO
+          );
+          addSecaoSeVisivel(proposicao.roteiro.encaminhamento);
+          addSecoesSeVisiveis(
+            proposicao.roteiro.secoesAvulsas.SECOES_ENCAMINHAMENTO
+          );
+          addSecoesProcedimentais(
+            proposicao.roteiro.roteirosProcedimentais[
+              TipoProcedimental.VOTACAO_NOMINAL
+            ]
+          );
+          addSecaoSeVisivel(proposicao.roteiro.bancada);
+          addSecoesSeVisiveis(proposicao.roteiro.secoesAvulsas.SECOES_BANCADA);
+          addSecaoSeVisivel(proposicao.roteiro.votacao);
+          addSecoesSeVisiveis(proposicao.roteiro.secoesAvulsas.SECOES_VOTACAO);
+          addSecaoSeVisivel(proposicao.roteiro.redacaoFinal);
+          addSecoesSeVisiveis(
+            proposicao.roteiro.secoesAvulsas.SECOES_REDACAO_FINAL
+          );
+          proposicao.roteiro.destaquesRoteiros.forEach((destaque) => {
+            addSecoesProcedimentais(destaque);
+          });
+        });
+      });
+    });
+
+    return secoesRoteiro;
+  }
 }
