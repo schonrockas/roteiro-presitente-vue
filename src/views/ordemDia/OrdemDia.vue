@@ -380,6 +380,10 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
                                 && proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO].length > 0"
                           :oradores="proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]"
                           :is-apresentando="secaoRoteiroEmApresentacao === proposicao.roteiro.discussao.uuid"
+                          :proposicao="proposicao"
+                          :indexSessao="indexSessao"
+                          :indexSubsessao="indexSubsessao"
+                          :indexProposicao="indexProposicao"
                         />
                       </template>
 
@@ -451,7 +455,12 @@ const removerProposicao = (sessao, subsessao, proposicao) => {
                           v-if="proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]
                                 && proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO].length > 0"
                           :oradores="proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]"
-                          :is-apresentando="secaoRoteiroEmApresentacao === proposicao.roteiro.encaminhamento.uuid" />
+                          :is-apresentando="secaoRoteiroEmApresentacao === proposicao.roteiro.encaminhamento.uuid" 
+                          :proposicao="proposicao"
+                          :indexSessao="indexSessao"
+                          :indexSubsessao="indexSubsessao"
+                          :indexProposicao="indexProposicao"
+                        />
                       </template>
 
                       <template #procedimental-votacao-nominal>

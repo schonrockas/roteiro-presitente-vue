@@ -6,13 +6,18 @@ import axios from '@/plugins/axios';
 import { useAtualizarOradoresWs } from '@/composables/useAtualizarOradoresWs';
 import { Orador } from '@/views/orador/types/Orador';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import { Proposicao } from '../ordemDia/types/Proposicao';
 
 export interface OradoresProps {
   oradores: Orador[],
   codRoteiro?: number | null,
   isApresentando?: boolean,
   tipo?: string,
-  labelDestaque?: string
+  labelDestaque?: string,
+  proposicao? : Proposicao,
+  indexSessao?: number,
+  indexSubsessao?: number,
+  indexProposicao?: number
 }
 
 const store = useRoteiroStore();
@@ -76,10 +81,18 @@ const { enviarMensagemAtualizarOradores } = useAtualizarOradoresWs(props.codRote
 let intervalId: ReturnType<typeof setInterval>;
 
 const atualizarOradores = (sendWebSocketMessage = true) => {
+  
   isUpdating.value = true; // Mostra o loader
-  const tipoListaOrador = oradoresAtualizados.value[0].nomeTipoLista;
+  
+  const tipoListaOrador = oradoresAtualizados.value[0]?.nomeTipoLista;
+
+  if (!tipoListaOrador) {
+    isUpdating.value = false; // Esconde o loader
+    return;
+  }
+  
   axios
-    .get(`/v1/oradores/orgao/180/proposicao/${props.oradores[0].codProposicao}`)
+    .get(`/v1/oradores/orgao/180/proposicao/${props.proposicao?.codProposicao}`)
     .then(({ data }) => {
       if (props.tipo && props.tipo === 'DESTAQUE') {
         const destaque = props.labelDestaque?.split(' - ')[0];
@@ -88,8 +101,19 @@ const atualizarOradores = (sendWebSocketMessage = true) => {
         });
       }
       oradoresAtualizados.value = data[tipoListaOrador];
-      if (sendWebSocketMessage) {
-        enviarMensagemAtualizarOradores();
+
+      const oradorMessage = {
+        uuidRoteiroProposicao: typeof props.proposicao?.roteiro === 'string' ? props.proposicao.roteiro : '',
+        oradores: data[tipoListaOrador],
+        tipoLista: tipoListaOrador,
+        codProposicao: props.proposicao?.codProposicao,
+        indexSessao: props.indexSessao,
+        indexSubsessao : props.indexSubsessao,
+        indexProposicao: props.indexProposicao
+      };
+
+      if (sendWebSocketMessage) { 
+        enviarMensagemAtualizarOradores(oradorMessage);
       }
     })
     .catch(error => {

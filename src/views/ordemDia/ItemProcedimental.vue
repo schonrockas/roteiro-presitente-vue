@@ -127,8 +127,7 @@ onMounted(() => {
               class="mt-2"
               :cod-roteiro="codRoteiro"
               v-show="roteiroProcedimental.encaminhamento.isVisivel"
-              v-if="oradores
-                        && oradores.length > 0"
+              v-if="oradores && oradores.length > 0"
               :oradores="oradores"
               :is-apresentando="uuidSecaoRoteiro === roteiroProcedimental.encaminhamento.uuid"
             />

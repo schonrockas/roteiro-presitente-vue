@@ -15,7 +15,7 @@ import Slide from '@/components/Slide.vue';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {AvancarSlideMessage, useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
-import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
+import {OradorMessage, useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 import {RoteiroSlide, slideFactory} from '@/views/roteiro/domain/slideFactory';
 import {MensagemVisibilidade, useVisibilidade} from '@/composables/useVisibilidadeWs';
 
@@ -60,9 +60,16 @@ const {topicoAtualizarOradores} = useAtualizarOradoresWs(props.codRoteiroPreside
 
 const {topicoVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
 
-const handleMessagemAtualizarOradores = async () => {
+/**
+ * 
+ * @param message 
+ */
+
+const handleMessagemAtualizarOradores = async (message: OradorMessage) => {
   try {
-    await obterRoteiroParaEdicao();
+    store.roteiroEmEdicao.roteiro.ordemDia[message.indexSessao].subsessao[message.indexSubsessao]
+              .proposicoes[message.indexProposicao].roteiro.oradores[message.tipoLista] = message.oradores;
+
   } catch (error){
     msg.showError(tratarErroPadrao(error));
   }
