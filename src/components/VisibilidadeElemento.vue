@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useVisibilidade } from '@/composables/useVisibilidadeWs';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import {useVisibilidade} from '@/composables/useVisibilidadeWs';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {defineModel, nextTick} from 'vue';
 
 const visibilidade = defineModel<boolean>({required: true});
@@ -10,26 +10,25 @@ const {roteiroEmEdicao} = useRoteiroStore();
 const {enviarMensagemVisibilidade} = useVisibilidade(roteiroEmEdicao);
 
 export interface VisibilidadeElementoProps {
-  idSecaoRoteiro: string
+  idSecaoRoteiro: string;
 }
 
 const props = defineProps<VisibilidadeElementoProps>();
 
-const alternarVisibilidade =  async () => {
+const alternarVisibilidade = async (): Promise<void> => {
   visibilidade.value = !visibilidade.value;
   await nextTick();
   enviarMensagemVisibilidade(props.idSecaoRoteiro, visibilidade.value);
 };
-
 </script>
 
 <template>
   <font-awesome-icon
-    @click="alternarVisibilidade"
+    :class="['icon-eye', visibilidade ? 'visivel' : 'oculto']"
     :icon="['fa', visibilidade ? 'eye' : 'eye-slash']"
     alt="Controle de visão"
     title="Mostrar/Esconder Componente"
-    :class="['icon-eye', visibilidade ? 'visivel' : 'oculto']"
+    @click="alternarVisibilidade"
   />
 </template>
 

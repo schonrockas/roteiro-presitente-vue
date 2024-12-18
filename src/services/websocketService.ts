@@ -3,64 +3,62 @@ import {Client} from '@stomp/stompjs';
 import {v4 as uuidv4} from 'uuid';
 
 class WebSocketService {
+  private client;
 
-    private client;
+  constructor() {
+    this.client = new Client();
+  }
 
-    constructor() {
-        this.client = new Client();
+  connect(): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const sessionId = uuidv4();
+
+      this.client.configure({
+        webSocketFactory: () =>
+          new sockjs(`${import.meta.env.VITE_API_ROTEIRO_BACKEND}/ws`, [], {
+            sessionId: (): string => {
+              return sessionId;
+            },
+          }),
+        onConnect: () => {
+          resolve(sessionId);
+        },
+        onStompError: (frame) => {
+          console.error('Broker reported error: ' + frame.headers['message']);
+          console.error('Additional details: ' + frame.body);
+          reject(frame);
+        },
+        debug: (str) => {
+          if (import.meta.env.VITE_ENVIRONMENT !== 'prd') console.log(str);
+        },
+        reconnectDelay: 500,
+      });
+
+      this.client.activate();
+    });
+  }
+
+  disconnect(): void {
+    if (this.client) {
+      this.client.deactivate();
     }
+  }
 
-    connect() : Promise<string> {
-        return new Promise((resolve, reject) => {
-            const sessionId = uuidv4();
+  isConnected(): void {
+    return this.client.connected;
+  }
 
-            this.client.configure({
-                webSocketFactory: () => new sockjs(`${import.meta.env.VITE_API_ROTEIRO_BACKEND}/ws`, [], {
-                    sessionId: () => {
-                        return sessionId;
-                    }
-                }),
-                onConnect: () => {
-                    resolve(sessionId);
-                },
-                onStompError: (frame) => {
-                    console.error('Broker reported error: ' + frame.headers['message']);
-                    console.error('Additional details: ' + frame.body);
-                    reject(frame);
-                },
-                debug: (str) => {
-                    if(import.meta.env.VITE_ENVIRONMENT !== 'prd') console.log(str);
-                },
-                reconnectDelay: 500,
-            });
+  sendMessage(topic, message): void {
+    const destination = `/app/${topic}`;
+    const payload = JSON.stringify(message);
+    this.client.publish({destination: destination, body: payload});
+  }
 
-            this.client.activate();
-           
-        });
-        
-    }
-
-    disconnect() {
-        if (this.client) {
-            this.client.deactivate();
-        }
-    }
-
-    isConnected(){
-        return this.client.connected;
-    }
-
-    sendMessage(topic, message) {
-        const destination =  `/app/${topic}`;
-        const payload = JSON.stringify(message);
-        this.client.publish({ destination: destination,  body: payload });
-    }
-
-    subscribe(topico: string, handleCallback){
-        this.client.subscribe(`/topic/${topico}`, message => {
-            handleCallback(JSON.parse(message.body));
-        });
-    }
+  subscribe(topico: string, handleCallback): void {
+    this.client.subscribe(`/topic/${topico}`, (message) => {
+      handleCallback(JSON.parse(message.body));
+    });
+  }
 }
 
 const webSocketService = new WebSocketService();

@@ -4,73 +4,107 @@ import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import Roteiro, {TipoSecaoAvulsaRoteiro} from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
-const {emEdicao, contador, adicionarMensagemEdicaoRoteiro} = useEstadoEdicaoSimultanea();
+const {emEdicao, contador, adicionarMensagemEdicaoRoteiro} =
+  useEstadoEdicaoSimultanea();
 
 export type SecaoAvulsaMessage = {
-    codigoSecao: string;
-    titulo: string;
-    valor: string;
-    sessionId: string;
-    tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro;
-}
+  codigoSecao: string;
+  titulo: string;
+  valor: string;
+  sessionId: string;
+  tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro;
+};
 
 export type SecaoAvulsaExclusaoMessage = {
-    indexSecao: number;
-    sessionId: string;
-    tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro;
-}
+  indexSecao: number;
+  sessionId: string;
+  tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro;
+};
 
-export function useSecaoAvulsaWs(roteiro: Roteiro, sessionId: Ref<string>){
+export function useSecaoAvulsaWs(
+  roteiro: Roteiro,
+  sessionId: Ref<string>
+): {
+  topicoSecaoAvulsa: Ref<string>;
+  topicoSecaoAvulsaExcluir: Ref<string>;
+  enviarAtualizacaoSecaoAvulsa: (
+    secaoAvulsa: SecaoRoteiro,
+    tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
+  ) => void;
+  enviarExclusaoSecaoAvulsa: (
+    indexSecao: number,
+    tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
+  ) => void;
+  handleMensagemSecaoAvulsa: (message: SecaoAvulsaMessage) => void;
+  handleExclusaoSecaoAvulsa: (message: SecaoAvulsaExclusaoMessage) => void;
+} {
+  const topicoSecaoAvulsa = computed(
+    () =>
+      `roteiroPresidente/${roteiro?.codRoteiroPresidente}/secaoAvulsa/atualizar`
+  );
 
-    const topicoSecaoAvulsa = computed(
-        () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/secaoAvulsa/atualizar`
+  const topicoSecaoAvulsaExcluir = computed(
+    () =>
+      `roteiroPresidente/${roteiro?.codRoteiroPresidente}/secaoAvulsa/excluir`
+  );
+
+  const enviarAtualizacaoSecaoAvulsa = (
+    secaoAvulsa: SecaoRoteiro,
+    tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
+  ): void => {
+    if (roteiro?.codRoteiroPresidente) {
+      WebSocketService.sendMessage(topicoSecaoAvulsa.value, {
+        codigoSecao: secaoAvulsa.uuid,
+        titulo: secaoAvulsa.titulo,
+        valor: secaoAvulsa.valor,
+        tipoSecaoAvulsa,
+      });
+    }
+  };
+
+  const handleMensagemSecaoAvulsa = (message: SecaoAvulsaMessage): void => {
+    if (message.sessionId !== sessionId.value) {
+      contador.value = 0;
+      emEdicao.value = true;
+      roteiro.atualizarSecaoAvulsa(
+        {
+          uuid: message.codigoSecao,
+          valor: message.valor,
+          titulo: message.titulo,
+          isVisivel: true,
+        },
+        message.tipoSecaoAvulsa
       );
+      adicionarMensagemEdicaoRoteiro(message.codigoSecao, message.sessionId);
+    }
+  };
 
-    const topicoSecaoAvulsaExcluir = computed(
-        () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/secaoAvulsa/excluir`
-    );
-      
-    const enviarAtualizacaoSecaoAvulsa = (secaoAvulsa: SecaoRoteiro, tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro) => {
-        if(roteiro?.codRoteiroPresidente){
-            WebSocketService.sendMessage(topicoSecaoAvulsa.value, {
-                codigoSecao: secaoAvulsa.uuid, 
-                titulo: secaoAvulsa.titulo, 
-                valor: secaoAvulsa.valor,
-                tipoSecaoAvulsa
-            });
-        }
+  const enviarExclusaoSecaoAvulsa = (
+    indexSecao: number,
+    tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
+  ): void => {
+    if (roteiro?.codRoteiroPresidente) {
+      WebSocketService.sendMessage(topicoSecaoAvulsaExcluir.value, {
+        indexSecao,
+        tipoSecaoAvulsa,
+      });
     }
-  
-    const handleMensagemSecaoAvulsa = (message: SecaoAvulsaMessage) => {
-        if(message.sessionId !== sessionId.value){
-            contador.value = 0;
-            emEdicao.value = true;
-            roteiro.atualizarSecaoAvulsa({uuid: message.codigoSecao, valor: message.valor, titulo: message.titulo, isVisivel: true}, message.tipoSecaoAvulsa)
-            adicionarMensagemEdicaoRoteiro(message.codigoSecao, message.sessionId);
-        }
-    }
+  };
 
-    const enviarExclusaoSecaoAvulsa = (indexSecao: number, tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro) => {
-        if(roteiro?.codRoteiroPresidente){
-            WebSocketService.sendMessage(topicoSecaoAvulsaExcluir.value, {
-                indexSecao, 
-                tipoSecaoAvulsa
-            });
-        }
+  const handleExclusaoSecaoAvulsa = (
+    message: SecaoAvulsaExclusaoMessage
+  ): void => {
+    if (message.sessionId !== sessionId.value) {
+      roteiro.removerSecaoAvulsa(message.indexSecao, message.tipoSecaoAvulsa);
     }
+  };
 
-    const handleExclusaoSecaoAvulsa = (message: SecaoAvulsaExclusaoMessage) => {
-        if(message.sessionId !== sessionId.value){
-            roteiro.removerSecaoAvulsa(message.indexSecao, message.tipoSecaoAvulsa);
-        }
-    }
-
-    return {
-        topicoSecaoAvulsa,
-        topicoSecaoAvulsaExcluir,
-        enviarAtualizacaoSecaoAvulsa,
-        enviarExclusaoSecaoAvulsa,
-        handleMensagemSecaoAvulsa,
-        handleExclusaoSecaoAvulsa
-    }
+  return {
+    topicoSecaoAvulsa,
+    topicoSecaoAvulsaExcluir,
+    enviarAtualizacaoSecaoAvulsa,
+    enviarExclusaoSecaoAvulsa,
+    handleMensagemSecaoAvulsa,
+    handleExclusaoSecaoAvulsa,
+  };
 }

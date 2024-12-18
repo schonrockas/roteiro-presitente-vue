@@ -1,86 +1,150 @@
 <script setup lang="ts">
-import {computed, defineModel, ref, watch} from 'vue';
+import {defineModel, ref, watch} from 'vue';
 import {BFormCheckbox, BFormGroup, BFormTextarea} from 'bootstrap-vue-next';
 import {TextoVotacao} from '@/core/textoPadraoEnum';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
-export interface SecaoDocumentoProps{
-  id: string,
-  titulo?: string,
-  placeholder?: string,
-  row?: number,
-  esconderTextArea?: boolean,
-  emEdicao?: boolean,
-  msgEdicao?: string,
-  isApresentando?: boolean,
-  ancora?: string,
-  isVotacao?: boolean
-
+export interface SecaoDocumentoProps {
+  id: string;
+  placeholder?: string;
+  row?: number;
+  esconderTextArea?: boolean;
+  emEdicao?: boolean;
+  msgEdicao?: string;
+  isApresentando?: boolean;
+  ancora?: string;
+  isVotacao?: boolean;
+  isAvulsa?: boolean;
+  tituloEditavel?: boolean;
 }
 
-const props = withDefaults(defineProps<SecaoDocumentoProps>(),
-    {
-        placeholder: `Edição da seção do documento`,
-        row: 4,
-        esconderTextArea: false,
-        isApresentando: false,
-        ancora: '',
-        isVotacao: false
-      }
-);
-
-const value = defineModel({required: true});
-
-const emit = defineEmits(['keyup', 'blur', 'apresentarSecao']);
-
-
-const disabled = ref(false);
-
-watch(() => props.emEdicao, (novoValor) => {
-  disabled.value = novoValor;
+const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
+  placeholder: `Edição da seção do documento`,
+  row: 4,
+  esconderTextArea: false,
+  isApresentando: false,
+  ancora: '',
+  isVotacao: false,
+  isAvulsa: false,
+  tituloEditavel: false,
+  msgEdicao: '',
 });
 
-const toggleState = ref(false);
+const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);
 
-const scrollToMenuId = () => {
+const secaoRoteiro = defineModel<SecaoRoteiro>({required: true});
+const disabled = ref(props.emEdicao);
+
+watch(
+  () => props.emEdicao,
+  (novoValor) => {
+    disabled.value = novoValor;
+  }
+);
+
+const removerSecao = (): void => {
+  emit('removerSecao', props.id);
+};
+
+const mostrarVotacao = ref(false);
+
+const scrollToMenuId = (): void => {
   if (props.ancora) {
     scrollToElement(props.ancora);
   }
 };
 
-const scrollToElement = (id: string) => {
+const scrollToElement = (id: string): void => {
   const element = document.querySelector(`[menu-id='${id}']`);
   if (element) {
-    element.scrollIntoView({ behavior: 'smooth' });
+    element.scrollIntoView({behavior: 'smooth'});
   }
 };
 
-const toggleText = () => {
-  value.value = toggleState.value ? TextoVotacao.Nominal : TextoVotacao.Simbolica;
-  emit('keyup');
+const toggleText = (): void => {
+  if (!secaoRoteiro.value?.valor || secaoRoteiro.value?.valor === '') {
+    secaoRoteiro.value.valor = TextoVotacao.Simbolica;
+  } else {
+    secaoRoteiro.value.valor =
+      secaoRoteiro.value.valor === TextoVotacao.Nominal
+        ? TextoVotacao.Simbolica
+        : TextoVotacao.Nominal;
+  }
+
+  emit('keyup', secaoRoteiro.value.valor);
 };
 
-const toggleButtonText = computed(() => {
-  const valor = toggleState.value ? 'Nominal' : 'Simbólica';
-  return valor;
-});
-
+const textoPadrao = (): void => {
+  if (!secaoRoteiro.value.valor || secaoRoteiro.value.valor === '') {
+    secaoRoteiro.value.valor = TextoVotacao.Simbolica;
+  }
+  emit('keyup', secaoRoteiro.value.valor);
+};
 </script>
 
 <template>
-  <div class="row mt-3" :class="{'screen-sharing-div': isApresentando}" :id="id">
+  <div
+    :id="id"
+    class="row mt-3"
+    :class="{'screen-sharing-div': isApresentando}"
+  >
     <div class="col-xs-12 col-md-12">
       <div class="d-flex align-items-center">
-        <h5 class="card-title" v-if="props.titulo">{{ props.titulo }}</h5>
+        <InputEditavel
+          v-model="secaoRoteiro.titulo"
+          textClass="h5"
+          :disabled="!props.tituloEditavel"
+          @keyup="emit('keyup')"
+        />
         <div class="icon-apresentacao">
-          <JumpToSlideIcon :isApresentando="props.isApresentando" @apresentarSecao="() => emit('apresentarSecao')" />
+          <JumpToSlideIcon
+            :isApresentando="props.isApresentando"
+            @apresentarSecao="() => emit('apresentarSecao')"
+          />
         </div>
-        <BFormCheckbox v-if="isVotacao" v-model="toggleState" @change="toggleText" class="ms-2" switch>
-          {{ toggleButtonText }}
-        </BFormCheckbox>
+        <template v-if="isVotacao">
+          <div class="vertical-separator" />
+          <div
+            v-if="isVotacao"
+            class="me-5"
+          >
+            <BFormCheckbox
+              v-model="mostrarVotacao"
+              @change="textoPadrao"
+            >
+              Votação
+            </BFormCheckbox>
+          </div>
+          <div class="me-5">
+            <BFormCheckbox
+              class="ms-6"
+              v-if="mostrarVotacao"
+              @change="toggleText()"
+              switch
+            >
+              {{
+                secaoRoteiro.valor === TextoVotacao.Nominal
+                  ? 'Nominal'
+                  : 'Simbólica'
+              }}
+            </BFormCheckbox>
+          </div>
+          <button
+            v-if="!isApresentando && props.isAvulsa"
+            class="btn btn-danger btn-sm ms-2"
+            title="Remover Seção"
+            @click="removerSecao"
+          >
+            <font-awesome-icon icon="fa-trash-can" />
+          </button>
+        </template>
       </div>
-      <font-awesome-icon v-if="isApresentando" :icon="['fa', 'desktop']" class="screen-sharing-icon efeito-pulse" />
-      
+      <font-awesome-icon
+        v-if="isApresentando"
+        :icon="['fa', 'desktop']"
+        class="screen-sharing-icon efeito-pulse"
+      />
       <BFormGroup
         :label-for="props.id"
         :invalid-feedback="msgEdicao"
@@ -88,24 +152,32 @@ const toggleButtonText = computed(() => {
         class="mb-0"
       >
         <BFormTextarea
-            v-if="!esconderTextArea"
-            :id="props.id"
-            v-model="value"
-            :disabled="disabled"
-            :rows="row"
-            :placeholder="props.placeholder"
-            @keyup="emit('keyup')"
-            @blur="emit('blur')"
-            @click="scrollToMenuId()"
+          v-if="!esconderTextArea"
+          :id="props.id"
+          v-model="secaoRoteiro.valor"
+          :disabled="disabled"
+          :rows="row"
+          :placeholder="props.placeholder"
+          @keyup="emit('keyup')"
+          @blur="emit('blur')"
+          @click="scrollToMenuId()"
         />
-        <slot name="conteudoSecao"></slot>
+        <slot name="conteudoSecao" />
       </BFormGroup>
     </div>
   </div>
 </template>
 
 <style scoped>
-.icon-apresentacao{
+.icon-apresentacao {
   margin-left: 10px;
+  margin-right: 15px;
+}
+
+.vertical-separator {
+  width: 1px;
+  height: 20px;
+  background-color: #ccc;
+  margin-right: 10px;
 }
 </style>

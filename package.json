@@ -9,7 +9,8 @@
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
     "coverage": "vitest run --coverage",
-    "build": "vue-tsc -b && vite build",
+    "lint": "eslint . --ext .js,.ts,.vue",
+    "build": "npm run lint && vue-tsc -b && vite build",
     "build-dev": "tsc-silent -p './tsconfig.json' --suppress @ && vite build",
     "build-hom": "tsc-silent -p './tsconfig.json' --suppress @ && vite build \"--mode\" \"homologation\"",
     "build-prod": "tsc-silent -p './tsconfig.json' --suppress @ && vite build \"--mode\" \"production\"",
@@ -66,6 +67,7 @@
     "typescript": "~5.4.0",
     "unplugin-vue-components": "^0.27.2",
     "vite": "^5.3.1",
+    "vite-plugin-eslint": "^1.8.1",
     "vite-plugin-vue-devtools": "^7.3.1",
     "vitest": "^2.0.5",
     "vue-tsc": "^2.0.21"

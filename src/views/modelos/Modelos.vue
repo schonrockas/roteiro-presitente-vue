@@ -4,8 +4,14 @@ import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
-import {BButton, BFormGroup, BFormInput, BTable, BTooltip, useModalController} from 'bootstrap-vue-next';
-import {getTipoProposicaoKeyByValue} from '@/views/modelos/types';
+import {
+  BButton,
+  BFormGroup,
+  BFormInput,
+  BTable,
+  BTooltip,
+  useModalController,
+} from 'bootstrap-vue-next';
 import {useModeloStore} from '@/stores/useModeloStore';
 import RoteiroProposicaoForm from '@/views/ordemDia/RoteiroProposicaoForm.vue';
 import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
@@ -16,112 +22,145 @@ const {roteiroProposicao, $reset} = useModeloStore();
 
 const msg = useCustomToast();
 
-
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 
-
-const obterModeloRoteiro = async () => {
+const obterModeloRoteiro = async (): Promise<void> => {
   try {
     processando.value = true;
-    const {data} = await axios.get<RoteiroProposicao>(`/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`);
+    const {data} = await axios.get<RoteiroProposicao>(
+      `/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`
+    );
     Object.assign(roteiroProposicao, data);
-  } catch (error){
+  } catch (error) {
     msg.showError(tratarErroPadrao(error));
   } finally {
     processando.value = false;
   }
-}
+};
 
-const salvarModelo = async () => {
+const salvarModelo = async (): Promise<void> => {
   try {
     processando.value = true;
-    await axios.post(`/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`,
-      roteiroProposicao);
-    msg.showSuccess("Modelo salvo com sucesso.");
-  } catch (e){
+    await axios.post(
+      `/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`,
+      roteiroProposicao
+    );
+    msg.showSuccess('Modelo salvo com sucesso.');
+  } catch (e) {
     msg.showError(tratarErroPadrao(e));
   } finally {
     processando.value = false;
   }
-}
+};
 
 const placeholdersInfo = ref([
-  { placeholder: '${numeroProposicao}', description: 'Será substituído pelo Número da proposição' },
-  { placeholder: '${anoProposicao}', description: 'Será substituído pelo Ano da proposição' },
-  { placeholder: '${situacao}', description: 'Será substituído pelo Situação da sessão' },
-  { placeholder: '${fase}', description: 'Será substituído pelo Fase da subsessão' },
-  { placeholder: '${ementa}', description: 'Será substituído pela Ementa da proposição' },
-  { placeholder: '${nomeAutor}', description: 'Será substituído pelo Nome do autor' },
-  { placeholder: '${prefixoAutor}', description: 'Será substituído pelo Prefixo do autor' },
-  { placeholder: '${nomeProposicao}', description: 'Será substituído pela nomenclatura completa da proposição.' },
+  {
+    placeholder: '${numeroProposicao}',
+    description: 'Será substituído pelo Número da proposição',
+  },
+  {
+    placeholder: '${anoProposicao}',
+    description: 'Será substituído pelo Ano da proposição',
+  },
+  {
+    placeholder: '${situacao}',
+    description: 'Será substituído pelo Situação da sessão',
+  },
+  {
+    placeholder: '${fase}',
+    description: 'Será substituído pelo Fase da subsessão',
+  },
+  {
+    placeholder: '${ementa}',
+    description: 'Será substituído pela Ementa da proposição',
+  },
+  {
+    placeholder: '${nomeAutor}',
+    description: 'Será substituído pelo Nome do autor',
+  },
+  {
+    placeholder: '${prefixoAutor}',
+    description: 'Será substituído pelo Prefixo do autor',
+  },
+  {
+    placeholder: '${nomeProposicao}',
+    description: 'Será substituído pela nomenclatura completa da proposição.',
+  },
 ]);
 
 const showFormTipoModelo = ref(false);
 const salvandoTipoModelo = ref(false);
 
-const validacaoSigla = computed(() => tipoModelo.value.sigla.length > 0 && tipoModelo.value.sigla.length <= 10);
+const validacaoSigla = computed(
+  () => tipoModelo.value.sigla.length > 0 && tipoModelo.value.sigla.length <= 10
+);
 
 const feedbackSigla = computed(() => {
-  if(tipoModelo.value.sigla.length === 0){
-    return "Sigla é obrigatória";
+  if (tipoModelo.value.sigla.length === 0) {
+    return 'Sigla é obrigatória';
   }
-  if(tipoModelo.value.sigla.length > 10){
-    return "Sigla deve ter no máximo 10 caracteres";
+  if (tipoModelo.value.sigla.length > 10) {
+    return 'Sigla deve ter no máximo 10 caracteres';
   }
-  return ""
+  return '';
 });
 
-const validacaoDescricao = computed(() => tipoModelo.value.descricao.length <= 50);
+const validacaoDescricao = computed(
+  () => tipoModelo.value.descricao.length <= 50
+);
 
 export type TipoModelo = {
-  sigla: string,
-  descricao: string
-}
+  sigla: string;
+  descricao: string;
+};
 const tipoModelo = ref<TipoModelo>({sigla: '', descricao: ''});
 
 const modelosSelect = useTemplateRef('modelosSelect');
 
-const salvarTipoModelo = async () => {
-  if(!validacaoSigla.value || !validacaoDescricao.value){
-    msg.showError("Verifique os campos obrigatórios.");
+const salvarTipoModelo = async (): Promise<void> => {
+  if (!validacaoSigla.value || !validacaoDescricao.value) {
+    msg.showError('Verifique os campos obrigatórios.');
     return;
   }
-  try{
-
+  try {
     salvandoTipoModelo.value = true;
-    await axios.post(`/v1/modelo/orgao/tipoModeloRoteiro`,
-      tipoModelo.value);
-    await modelosSelect.value.obterTiposModelo();
+    await axios.post(`/v1/modelo/orgao/tipoModeloRoteiro`, tipoModelo.value);
+    await modelosSelect.value?.obterTiposModelo();
     tipoModelo.value = {sigla: '', descricao: ''};
     showFormTipoModelo.value = false;
-
-  } catch (e){
+  } catch (e) {
     msg.showError(tratarErroPadrao(e));
   } finally {
     salvandoTipoModelo.value = false;
   }
-}
+};
 
 const {confirm} = useModalController();
 
-const deletarTipoSelecionado = async () => {
+const deletarTipoSelecionado = async (): Promise<void> => {
   try {
-
-    const deveDeletar = await confirm?.({props: {title: 'Deletar tipo de modelo', body: 'Tem certeza que deseja deletar o tipo de modelo selecionado?'}});
-    if(deveDeletar){
+    const deveDeletar = await confirm?.({
+      props: {
+        title: 'Deletar tipo de modelo',
+        body: 'Tem certeza que deseja deletar o tipo de modelo selecionado?',
+      },
+    });
+    if (deveDeletar) {
       salvandoTipoModelo.value = true;
-      await axios.delete(`/v1/modelo/orgao/tipoModeloRoteiro/${tipoProposicaoSelecionada.value}`);
-      await modelosSelect.value.obterTiposModelo();
+      await axios.delete(
+        `/v1/modelo/orgao/tipoModeloRoteiro/${tipoProposicaoSelecionada.value}`
+      );
+      await modelosSelect.value?.obterTiposModelo();
       tipoProposicaoSelecionada.value = null;
       $reset();
-      msg.showSuccess("Tipo modelo deletado com sucesso.");
+      msg.showSuccess('Tipo modelo deletado com sucesso.');
     }
-  } catch (e){
+  } catch (e) {
     msg.showError(tratarErroPadrao(e));
   } finally {
     salvandoTipoModelo.value = false;
   }
-}
+};
 
 onUnmounted(() => {
   $reset();
@@ -138,34 +177,47 @@ onUnmounted(() => {
             id="tipo-modelo-group"
             label="Tipo Proposição:"
           >
-          <TiposModelosSelect
-            ref="modelosSelect"
-            v-model="tipoProposicaoSelecionada"
-            @change="obterModeloRoteiro"
-          />
+            <TiposModelosSelect
+              ref="modelosSelect"
+              v-model="tipoProposicaoSelecionada"
+              @change="obterModeloRoteiro"
+            />
           </BFormGroup>
-
         </div>
         <div class="col-4 mt-4 py-1">
-          <BButton id="salvarTipoBtn"
-                    variant="success"
-                   :disabled="salvandoTipoModelo"
-                   title="Cadastrar tipo de modelo" @click="() => showFormTipoModelo = !showFormTipoModelo">
-            <font-awesome-icon :icon="['fas', 'plus']" v-if="!showFormTipoModelo"/>
-            <font-awesome-icon :icon="['fas', 'minus']" v-else/>
+          <BButton
+            id="salvarTipoBtn"
+            variant="success"
+            :disabled="salvandoTipoModelo"
+            title="Cadastrar tipo de modelo"
+            @click="() => (showFormTipoModelo = !showFormTipoModelo)"
+          >
+            <font-awesome-icon
+              v-if="!showFormTipoModelo"
+              :icon="['fas', 'plus']"
+            />
+            <font-awesome-icon
+              v-else
+              :icon="['fas', 'minus']"
+            />
           </BButton>
-          <BButton id="removeTipoBtn"
-                   v-if="tipoProposicaoSelecionada"
-                   class="ml-2"
-                   variant="danger" :disabled="salvandoTipoModelo"
-                   title="Deletar modelo selecionado"
-                   @click="deletarTipoSelecionado">
+          <BButton
+            v-if="tipoProposicaoSelecionada"
+            id="removeTipoBtn"
+            class="ml-2"
+            variant="danger"
+            :disabled="salvandoTipoModelo"
+            title="Deletar modelo selecionado"
+            @click="deletarTipoSelecionado"
+          >
             <font-awesome-icon :icon="['fas', 'trash-can']" />
           </BButton>
         </div>
-
       </div>
-      <div v-if="showFormTipoModelo" class="row mt-2">
+      <div
+        v-if="showFormTipoModelo"
+        class="row mt-2"
+      >
         <div class="col-2">
           <BFormGroup
             id="sigla-group"
@@ -175,9 +227,14 @@ onUnmounted(() => {
             :invalid-feedback="feedbackSigla"
             :state="validacaoSigla"
           >
-            <BFormInput type="text" id="sigla" class="form-control" v-model="tipoModelo.sigla" :state="validacaoSigla"/>
+            <BFormInput
+              id="sigla"
+              v-model="tipoModelo.sigla"
+              type="text"
+              class="form-control"
+              :state="validacaoSigla"
+            />
           </BFormGroup>
-
         </div>
         <div class="col-2">
           <BFormGroup
@@ -186,26 +243,53 @@ onUnmounted(() => {
             label="Descrição"
             label-for="descricao"
           >
-            <BFormInput type="text" id="descricao" class="form-control" v-model="tipoModelo.descricao"/>
+            <BFormInput
+              id="descricao"
+              v-model="tipoModelo.descricao"
+              type="text"
+              class="form-control"
+            />
           </BFormGroup>
         </div>
         <div class="col-2 mt-4 p-2">
-          <BButton variant="success" title="Salvar tipo de modelo" @click="salvarTipoModelo" :disabled="salvandoTipoModelo">Salvar</BButton>
-
+          <BButton
+            variant="success"
+            title="Salvar tipo de modelo"
+            :disabled="salvandoTipoModelo"
+            @click="salvarTipoModelo"
+          >
+            Salvar
+          </BButton>
         </div>
       </div>
     </div>
-    <div v-if="processando" class="d-flex justify-content-center mt-4" >
+    <div
+      v-if="processando"
+      class="d-flex justify-content-center mt-4"
+    >
       <BFormInput variant="success" />
     </div>
-    <div v-if="roteiroProposicao.isVisivel && !processando" class="mt-4">
+    <div
+      v-if="roteiroProposicao.isVisivel && !processando"
+      class="mt-4"
+    >
       <div class="row">
         <div class="col-4">
-          <font-awesome-icon id="tooltip-icon" :icon="['fas', 'circle-question']" />
-          <BTooltip show target="tooltip-icon" placement="right">
+          <font-awesome-icon
+            id="tooltip-icon"
+            :icon="['fas', 'circle-question']"
+          />
+          <BTooltip
+            show
+            target="tooltip-icon"
+            placement="right"
+          >
             <template #title>
               <div>
-                <p>Pra que as informações das proposições sejam substituídas dinamicamente os seguintes placeholders devem ser utilizados:</p>
+                <p>
+                  Pra que as informações das proposições sejam substituídas
+                  dinamicamente os seguintes placeholders devem ser utilizados:
+                </p>
               </div>
             </template>
           </BTooltip>
@@ -218,17 +302,19 @@ onUnmounted(() => {
             :items="placeholdersInfo"
             :fields="[
               {key: 'placeholder', label: 'Placeholder'},
-              {key: 'description', label: 'Descrição'}
-            ]">
-
-          </BTable>
+              {key: 'description', label: 'Descrição'},
+            ]"
+          ></BTable>
         </div>
-
-
       </div>
       <RoteiroProposicaoForm v-model="roteiroProposicao" />
       <div class="floating-bar">
-        <button class="btn btn-primary" @click="salvarModelo">Salvar</button>
+        <button
+          class="btn btn-primary"
+          @click="salvarModelo"
+        >
+          Salvar
+        </button>
       </div>
     </div>
   </div>
@@ -264,7 +350,7 @@ onUnmounted(() => {
   width: 100%;
 }
 
-.menu-items{
+.menu-items {
   margin-left: 5px;
   padding-bottom: 100px;
 }

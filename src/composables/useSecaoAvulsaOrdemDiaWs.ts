@@ -5,97 +5,135 @@ import Roteiro from '@/views/roteiro/domain/roteiro';
 import {PosSecaoAvulsaoProposicao} from '@/views/ordemDia/types/Proposicao';
 
 export type SecaoAvulsaMessage = {
-    codigoSecao:string;
-    titulo:string;
-    valor:string;
-    sessionId:string;
-    indexSessao:number;
-    indexSubsessao:number;
-    indexProposicao:number;
-    tipoSecaoAvulsa:PosSecaoAvulsaoProposicao;
-}
+  codigoSecao: string;
+  titulo: string;
+  valor: string;
+  sessionId: string;
+  indexSessao: number;
+  indexSubsessao: number;
+  indexProposicao: number;
+  tipoSecaoAvulsa: PosSecaoAvulsaoProposicao;
+};
 
 export type SecaoAvulsaExclusaoMessage = {
-    indexSecao:number;
-    sessionId:string;
-    indexSessao:number;
-    indexSubsessao:number;
-    indexProposicao:number;
-    tipoSecaoAvulsa:PosSecaoAvulsaoProposicao;
-}
+  indexSecao: number;
+  sessionId: string;
+  indexSessao: number;
+  indexSubsessao: number;
+  indexProposicao: number;
+  tipoSecaoAvulsa: PosSecaoAvulsaoProposicao;
+};
 
-const {emEdicao, contador, adicionarMensagemEdicaoOrdemDia} = useEstadoEdicaoSimultanea();
+const {emEdicao, contador, adicionarMensagemEdicaoOrdemDia} =
+  useEstadoEdicaoSimultanea();
 
-export function useSecaoAvulsaOrdemDiaWs(roteiro: Roteiro, sessionId: Ref<String>){
-    
-    const topicoSecaoAvulsaOrdemDia = computed(
-        () => `roteiroPresidente/${roteiro.codRoteiroPresidente}/ordemDia/secaoAvulsa/atualizar`
-    );
+export function useSecaoAvulsaOrdemDiaWs(
+  roteiro: Roteiro,
+  sessionId: Ref<string>
+): {
+  topicoSecaoAvulsaOrdemDia: Ref<string>;
+  topicoExclusaoSecaoAvulsaOrdemDia: Ref<string>;
+  enviarAtualizacaoSecaoAvulsaOrdemDia: (
+    msgSecaoAvulsaOrdemDia: SecaoAvulsaMessage
+  ) => void;
+  enviarExclusaoSecaoAvulsaOrdemDia: (
+    message: SecaoAvulsaExclusaoMessage
+  ) => void;
+  handleMensagemOrdemDiaSecaoAvulsa: (message: SecaoAvulsaMessage) => void;
+  handleExcluirSecaoOrdemDia: (message: SecaoAvulsaExclusaoMessage) => void;
+} {
+  const topicoSecaoAvulsaOrdemDia = computed(
+    () =>
+      `roteiroPresidente/${roteiro.codRoteiroPresidente}/ordemDia/secaoAvulsa/atualizar`
+  );
 
-    const topicoExclusaoSecaoAvulsaOrdemDia = computed(
-        () => `roteiroPresidente/${roteiro.codRoteiroPresidente}/ordemDia/secaoAvulsa/excluir`
-    );
-      
-    const enviarAtualizacaoSecaoAvulsaOrdemDia = (msgSecaoAvulsaOrdemDia: SecaoAvulsaMessage) => {
-        if(roteiro.codRoteiroPresidente){
-            WebSocketService.sendMessage(topicoSecaoAvulsaOrdemDia.value, msgSecaoAvulsaOrdemDia);
-        }
+  const topicoExclusaoSecaoAvulsaOrdemDia = computed(
+    () =>
+      `roteiroPresidente/${roteiro.codRoteiroPresidente}/ordemDia/secaoAvulsa/excluir`
+  );
+
+  const enviarAtualizacaoSecaoAvulsaOrdemDia = (
+    msgSecaoAvulsaOrdemDia: SecaoAvulsaMessage
+  ): void => {
+    if (roteiro.codRoteiroPresidente) {
+      WebSocketService.sendMessage(
+        topicoSecaoAvulsaOrdemDia.value,
+        msgSecaoAvulsaOrdemDia
+      );
+    }
+  };
+
+  const handleMensagemOrdemDiaSecaoAvulsa = (
+    message: SecaoAvulsaMessage
+  ): void => {
+    if (message.sessionId !== sessionId.value) {
+      contador.value = 0;
+      emEdicao.value = true;
+      const proposicao =
+        roteiro.roteiro.ordemDia[message.indexSessao].subsessao[
+          message.indexSubsessao
+        ].proposicoes[message.indexProposicao];
+
+      const secaoAvulsa = {
+        uuid: message.codigoSecao,
+        titulo: message.titulo,
+        valor: message.valor,
+        isVisivel: true,
+      };
+
+      const secoesAvulsas =
+        proposicao.roteiro.secoesAvulsas[message.tipoSecaoAvulsa];
+
+      const secaoExistente = secoesAvulsas.filter(
+        (secao) => secao.uuid === secaoAvulsa.uuid
+      );
+
+      if (secaoExistente.length > 0) {
+        secaoExistente[0].titulo = secaoAvulsa.titulo;
+        secaoExistente[0].valor = secaoAvulsa.valor;
+      } else {
+        secoesAvulsas.push(secaoAvulsa);
       }
-      
-    const handleMensagemOrdemDiaSecaoAvulsa = (message: SecaoAvulsaMessage) => {
-        if(message.sessionId !== sessionId.value){
-            contador.value = 0;
-            emEdicao.value = true;
-            const proposicao = roteiro.ordemDia[message.indexSessao].subsessao
-                                        [message.indexSubsessao].proposicoes
-                                        [message.indexProposicao];
 
-            const secaoAvulsa = {uuid: message.codigoSecao, 
-                titulo: message.titulo,
-                valor: message.valor,
-                isVisivel: true
-            };
-
-            const secoesAvulsas = proposicao.roteiro.secoesAvulsas[message.tipoSecaoAvulsa];
-
-            const secaoExistente = secoesAvulsas.filter(secao => secao.uuid === secaoAvulsa.uuid);
-
-            if(secaoExistente.length > 0){
-                secaoExistente[0].titulo = secaoAvulsa.titulo;
-                secaoExistente[0].valor = secaoAvulsa.valor;
-            } else {
-                secoesAvulsas.push(secaoAvulsa);
-            }
-            
-            adicionarMensagemEdicaoOrdemDia(message.codigoSecao, message.sessionId);
-            
-        }
+      adicionarMensagemEdicaoOrdemDia(message.codigoSecao, message.sessionId);
     }
+  };
 
-    const enviarExclusaoSecaoAvulsaOrdemDia = (message: SecaoAvulsaExclusaoMessage) => {
-        if(roteiro?.codRoteiroPresidente){
-            WebSocketService.sendMessage(topicoExclusaoSecaoAvulsaOrdemDia.value, message);
-        }
+  const enviarExclusaoSecaoAvulsaOrdemDia = (
+    message: SecaoAvulsaExclusaoMessage
+  ): void => {
+    if (roteiro?.codRoteiroPresidente) {
+      WebSocketService.sendMessage(
+        topicoExclusaoSecaoAvulsaOrdemDia.value,
+        message
+      );
     }
+  };
 
-    const handleExcluirSecaoOrdemDia = (message: SecaoAvulsaExclusaoMessage) => {
-        if(message.sessionId !== sessionId.value){
-            const proposicao = roteiro.ordemDia[message.indexSessao].subsessao
-                                        [message.indexSubsessao].proposicoes
-                                        [message.indexProposicao];
+  const handleExcluirSecaoOrdemDia = (
+    message: SecaoAvulsaExclusaoMessage
+  ): void => {
+    if (message.sessionId !== sessionId.value) {
+      const proposicao =
+        roteiro.roteiro.ordemDia[message.indexSessao].subsessao[
+          message.indexSubsessao
+        ].proposicoes[message.indexProposicao];
 
-            if(proposicao){
-                proposicao.roteiro.secoesAvulsas[message.tipoSecaoAvulsa].splice(message.indexSecao, 1);
-            }
-        }
+      if (proposicao) {
+        proposicao.roteiro.secoesAvulsas[message.tipoSecaoAvulsa].splice(
+          message.indexSecao,
+          1
+        );
+      }
     }
+  };
 
-    return {
-        topicoSecaoAvulsaOrdemDia,
-        topicoExclusaoSecaoAvulsaOrdemDia,
-        enviarAtualizacaoSecaoAvulsaOrdemDia,
-        enviarExclusaoSecaoAvulsaOrdemDia,
-        handleMensagemOrdemDiaSecaoAvulsa,
-        handleExcluirSecaoOrdemDia
-    }
+  return {
+    topicoSecaoAvulsaOrdemDia,
+    topicoExclusaoSecaoAvulsaOrdemDia,
+    enviarAtualizacaoSecaoAvulsaOrdemDia,
+    enviarExclusaoSecaoAvulsaOrdemDia,
+    handleMensagemOrdemDiaSecaoAvulsa,
+    handleExcluirSecaoOrdemDia,
+  };
 }

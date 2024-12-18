@@ -2,7 +2,7 @@
 import Roteiro from '@/views/roteiro/domain/roteiro';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
-import {onBeforeMount, onMounted, onUnmounted, ref} from 'vue';
+import {onMounted, onUnmounted, ref} from 'vue';
 import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
@@ -13,27 +13,32 @@ import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useFullscreen} from '@vueuse/core';
 import Slide from '@/components/Slide.vue';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
-import {AvancarSlideMessage, useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import {
+  AvancarSlideMessage,
+  useHandleApresentacao,
+} from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
 import {OradorMessage, useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 import {RoteiroSlide, slideFactory} from '@/views/roteiro/domain/slideFactory';
-import {MensagemVisibilidade, useVisibilidade} from '@/composables/useVisibilidadeWs';
-
+import {
+  MensagemVisibilidade,
+  useVisibilidade,
+} from '@/composables/useVisibilidadeWs';
 
 export interface RoteiroProps {
-  codRoteiroPresidente: number,
-  numberSlide?: number
+  codRoteiroPresidente: number;
+  numberSlide?: number;
 }
 
 const props = defineProps<RoteiroProps>();
 
 const slideRef = ref<HTMLElement | null>(null);
-const { isFullscreen, toggle } = useFullscreen(slideRef);
+const {isFullscreen, toggle} = useFullscreen(slideRef);
 
 const sessionId = ref('');
 const currentSlide = ref(0);
 
-if(props.numberSlide){
+if (props.numberSlide) {
   currentSlide.value = props.numberSlide - 1;
 }
 
@@ -42,21 +47,44 @@ const slides = ref<RoteiroSlide[]>([]);
 
 const msg = useCustomToast();
 
-const {topicoRoteiroCampo, handleMensagemRoteiro} = useRoteiroEdicaoWs(store.roteiroEmEdicao, sessionId);
+const {topicoRoteiroCampo, handleMensagemRoteiro} = useRoteiroEdicaoWs(
+  store.roteiroEmEdicao,
+  sessionId
+);
 
-const {topicoSecaoAvulsa, handleMensagemSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
+const {topicoSecaoAvulsa, handleMensagemSecaoAvulsa} = useSecaoAvulsaWs(
+  store.roteiroEmEdicao,
+  sessionId
+);
 
-const {topicoOrdemDia, handleMensagemOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+const {topicoOrdemDia, handleMensagemOrdemDia} = useOrdemDiaWs(
+  store.roteiroEmEdicao,
+  sessionId
+);
 
-const {topicoSecaoAvulsaOrdemDia, handleMensagemOrdemDiaSecaoAvulsa} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+const {topicoSecaoAvulsaOrdemDia, handleMensagemOrdemDiaSecaoAvulsa} =
+  useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
-const {topicoProcedimental, handleMensagemProcedimental} = useProcedimentalWs(store.roteiroEmEdicao, sessionId);
+const {topicoProcedimental, handleMensagemProcedimental} = useProcedimentalWs(
+  store.roteiroEmEdicao,
+  sessionId
+);
 
-const {topicoApresentacao, topicoAvancarSlide, handleMensagemApresentacao, enviarApresentandoMessage} = useHandleApresentacao(store.roteiroEmEdicao);
+const {
+  topicoApresentacao,
+  topicoAvancarSlide,
+  handleMensagemApresentacao,
+  enviarApresentandoMessage,
+} = useHandleApresentacao(store.roteiroEmEdicao);
 
-const {topicoOrador, handleMessagemOrador} = useOradorWs(store.roteiroEmEdicao, sessionId);
+const {topicoOrador, handleMessagemOrador} = useOradorWs(
+  store.roteiroEmEdicao,
+  sessionId
+);
 
-const {topicoAtualizarOradores} = useAtualizarOradoresWs(props.codRoteiroPresidente ?? 0, sessionId);
+const {topicoAtualizarOradores} = useAtualizarOradoresWs(
+  props.codRoteiroPresidente ?? 0,
+);
 
 const {topicoVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
 
@@ -65,7 +93,7 @@ const {topicoVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
  * @param message 
  */
 
-const handleMessagemAtualizarOradores = async (message: OradorMessage) => {
+const handleMessagemAtualizarOradores = (message: OradorMessage): void => {
   try {
     store.roteiroEmEdicao.roteiro.ordemDia[message.indexSessao].subsessao[message.indexSubsessao]
               .proposicoes[message.indexProposicao].roteiro.oradores[message.tipoLista] = message.oradores;
@@ -73,38 +101,39 @@ const handleMessagemAtualizarOradores = async (message: OradorMessage) => {
   } catch (error){
     msg.showError(tratarErroPadrao(error));
   }
-}
+};
 
-const obterRoteiroParaEdicao = async () => {
+const obterRoteiroParaEdicao = async (): Promise<void> => {
   try {
-    const {data} = await axios.get<Roteiro>(`/v1/roteiros/${props.codRoteiroPresidente}`);
+    const {data} = await axios.get<Roteiro>(
+      `/v1/roteiros/${props.codRoteiroPresidente}`
+    );
     Object.assign(store.roteiroEmEdicao, data);
     slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
-  } catch (error){
+  } catch (error) {
     msg.showError(tratarErroPadrao(error));
   }
-}
-
-const nextSlide = () => {
-    if (currentSlide.value < slides.value.length - 1) {
-        currentSlide.value++;
-    } else {
-        currentSlide.value = 0;
-    }
-    enviarApresentandoMessage(slides.value[currentSlide.value]);
 };
 
-const prevSlide = () => {
-    if (currentSlide.value > 0) {
-        currentSlide.value--;
-    } else {
-        currentSlide.value = slides.value.length - 1;
-    }
-    enviarApresentandoMessage(slides.value[currentSlide.value]);
+const nextSlide = (): void => {
+  if (currentSlide.value < slides.value.length - 1) {
+    currentSlide.value++;
+  } else {
+    currentSlide.value = 0;
+  }
+  enviarApresentandoMessage(slides.value[currentSlide.value]);
 };
 
+const prevSlide = (): void => {
+  if (currentSlide.value > 0) {
+    currentSlide.value--;
+  } else {
+    currentSlide.value = slides.value.length - 1;
+  }
+  enviarApresentandoMessage(slides.value[currentSlide.value]);
+};
 
-const handleKeyDown = (event: KeyboardEvent) => {
+const handleKeyDown = (event: KeyboardEvent): void => {
   if (event.key === 'ArrowLeft') {
     prevSlide();
   } else if (event.key === 'ArrowRight') {
@@ -112,40 +141,41 @@ const handleKeyDown = (event: KeyboardEvent) => {
   }
 };
 
-const handleVisibilidadeApresentacao = (mensagem: MensagemVisibilidade) => {
+const handleVisibilidadeApresentacao = (
+  mensagem: MensagemVisibilidade
+): void => {
+  if (mensagem.sessionId === sessionId.value) return;
 
-  if(mensagem.sessionId === sessionId.value) return;
+  store.roteiroEmEdicao.setVisibilidadeComponente(
+    mensagem.idCampo,
+    mensagem.isVisivel
+  );
 
-  store.roteiroEmEdicao.setVisibilidadeComponente(mensagem.idCampo, mensagem.isVisivel);
-
-
-  if(mensagem.isVisivel){
+  if (mensagem.isVisivel) {
     slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
     enviarApresentandoMessage(slides.value[currentSlide.value]);
     return;
   }
 
   slides.value.forEach((slide, index) => {
-    if(slide.uuidSecaoRoteiro === mensagem.idCampo && !mensagem.isVisivel) {
+    if (slide.uuidSecaoRoteiro === mensagem.idCampo && !mensagem.isVisivel) {
       slides.value.splice(index, 1);
       enviarApresentandoMessage(slides.value[currentSlide.value]);
     }
   });
+};
 
-}
-
-const handleAvancarParaSlide = (mensagem : AvancarSlideMessage) => {
-  if(mensagem.sessionId === sessionId.value) return;
+const handleAvancarParaSlide = (mensagem: AvancarSlideMessage): void => {
+  if (mensagem.sessionId === sessionId.value) return;
 
   slides.value.forEach((slide, index) => {
-    if(slide.uuidSecaoRoteiro === mensagem.uuidSecaoRoteiro){
+    if (slide.uuidSecaoRoteiro === mensagem.uuidSecaoRoteiro) {
       currentSlide.value = index;
       enviarApresentandoMessage(slides.value[currentSlide.value]);
       return;
     }
-
   });
-}
+};
 
 onMounted(async () => {
   window.addEventListener('keydown', handleKeyDown);
@@ -153,14 +183,32 @@ onMounted(async () => {
   sessionId.value = await WebSocketService.connect();
   WebSocketService.subscribe(topicoRoteiroCampo.value, handleMensagemRoteiro);
   WebSocketService.subscribe(topicoOrdemDia.value, handleMensagemOrdemDia);
-  WebSocketService.subscribe(topicoSecaoAvulsa.value, handleMensagemSecaoAvulsa);
-  WebSocketService.subscribe(topicoSecaoAvulsaOrdemDia.value, handleMensagemOrdemDiaSecaoAvulsa);
-  WebSocketService.subscribe(topicoProcedimental.value, handleMensagemProcedimental);
-  WebSocketService.subscribe(topicoApresentacao.value, handleMensagemApresentacao);
+  WebSocketService.subscribe(
+    topicoSecaoAvulsa.value,
+    handleMensagemSecaoAvulsa
+  );
+  WebSocketService.subscribe(
+    topicoSecaoAvulsaOrdemDia.value,
+    handleMensagemOrdemDiaSecaoAvulsa
+  );
+  WebSocketService.subscribe(
+    topicoProcedimental.value,
+    handleMensagemProcedimental
+  );
+  WebSocketService.subscribe(
+    topicoApresentacao.value,
+    handleMensagemApresentacao
+  );
   WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
-  WebSocketService.subscribe(topicoVisibilidade.value, handleVisibilidadeApresentacao);
+  WebSocketService.subscribe(
+    topicoVisibilidade.value,
+    handleVisibilidadeApresentacao
+  );
   WebSocketService.subscribe(topicoAvancarSlide.value, handleAvancarParaSlide);
-  WebSocketService.subscribe(topicoAtualizarOradores.value, handleMessagemAtualizarOradores);
+  WebSocketService.subscribe(
+    topicoAtualizarOradores.value,
+    handleMessagemAtualizarOradores
+  );
   enviarApresentandoMessage(slides.value[currentSlide.value]);
 });
 
@@ -169,18 +217,23 @@ onUnmounted(() => {
   WebSocketService.disconnect();
   window.removeEventListener('keydown', handleKeyDown);
 });
-
 </script>
 
 <template>
   <div>
-    <div class="slideshow-container" v-if="slides && slides.length > 0" ref="slideRef">
-      <div class="slideshow" >
-        <!-- //preciso imprimir a variavel currentSlide aqui -->
-        
-        <Slide :key="currentSlide" 
-               :slide="slides[currentSlide]"
-               :conteudo="store.roteiroEmEdicao.obterConteudoSlide(slides[currentSlide])"/>
+    <div
+      v-if="slides && slides.length > 0"
+      ref="slideRef"
+      class="slideshow-container"
+    >
+      <div class="slideshow">
+        <Slide
+          :key="currentSlide"
+          :slide="slides[currentSlide]"
+          :conteudo="
+            store.roteiroEmEdicao.obterConteudoSlide(slides[currentSlide])
+          "
+        />
       </div>
 
       <div class="page-indicator">
@@ -188,16 +241,25 @@ onUnmounted(() => {
       </div>
 
       <div class="nav-buttons">
-        <button class="nav-button prev" @click="prevSlide">
+        <button
+          class="nav-button prev"
+          @click="prevSlide"
+        >
           <FontAwesomeIcon icon="fa-arrow-left" />
         </button>
-        <button class="nav-button next" @click="nextSlide">
+        <button
+          class="nav-button next"
+          @click="nextSlide"
+        >
           <FontAwesomeIcon icon="fa-arrow-right" />
         </button>
       </div>
 
-      <button class="fullscreen-button" @click="toggle">
-        <FontAwesomeIcon :icon="isFullscreen ? 'fa-compress' : 'fa-expand'" /> 
+      <button
+        class="fullscreen-button"
+        @click="toggle"
+      >
+        <FontAwesomeIcon :icon="isFullscreen ? 'fa-compress' : 'fa-expand'" />
       </button>
     </div>
     <div v-else>
@@ -248,11 +310,13 @@ onUnmounted(() => {
   font-size: 1.2em;
 }
 
-.slide-fade-enter-active, .slide-fade-leave-active {
+.slide-fade-enter-active,
+.slide-fade-leave-active {
   transition: opacity 0.5s;
 }
 
-.slide-fade-enter, .slide-fade-leave-to {
+.slide-fade-enter,
+.slide-fade-leave-to {
   opacity: 0;
 }
 

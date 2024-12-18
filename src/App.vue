@@ -5,7 +5,6 @@ import MenuLateral from '@/components/MenuLateral.vue';
 import {computed, onMounted, onUnmounted, ref} from 'vue';
 import axios from '@/plugins/axios';
 
-
 const route = useRoute();
 const layout = computed(() => {
   return route.meta.layout || null;
@@ -13,7 +12,7 @@ const layout = computed(() => {
 
 const isServiceDown = ref(false);
 
-const checkServiceStatus = async () => {
+const checkServiceStatus = async (): Promise<void> => {
   try {
     await axios.get('/api/ping');
     isServiceDown.value = false;
@@ -31,25 +30,25 @@ onMounted(() => {
 
 onUnmounted(() => {
   clearInterval(intervalId);
-   return route.meta.layout || null;
+  return route.meta.layout || null;
 });
 </script>
 
 <template>
- 
- 
   <component :is="layout || 'div'">
-    
-    <template v-if="!layout"> 
-      <div >
-    <Header></Header>
-  </div>
+    <template v-if="!layout">
+      <div>
+        <Header></Header>
+      </div>
       <div class="container-fluid">
         <div class="row">
           <div class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral">
             <MenuLateral></MenuLateral>
           </div>
-          <div class="col-md-9 col-lg-10 col-sm-9 col-xs-9 main-container" id="main-container">
+          <div
+            class="col-md-9 col-lg-10 col-sm-9 col-xs-9 main-container"
+            id="main-container"
+          >
             <RouterView :key="$route.fullPath" />
           </div>
         </div>

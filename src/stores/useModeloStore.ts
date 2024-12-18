@@ -1,17 +1,21 @@
 import {defineStore} from 'pinia';
-import {RoteiroProposicao, RoteiroProposicaoInicial} from '@/views/ordemDia/types/Proposicao';
+import {
+  RoteiroProposicao,
+  RoteiroProposicaoInicial,
+} from '@/views/ordemDia/types/Proposicao';
 import {reactive} from 'vue';
 
 export const useModeloStore = defineStore('modelo', () => {
-  let roteiroProposicao = reactive<RoteiroProposicao>({...RoteiroProposicaoInicial});
+  const roteiroProposicao = reactive<RoteiroProposicao>({
+    ...RoteiroProposicaoInicial,
+  });
 
-
-  function $reset() {
+  function $reset(): void {
     Object.assign(roteiroProposicao, {...RoteiroProposicaoInicial});
   }
 
   return {
     roteiroProposicao,
-    $reset
-  }
+    $reset,
+  };
 });

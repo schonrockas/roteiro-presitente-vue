@@ -5,30 +5,45 @@ import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 
 export interface ItemMenuNavegacaoProps {
-  id:string;
+  id: string;
   titulo: string;
   ancora: string;
   enableCollapse: boolean;
   isApresentando?: boolean;
 }
 
-const props = withDefaults(defineProps<ItemMenuNavegacaoProps>(), {
-  isApresentando: false
+withDefaults(defineProps<ItemMenuNavegacaoProps>(), {
+  isApresentando: false,
 });
 
 const emit = defineEmits(['apresentarSecao']);
 
 const isVisivel = defineModel<boolean>({required: true});
-
 </script>
 
 <template>
-  <li class="nav-item sub-title flex-container" :id="`item-${id}`">
-    <LinkGroup :enabledCollapse="enableCollapse" :is-apresentando="isApresentando">
-      <VisibilidadeElemento :id-secao-roteiro="id" v-model="isVisivel"/>
-      <LinkMenuLateral :titulo="titulo" :ancora="ancora" :is-apresentando="isApresentando"/>
+  <li
+    :id="`item-${id}`"
+    class="nav-item sub-title flex-container"
+  >
+    <LinkGroup
+      :enabled-collapse="enableCollapse"
+      :is-apresentando="isApresentando"
+    >
+      <VisibilidadeElemento
+        v-model="isVisivel"
+        :id-secao-roteiro="id"
+      />
+      <LinkMenuLateral
+        :titulo="titulo"
+        :ancora="ancora"
+        :is-apresentando="isApresentando"
+      />
       <template #toggle-button>
-        <JumpToSlideIcon :isApresentando="isApresentando" @apresentarSecao="() => emit('apresentarSecao')" />
+        <JumpToSlideIcon
+          :is-apresentando="isApresentando"
+          @apresentar-secao="() => emit('apresentarSecao')"
+        />
       </template>
     </LinkGroup>
   </li>
@@ -42,4 +57,5 @@ nav-item {
 .collapse-header {
   padding-left: 2em;
 }
+
 </style>

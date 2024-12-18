@@ -5,178 +5,282 @@ import {defineModel, onMounted, watch} from 'vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {BTable} from 'bootstrap-vue-next';
 import Oradores from '@/views/orador/Oradores.vue';
-import {Procedimental, RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
+import {
+  Procedimental,
+  RoteiroProcedimental,
+} from '@/views/ordemDia/types/Procedimental';
 import {Orador} from '@/views/orador/types/Orador';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import {useScrollingStore} from '@/stores/useScrollingStore';
 
 export interface ItemProcedimentalProps {
   procedimentais: Procedimental[];
   uuidSecaoRoteiro?: string;
   codRoteiro: number;
-  oradores?: Orador[]
+  oradores: Orador[];
   id: string;
 }
 
 
 const props = defineProps<ItemProcedimentalProps>();
-const roteiroProcedimental = defineModel<RoteiroProcedimental>({required:true});
+const roteiroProcedimental = defineModel<RoteiroProcedimental>({
+  required: true,
+});
 
 const {enviarMensagemAvancarSlide} = useHandleApresentacao(null, props.codRoteiro);
 
 export type ProcedimentalUpdatedMsg = {
   uuidSecaoRoteiro: string;
   valor: string;
-}
+};
 
 export interface ItemProcedimentalEmits {
-  (event: 'mudancaItemProcedimental', payload: ProcedimentalUpdatedMsg) : void;
-  (event: 'blur') : void;
+  (event: 'mudancaItemProcedimental', payload: ProcedimentalUpdatedMsg): void;
+  (event: 'blur'): void;
 }
 
 const emit = defineEmits<ItemProcedimentalEmits>();
 
-const emitirAtualizacao = (uuidSecaoRoteiro, valor) => {
-  emit('mudancaItemProcedimental', { uuidSecaoRoteiro, valor});
-}
+const emitirAtualizacao = (uuidSecaoRoteiro, valor): void => {
+  emit('mudancaItemProcedimental', {uuidSecaoRoteiro, valor});
+};
 
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
-const fields = [
-  { key: 'autor', label: 'Autores (selecione um)'}
-];
+const fields = [{key: 'autor', label: 'Autores (selecione um)'}];
 
-const incluirNomeAutor = (texto: string, nomeAutor: string) => {
+const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
   const regexLocalAutor = /do\(a\)(\s+[^.]+)(?=\.)?/;
 
   return texto.replace(regexLocalAutor, (match, p1) => {
     return match.replace(p1, ` ${nomeAutor}`);
   });
-}
+};
 
-const onRowSelected = (item) => {
-  roteiroProcedimental.value.encaminhamento.valor = incluirNomeAutor(roteiroProcedimental.value.encaminhamento.valor, item.autor);
-  emitirAtualizacao(roteiroProcedimental.value.encaminhamento.uuid, roteiroProcedimental.value.encaminhamento);
-  roteiroProcedimental.value.votacao.valor = incluirNomeAutor(roteiroProcedimental.value.votacao.valor, item.autor);
-  emitirAtualizacao(roteiroProcedimental.value.votacao.uuid, roteiroProcedimental.value.votacao);
+const onRowSelected = (item): void => {
+  roteiroProcedimental.value.encaminhamento.valor = incluirNomeAutor(
+    roteiroProcedimental.value.encaminhamento.valor,
+    item.autor
+  );
+  emitirAtualizacao(
+    roteiroProcedimental.value.encaminhamento.uuid,
+    roteiroProcedimental.value.encaminhamento.valor
+  );
+  roteiroProcedimental.value.votacao.valor = incluirNomeAutor(
+    roteiroProcedimental.value.votacao.valor,
+    item.autor
+  );
+  emitirAtualizacao(
+    roteiroProcedimental.value.votacao.uuid,
+    roteiroProcedimental.value.votacao.valor
+  );
+};
 
-}
-
-watch(() => props.procedimentais, (novoValor) => {
-    if(novoValor.length === 1){
+watch(
+  () => props.procedimentais,
+  (novoValor) => {
+    if (novoValor.length === 1) {
       onRowSelected(props.procedimentais[0]);
     }
-} );
+  }
+);
 
 onMounted(() => {
-  if(props.procedimentais.length === 1){
+  if (props.procedimentais.length === 1) {
     const nomeAutor = props.procedimentais[0].autor;
-    roteiroProcedimental.value.encaminhamento.valor = incluirNomeAutor(roteiroProcedimental.value.encaminhamento.valor, nomeAutor);
-    roteiroProcedimental.value.votacao.valor = incluirNomeAutor(roteiroProcedimental.value.votacao.valor, nomeAutor);
+    roteiroProcedimental.value.encaminhamento.valor = incluirNomeAutor(
+      roteiroProcedimental.value.encaminhamento.valor,
+      nomeAutor
+    );
+    roteiroProcedimental.value.votacao.valor = incluirNomeAutor(
+      roteiroProcedimental.value.votacao.valor,
+      nomeAutor
+    );
   }
 });
-
+const {isIdSelected} = useScrollingStore();
 </script>
-<template >
-      <CollapseWrapper :id="id"
-                       :isRascunho=false
-                       :abrir-collapse="uuidSecaoRoteiro?.includes(roteiroProcedimental.uuid)"
-                       v-show="roteiroProcedimental.isVisivel"
-                       :label="`Requerimento de ${procedimentais[0].tipo}`">
-        <template #conteudo>
-          <div class="collapse-content">
+<template>
+  <CollapseWrapper
+    v-show="roteiroProcedimental.isVisivel"
+    :id="id"
+    :is-rascunho="false"
+    :abrir-collapse="
+      uuidSecaoRoteiro?.includes(roteiroProcedimental.uuid) ||
+      isIdSelected(roteiroProcedimental.uuid)
+    "
+    :label="`Requerimento de ${procedimentais[0].tipo}`"
+  >
+    <template #conteudo>
+      <div class="collapse-content">
+        <SecaoDocumento
+          v-show="roteiroProcedimental.anuncio.isVisivel"
+          :id="roteiroProcedimental.anuncio.uuid"
+          v-model="roteiroProcedimental.anuncio"
+          titulo="Anúncio"
+          :is-apresentando="
+            uuidSecaoRoteiro === roteiroProcedimental.anuncio.uuid
+          "
+          :msg-edicao="
+            estadoSecoesRoteiro.get(roteiroProcedimental.anuncio.uuid)
+              ?.msgEdicao
+          "
+          :em-edicao="
+            estadoSecoesRoteiro.get(roteiroProcedimental.anuncio.uuid)?.emEdicao
+          "
+          @keyup="
+            () =>
+              emitirAtualizacao(
+                roteiroProcedimental.anuncio.uuid,
+                roteiroProcedimental.anuncio.valor
+              )
+          "
+          @apresentar-secao="
+            () =>
+              enviarMensagemAvancarSlide({
+                uuidSecaoRoteiro: roteiroProcedimental.anuncio.uuid,
+              })
+          "
+          @blur="emit('blur')"
+        />
 
-            <SecaoDocumento
-              :id="roteiroProcedimental.anuncio.uuid"
-              titulo="Anúncio"
-              v-show="roteiroProcedimental.anuncio.isVisivel"
-              v-model="roteiroProcedimental.anuncio.valor"
-              :is-apresentando="uuidSecaoRoteiro === roteiroProcedimental.anuncio.uuid"
-              :msg-edicao="estadoSecoesRoteiro.get(roteiroProcedimental.anuncio.uuid)?.msgEdicao"
-              :em-edicao="estadoSecoesRoteiro.get(roteiroProcedimental.anuncio.uuid)?.emEdicao"
-              @keyup="() => emitirAtualizacao(roteiroProcedimental.anuncio.uuid, roteiroProcedimental.anuncio.valor)"
-              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro:  roteiroProcedimental.anuncio.uuid})"
-              @blur="emit('blur')"
-            />
+        <BTable
+          v-show="
+            procedimentais.length > 1 &&
+            roteiroProcedimental.encaminhamento.isVisivel
+          "
+          ref="selectableTable"
+          :fields="fields"
+          :items="procedimentais"
+          selectable
+          select-mode="single"
+          responsive="sm"
+          @rowUnselected="onRowSelected"
+        />
 
-            <BTable :fields="fields"
-                     :items="procedimentais"
-                      v-show="procedimentais.length > 1 && roteiroProcedimental.encaminhamento.isVisivel"
-                     ref="selectableTable"
-                     selectable
-                     select-mode="single"
-                     responsive="sm"
-                     @rowUnselected="onRowSelected">
-            </BTable>
+        <SecaoDocumento
+          v-show="roteiroProcedimental.encaminhamento.isVisivel"
+          :id="roteiroProcedimental.encaminhamento.uuid"
+          v-model="roteiroProcedimental.encaminhamento"
+          titulo="Encaminhamento"
+          :is-apresentando="
+            uuidSecaoRoteiro === roteiroProcedimental.encaminhamento.uuid
+          "
+          :msg-edicao="
+            estadoSecoesRoteiro.get(roteiroProcedimental.encaminhamento.uuid)
+              ?.msgEdicao
+          "
+          :em-edicao="
+            estadoSecoesRoteiro.get(roteiroProcedimental.encaminhamento.uuid)
+              ?.emEdicao
+          "
+          @keyup="
+            () =>
+              emitirAtualizacao(
+                roteiroProcedimental.encaminhamento.uuid,
+                roteiroProcedimental.encaminhamento.valor
+              )
+          "
+          @apresentar-secao="
+            () =>
+              enviarMensagemAvancarSlide({
+                uuidSecaoRoteiro: roteiroProcedimental.encaminhamento.uuid,
+              })
+          "
+          @blur="emit('blur')"
+        />
 
-            <SecaoDocumento
-              :id="roteiroProcedimental.encaminhamento.uuid"
-              titulo="Encaminhamento"
-              v-show="roteiroProcedimental.encaminhamento.isVisivel"
-              v-model="roteiroProcedimental.encaminhamento.valor"
-              :is-apresentando="uuidSecaoRoteiro === roteiroProcedimental.encaminhamento.uuid"
-              :msg-edicao="estadoSecoesRoteiro
-                    .get(roteiroProcedimental.encaminhamento.uuid)?.msgEdicao"
-              :em-edicao="estadoSecoesRoteiro
-                    .get(roteiroProcedimental.encaminhamento.uuid)?.emEdicao"
-              @keyup="() => emitirAtualizacao(roteiroProcedimental.encaminhamento.uuid, roteiroProcedimental.encaminhamento.valor)"
-              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro:  roteiroProcedimental.encaminhamento.uuid})"
-              @blur="emit('blur')"
-            />
+        <Oradores
+          v-if="
+            roteiroProcedimental.encaminhamento.isVisivel &&
+            oradores &&
+            oradores.length > 0
+          "
+          class="mt-2"
+          :cod-roteiro="codRoteiro"
+          :oradores="oradores"
+          :is-apresentando="
+            uuidSecaoRoteiro === roteiroProcedimental.encaminhamento.uuid
+          "
+        />
 
-            <Oradores
-              class="mt-2"
-              :cod-roteiro="codRoteiro"
-              v-show="roteiroProcedimental.encaminhamento.isVisivel"
-              v-if="oradores && oradores.length > 0"
-              :oradores="oradores"
-              :is-apresentando="uuidSecaoRoteiro === roteiroProcedimental.encaminhamento.uuid"
-            />
+        <SecaoDocumento
+          v-show="roteiroProcedimental.orientacaoBancada.isVisivel"
+          :id="roteiroProcedimental.orientacaoBancada.uuid"
+          v-model="roteiroProcedimental.orientacaoBancada"
+          titulo="Orientação de Bancada"
+          :is-apresentando="
+            uuidSecaoRoteiro === roteiroProcedimental.orientacaoBancada.uuid
+          "
+          :msg-edicao="
+            estadoSecoesRoteiro.get(roteiroProcedimental.orientacaoBancada.uuid)
+              ?.msgEdicao
+          "
+          :em-edicao="
+            estadoSecoesRoteiro.get(roteiroProcedimental.orientacaoBancada.uuid)
+              ?.emEdicao
+          "
+          @keyup="
+            () =>
+              emitirAtualizacao(
+                roteiroProcedimental.orientacaoBancada.uuid,
+                roteiroProcedimental.orientacaoBancada.valor
+              )
+          "
+          @apresentar-secao="
+            () =>
+              enviarMensagemAvancarSlide({
+                uuidSecaoRoteiro: roteiroProcedimental.orientacaoBancada.uuid,
+              })
+          "
+          @blur="emit('blur')"
+        />
 
-            <SecaoDocumento
-              :id="roteiroProcedimental.orientacaoBancada.uuid"
-              titulo="Orientação de Bancada"
-              v-show="roteiroProcedimental.orientacaoBancada.isVisivel"
-              v-model="roteiroProcedimental.orientacaoBancada.valor"
-              :is-apresentando="uuidSecaoRoteiro === roteiroProcedimental.orientacaoBancada.uuid"
-              :msg-edicao="estadoSecoesRoteiro
-                    .get(roteiroProcedimental.orientacaoBancada.uuid)?.msgEdicao"
-              :em-edicao="estadoSecoesRoteiro
-                    .get(roteiroProcedimental.orientacaoBancada.uuid)?.emEdicao"
-              @keyup="() => emitirAtualizacao(roteiroProcedimental.orientacaoBancada.uuid, roteiroProcedimental.orientacaoBancada.valor)"
-              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro:  roteiroProcedimental.orientacaoBancada.uuid})"
-              @blur="emit('blur')"
-            />
-
-            <SecaoDocumento
-              :id="roteiroProcedimental.votacao.uuid"
-              titulo="Votação"
-              :is-votacao="true"
-              v-model="roteiroProcedimental.votacao.valor"
-              v-show="roteiroProcedimental.votacao.isVisivel"
-              :is-apresentando="uuidSecaoRoteiro === roteiroProcedimental.votacao.uuid"
-              :msg-edicao="estadoSecoesRoteiro
-                    .get(roteiroProcedimental.votacao.uuid)?.msgEdicao"
-              :em-edicao="estadoSecoesRoteiro
-                    .get(roteiroProcedimental.votacao.uuid)?.emEdicao"
-              @keyup="() => emitirAtualizacao(roteiroProcedimental.votacao.uuid, roteiroProcedimental.votacao.valor)"
-              @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro:  roteiroProcedimental.votacao.uuid})"
-              @blur="emit('blur')"
-            />
-          </div>
-        </template>
-      </CollapseWrapper>
+        <SecaoDocumento
+          v-show="roteiroProcedimental.votacao.isVisivel"
+          :id="roteiroProcedimental.votacao.uuid"
+          v-model="roteiroProcedimental.votacao"
+          titulo="Votação"
+          :is-votacao="true"
+          :is-apresentando="
+            uuidSecaoRoteiro === roteiroProcedimental.votacao.uuid
+          "
+          :msg-edicao="
+            estadoSecoesRoteiro.get(roteiroProcedimental.votacao.uuid)
+              ?.msgEdicao
+          "
+          :em-edicao="
+            estadoSecoesRoteiro.get(roteiroProcedimental.votacao.uuid)?.emEdicao
+          "
+          @keyup="
+            () =>
+              emitirAtualizacao(
+                roteiroProcedimental.votacao.uuid,
+                roteiroProcedimental.votacao.valor
+              )
+          "
+          @apresentar-secao="
+            () =>
+              enviarMensagemAvancarSlide({
+                uuidSecaoRoteiro: roteiroProcedimental.votacao.uuid,
+              })
+          "
+          @blur="emit('blur')"
+        />
+      </div>
+    </template>
+  </CollapseWrapper>
 </template>
 
 <style scoped>
-
 :deep .botao-accordion {
-  border: 1px ;
+  border: 1px;
   background-color: #f9f9f9;
-  padding: 10px;            
+  padding: 10px;
   border-left: 4px solid #507c3f;
-  border-radius: 4px;       
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);  /* Example: Change box shadow */
-  font-size: 16px; 
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); /* Example: Change box shadow */
+  font-size: 16px;
   font-weight: bold;
   color: black;
 }
@@ -189,5 +293,4 @@ onMounted(() => {
   border-left: 4px solid #507c3f;
   padding: 10px;
 }
-
 </style>

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-const props = defineProps<{ show: boolean }>();
+defineProps<{show: boolean}>();
 </script>
 
 <template>
-  <div v-if="show" class="alert-banner">
+  <div
+    v-if="show"
+    class="alert-banner"
+  >
     <p>O serviço está fora do ar!</p>
   </div>
 </template>

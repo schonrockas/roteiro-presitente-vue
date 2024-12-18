@@ -9,30 +9,45 @@ export interface ItemSecaoAvulsaNavegacaoProps {
   codSecaoEmApresentacao?: string;
 }
 
-const props = withDefaults( defineProps<ItemSecaoAvulsaNavegacaoProps>(), {
-  codSecaoEmApresentacao: ''
+withDefaults(defineProps<ItemSecaoAvulsaNavegacaoProps>(), {
+  codSecaoEmApresentacao: '',
 });
 
 const emit = defineEmits(['apresentarSecao']);
-
 </script>
 
 <template>
   <div v-if="secoesAvulsas && secoesAvulsas.length > 0">
-    <div v-for="(secao, indexSecao) in secoesAvulsas" :key="indexSecao">
-      <div class="nav-item sub-title flex-container" :id="`item-${secao.uuid}`">
-        <div :class="{'screen-sharing-div': secao.uuid == codSecaoEmApresentacao}"
-             class="secao-avulsa-container d-flex justify-content-between align-items-center">
+    <div
+      v-for="(secao, indexSecao) in secoesAvulsas"
+      :key="indexSecao"
+    >
+      <li
+        :id="`item-${secao.uuid}`"
+        class="nav-item sub-title flex-container"
+      >
+        <div
+          :class="{'screen-sharing-div': secao.uuid == codSecaoEmApresentacao}"
+          class="secao-avulsa-container d-flex justify-content-between align-items-center"
+        >
           <div>
-            <VisibilidadeElemento :id-secao-roteiro="secao.uuid" v-model="secao.isVisivel"/>
-            <LinkMenuLateral :titulo="`${secao.titulo}`"
-                             :ancora="`${secao.uuid}`"
-                             :is-apresentando="secao.uuid == codSecaoEmApresentacao"/>
+            <VisibilidadeElemento
+              v-model="secao.isVisivel"
+              :id-secao-roteiro="secao.uuid"
+            />
+            <LinkMenuLateral
+              :titulo="`${secao.titulo}`"
+              :ancora="`${secao.uuid}`"
+              :is-apresentando="secao.uuid == codSecaoEmApresentacao"
+            />
           </div>
           <small class="secao-avulsa-label">(Seção Avulsa)</small>
-          <JumpToSlideIcon :isApresentando="secao.uuid == codSecaoEmApresentacao" @apresentarSecao="() => emit('apresentarSecao', secao.uuid)" />
+          <JumpToSlideIcon
+            :is-apresentando="secao.uuid == codSecaoEmApresentacao"
+            @apresentar-secao="() => emit('apresentarSecao', secao.uuid)"
+          />
         </div>
-      </div>
+      </li>
     </div>
   </div>
 </template>
@@ -55,7 +70,9 @@ const emit = defineEmits(['apresentarSecao']);
   margin-bottom: 10px;
   background-color: #f8f9fa;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
   display: flex;
   justify-content: space-between;
   align-items: center;
