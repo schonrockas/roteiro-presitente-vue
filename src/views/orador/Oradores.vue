@@ -7,6 +7,7 @@ import { OradorMessage, useAtualizarOradoresWs } from '@/composables/useAtualiza
 import { Orador } from '@/views/orador/types/Orador';
 import { Proposicao } from '../ordemDia/types/Proposicao';
 import { useCustomToast } from '@/utils/messageToast';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 export interface OradoresProps {
   oradores: Orador[],
@@ -53,14 +54,16 @@ const handleMessagemAtualizarOradores = (message: OradorMessage): void => {
   }
 };
 
+const store = useRoteiroStore();
+
 const oradoresAtualizados = ref<Orador[]>(props.oradores);
 const isUpdating = ref(false); // Variável reativa para controlar o estado do loader
 
 onMounted(() => {
   oradoresAtualizados.value = props.oradores;
-  // if(store.roteiroEmEdicao.value){
+  if(store.roteiroEmEdicao.codRoteiroPresidente){
     WebSocketService.subscribe(topicoAtualizarOradores.value, handleMessagemAtualizarOradores);
-  // }
+   }
 });
 
 watch(
