@@ -18,7 +18,7 @@ import {
   useHandleApresentacao,
 } from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
-import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
+import {OradorMessage, useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 import {RoteiroSlide, slideFactory} from '@/views/roteiro/domain/slideFactory';
 import {
   MensagemVisibilidade,
@@ -84,15 +84,21 @@ const {topicoOrador, handleMessagemOrador} = useOradorWs(
 
 const {topicoAtualizarOradores} = useAtualizarOradoresWs(
   props.codRoteiroPresidente ?? 0,
-  sessionId
 );
 
 const {topicoVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
 
-const handleMessagemAtualizarOradores = async (): Promise<void> => {
+/**
+ * 
+ * @param message 
+ */
+
+const handleMessagemAtualizarOradores = (message: OradorMessage): void => {
   try {
-    await obterRoteiroParaEdicao();
-  } catch (error) {
+    store.roteiroEmEdicao.roteiro.ordemDia[message.indexSessao].subsessao[message.indexSubsessao]
+              .proposicoes[message.indexProposicao].roteiro.oradores[message.tipoLista] = message.oradores;
+
+  } catch (error){
     msg.showError(tratarErroPadrao(error));
   }
 };

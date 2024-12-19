@@ -41,5 +41,7 @@ export type Orador = {
   exibirApresentacao: boolean,
   isChamado: boolean,
   isFalou: boolean,
-  nomeOradorFormatado: string
+  nomeOradorFormatado: string,
+  tipoLista: string;
+  isFavoravel: boolean;
 }

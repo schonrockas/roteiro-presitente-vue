@@ -474,6 +474,8 @@ const {isIdSelected} = useScrollingStore();
                             campoValor.valor
                           )
                       "
+                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA].uuid})"                      
+
                       @blur="emit('blur')"
                     />
 
@@ -519,6 +521,8 @@ const {isIdSelected} = useScrollingStore();
                             campoValor.valor
                           )
                       "
+                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.RETIRADA_PAUTA].uuid})"
+
                       @blur="emit('blur')"
                     />
                   </template>
@@ -566,6 +570,7 @@ const {isIdSelected} = useScrollingStore();
                             campoValor.valor
                           )
                       "
+                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO].uuid})"                      
                       @blur="emit('blur')"
                     />
 
@@ -611,6 +616,7 @@ const {isIdSelected} = useScrollingStore();
                             campoValor.valor
                           )
                       "
+                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO].uuid})"                      
                       @blur="emit('blur')"
                     />
                   </template>
@@ -634,6 +640,10 @@ const {isIdSelected} = useScrollingStore();
                         secaoRoteiroEmApresentacao ===
                         proposicao.roteiro.discussao.uuid
                       "
+                      :proposicao="proposicao"
+                      :indexSessao="indexSessao"
+                      :indexSubsessao="indexSubsessao"
+                      :indexProposicao="indexProposicao"
                     />
                   </template>
 
@@ -684,6 +694,8 @@ const {isIdSelected} = useScrollingStore();
                             campoValor.valor
                           )
                       "
+                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO].uuid})"                      
+
                       @blur="emit('blur')"
                     />
 
@@ -847,6 +859,10 @@ const {isIdSelected} = useScrollingStore();
                         secaoRoteiroEmApresentacao ===
                         proposicao.roteiro.encaminhamento.uuid
                       "
+                      :proposicao="proposicao"
+                      :indexSessao="indexSessao"
+                      :indexSubsessao="indexSubsessao"
+                      :indexProposicao="indexProposicao"
                     />
                   </template>
 

@@ -1,22 +1,27 @@
 import {computed, Ref} from 'vue';
 import WebSocketService from '@/services/websocketService';
+import { Orador } from '@/views/orador/types/Orador';
+
+export type OradorMessage = {
+  uuidRoteiroProposicao: string;
+  oradores: Orador[];
+  tipoLista: string;
+  codProposicao : number;
+  indexSessao : number;
+  indexSubsessao : number;
+  indexProposicao: number;
+}
 
 export function useAtualizarOradoresWs(
-  codRoteiro: number,
-  sessionId: Ref<string>
-): {
+  codRoteiro: number): {
   topicoAtualizarOradores: Ref<string>;
-  enviarMensagemAtualizarOradores: () => void;
+  enviarMensagemAtualizarOradores: (message: OradorMessage) => void;
 } {
   const topicoAtualizarOradores = computed(
     () => `roteiroPresidente/${codRoteiro}/oradores/atualizar`
   );
 
-  const enviarMensagemAtualizarOradores = (): void => {
-    const message = {
-      type: 'REQUEST_UPDATE',
-      sessionId: sessionId.value,
-    };
+  const enviarMensagemAtualizarOradores = (message: OradorMessage): void => {
     WebSocketService.sendMessage(topicoAtualizarOradores.value, message);
   };
 

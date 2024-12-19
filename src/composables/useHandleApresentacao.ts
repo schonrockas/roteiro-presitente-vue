@@ -17,7 +17,7 @@ type AvancarSlideParam = Omit<AvancarSlideMessage, 'sessionId'>;
 
 const secaoRoteiroEmApresentacao = ref<string | undefined>();
 
-export function useHandleApresentacao(roteiro?: Roteiro | null): {
+export function useHandleApresentacao(roteiro?: Roteiro | null, codRoteiroPresidente?: number): {
   topicoApresentacao: ComputedRef<string>;
   topicoAvancarSlide: ComputedRef<string>;
   isApresentando: ComputedRef<boolean>;
@@ -29,12 +29,11 @@ export function useHandleApresentacao(roteiro?: Roteiro | null): {
   $resetCamposApresentacao: () => void;
 } {
   const topicoApresentacao = computed(
-    () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/apresentacao`
+    () => `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao`
   );
 
   const topicoAvancarSlide = computed(
-    () =>
-      `roteiroPresidente/${roteiro?.codRoteiroPresidente}/apresentacao/avancar`
+      () => `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao/avancar`
   );
 
   const isApresentando = computed(

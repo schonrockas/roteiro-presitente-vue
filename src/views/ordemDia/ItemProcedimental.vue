@@ -11,7 +11,6 @@ import {
 } from '@/views/ordemDia/types/Procedimental';
 import {Orador} from '@/views/orador/types/Orador';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
-import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useScrollingStore} from '@/stores/useScrollingStore';
 
 export interface ItemProcedimentalProps {
@@ -22,10 +21,13 @@ export interface ItemProcedimentalProps {
   id: string;
 }
 
+
 const props = defineProps<ItemProcedimentalProps>();
 const roteiroProcedimental = defineModel<RoteiroProcedimental>({
   required: true,
 });
+
+const {enviarMensagemAvancarSlide} = useHandleApresentacao(null, props.codRoteiro);
 
 export type ProcedimentalUpdatedMsg = {
   uuidSecaoRoteiro: string;
@@ -96,10 +98,6 @@ onMounted(() => {
     );
   }
 });
-const store = useRoteiroStore();
-const {enviarMensagemAvancarSlide} = useHandleApresentacao(
-  store.roteiroEmEdicao
-);
 const {isIdSelected} = useScrollingStore();
 </script>
 <template>
