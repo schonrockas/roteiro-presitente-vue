@@ -1,16 +1,6 @@
 import {computed, Ref} from 'vue';
 import WebSocketService from '@/services/websocketService';
-
-export type Orador = {
-  tipoLista: string;
-  posicao: number;
-  nomeOrador: string;
-  situacao: string;
-  sigPartido: string;
-  nomeBlocoFederacao: string;
-  sigUF: string;
-  isFavoravel: boolean;
-}
+import { Orador } from '@/views/orador/types/Orador';
 
 export type OradorMessage = {
   uuidRoteiroProposicao: string;
