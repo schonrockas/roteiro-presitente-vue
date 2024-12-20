@@ -73,17 +73,17 @@ const atualizarOradores = (): void => {
   }
 
   axios
-    .get(`/v1/oradores/orgao/180/proposicao/${props.codProposicao}`)
+    .get(
+      `/v1/oradores/orgao/180/tipoLista/${Object.values(TipoListaOrador).indexOf(props.tipoListaOrador)}/proposicao/${props.codProposicao}`
+    )
     .then(({data}) => {
       if (props.isDestaques) {
         const destaque = props.labelDestaque?.split(' - ')[0];
-        data[props.tipoListaOrador] = data[props.tipoListaOrador].filter(
-          (orador: Orador) => {
-            return orador.nomeDestaque === destaque;
-          }
-        );
+        data = data.filter((orador: Orador) => {
+          return orador.nomeDestaque === destaque;
+        });
       }
-      oradoresAtualizados.value = data[props.tipoListaOrador];
+      oradoresAtualizados.value = data;
       emit('atualizarOradores', oradoresAtualizados.value);
     })
     .catch((error) => {
