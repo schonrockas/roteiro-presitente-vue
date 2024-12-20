@@ -31,16 +31,11 @@ export function useAtualizarOradoresWs(
   const handleMessagemAtualizarOradores = (message: OradorMessage): void => {
     if (message.sessionId === sessionId.value) return;
 
-    const listaOradores =
-      roteiro.roteiro.ordemDia[message.indexSessao].subsessao[
-        message.indexSubsessao
-      ].proposicoes[message.indexProposicao].roteiro.oradores[
-        message.tipoListaOrador
-      ];
-
-    console.log(listaOradores);
-
-    Object.assign(listaOradores, message.oradores);
+    roteiro.roteiro.ordemDia[message.indexSessao].subsessao[
+      message.indexSubsessao
+    ].proposicoes[message.indexProposicao].roteiro.oradores[
+      message.tipoListaOrador
+    ] = message.oradores;
   };
 
   return {
