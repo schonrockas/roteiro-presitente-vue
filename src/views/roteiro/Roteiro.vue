@@ -39,6 +39,7 @@ import {useRoute, useRouter} from 'vue-router';
 import VisualizadorPDF from '../pdf/VisualizadorPDF.vue';
 import AlertBanner from '@/components/AlertBanner.vue';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
+import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
@@ -187,6 +188,12 @@ const {handleMessagemOrador, topicoOrador} = useOradorWs(
   sessionId
 );
 
+const {
+  topicoAtualizarOradores,
+  enviarMensagemAtualizarOradores,
+  handleMessagemAtualizarOradores,
+} = useAtualizarOradoresWs(roteiroEmEdicao, sessionId);
+
 const {topicoVisibilidade, handleMensagemVisibilidade} =
   useVisibilidade(roteiroEmEdicao);
 
@@ -279,6 +286,10 @@ onMounted(async () => {
         topicoVisibilidade.value,
         handleMensagemVisibilidade
       );
+      WebSocketService.subscribe(
+        topicoAtualizarOradores.value,
+        handleMessagemAtualizarOradores
+      );
       intervalId = setInterval(() => {
         if (emEdicao.value) {
           contador.value += 1;
@@ -338,8 +349,8 @@ const formatarComissaSelecionada = (): void => {
     <div class="row">
       <div class="col-9 mt-4 overflow-y-auto menu-items">
         <div
-          class="card"
           v-if="!roteiroEmEdicao.codRoteiroPresidente"
+          class="card"
         >
           <div class="card-body">
             <h5 class="card-title">
@@ -375,8 +386,8 @@ const formatarComissaSelecionada = (): void => {
         </div>
         <div v-if="roteiroEmEdicao.codOrgao && !processandoObterRoteiro">
           <InputEditavel
-            class="mb-2 mt-4"
             v-model="roteiroEmEdicao.roteiro.apelido.valor"
+            class="mb-2 mt-4"
             @keyup="
               () =>
                 enviarAtualizacaoCampo(
@@ -387,19 +398,19 @@ const formatarComissaSelecionada = (): void => {
           />
 
           <div
-            class="card mt-4 p-2"
             v-if="
               codOrgaoSelecionado === CategoriaOrgao.Comissao ||
               roteiroEmEdicao.comissaoSelecionada
             "
+            class="card mt-4 p-2"
           >
             <h5 class="card-title">Comissão</h5>
             <div class="card-body">
               <AutocompleteAsync
                 id="comissoes"
-                @selecionado="formatarComissaSelecionada"
-                :api-url="`/v1/orgaos/selectOptions`"
                 v-model="roteiroEmEdicao.comissaoSelecionada"
+                :api-url="`/v1/orgaos/selectOptions`"
+                @selecionado="formatarComissaSelecionada"
               />
             </div>
           </div>
@@ -409,9 +420,9 @@ const formatarComissaSelecionada = (): void => {
             <div class="card-body">
               <AutocompleteAsync
                 id="plenario-reuniao"
-                @selecionado="atualizarReuniao"
-                :api-url="`/v1/reunioes/${roteiroEmEdicao.codOrgao}/selectOptions`"
                 v-model="roteiroEmEdicao.reuniaoSelecionada"
+                :api-url="`/v1/reunioes/${roteiroEmEdicao.codOrgao}/selectOptions`"
+                @selecionado="atualizarReuniao"
               />
             </div>
           </div>
@@ -470,8 +481,8 @@ const formatarComissaSelecionada = (): void => {
               v-show="roteiroEmEdicao.roteiro.atas.isVisivel"
               :id="roteiroEmEdicao.roteiro.atas.uuid"
               key="atas"
-              :ancora="roteiroEmEdicao.roteiro.atas.uuid"
               v-model="roteiroEmEdicao.roteiro.atas"
+              :ancora="roteiroEmEdicao.roteiro.atas.uuid"
               :is-apresentando="
                 roteiroEmEdicao.roteiro.atas.uuid === secaoRoteiroEmApresentacao
               "
@@ -500,6 +511,7 @@ const formatarComissaSelecionada = (): void => {
             />
 
             <SecaoAvulsa
+              v-model="roteiroEmEdicao.roteiro.secoesAtas"
               :estado-edicao="estadoSecoesRoteiro"
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
@@ -515,7 +527,6 @@ const formatarComissaSelecionada = (): void => {
                     uuidSecaoRoteiro: roteiroEmEdicao.roteiro.atas.uuid,
                   })
               "
-              v-model="roteiroEmEdicao.roteiro.secoesAtas"
             />
 
             <SecaoDocumento
@@ -523,8 +534,8 @@ const formatarComissaSelecionada = (): void => {
               v-show="roteiroEmEdicao.roteiro.expediente.isVisivel"
               :id="roteiroEmEdicao.roteiro.expediente.uuid"
               key="expediente"
-              :ancora="roteiroEmEdicao.roteiro.expediente.uuid"
               v-model="roteiroEmEdicao.roteiro.expediente"
+              :ancora="roteiroEmEdicao.roteiro.expediente.uuid"
               :is-apresentando="
                 roteiroEmEdicao.roteiro.expediente.uuid ===
                 secaoRoteiroEmApresentacao
@@ -560,10 +571,10 @@ const formatarComissaSelecionada = (): void => {
               v-show="roteiroEmEdicao.roteiro.linkExpediente.isVisivel"
               :id="roteiroEmEdicao.roteiro.linkExpediente.uuid"
               key="linkExpediente"
+              v-model="roteiroEmEdicao.roteiro.linkExpediente"
               :ancora="roteiroEmEdicao.roteiro.linkExpediente.uuid"
               :row="1"
               :esconder-text-area="true"
-              v-model="roteiroEmEdicao.roteiro.linkExpediente"
             >
               <template #conteudoSecao>
                 <InputLink
@@ -606,8 +617,8 @@ const formatarComissaSelecionada = (): void => {
               v-show="roteiroEmEdicao.roteiro.brevesComunicacoes.isVisivel"
               :id="roteiroEmEdicao.roteiro.brevesComunicacoes.uuid"
               key="brevesComunicacoes"
-              :ancora="roteiroEmEdicao.roteiro.brevesComunicacoes.uuid"
               v-model="roteiroEmEdicao.roteiro.brevesComunicacoes"
+              :ancora="roteiroEmEdicao.roteiro.brevesComunicacoes.uuid"
               :is-apresentando="
                 roteiroEmEdicao.roteiro.brevesComunicacoes.uuid ===
                 secaoRoteiroEmApresentacao
@@ -643,6 +654,7 @@ const formatarComissaSelecionada = (): void => {
 
             <SecaoAvulsa
               v-if="false"
+              v-model="roteiroEmEdicao.roteiro.secoesLinkExpediente"
               :estado-edicao="estadoSecoesRoteiro"
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
@@ -656,7 +668,6 @@ const formatarComissaSelecionada = (): void => {
                 (index) =>
                   enviarExclusaoSecaoAvulsa(index, 'secoesLinkExpediente')
               "
-              v-model="roteiroEmEdicao.roteiro.secoesLinkExpediente"
             />
 
             <!-- <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao && roteiroEmEdicao.inversaoPautas.length > 0">
@@ -668,13 +679,14 @@ const formatarComissaSelecionada = (): void => {
 
             <OrdemDia
               ref="ordemDia"
-              :processando-ordem-dia="processandoOrdemDia"
               v-model="roteiroEmEdicao.roteiro.ordemDia"
+              :processando-ordem-dia="processandoOrdemDia"
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
               @exclusao-secao-avulsa="enviarExclusaoSecaoAvulsaOrdemDia"
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @mudanca-procedimental="enviarAtualizacaoProcedimental"
               @blur="enviarTerminoEdicaoCampo"
+              @atualizar-oradores="enviarMensagemAtualizarOradores"
             >
               <template #pre-ordem-dia>
                 <SecaoDocumento
@@ -682,16 +694,16 @@ const formatarComissaSelecionada = (): void => {
                     store.roteiroEmEdicao.roteiro.ordemDia.length > 0 &&
                     store.roteiroEmEdicao.roteiro.introducaoOrdemDia
                   "
-                  :id="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
-                  :ancora="
-                    store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid
-                  "
                   v-show="
                     store.roteiroEmEdicao.roteiro.introducaoOrdemDia.isVisivel
                   "
+                  :id="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
                   key="introducaoOrdemDia"
-                  :row="3"
                   v-model="store.roteiroEmEdicao.roteiro.introducaoOrdemDia"
+                  :ancora="
+                    store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid
+                  "
+                  :row="3"
                   :is-apresentando="
                     store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid ===
                     secaoRoteiroEmApresentacao
@@ -727,8 +739,8 @@ const formatarComissaSelecionada = (): void => {
 
             <div
               v-show="roteiroEmEdicao.roteiro.encerramento.isVisivel"
-              key="encerramento"
               id="div-secao-encerramento"
+              key="encerramento"
             >
               <div class="card mt-4">
                 <div class="card-body">
@@ -770,16 +782,15 @@ const formatarComissaSelecionada = (): void => {
               </div>
 
               <div
-                class="card mt-4"
                 v-if="
                   roteiroEmEdicao.roteiro.tipoCancelamento ===
                   TipoEncerramento.Cancelamento
                 "
+                class="card mt-4"
               >
                 <div class="card-body">
                   <h5 class="card-title">Motivo</h5>
                   <b-form-select
-                    @change="formatarMotivoCancelamento"
                     v-model="motivoCancelamento"
                     :options="[
                       {
@@ -795,24 +806,25 @@ const formatarComissaSelecionada = (): void => {
                         text: MotivoCancelamento.Outros,
                       },
                     ]"
+                    @change="formatarMotivoCancelamento"
                   />
                 </div>
               </div>
 
               <SecaoDocumento
-                :id="roteiroEmEdicao.roteiro.encerramento.uuid"
                 v-if="
                   roteiroEmEdicao.roteiro.tipoCancelamento &&
                   (roteiroEmEdicao.roteiro.tipoCancelamento ===
                     TipoEncerramento.Encerramento ||
                     motivoCancelamento)
                 "
+                :id="roteiroEmEdicao.roteiro.encerramento.uuid"
+                v-model="roteiroEmEdicao.roteiro.encerramento"
                 :row="3"
                 :is-apresentando="
                   roteiroEmEdicao.roteiro.encerramento.uuid ===
                   secaoRoteiroEmApresentacao
                 "
-                v-model="roteiroEmEdicao.roteiro.encerramento"
                 :em-edicao="
                   estadoSecoesRoteiro.get(
                     roteiroEmEdicao.roteiro.encerramento.uuid

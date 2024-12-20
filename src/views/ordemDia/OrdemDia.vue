@@ -47,6 +47,7 @@ const emit = defineEmits([
   'mudancaSecaoAvulsa',
   'exclusaoSecaoAvulsa',
   'mudancaProcedimental',
+  'atualizarOradores',
 ]);
 
 const procesando = ref(false);
@@ -145,6 +146,22 @@ const emitirMudancaDestaque = (
     indexProcedimental,
     uuidSecaoRoteiro,
     valor,
+  });
+};
+
+const emitirAtualizarOradores = (
+  indexSessao,
+  indexSubsessao,
+  indexProposicao,
+  tipoListaOrador,
+  oradores
+): void => {
+  emit('atualizarOradores', {
+    indexSessao,
+    indexSubsessao,
+    indexProposicao,
+    tipoListaOrador,
+    oradores,
   });
 };
 
@@ -463,6 +480,20 @@ const {isIdSelected} = useScrollingStore();
                           TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA
                         ]
                       "
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="
+                        TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA
+                      "
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA,
+                            oradores
+                          )
+                      "
                       @mudanca-item-procedimental="
                         (campoValor) =>
                           emitirMudancaProcedimental(
@@ -474,8 +505,15 @@ const {isIdSelected} = useScrollingStore();
                             campoValor.valor
                           )
                       "
-                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA].uuid})"                      
-
+                      @apresentar-secao="
+                        () =>
+                          enviarMensagemAvancarSlide({
+                            uuidSecaoRoteiro:
+                              proposicao.roteiro.roteirosProcedimentais[
+                                TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
+                              ].uuid,
+                          })
+                      "
                       @blur="emit('blur')"
                     />
 
@@ -510,6 +548,18 @@ const {isIdSelected} = useScrollingStore();
                           TipoListaOrador.RETIRADA_PAUTA
                         ]
                       "
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="TipoListaOrador.RETIRADA_PAUTA"
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.RETIRADA_PAUTA,
+                            oradores
+                          )
+                      "
                       @mudanca-item-procedimental="
                         (campoValor) =>
                           emitirMudancaProcedimental(
@@ -521,8 +571,15 @@ const {isIdSelected} = useScrollingStore();
                             campoValor.valor
                           )
                       "
-                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.RETIRADA_PAUTA].uuid})"
-
+                      @apresentar-secao="
+                        () =>
+                          enviarMensagemAvancarSlide({
+                            uuidSecaoRoteiro:
+                              proposicao.roteiro.roteirosProcedimentais[
+                                TipoProcedimental.RETIRADA_PAUTA
+                              ].uuid,
+                          })
+                      "
                       @blur="emit('blur')"
                     />
                   </template>
@@ -559,6 +616,20 @@ const {isIdSelected} = useScrollingStore();
                           TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
                         ]
                       "
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="
+                        TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
+                      "
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO,
+                            oradores
+                          )
+                      "
                       @mudanca-item-procedimental="
                         (campoValor) =>
                           emitirMudancaProcedimental(
@@ -570,7 +641,16 @@ const {isIdSelected} = useScrollingStore();
                             campoValor.valor
                           )
                       "
-                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO].uuid})"                      
+                      @apresentar-secao="
+                        () =>
+                          enviarMensagemAvancarSlide({
+                            uuidSecaoRoteiro:
+                              proposicao.roteiro.roteirosProcedimentais[
+                                TipoProcedimental
+                                  .VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
+                              ].uuid,
+                          })
+                      "
                       @blur="emit('blur')"
                     />
 
@@ -605,6 +685,18 @@ const {isIdSelected} = useScrollingStore();
                           TipoListaOrador.ADIAMENTO_DISCUSSAO
                         ]
                       "
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="TipoListaOrador.ADIAMENTO_DISCUSSAO"
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.ADIAMENTO_DISCUSSAO,
+                            oradores
+                          )
+                      "
                       @mudanca-item-procedimental="
                         (campoValor) =>
                           emitirMudancaProcedimental(
@@ -616,20 +708,21 @@ const {isIdSelected} = useScrollingStore();
                             campoValor.valor
                           )
                       "
-                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.ADIAMENTO_DISCUSSAO].uuid})"                      
+                      @apresentar-secao="
+                        () =>
+                          enviarMensagemAvancarSlide({
+                            uuidSecaoRoteiro:
+                              proposicao.roteiro.roteirosProcedimentais[
+                                TipoProcedimental.ADIAMENTO_DISCUSSAO
+                              ].uuid,
+                          })
+                      "
                       @blur="emit('blur')"
                     />
                   </template>
 
                   <template #oradores-discussao>
                     <Oradores
-                      v-if="
-                        proposicao.roteiro.oradores[
-                          TipoListaOrador.DISCUSSAO
-                        ] &&
-                        proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]
-                          .length > 0
-                      "
                       v-show="proposicao.roteiro.discussao.isVisivel"
                       class="mt-2"
                       :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
@@ -640,10 +733,18 @@ const {isIdSelected} = useScrollingStore();
                         secaoRoteiroEmApresentacao ===
                         proposicao.roteiro.discussao.uuid
                       "
-                      :proposicao="proposicao"
-                      :indexSessao="indexSessao"
-                      :indexSubsessao="indexSubsessao"
-                      :indexProposicao="indexProposicao"
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="TipoListaOrador.DISCUSSAO"
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.DISCUSSAO,
+                            oradores
+                          )
+                      "
                     />
                   </template>
 
@@ -683,6 +784,20 @@ const {isIdSelected} = useScrollingStore();
                           TipoListaOrador.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
                         ]
                       "
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="
+                        TipoListaOrador.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
+                      "
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO,
+                            oradores
+                          )
+                      "
                       @mudanca-item-procedimental="
                         (campoValor) =>
                           emitirMudancaProcedimental(
@@ -694,8 +809,16 @@ const {isIdSelected} = useScrollingStore();
                             campoValor.valor
                           )
                       "
-                      @apresentar-secao="() => enviarMensagemAvancarSlide({uuidSecaoRoteiro: proposicao.roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO].uuid})"                      
-
+                      @apresentar-secao="
+                        () =>
+                          enviarMensagemAvancarSlide({
+                            uuidSecaoRoteiro:
+                              proposicao.roteiro.roteirosProcedimentais[
+                                TipoProcedimental
+                                  .VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
+                              ].uuid,
+                          })
+                      "
                       @blur="emit('blur')"
                     />
 
@@ -725,10 +848,24 @@ const {isIdSelected} = useScrollingStore();
                         ]
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="
+                        TipoListaOrador.ENCERRAMENTO_DISCUSSAO
+                      "
                       :oradores="
                         proposicao.roteiro.oradores[
                           TipoListaOrador.ENCERRAMENTO_DISCUSSAO
                         ]
+                      "
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.ENCERRAMENTO_DISCUSSAO,
+                            oradores
+                          )
                       "
                       @mudanca-item-procedimental="
                         (campoValor) =>
@@ -777,6 +914,20 @@ const {isIdSelected} = useScrollingStore();
                           TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
                         ]
                       "
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="
+                        TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
+                      "
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO,
+                            oradores
+                          )
+                      "
                       @mudanca-item-procedimental="
                         (campoValor) =>
                           emitirMudancaProcedimental(
@@ -822,6 +973,18 @@ const {isIdSelected} = useScrollingStore();
                           TipoListaOrador.ADIAMENTO_VOTACAO
                         ]
                       "
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="TipoListaOrador.ADIAMENTO_VOTACAO"
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.ADIAMENTO_VOTACAO,
+                            oradores
+                          )
+                      "
                       @mudanca-item-procedimental="
                         (campoValor) =>
                           emitirMudancaProcedimental(
@@ -839,14 +1002,6 @@ const {isIdSelected} = useScrollingStore();
 
                   <template #oradores-encaminhamento>
                     <Oradores
-                      v-if="
-                        proposicao.roteiro.oradores[
-                          TipoListaOrador.ENCAMINHAMENTO
-                        ] &&
-                        proposicao.roteiro.oradores[
-                          TipoListaOrador.ENCAMINHAMENTO
-                        ].length > 0
-                      "
                       v-show="proposicao.roteiro.encaminhamento.isVisivel"
                       class="mt-2"
                       :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
@@ -859,10 +1014,18 @@ const {isIdSelected} = useScrollingStore();
                         secaoRoteiroEmApresentacao ===
                         proposicao.roteiro.encaminhamento.uuid
                       "
-                      :proposicao="proposicao"
-                      :indexSessao="indexSessao"
-                      :indexSubsessao="indexSubsessao"
-                      :indexProposicao="indexProposicao"
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="TipoListaOrador.ENCAMINHAMENTO"
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.ENCAMINHAMENTO,
+                            oradores
+                          )
+                      "
                     />
                   </template>
 
@@ -897,6 +1060,20 @@ const {isIdSelected} = useScrollingStore();
                         proposicao.roteiro.oradores[
                           TipoListaOrador.VOTACAO_NOMINAL_MERITO
                         ]
+                      "
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="
+                        TipoListaOrador.VOTACAO_NOMINAL_MERITO
+                      "
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.VOTACAO_NOMINAL_MERITO,
+                            oradores
+                          )
                       "
                       @mudanca-item-procedimental="
                         (campoValor) =>
@@ -945,6 +1122,20 @@ const {isIdSelected} = useScrollingStore();
                           TipoListaOrador.VOTACAO_NOMINAL_DESTAQUE
                         ]
                       "
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="
+                        TipoListaOrador.VOTACAO_NOMINAL_DESTAQUE
+                      "
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.VOTACAO_NOMINAL_DESTAQUE,
+                            oradores
+                          )
+                      "
                       @mudanca-item-procedimental="
                         (campoValor) =>
                           emitirMudancaProcedimental(
@@ -976,6 +1167,7 @@ const {isIdSelected} = useScrollingStore();
                       :oradores="
                         proposicao.roteiro.oradores[TipoListaOrador.DESTAQUES]
                       "
+                      :cod-proposicao="proposicao.codProposicao"
                       @mudanca-item-procedimental="
                         (campoValor) =>
                           emitirMudancaDestaque(
@@ -989,6 +1181,16 @@ const {isIdSelected} = useScrollingStore();
                           )
                       "
                       @blur="emit('blur')"
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.DESTAQUES,
+                            oradores
+                          )
+                      "
                     />
                     <SecaoAvulsa
                       v-if="

@@ -75,18 +75,18 @@ const copiarLink = (): void => {
     </div>
     <div class="col-sm">
       <button
-        type="button"
-        :disabled="processando"
-        @click="emit('atualizarOrdemDia')"
         v-if="
           roteiroEmEdicao.codRoteiroPresidente &&
           roteiroEmEdicao.reuniaoSelecionada
         "
         class="btn btn-warning btn-block mb-2 col-12"
+        type="button"
+        :disabled="processando"
+        @click="emit('atualizarOrdemDia')"
       >
         <BSpinner
-          small
           v-if="processando"
+          small
         />
         <ReloadIcon
           v-else
@@ -97,18 +97,18 @@ const copiarLink = (): void => {
     </div>
     <div class="col-sm">
       <button
-        type="button"
-        :disabled="processando"
-        @click="emit('atualizarOradores')"
         v-if="
           roteiroEmEdicao.codRoteiroPresidente &&
           roteiroEmEdicao.reuniaoSelecionada
         "
         class="btn btn-info btn-block mb-2 col-12"
+        type="button"
+        :disabled="processando"
+        @click="emit('atualizarOradores')"
       >
         <BSpinner
-          small
           v-if="processando"
+          small
         />
         <ReloadIcon
           v-else
@@ -119,15 +119,15 @@ const copiarLink = (): void => {
     </div>
     <div class="col-sm">
       <button
-        type="button"
         v-if="roteiroEmEdicao.codRoteiroPresidente"
+        type="button"
         class="btn btn-light btn-block mb-2 col-12"
         @click="abrirCampoCompartilhar"
       >
         <ShareIcon :size="24" />
         <BSpinner
-          small
           v-if="processando"
+          small
         />
         Iniciar Apresentação
       </button>
@@ -145,9 +145,9 @@ const copiarLink = (): void => {
           />
           <button
             class="btn btn-outline-secondary"
+            title="Copiar Link"
             type="button"
             @click="copiarLink"
-            title="Copiar Link"
           >
             <CopyIcon :size="24" />
           </button>

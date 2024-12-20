@@ -1,35 +1,23 @@
 <script setup lang="ts">
-import WebSocketService from '@/services/websocketService';
 import {computed, onMounted, ref, watch} from 'vue';
 import {BFormCheckbox, BTable} from 'bootstrap-vue-next';
-import axios, { tratarErroPadrao } from '@/plugins/axios';
-import { OradorMessage, useAtualizarOradoresWs } from '@/composables/useAtualizarOradoresWs';
-import { Orador } from '@/views/orador/types/Orador';
-import { Proposicao } from '../ordemDia/types/Proposicao';
-import { useCustomToast } from '@/utils/messageToast';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import axios from '@/plugins/axios';
+import {Orador} from '@/views/orador/types/Orador';
+import {TipoListaOrador} from './types/Orador';
 
 export interface OradoresProps {
-  oradores: Orador[],
-  codRoteiro?: number | null,
-  isApresentando?: boolean,
-  tipo?: string,
-  labelDestaque?: string,
-  proposicao? : Proposicao,
-  indexSessao?: number,
-  indexSubsessao?: number,
-  indexProposicao?: number
+  oradores: Orador[];
+  isApresentando?: boolean;
+  isDestaques?: boolean;
+  labelDestaque?: string;
+  codProposicao: number;
+  tipoListaOrador: TipoListaOrador;
 }
 
 const props = withDefaults(defineProps<OradoresProps>(), {
   isApresentando: false,
-  codRoteiro: null,
   labelDestaque: 'Destaque',
-  tipo: '',
-  proposicao: undefined,
-  indexSessao: 0,
-  indexSubsessao: 0,
-  indexProposicao: 0
+  isDestaques: false,
 });
 
 const fields = [
@@ -38,32 +26,11 @@ const fields = [
   {key: 'situacaoFalou', label: 'Falou?'},
 ];
 
-const msg = useCustomToast();
-
-const {topicoAtualizarOradores} = useAtualizarOradoresWs(
-  props.codRoteiro ?? 0,
-);
-
-const handleMessagemAtualizarOradores = (message: OradorMessage): void => {
-  try {
-    if(props.indexSessao === message.indexSessao && props.indexSubsessao === message.indexSubsessao && props.indexProposicao === message.indexProposicao){
-      oradoresAtualizados.value = message.oradores;
-    }
-  } catch (error){
-    msg.showError(tratarErroPadrao(error));
-  }
-};
-
-const store = useRoteiroStore();
-
 const oradoresAtualizados = ref<Orador[]>(props.oradores);
 const isUpdating = ref(false); // Variável reativa para controlar o estado do loader
 
 onMounted(() => {
   oradoresAtualizados.value = props.oradores;
-  if(store.roteiroEmEdicao.codRoteiroPresidente){
-    WebSocketService.subscribe(topicoAtualizarOradores.value, handleMessagemAtualizarOradores);
-   }
 });
 
 watch(
@@ -73,59 +40,51 @@ watch(
   }
 );
 
+export interface OradoresEmits {
+  (event: 'atualizarOradores', payload: Orador[]): void;
+}
+
+const emit = defineEmits<OradoresEmits>();
+
 const oradoresAFavor = computed(() => {
+  if (!oradoresAtualizados.value) {
+    return [];
+  }
   return oradoresAtualizados.value.filter(
     (orador) => orador.indFavoravelProposicao
   );
 });
 
 const oradoresContrarios = computed(() => {
+  if (!oradoresAtualizados.value) {
+    return [];
+  }
   return oradoresAtualizados.value.filter(
     (orador) => !orador.indFavoravelProposicao
   );
 });
 
-const { enviarMensagemAtualizarOradores } = useAtualizarOradoresWs(props.codRoteiro ?? 0);
-
-let intervalId: ReturnType<typeof setInterval>;
-
-const atualizarOradores = (sendWebSocketMessage = true): void => {
-  
+const atualizarOradores = (): void => {
   isUpdating.value = true; // Mostra o loader
-  
-  const tipoListaOrador = oradoresAtualizados.value[0]?.nomeTipoLista;
 
-  if (!tipoListaOrador) {
+  if (!props.tipoListaOrador) {
     isUpdating.value = false; // Esconde o loader
     return;
   }
-  
+
   axios
-    .get(`/v1/oradores/orgao/180/proposicao/${props.proposicao?.codProposicao}`)
-    .then(({ data }) => {
-      if (props.tipo && props.tipo === 'DESTAQUE') {
+    .get(`/v1/oradores/orgao/180/proposicao/${props.codProposicao}`)
+    .then(({data}) => {
+      if (props.isDestaques) {
         const destaque = props.labelDestaque?.split(' - ')[0];
-        data[tipoListaOrador] = data[tipoListaOrador].filter(
+        data[props.tipoListaOrador] = data[props.tipoListaOrador].filter(
           (orador: Orador) => {
             return orador.nomeDestaque === destaque;
           }
         );
       }
-      oradoresAtualizados.value = data[tipoListaOrador];
-
-      const oradorMessage = {
-        uuidRoteiroProposicao: typeof props.proposicao?.roteiro === 'string' ? props.proposicao.roteiro : '',
-        oradores: data[tipoListaOrador],
-        tipoLista: tipoListaOrador,
-        codProposicao: props.proposicao?.codProposicao ?? 0,
-        indexSessao: props.indexSessao,
-        indexSubsessao : props.indexSubsessao,
-        indexProposicao: props.indexProposicao
-      };
-
-      if (sendWebSocketMessage) { 
-        enviarMensagemAtualizarOradores(oradorMessage);
-      }
+      oradoresAtualizados.value = data[props.tipoListaOrador];
+      emit('atualizarOradores', oradoresAtualizados.value);
     })
     .catch((error) => {
       console.error('Erro ao atualizar oradores:', error);
@@ -134,6 +93,8 @@ const atualizarOradores = (sendWebSocketMessage = true): void => {
       isUpdating.value = false; // Esconde o loader
     });
 };
+
+let intervalId: ReturnType<typeof setInterval>;
 
 watch(
   () => props.isApresentando,

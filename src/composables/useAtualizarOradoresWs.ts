@@ -1,32 +1,51 @@
 import {computed, Ref} from 'vue';
 import WebSocketService from '@/services/websocketService';
-import { Orador } from '@/views/orador/types/Orador';
+import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
+import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
 
 export type OradorMessage = {
-  uuidRoteiroProposicao: string;
+  sessionId?: string;
   oradores: Orador[];
-  tipoLista: string;
-  codProposicao : number;
-  indexSessao : number;
-  indexSubsessao : number;
+  tipoListaOrador: TipoListaOrador;
+  indexSessao: number;
+  indexSubsessao: number;
   indexProposicao: number;
-}
+};
 
 export function useAtualizarOradoresWs(
-  codRoteiro: number): {
+  roteiro: RoteiroPresidente,
+  sessionId: Ref<string>
+): {
   topicoAtualizarOradores: Ref<string>;
   enviarMensagemAtualizarOradores: (message: OradorMessage) => void;
+  handleMessagemAtualizarOradores: (message: OradorMessage) => void;
 } {
   const topicoAtualizarOradores = computed(
-    () => `roteiroPresidente/${codRoteiro}/oradores/atualizar`
+    () => `roteiroPresidente/${roteiro.codRoteiroPresidente}/oradores/atualizar`
   );
 
   const enviarMensagemAtualizarOradores = (message: OradorMessage): void => {
     WebSocketService.sendMessage(topicoAtualizarOradores.value, message);
   };
 
+  const handleMessagemAtualizarOradores = (message: OradorMessage): void => {
+    if (message.sessionId === sessionId.value) return;
+
+    const listaOradores =
+      roteiro.roteiro.ordemDia[message.indexSessao].subsessao[
+        message.indexSubsessao
+      ].proposicoes[message.indexProposicao].roteiro.oradores[
+        message.tipoListaOrador
+      ];
+
+    console.log(listaOradores);
+
+    Object.assign(listaOradores, message.oradores);
+  };
+
   return {
     topicoAtualizarOradores,
     enviarMensagemAtualizarOradores,
+    handleMessagemAtualizarOradores,
   };
 }

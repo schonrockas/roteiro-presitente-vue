@@ -5,13 +5,14 @@ import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import Oradores from '@/views/orador/Oradores.vue';
 import {RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
-import {Orador} from '@/views/orador/types/Orador';
+import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {useScrollingStore} from '@/stores/useScrollingStore';
 
 export interface DestaquesProps {
   uuidSecaoRoteiroEmApresentacao?: string;
   oradores?: Orador[];
   codRoteiro: number;
+  codProposicao: number;
 }
 
 const props = defineProps<DestaquesProps>();
@@ -27,6 +28,7 @@ export type DestaqueUpdateMsg = {
 export interface DestaquesEmits {
   (event: 'mudancaItemProcedimental', payload: DestaqueUpdateMsg): void;
   (event: 'blur'): void;
+  (event: 'atualizarOradores', payload: Orador[]): void;
 }
 
 const emit = defineEmits<DestaquesEmits>();
@@ -119,20 +121,17 @@ const {isIdSelected} = useScrollingStore();
         />
 
         <Oradores
-          v-if="
-            destaqueRoteiro.encaminhamento.isVisivel &&
-            oradores &&
-            oradores.length > 0
-          "
           class="mt-2"
-          :cod-roteiro="codRoteiro"
           :oradores="obterOradoresDoDestaque(destaqueRoteiro.titulo)"
           :is-apresentando="
             uuidSecaoRoteiroEmApresentacao ===
             destaqueRoteiro.encaminhamento.uuid
           "
-          tipo="DESTAQUE"
+          :is-destaques="true"
           :label-destaque="destaqueRoteiro.titulo"
+          :tipo-lista-orador="TipoListaOrador.DESTAQUES"
+          :cod-proposicao="codProposicao"
+          @atualizar-oradores="(payload) => emit('atualizarOradores', payload)"
         />
 
         <SecaoDocumento

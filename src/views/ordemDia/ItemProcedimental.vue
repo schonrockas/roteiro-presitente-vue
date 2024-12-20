@@ -9,7 +9,7 @@ import {
   Procedimental,
   RoteiroProcedimental,
 } from '@/views/ordemDia/types/Procedimental';
-import {Orador} from '@/views/orador/types/Orador';
+import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {useScrollingStore} from '@/stores/useScrollingStore';
 
@@ -19,15 +19,19 @@ export interface ItemProcedimentalProps {
   codRoteiro: number;
   oradores: Orador[];
   id: string;
+  codProposicao: number;
+  tipoListaOrador: TipoListaOrador;
 }
-
 
 const props = defineProps<ItemProcedimentalProps>();
 const roteiroProcedimental = defineModel<RoteiroProcedimental>({
   required: true,
 });
 
-const {enviarMensagemAvancarSlide} = useHandleApresentacao(null, props.codRoteiro);
+const {enviarMensagemAvancarSlide} = useHandleApresentacao(
+  null,
+  props.codRoteiro
+);
 
 export type ProcedimentalUpdatedMsg = {
   uuidSecaoRoteiro: string;
@@ -37,6 +41,7 @@ export type ProcedimentalUpdatedMsg = {
 export interface ItemProcedimentalEmits {
   (event: 'mudancaItemProcedimental', payload: ProcedimentalUpdatedMsg): void;
   (event: 'blur'): void;
+  (event: 'atualizarOradores', payload: Orador[]): void;
 }
 
 const emit = defineEmits<ItemProcedimentalEmits>();
@@ -191,17 +196,15 @@ const {isIdSelected} = useScrollingStore();
         />
 
         <Oradores
-          v-if="
-            roteiroProcedimental.encaminhamento.isVisivel &&
-            oradores &&
-            oradores.length > 0
-          "
           class="mt-2"
           :cod-roteiro="codRoteiro"
           :oradores="oradores"
           :is-apresentando="
             uuidSecaoRoteiro === roteiroProcedimental.encaminhamento.uuid
           "
+          :tipo-lista-orador="tipoListaOrador"
+          :cod-proposicao="codProposicao"
+          @atualizar-oradores="(payload) => emit('atualizarOradores', payload)"
         />
 
         <SecaoDocumento

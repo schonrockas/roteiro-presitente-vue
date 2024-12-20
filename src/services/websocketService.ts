@@ -44,7 +44,7 @@ class WebSocketService {
     }
   }
 
-  isConnected(): void {
+  isConnected(): boolean {
     return this.client.connected;
   }
 
@@ -55,9 +55,11 @@ class WebSocketService {
   }
 
   subscribe(topico: string, handleCallback): void {
-    this.client.subscribe(`/topic/${topico}`, (message) => {
-      handleCallback(JSON.parse(message.body));
-    });
+    if (this.isConnected()) {
+      this.client.subscribe(`/topic/${topico}`, (message) => {
+        handleCallback(JSON.parse(message.body));
+      });
+    }
   }
 }
 

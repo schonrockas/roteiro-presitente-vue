@@ -96,9 +96,11 @@ watch(
         </div>
       </BCardHeader>
       <BCollapse
+        class="collapse"
         :id="id"
         v-model="visivel"
         role="tabpanel"
+        tabindex="0"
         @show="collapseAberto"
         @shown="enviarEventoShowFinalizado"
         @hide="collapseFechado"
@@ -156,5 +158,12 @@ watch(
 
 .botao-excluir font-awesome-icon {
   margin: auto;
+}
+
+.collapse:focus {
+  outline: 2px solid #dc3545;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(80, 124, 63, 0.2); /* Subtle glow effect using your green */
+  border-radius: 4px;
 }
 </style>

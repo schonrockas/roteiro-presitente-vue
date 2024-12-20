@@ -18,7 +18,7 @@ import {
   useHandleApresentacao,
 } from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
-import {OradorMessage, useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
+import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 import {RoteiroSlide, slideFactory} from '@/views/roteiro/domain/slideFactory';
 import {
   MensagemVisibilidade,
@@ -82,26 +82,15 @@ const {topicoOrador, handleMessagemOrador} = useOradorWs(
   sessionId
 );
 
-const {topicoAtualizarOradores} = useAtualizarOradoresWs(
-  props.codRoteiroPresidente ?? 0,
-);
-
 const {topicoVisibilidade} = useVisibilidade(store.roteiroEmEdicao);
 
+const {topicoAtualizarOradores, handleMessagemAtualizarOradores} =
+  useAtualizarOradoresWs(store.roteiroEmEdicao, sessionId);
+
 /**
- * 
- * @param message 
+ *
+ * @param message
  */
-
-const handleMessagemAtualizarOradores = (message: OradorMessage): void => {
-  try {
-    store.roteiroEmEdicao.roteiro.ordemDia[message.indexSessao].subsessao[message.indexSubsessao]
-              .proposicoes[message.indexProposicao].roteiro.oradores[message.tipoLista] = message.oradores;
-
-  } catch (error){
-    msg.showError(tratarErroPadrao(error));
-  }
-};
 
 const obterRoteiroParaEdicao = async (): Promise<void> => {
   try {
@@ -205,6 +194,10 @@ onMounted(async () => {
     handleVisibilidadeApresentacao
   );
   WebSocketService.subscribe(topicoAvancarSlide.value, handleAvancarParaSlide);
+  WebSocketService.subscribe(
+    topicoAtualizarOradores.value,
+    handleMessagemAtualizarOradores
+  );
   WebSocketService.subscribe(
     topicoAtualizarOradores.value,
     handleMessagemAtualizarOradores

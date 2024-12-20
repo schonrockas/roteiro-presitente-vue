@@ -24,6 +24,7 @@ const alternarVisibilidade = async (): Promise<void> => {
 
 <template>
   <font-awesome-icon
+    :tabindex="0"
     :class="['icon-eye', visibilidade ? 'visivel' : 'oculto']"
     :icon="['fa', visibilidade ? 'eye' : 'eye-slash']"
     alt="Controle de visão"
