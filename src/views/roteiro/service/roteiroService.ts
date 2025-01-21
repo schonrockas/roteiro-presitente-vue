@@ -38,9 +38,14 @@ export default {
 
   excluirRoteiro(codRoteiroPresidente: number): Promise<void> {
     return new Promise((resolve, reject) => {
-      axios.delete(`/v1/roteiros/${codRoteiroPresidente}`).catch((error) => {
-        reject(error);
-      });
+      axios
+        .delete(`/v1/roteiros/${codRoteiroPresidente}`)
+        .then(() => {
+          resolve();
+        })
+        .catch((error) => {
+          reject(error);
+        });
     });
   },
 };
