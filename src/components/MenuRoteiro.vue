@@ -96,7 +96,7 @@ const copiarLink = (): void => {
         Iniciar Apresentação
       </button>
       <div class="col-sm">
-        <button v-if="roteiroEmEdicao.codRoteiroPresidente" type="button" class="btn btn-secondary btn-block mb-2 col-12"
+        <button type="button" class="btn btn-secondary btn-block mb-2 col-12"
           @click="onGeneratePDF">
           <Download :size="24" />
           <BSpinner v-if="processando" small />
