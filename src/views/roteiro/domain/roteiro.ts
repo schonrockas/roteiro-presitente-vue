@@ -1,12 +1,7 @@
-import {RoteiroSlide} from '@/views/roteiro/domain/slideFactory';
-import {
-  PosSecaoAvulsaoProposicao,
-  Proposicao,
-} from '@/views/ordemDia/types/Proposicao';
+import {Proposicao} from '@/views/ordemDia/types/Proposicao';
 import {
   RoteiroProcedimental,
   TipoProcedimental,
-  tipoProcedimentalToTipoListaOrador,
 } from '@/views/ordemDia/types/Procedimental';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
@@ -315,150 +310,6 @@ export default class RoteiroPresidente {
 
     return this.roteiro.ordemDia;
   }
-
-  obterConteudoSlide(slide: RoteiroSlide): string {
-    if (!this.roteiro) {
-      return '';
-    }
-
-    let conteudoSlide: string | null = '';
-    conteudoSlide = this.obterConteudoSlideProcedimental(slide);
-
-    if (conteudoSlide !== null) {
-      return conteudoSlide;
-    }
-
-    conteudoSlide = this.obterConteudoSlideProposicao(slide);
-
-    if (conteudoSlide !== null) {
-      return conteudoSlide;
-    }
-
-    if (
-      slide.indiceSecaoAvulsa !== null &&
-      slide.indiceSecaoAvulsa !== undefined
-    ) {
-      return this.roteiro[slide.conteudo as TipoSecaoAvulsaRoteiro][
-        slide.indiceSecaoAvulsa
-      ].valor;
-    }
-
-    const campoRoteiroPresidente = this.roteiro[slide.conteudo] as SecaoRoteiro;
-
-    if (campoRoteiroPresidente) {
-      return campoRoteiroPresidente.valor;
-    }
-
-    return '';
-  }
-
-  obterConteudoSlideProcedimental(slide: RoteiroSlide): string | null {
-    if (!slide.procedimentalSlide || !slide.proposicaoSlide) {
-      return null;
-    }
-
-    if (!this.roteiro) {
-      return '';
-    }
-
-    const {indiceSessao, indiceSubsessao, indiceProposicao} =
-      slide.proposicaoSlide;
-
-    const {tipoProcedimental, campoProcedimental, indiceProcedimental} =
-      slide.procedimentalSlide;
-
-    const proposicao =
-      this.roteiro.ordemDia[indiceSessao].subsessao[indiceSubsessao]
-        .proposicoes[indiceProposicao];
-
-    if (tipoProcedimental === TipoProcedimental.DESTAQUE) {
-      const destaque =
-        proposicao.roteiro.destaquesRoteiros[indiceProcedimental];
-
-      if (campoProcedimental == 'encaminhamento') {
-        const oradoresInfo = this.construirHtmlOradores(
-          proposicao.roteiro.oradores[
-            tipoProcedimentalToTipoListaOrador[TipoProcedimental.DESTAQUE]
-          ]?.filter((orador) => destaque?.titulo.includes(orador.nomeDestaque))
-        );
-        return `<strong>${destaque?.encaminhamento.valor}</strong>
-                            </br>${oradoresInfo}`;
-      }
-      return destaque[campoProcedimental].valor;
-    }
-
-    if (proposicao.roteiro.roteirosProcedimentais) {
-      if (campoProcedimental == 'encaminhamento') {
-        const oradoresInfo = this.construirHtmlOradores(
-          proposicao.roteiro.oradores[
-            tipoProcedimentalToTipoListaOrador[tipoProcedimental]
-          ]
-        );
-        return `<strong>${
-          proposicao.roteiro.roteirosProcedimentais[tipoProcedimental]
-            .encaminhamento.valor
-        }</strong>
-                            </br>${oradoresInfo}`;
-      }
-      return proposicao.roteiro.roteirosProcedimentais[tipoProcedimental][
-        campoProcedimental
-      ].valor;
-    }
-
-    return '';
-  }
-
-  obterConteudoSlideProposicao(slide: RoteiroSlide): string | null {
-    if (!slide.proposicaoSlide || !slide.proposicaoSlide.campoOrdemDia) {
-      return null;
-    }
-    if (!this.roteiro) {
-      return '';
-    }
-    //Ordem do dia
-    const {indiceSessao, indiceSubsessao, indiceProposicao, campoOrdemDia} =
-      slide.proposicaoSlide;
-
-    const proposicao =
-      this.roteiro.ordemDia[indiceSessao].subsessao[indiceSubsessao]
-        .proposicoes[indiceProposicao];
-
-    if (campoOrdemDia === 'ementa') {
-      return `<strong>${proposicao.nomeProposicaoExtenso}</strong>
-                        </br>${proposicao.roteiro[campoOrdemDia].valor}`;
-    }
-
-    const conteudo = proposicao.roteiro[campoOrdemDia]?.valor;
-
-    if (
-      slide.indiceSecaoAvulsa !== null &&
-      slide.indiceSecaoAvulsa !== undefined
-    ) {
-      return proposicao.roteiro.secoesAvulsas[
-        campoOrdemDia as PosSecaoAvulsaoProposicao
-      ][slide.indiceSecaoAvulsa].valor;
-    }
-
-    if (campoOrdemDia == 'discussao') {
-      const oradoresInfo = this.construirHtmlOradores(
-        proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]
-      );
-      return `${proposicao.roteiro.discussao.valor}</br></br>
-                        ${oradoresInfo}</br>
-                        ${proposicao.roteiro.encerramentoDiscussao.valor}`;
-    }
-
-    if (campoOrdemDia == 'encaminhamento') {
-      const oradoresInfo = this.construirHtmlOradores(
-        proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO]
-      );
-      return `${proposicao.roteiro.encaminhamento.valor}</br></br>
-                        ${oradoresInfo}</br>`;
-    }
-
-    return conteudo;
-  }
-
   construirHtmlOradores(oradores: Orador[]): string {
     let oradoresInfo = '';
     if (oradores && oradores.length > 0) {
@@ -727,10 +578,8 @@ export default class RoteiroPresidente {
             ]
           );
           addSecoesSeVisiveis(proposicao.roteiro.secoesAvulsas.SECOES_EMENTA);
+
           addSecaoSeVisivel(proposicao.roteiro.parecerDoRelator);
-          addSecoesSeVisiveis(
-            proposicao.roteiro.secoesAvulsas.SECOES_PARECER_DO_RELATOR
-          );
           addSecoesProcedimentais(
             proposicao.roteiro.roteirosProcedimentais[
               TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
@@ -741,6 +590,10 @@ export default class RoteiroPresidente {
               TipoProcedimental.ADIAMENTO_DISCUSSAO
             ]
           );
+          addSecoesSeVisiveis(
+            proposicao.roteiro.secoesAvulsas.SECOES_PARECER_DO_RELATOR
+          );
+
           addSecaoSeVisivel(proposicao.roteiro.discussao);
           addSecaoSeVisivel(proposicao.roteiro.encerramentoDiscussao);
           addSecoesSeVisiveis(
