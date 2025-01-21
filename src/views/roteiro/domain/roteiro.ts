@@ -310,52 +310,6 @@ export default class RoteiroPresidente {
 
     return this.roteiro.ordemDia;
   }
-  construirHtmlOradores(oradores: Orador[]): string {
-    let oradoresInfo = '';
-    if (oradores && oradores.length > 0) {
-      oradoresInfo = this.formatarExibicaoOradores(oradores);
-    }
-    return oradoresInfo;
-  }
-
-  formatarExibicaoOradores(oradores: Orador[]): string {
-    const oradoresAFavor = oradores.filter(
-      (orador) => orador.indFavoravelProposicao
-    );
-    const oradoresContra = oradores.filter(
-      (orador) => !orador.indFavoravelProposicao
-    );
-
-    let oradoresInfo = '<div class="oradores-table-container">';
-    oradoresInfo += '<table class="oradores-table">';
-    oradoresInfo +=
-      '<thead><tr><th>Oradores a Favor</th><th>Chamado</th><th>Falou</th><th>Oradores Contra</th><th>Chamado</th><th>Falou</th></tr></thead>';
-    oradoresInfo += '<tbody>';
-
-    const maxLength = Math.max(oradoresAFavor.length, oradoresContra.length);
-    for (let i = 0; i < maxLength; i++) {
-      oradoresInfo += '<tr>';
-      oradoresInfo += this.formatarOrador(oradoresAFavor[i], 'a-favor');
-      oradoresInfo += this.formatarOrador(oradoresContra[i], 'contra');
-      oradoresInfo += '</tr>';
-    }
-
-    oradoresInfo += '</tbody></table>';
-    oradoresInfo += '</div>';
-    return oradoresInfo;
-  }
-
-  formatarOrador(orador?: Orador, posicao?: string): string {
-    if (!orador) {
-      return '<td></td><td></td><td></td>';
-    }
-
-    let oradorInfo = `<td class="orador-info ${posicao}">${orador.nomeOradorFormatado}</td>`;
-    oradorInfo += `<td class="orador-info ${posicao}">${orador.isChamado ? '✔️' : ''}</td>`;
-    oradorInfo += `<td class="orador-info ${posicao}">${orador.isFalou ? '✔️' : ''}</td>`;
-
-    return oradorInfo;
-  }
 
   atualizarExibicaoOrador(
     idOrador: string,

@@ -579,8 +579,8 @@ const formatarComissaSelecionada = (): void => {
               <template #conteudoSecao>
                 <InputLink
                   v-if="roteiroEmEdicao.roteiro.linkExpediente"
-                  label="Link Expediente"
                   v-model="roteiroEmEdicao.roteiro.linkExpediente.valor"
+                  label="Link Expediente"
                   :em-edicao="
                     estadoSecoesRoteiro.get(
                       roteiroEmEdicao.roteiro.linkExpediente.uuid
@@ -608,7 +608,7 @@ const formatarComissaSelecionada = (): void => {
                           )
                         : null
                   "
-                ></InputLink>
+                />
               </template>
             </SecaoDocumento>
 
@@ -669,7 +669,6 @@ const formatarComissaSelecionada = (): void => {
                   enviarExclusaoSecaoAvulsa(index, 'secoesLinkExpediente')
               "
             />
-
             <!-- <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao && roteiroEmEdicao.inversaoPautas.length > 0">
               <h5 class="card-title">Inversão de pauta</h5>
               <div class="card-body">
@@ -752,6 +751,7 @@ const formatarComissaSelecionada = (): void => {
                     <BFormRadio
                       v-model="roteiroEmEdicao.roteiro.tipoCancelamento"
                       name="tipoFinalizacao"
+                      :value="TipoEncerramento.Encerramento"
                       @change="
                         () =>
                           enviarAtualizacaoCampo(
@@ -759,13 +759,13 @@ const formatarComissaSelecionada = (): void => {
                             'tipoCancelamento'
                           )
                       "
-                      :value="TipoEncerramento.Encerramento"
                     >
                       Encerramento
                     </BFormRadio>
                     <BFormRadio
                       v-model="roteiroEmEdicao.roteiro.tipoCancelamento"
                       name="tipoFinalizacao"
+                      :value="TipoEncerramento.Cancelamento"
                       @change="
                         () =>
                           enviarAtualizacaoCampo(
@@ -773,7 +773,6 @@ const formatarComissaSelecionada = (): void => {
                             'tipoCancelamento'
                           )
                       "
-                      :value="TipoEncerramento.Cancelamento"
                     >
                       Cancelamento
                     </BFormRadio>
@@ -853,13 +852,13 @@ const formatarComissaSelecionada = (): void => {
               />
             </div>
             <SecaoAvulsa
+              v-model="roteiroEmEdicao.roteiro.secoesEncerramento"
               :estado-edicao="estadoSecoesRoteiro"
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (codigo) =>
                   enviarAtualizacaoSecaoAvulsa(codigo, 'secoesEncerramento')
               "
-              v-model="roteiroEmEdicao.roteiro.secoesEncerramento"
             />
           </div>
         </div>
@@ -868,11 +867,11 @@ const formatarComissaSelecionada = (): void => {
         <MenuRoteiro
           :roteiro-em-edicao="roteiroEmEdicao"
           :is-apresentando="isApresentando"
+          :processando="processandoMenuLateral"
           @salvar="() => salvar(true)"
           @gerar-pdf="() => (showModal = true)"
           @atualizar-ordem-dia="atualizarOrdemDia"
           @atualizar-oradores="atualizarOradores"
-          :processando="processandoMenuLateral"
         />
         <b-modal
           v-model="showModal"

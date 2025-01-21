@@ -1191,6 +1191,12 @@ const {isIdSelected} = useScrollingStore();
                             oradores
                           )
                       "
+                      @apresentar-secao="
+                        (payload) =>
+                          enviarMensagemAvancarSlide({
+                            uuidSecaoRoteiro: payload.uuidSecaoRoteiro,
+                          })
+                      "
                     />
                     <SecaoAvulsa
                       v-if="
