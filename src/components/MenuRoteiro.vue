@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import Roteiro from '@/views/roteiro/domain/roteiro';
-import {ref} from 'vue';
+import { ref } from 'vue';
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
 import ShareIcon from 'vue-material-design-icons/ShareVariant.vue';
+import Download from 'vue-material-design-icons/Download.vue';
 import CopyIcon from 'vue-material-design-icons/ContentCopy.vue';
 import 'vue-pdf-embed/dist/styles/annotationLayer.css';
 import 'vue-pdf-embed/dist/styles/textLayer.css';
+import { generatePDF } from '../views/pdf/gerarPdf';
 
 export interface MenuRoteiroProps {
   processando?: boolean;
@@ -16,6 +18,10 @@ export interface MenuRoteiroProps {
 const props = withDefaults(defineProps<MenuRoteiroProps>(), {
   processando: false,
 });
+
+const onGeneratePDF = (): void => {
+  generatePDF(props.roteiroEmEdicao);
+};
 
 const emit = defineEmits([
   'salvar',
@@ -51,111 +57,60 @@ const copiarLink = (): void => {
 </script>
 
 <template>
-  <div
-    class="row flex-column"
-    style="padding-top: 5%"
-  >
+  <div class="row flex-column" style="padding-top: 5%">
     <div class="col-sm">
-      <button
-        type="button"
-        :disabled="processando"
-        @click="() => emit('salvar')"
-        class="btn btn-success btn-block mb-2 btn-gravar col-12"
-      >
-        <BSpinner
-          small
-          v-if="processando"
-        />
-        <SaveIcon
-          v-else
-          :size="27"
-        />
+      <button type="button" :disabled="processando" @click="() => emit('salvar')"
+        class="btn btn-success btn-block mb-2 btn-gravar col-12">
+        <BSpinner small v-if="processando" />
+        <SaveIcon v-else :size="27" />
         Salvar Roteiro
       </button>
     </div>
     <div class="col-sm">
-      <button
-        v-if="
-          roteiroEmEdicao.codRoteiroPresidente &&
-          roteiroEmEdicao.reuniaoSelecionada
-        "
-        class="btn btn-warning btn-block mb-2 col-12"
-        type="button"
-        :disabled="processando"
-        @click="emit('atualizarOrdemDia')"
-      >
-        <BSpinner
-          v-if="processando"
-          small
-        />
-        <ReloadIcon
-          v-else
-          :size="27"
-        />
+      <button v-if="
+        roteiroEmEdicao.codRoteiroPresidente &&
+        roteiroEmEdicao.reuniaoSelecionada
+      " class="btn btn-warning btn-block mb-2 col-12" type="button" :disabled="processando"
+        @click="emit('atualizarOrdemDia')">
+        <BSpinner v-if="processando" small />
+        <ReloadIcon v-else :size="27" />
         Atualizar Ordem do Dia
       </button>
     </div>
     <div class="col-sm">
-      <button
-        v-if="
-          roteiroEmEdicao.codRoteiroPresidente &&
-          roteiroEmEdicao.reuniaoSelecionada
-        "
-        class="btn btn-info btn-block mb-2 col-12"
-        type="button"
-        :disabled="processando"
-        @click="emit('atualizarOradores')"
-      >
-        <BSpinner
-          v-if="processando"
-          small
-        />
-        <ReloadIcon
-          v-else
-          :size="27"
-        />
+      <button v-if="
+        roteiroEmEdicao.codRoteiroPresidente &&
+        roteiroEmEdicao.reuniaoSelecionada
+      " class="btn btn-info btn-block mb-2 col-12" type="button" :disabled="processando"
+        @click="emit('atualizarOradores')">
+        <BSpinner v-if="processando" small />
+        <ReloadIcon v-else :size="27" />
         Atualizar Oradores
       </button>
     </div>
     <div class="col-sm">
-      <button
-        v-if="roteiroEmEdicao.codRoteiroPresidente"
-        type="button"
-        class="btn btn-light btn-block mb-2 col-12"
-        @click="abrirCampoCompartilhar"
-      >
+      <button v-if="roteiroEmEdicao.codRoteiroPresidente" type="button" class="btn btn-light btn-block mb-2 col-12"
+        @click="abrirCampoCompartilhar">
         <ShareIcon :size="24" />
-        <BSpinner
-          v-if="processando"
-          small
-        />
+        <BSpinner v-if="processando" small />
         Iniciar Apresentação
       </button>
-
-      <div
-        v-if="mostrarLinkCompartilhar"
-        class="mt-2"
-      >
+      <div class="col-sm">
+        <button type="button" class="btn btn-secondary btn-block mb-2 col-12"
+          @click="onGeneratePDF">
+          <Download :size="24" />
+          <BSpinner v-if="processando" small />
+          Gerar PDF
+        </button>
+      </div>     
+      <div v-if="mostrarLinkCompartilhar" class="mt-2">
         <div class="input-group">
-          <input
-            type="text"
-            class="form-control"
-            :value="linkApresentacao"
-            readonly
-          />
-          <button
-            class="btn btn-outline-secondary"
-            title="Copiar Link"
-            type="button"
-            @click="copiarLink"
-          >
+          <input type="text" class="form-control" :value="linkApresentacao" readonly />
+          <button class="btn btn-outline-secondary" title="Copiar Link" type="button" @click="copiarLink">
             <CopyIcon :size="24" />
           </button>
         </div>
-        <small
-          v-if="copiado"
-          class="text-success mt-2 d-block"
-        >
+        <small v-if="copiado" class="text-success mt-2 d-block">
           Link copiado para a área de transferência
         </small>
       </div>
