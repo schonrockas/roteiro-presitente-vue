@@ -102,7 +102,7 @@ const copiarLink = (): void => {
           <BSpinner v-if="processando" small />
           Gerar PDF
         </button>
-      </div>
+      </div>     
       <div v-if="mostrarLinkCompartilhar" class="mt-2">
         <div class="input-group">
           <input type="text" class="form-control" :value="linkApresentacao" readonly />
