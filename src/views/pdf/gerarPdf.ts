@@ -6,33 +6,49 @@ import { PDFDocument } from 'pdf-lib';
 export const generatePDF = async (roteiroEmEdicao: Roteiro): Promise<void> => {
   const doc = new jsPDF();
  
-  const addSection = (doc: jsPDF, secao: SecaoRoteiro): void => {
-      const pageWidth = doc.internal.pageSize.getWidth();
+  const addSection = (doc: jsPDF, secao: SecaoRoteiro, isLast: boolean): void => {
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
 
-      doc.setTextColor(255, 0, 0);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(18);
-      doc.text(secao.titulo.toUpperCase(), pageWidth / 2, 40, { align: "center" });
+    const marginX = 20;
+    const startY = 40; 
+    const lineHeight = 8;
+    const maxLineWidth = pageWidth - marginX * 2;
 
-      doc.setTextColor(0, 0, 0);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(12);
+    
+    doc.setTextColor(255, 0, 0);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text(secao.titulo.toUpperCase(), pageWidth / 2, startY, { align: "center" });
 
-      const marginX = 20;
-      const startY = 60;
-      const lineHeight = 8;
-      const maxLineWidth = pageWidth - marginX * 2;
+    
+    doc.setTextColor(0, 0, 0);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
 
-      const splitText = doc.splitTextToSize(secao.valor.toUpperCase(), maxLineWidth);
-      splitText.forEach((line, index) => {
-        doc.text(line, marginX, startY + index * lineHeight);
-      });
+    const splitText = doc.splitTextToSize(secao.valor.toUpperCase(), maxLineWidth);
+
+    let cursorY = startY + 20;
+
+    splitText.forEach((line) => {
+      if (cursorY + lineHeight > pageHeight - marginX) {
+        doc.addPage();
+        cursorY = marginX;
+      }
+      doc.text(line, marginX, cursorY);
+      cursorY += lineHeight;
+    });
+
+    if (!isLast && cursorY !== marginX) {
       doc.addPage();
+    }
   };
 
-  roteiroEmEdicao.obterSecoesRoteiro().forEach((secao) => {
-    addSection(doc, secao);
-  }); 
+  console.log(roteiroEmEdicao.obterSecoesRoteiro());
+    roteiroEmEdicao.obterSecoesRoteiro().forEach((secao, index, array) => {
+      const isLast = index === array.length - 1;
+      addSection(doc, secao, isLast);
+    });
 
   
   const jsonString = JSON.stringify(roteiroEmEdicao, null, 2);
