@@ -251,9 +251,12 @@ const atualizarOradores = async (): Promise<void> => {
 let intervalId;
 let pingIntervalId: ReturnType<typeof setInterval>;
 
+
+ 
 //Mounted | Unmounted
-onMounted(async () => {
-  if (isEdicao.value) {
+onMounted(async () => {  
+  if (isEdicao.value) {    
+    
     obterRoteiroParaEdicao();
     roteiroEmEdicao.codRoteiroPresidente = props.codRoteiroPresidente || null;
     if (roteiroEmEdicao.codRoteiroPresidente) {

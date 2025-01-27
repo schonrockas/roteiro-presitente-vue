@@ -590,7 +590,7 @@ export default class RoteiroPresidente {
         });
       });
     });
-
+    addSecaoSeVisivel(roteiro.encerramento);
     return secoesRoteiro;
   }
 }
