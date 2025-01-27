@@ -353,7 +353,7 @@ const formatarComissaSelecionada = (): void => {
           class="card"
         >
           <div class="card-body">
-            <h5 class="card-title">
+            <h5 class="card-title  mb-4">
               Orgão
               <span class="text-danger">*</span>
             </h5>

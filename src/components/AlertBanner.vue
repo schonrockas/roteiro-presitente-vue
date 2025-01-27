@@ -13,15 +13,16 @@ defineProps<{show: boolean}>();
 
 <style scoped>
 .alert-banner {
-  background-color: rgba(244, 67, 54, 0.9);
-  color: white;
+  background-color: #f8d7da;
+  color: #6a1a21;
   text-align: center;
   padding: 5px;
   top: 0;
   width: 100%;
   z-index: 1000;
   border-radius: 0 0 8px 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); */
+  border-color: #f5c2c7;
   transition: all 0.3s ease;
 }
 
