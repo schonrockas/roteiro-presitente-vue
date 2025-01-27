@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import {defineModel, ref, watch} from 'vue';
-import {BFormCheckbox, BFormGroup, BFormTextarea} from 'bootstrap-vue-next';
+import {BFormCheckbox, BFormGroup} from 'bootstrap-vue-next';
 import {TextoVotacao} from '@/core/textoPadraoEnum';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import EstilizadorTexto from '@/utils/EstilizadorTexto.vue';
 
 export interface SecaoDocumentoProps {
   id: string;
@@ -151,7 +152,8 @@ const scrollToElement = (id: string): void => {
         :state="!emEdicao"
         class="mb-0"
       >
-        <BFormTextarea
+        <EstilizadorTexto
+          theme="snow"
           v-if="!esconderTextArea"
           :id="props.id"
           v-model="secaoRoteiro.valor"
