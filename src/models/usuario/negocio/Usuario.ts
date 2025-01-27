@@ -21,6 +21,7 @@ export interface IUsuario {
   getComissoes(): SelectOption[];
   isComissao(): boolean;
   nomeUsuarioFormatado(): string;
+  getPerfilAtivo(): Perfil;
 }
 
 export class Usuario implements IUsuario {
