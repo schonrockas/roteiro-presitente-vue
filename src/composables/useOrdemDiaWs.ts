@@ -1,6 +1,6 @@
 import {computed, Ref} from 'vue';
 import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
-import WebSocketService from '@/services/websocketService';
+import WebSocketService from '@/services/WebsocketService';
 import Roteiro from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 

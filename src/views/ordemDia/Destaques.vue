@@ -29,12 +29,17 @@ export interface DestaquesEmits {
   (event: 'mudancaItemProcedimental', payload: DestaqueUpdateMsg): void;
   (event: 'blur'): void;
   (event: 'atualizarOradores', payload: Orador[]): void;
+  (event: 'apresentarSecao', payload: {uuidSecaoRoteiro: string}): void;
 }
 
 const emit = defineEmits<DestaquesEmits>();
 
 const emitirAtualizacao = (indexProcedimental, uuid, valor): void => {
   emit('mudancaItemProcedimental', {indexProcedimental, uuid, valor});
+};
+
+const emitirAvancarSlide = (uuidSecaoRoteiro: string): void => {
+  emit('apresentarSecao', {uuidSecaoRoteiro});
 };
 
 const obterOradoresDoDestaque = (labelDestaque: string): Orador[] => {
@@ -89,6 +94,9 @@ const {isIdSelected} = useScrollingStore();
                 destaqueRoteiro.anuncio.valor
               )
           "
+          @apresentar-secao="
+            () => emitirAvancarSlide(destaqueRoteiro.anuncio.uuid)
+          "
           @blur="emit('blur')"
         />
 
@@ -116,6 +124,9 @@ const {isIdSelected} = useScrollingStore();
                 destaqueRoteiro.encaminhamento.uuid,
                 destaqueRoteiro.encaminhamento.valor
               )
+          "
+          @apresentar-secao="
+            () => emitirAvancarSlide(destaqueRoteiro.encaminhamento.uuid)
           "
           @blur="emit('blur')"
         />
@@ -159,6 +170,9 @@ const {isIdSelected} = useScrollingStore();
                 destaqueRoteiro.orientacaoBancada.valor
               )
           "
+          @apresentar-secao="
+            () => emitirAvancarSlide(destaqueRoteiro.orientacaoBancada.uuid)
+          "
           @blur="emit('blur')"
         />
 
@@ -183,6 +197,9 @@ const {isIdSelected} = useScrollingStore();
                 destaqueRoteiro.votacao.uuid,
                 destaqueRoteiro.votacao.valor
               )
+          "
+          @apresentar-secao="
+            () => emitirAvancarSlide(destaqueRoteiro.votacao.uuid)
           "
           @blur="emit('blur')"
         />

@@ -1,4 +1,4 @@
-import WebsocketService from '@/services/websocketService';
+import WebsocketService from '@/services/WebsocketService';
 import {computed, ComputedRef} from 'vue';
 import Roteiro from '@/views/roteiro/domain/roteiro';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';

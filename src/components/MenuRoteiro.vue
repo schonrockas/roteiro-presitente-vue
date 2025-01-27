@@ -4,7 +4,11 @@ import { ref } from 'vue';
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
 import ShareIcon from 'vue-material-design-icons/ShareVariant.vue';
+import Download from 'vue-material-design-icons/Download.vue';
 import CopyIcon from 'vue-material-design-icons/ContentCopy.vue';
+import 'vue-pdf-embed/dist/styles/annotationLayer.css';
+import 'vue-pdf-embed/dist/styles/textLayer.css';
+import { generatePDF } from '../views/pdf/gerarPdf';
 
 export interface MenuRoteiroProps {
   processando?: boolean;
@@ -16,6 +20,10 @@ const props = withDefaults(defineProps<MenuRoteiroProps>(), {
 });
 
 const emit = defineEmits(['salvar', 'gerarPdf', 'atualizarOrdemDia', 'atualizarOradores']);
+const onGeneratePDF = (): void => {
+  generatePDF(props.roteiroEmEdicao);
+};
+
 const mostrarLinkCompartilhar = ref(false);
 const copiado = ref(false);
 

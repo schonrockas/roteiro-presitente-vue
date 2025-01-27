@@ -1,19 +1,127 @@
 <script setup lang="ts">
-import {RoteiroSlide} from '@/views/roteiro/domain/slideFactory';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {Orador} from '@/views/orador/types/Orador';
+import {BTable, TableFieldRaw} from 'bootstrap-vue-next';
+import {computed} from 'vue';
 
 export interface SlideProps {
-  slide: RoteiroSlide;
-  conteudo: string;
+  slide: SecaoRoteiro;
 }
-defineProps<SlideProps>();
+
+const props = defineProps<SlideProps>();
+
+const {roteiroEmEdicao} = useRoteiroStore();
+
+const proposicoes = computed(() => {
+  return roteiroEmEdicao.obterProposicoesMap();
+});
+
+const roteiroProposicao = computed(() => {
+  for (const proposicao of proposicoes.value.values()) {
+    if (props.slide.uuid.includes(proposicao.roteiro.uuid)) {
+      return proposicao.roteiro;
+    }
+  }
+  return null;
+});
+
+const oradoresAFavor = computed(() => {
+  if (props.slide.tipoListaOrador && roteiroProposicao.value) {
+    return roteiroProposicao.value.oradores[props.slide.tipoListaOrador].filter(
+      (orador) => orador.indFavoravelProposicao
+    );
+  }
+
+  return [];
+});
+
+const oradoresContra = computed(() => {
+  if (props.slide.tipoListaOrador && roteiroProposicao.value) {
+    return roteiroProposicao.value.oradores[props.slide.tipoListaOrador].filter(
+      (orador) => !orador.indFavoravelProposicao
+    );
+  }
+
+  return [];
+});
+
+const camposOradores: Exclude<TableFieldRaw<Orador>, string>[] = [
+  {key: 'nomeOradorFormatado', label: 'Oradores', sortable: false},
+  {key: 'isChamado', label: 'Chamado', sortable: false},
+  {key: 'isFalou', label: 'Falou', sortable: false},
+];
 </script>
 
 <template>
   <div class="slide">
     <div
       class="slide-content"
-      v-html="conteudo"
+      v-html="slide.valor"
     />
+    <div
+      v-if="slide.tipoListaOrador"
+      class="d-flex flex-wrap"
+    >
+      <div class="table-column col-12 col-md-6 mb-4">
+        <div class="table-responsive">
+          <BTable
+            :items="oradoresAFavor"
+            :fields="camposOradores"
+            :variant="'info'"
+          >
+            <template #head(nomeOradorFormatado)>
+              {{ 'A favor:' }}
+            </template>
+            <template #cell(isChamado)="data">
+              <p
+                v-if="data.item.isChamado"
+                :disabled="true"
+              >
+                ✔️
+              </p>
+            </template>
+            <template #cell(isFalou)="data">
+              <p
+                v-if="data.item.isFalou"
+                :disabled="true"
+              >
+                ✔️
+              </p>
+            </template>
+          </BTable>
+        </div>
+      </div>
+      <div class="table-column col-12 col-md-6 mb-4">
+        <div class="table-responsive">
+          <BTable
+            :items="oradoresContra"
+            :fields="camposOradores"
+            :variant="'danger'"
+          >
+            <template #head(nomeOradorFormatado)>
+              {{ 'Contra:' }}
+            </template>
+            <template #cell(isChamado)="data">
+              <p
+                v-if="data.item.isChamado"
+                :disabled="true"
+              >
+                ✔️
+              </p>
+            </template>
+            <template #cell(isFalou)="data">
+              <p
+                v-if="data.item.isFalou"
+                :disabled="true"
+              >
+                ✔️
+              </p>
+            </template>
+          </BTable>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 

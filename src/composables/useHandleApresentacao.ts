@@ -1,7 +1,7 @@
 import {computed, ComputedRef, ref} from 'vue';
-import WebSocketService from '@/services/websocketService';
-import {RoteiroSlide} from '@/views/roteiro/domain/slideFactory';
+import WebSocketService from '@/services/WebsocketService';
 import Roteiro from '@/views/roteiro/domain/roteiro';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
 export type ApresentacaoMessage = {
   sessionId: string;
@@ -17,23 +17,28 @@ type AvancarSlideParam = Omit<AvancarSlideMessage, 'sessionId'>;
 
 const secaoRoteiroEmApresentacao = ref<string | undefined>();
 
-export function useHandleApresentacao(roteiro?: Roteiro | null, codRoteiroPresidente?: number): {
+export function useHandleApresentacao(
+  roteiro?: Roteiro | null,
+  codRoteiroPresidente?: number
+): {
   topicoApresentacao: ComputedRef<string>;
   topicoAvancarSlide: ComputedRef<string>;
   isApresentando: ComputedRef<boolean>;
   secaoRoteiroEmApresentacao: typeof secaoRoteiroEmApresentacao;
-  enviarApresentandoMessage: (conteudoSlide: RoteiroSlide) => void;
+  enviarApresentandoMessage: (conteudoSlide: SecaoRoteiro) => void;
   handleMensagemApresentacao: (message: ApresentacaoMessage) => void;
   setProposicaoEmApresentacao: (uuidSecaoRoteiro: string) => void;
   enviarMensagemAvancarSlide: (param: AvancarSlideParam) => void;
   $resetCamposApresentacao: () => void;
 } {
   const topicoApresentacao = computed(
-    () => `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao`
+    () =>
+      `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao`
   );
 
   const topicoAvancarSlide = computed(
-      () => `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao/avancar`
+    () =>
+      `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao/avancar`
   );
 
   const isApresentando = computed(
@@ -42,10 +47,10 @@ export function useHandleApresentacao(roteiro?: Roteiro | null, codRoteiroPresid
       secaoRoteiroEmApresentacao.value.length > 0
   );
 
-  const enviarApresentandoMessage = (conteudoSlide: RoteiroSlide): void => {
+  const enviarApresentandoMessage = (conteudoSlide: SecaoRoteiro): void => {
     if (roteiro?.codRoteiroPresidente) {
       WebSocketService.sendMessage(topicoApresentacao.value, {
-        uuidSecaoRoteiro: conteudoSlide.uuidSecaoRoteiro,
+        uuidSecaoRoteiro: conteudoSlide.uuid,
       });
     }
   };

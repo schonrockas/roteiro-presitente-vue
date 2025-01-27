@@ -1,7 +1,7 @@
 import Roteiro from '@/views/roteiro/domain/roteiro';
 import {computed, Ref} from 'vue';
 import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
-import WebSocketService from '@/services/websocketService';
+import WebSocketService from '@/services/WebsocketService';
 
 const {emEdicao, contador, adicionarMensagemEdicaoRoteiro} =
   useEstadoEdicaoSimultanea();
@@ -10,11 +10,13 @@ export type CampoRoteiroMessage = {
   sessionId: string;
   uuidSecaoRoteiro: string;
   valor: string;
+  nomeUsuarioEditor: string;
 };
 
 export function useRoteiroEdicaoWs(
   roteiro: Roteiro,
-  sessionId: Ref<string>
+  sessionId: Ref<string>,
+  nomeUsuarioEditor: string
 ): {
   topicoRoteiroCampo: Ref<string>;
   enviarAtualizacaoCampo: (
@@ -40,6 +42,7 @@ export function useRoteiroEdicaoWs(
       WebSocketService.sendMessage(topicoRoteiroCampo.value, {
         uuidSecaoRoteiro: idCampo,
         valor: valorCampo,
+        nomeUsuarioEditor: nomeUsuarioEditor,
       });
     }
   };
@@ -54,14 +57,14 @@ export function useRoteiroEdicaoWs(
     }
   };
 
-  const handleMensagemRoteiro = (message): void => {
+  const handleMensagemRoteiro = (message: CampoRoteiroMessage): void => {
     if (message.sessionId !== sessionId.value) {
       contador.value = 0;
       emEdicao.value = true;
       roteiro.atualizarSecaoRoteiro(message.uuidSecaoRoteiro, message.valor);
       adicionarMensagemEdicaoRoteiro(
         message.uuidSecaoRoteiro,
-        message.sessionId
+        message.nomeUsuarioEditor
       );
     }
   };

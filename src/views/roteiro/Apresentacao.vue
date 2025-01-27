@@ -8,7 +8,7 @@ import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
 import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useProcedimentalWs} from '@/composables/useProcedimentalWs';
-import WebSocketService from '@/services/websocketService';
+import WebSocketService from '@/services/WebsocketService';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useFullscreen} from '@vueuse/core';
 import Slide from '@/components/Slide.vue';
@@ -19,11 +19,11 @@ import {
 } from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
 import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
-import {RoteiroSlide, slideFactory} from '@/views/roteiro/domain/slideFactory';
 import {
   MensagemVisibilidade,
   useVisibilidade,
 } from '@/composables/useVisibilidadeWs';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
 export interface RoteiroProps {
   codRoteiroPresidente: number;
@@ -43,29 +43,25 @@ if (props.numberSlide) {
 }
 
 const store = useRoteiroStore();
-const slides = ref<RoteiroSlide[]>([]);
+const slides = ref<SecaoRoteiro[]>([]);
 
 const msg = useCustomToast();
 
-const {topicoRoteiroCampo, handleMensagemRoteiro} = useRoteiroEdicaoWs(
+const {topicoRoteiroCampo} = useRoteiroEdicaoWs(
   store.roteiroEmEdicao,
   sessionId
 );
 
-const {topicoSecaoAvulsa, handleMensagemSecaoAvulsa} = useSecaoAvulsaWs(
+const {topicoSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
+
+const {topicoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+
+const {topicoSecaoAvulsaOrdemDia} = useSecaoAvulsaOrdemDiaWs(
   store.roteiroEmEdicao,
   sessionId
 );
 
-const {topicoOrdemDia, handleMensagemOrdemDia} = useOrdemDiaWs(
-  store.roteiroEmEdicao,
-  sessionId
-);
-
-const {topicoSecaoAvulsaOrdemDia, handleMensagemOrdemDiaSecaoAvulsa} =
-  useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
-
-const {topicoProcedimental, handleMensagemProcedimental} = useProcedimentalWs(
+const {topicoProcedimental} = useProcedimentalWs(
   store.roteiroEmEdicao,
   sessionId
 );
@@ -98,7 +94,7 @@ const obterRoteiroParaEdicao = async (): Promise<void> => {
       `/v1/roteiros/${props.codRoteiroPresidente}`
     );
     Object.assign(store.roteiroEmEdicao, data);
-    slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
+    slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
   }
@@ -141,13 +137,13 @@ const handleVisibilidadeApresentacao = (
   );
 
   if (mensagem.isVisivel) {
-    slides.value = slideFactory.buildSlides(store.roteiroEmEdicao);
+    slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
     enviarApresentandoMessage(slides.value[currentSlide.value]);
     return;
   }
 
   slides.value.forEach((slide, index) => {
-    if (slide.uuidSecaoRoteiro === mensagem.idCampo && !mensagem.isVisivel) {
+    if (slide.uuid === mensagem.idCampo && !mensagem.isVisivel) {
       slides.value.splice(index, 1);
       enviarApresentandoMessage(slides.value[currentSlide.value]);
     }
@@ -158,9 +154,23 @@ const handleAvancarParaSlide = (mensagem: AvancarSlideMessage): void => {
   if (mensagem.sessionId === sessionId.value) return;
 
   slides.value.forEach((slide, index) => {
-    if (slide.uuidSecaoRoteiro === mensagem.uuidSecaoRoteiro) {
+    if (slide.uuid === mensagem.uuidSecaoRoteiro) {
       currentSlide.value = index;
       enviarApresentandoMessage(slides.value[currentSlide.value]);
+      return;
+    }
+  });
+};
+
+const handleAtualizacaoCampo = (mensagem): void => {
+  if (mensagem.sessionId === sessionId.value) return;
+
+  slides.value.forEach((slide) => {
+    if (
+      slide.uuid === mensagem.uuidSecaoRoteiro ||
+      slide.uuid === mensagem.codigoSecao
+    ) {
+      slide.valor = mensagem.valor;
       return;
     }
   });
@@ -170,25 +180,18 @@ onMounted(async () => {
   window.addEventListener('keydown', handleKeyDown);
   await obterRoteiroParaEdicao();
   sessionId.value = await WebSocketService.connect();
-  WebSocketService.subscribe(topicoRoteiroCampo.value, handleMensagemRoteiro);
-  WebSocketService.subscribe(topicoOrdemDia.value, handleMensagemOrdemDia);
-  WebSocketService.subscribe(
-    topicoSecaoAvulsa.value,
-    handleMensagemSecaoAvulsa
-  );
+  WebSocketService.subscribe(topicoRoteiroCampo.value, handleAtualizacaoCampo);
+  WebSocketService.subscribe(topicoOrdemDia.value, handleAtualizacaoCampo);
+  WebSocketService.subscribe(topicoSecaoAvulsa.value, handleAtualizacaoCampo);
   WebSocketService.subscribe(
     topicoSecaoAvulsaOrdemDia.value,
-    handleMensagemOrdemDiaSecaoAvulsa
+    handleAtualizacaoCampo
   );
-  WebSocketService.subscribe(
-    topicoProcedimental.value,
-    handleMensagemProcedimental
-  );
+  WebSocketService.subscribe(topicoProcedimental.value, handleAtualizacaoCampo);
   WebSocketService.subscribe(
     topicoApresentacao.value,
     handleMensagemApresentacao
   );
-  WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
   WebSocketService.subscribe(
     topicoVisibilidade.value,
     handleVisibilidadeApresentacao
@@ -198,10 +201,7 @@ onMounted(async () => {
     topicoAtualizarOradores.value,
     handleMessagemAtualizarOradores
   );
-  WebSocketService.subscribe(
-    topicoAtualizarOradores.value,
-    handleMessagemAtualizarOradores
-  );
+  WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
   enviarApresentandoMessage(slides.value[currentSlide.value]);
 });
 
@@ -223,9 +223,6 @@ onUnmounted(() => {
         <Slide
           :key="currentSlide"
           :slide="slides[currentSlide]"
-          :conteudo="
-            store.roteiroEmEdicao.obterConteudoSlide(slides[currentSlide])
-          "
         />
       </div>
 

@@ -49,19 +49,6 @@ const removerSecao = (): void => {
 
 const mostrarVotacao = ref(false);
 
-const scrollToMenuId = (): void => {
-  if (props.ancora) {
-    scrollToElement(props.ancora);
-  }
-};
-
-const scrollToElement = (id: string): void => {
-  const element = document.querySelector(`[menu-id='${id}']`);
-  if (element) {
-    element.scrollIntoView({behavior: 'smooth'});
-  }
-};
-
 const toggleText = (): void => {
   if (!secaoRoteiro.value?.valor || secaoRoteiro.value?.valor === '') {
     secaoRoteiro.value.valor = TextoVotacao.Simbolica;
@@ -81,6 +68,19 @@ const textoPadrao = (): void => {
   }
   emit('keyup', secaoRoteiro.value.valor);
 };
+
+const scrollToMenuId = (): void => {
+  if (props.ancora) {
+    scrollToElement(props.ancora);
+  }
+};
+
+const scrollToElement = (id: string): void => {
+  const element = document.querySelector(`[menu-id='${id}']`);
+  if (element) {
+    element.scrollIntoView({behavior: 'smooth'});
+  }
+};
 </script>
 
 <template>
@@ -93,7 +93,7 @@ const textoPadrao = (): void => {
       <div class="d-flex align-items-center">
         <InputEditavel
           v-model="secaoRoteiro.titulo"
-          textClass="h5"
+          text-class="h5"
           :disabled="!props.tituloEditavel"
           @keyup="emit('keyup')"
         />
@@ -118,10 +118,10 @@ const textoPadrao = (): void => {
           </div>
           <div class="me-5">
             <BFormCheckbox
-              class="ms-6"
               v-if="mostrarVotacao"
-              @change="toggleText()"
+              class="ms-6"
               switch
+              @change="toggleText()"
             >
               {{
                 secaoRoteiro.valor === TextoVotacao.Nominal

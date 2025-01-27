@@ -13,45 +13,98 @@ import router from './router';
 import {library} from '@fortawesome/fontawesome-svg-core';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {
-    faArrowDown,
-    faArrowLeft,
-    faArrowRight,
-    faChevronDown,
-    faChevronRight,
-    faChevronUp,
-    faCircle,
-    faCirclePlay,
-    faCirclePlus,
-    faCircleQuestion,
-    faCompress,
-    faCopy,
-    faDesktop,
-    faExpand,
-    faEye,
-    faEyeSlash,
-    faFilePdf,
-    faFileAlt, // Adicione esta linha
-    faLink,
-    faMinus,
-    faPlus,
-    faTrashCan,
-    faTv,
-    faUpRightFromSquare,
+  faArrowDown,
+  faArrowLeft,
+  faArrowRight,
+  faChevronDown,
+  faChevronRight,
+  faChevronUp,
+  faCircle,
+  faCirclePlay,
+  faCirclePlus,
+  faCircleQuestion,
+  faCompress,
+  faCopy,
+  faDesktop,
+  faExpand,
+  faEye,
+  faEyeSlash,
+  faFilePdf,
+  faFileAlt, // Adicione esta linha
+  faLink,
+  faMinus,
+  faPlus,
+  faTrashCan,
+  faTv,
+  faUpRightFromSquare,
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
+import {createOidc} from 'oidc-spa';
+import UsuarioService from './models/usuario/services/UsuarioService';
+import {useUsuarioStore} from './models/usuario/services/UseUsuarioStore';
 
 const app = createApp(App);
 
-library.add(faCirclePlus, faLink, faTrashCan, faFilePdf, faChevronDown, faChevronUp,
-    faChevronRight, faEye, faEyeSlash, faPlus, faMinus, faCompress, faExpand, faArrowRight, 
-    faArrowLeft,faChevronRight, faEye, faEyeSlash, faCircleQuestion,
-    faPlus, faMinus, faUpRightFromSquare, faCopy, faCircle, faArrowDown, faDesktop, faTv, faCirclePlay, faFileAlt); // Adicione faFileAlt aqui
+library.add(
+  faCirclePlus,
+  faLink,
+  faTrashCan,
+  faFilePdf,
+  faChevronDown,
+  faChevronUp,
+  faChevronRight,
+  faEye,
+  faEyeSlash,
+  faPlus,
+  faMinus,
+  faCompress,
+  faExpand,
+  faArrowRight,
+  faArrowLeft,
+  faChevronRight,
+  faEye,
+  faEyeSlash,
+  faCircleQuestion,
+  faPlus,
+  faMinus,
+  faUpRightFromSquare,
+  faCopy,
+  faCircle,
+  faArrowDown,
+  faDesktop,
+  faTv,
+  faCirclePlay,
+  faFileAlt
+); // Adicione faFileAlt aqui
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 
 app.use(createBootstrap());
 app.use(router);
 app.use(createPinia());
+
+const {setUsuario} = useUsuarioStore();
+
+const oidc = await createOidc({
+  issuerUri: `${import.meta.env.VITE_SECURITY_KEYCLOAK_URL}/realms/${
+    import.meta.env.VITE_SECURITY_KEYCLOAK_REALM
+  }`,
+  clientId: import.meta.env.VITE_SECURITY_KEYCLOAK_CLIENT,
+  publicUrl: import.meta.env.VITE_SECURITY_KEYCLOAK_REDIRECT_URI,
+});
+
+if (!oidc.isUserLoggedIn) {
+  oidc.login({
+    doesCurrentHrefRequiresAuth: false,
+  });
+} else {
+  const {accessToken} = oidc.getTokens();
+
+  console.log(accessToken);
+
+  const usuario = await UsuarioService.criarUsuario(accessToken);
+  setUsuario(usuario);
+}
 
 app.mount('#app');
