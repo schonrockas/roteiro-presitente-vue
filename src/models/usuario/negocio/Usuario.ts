@@ -2,9 +2,9 @@ import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {CategoriaOrgao} from '@/views/roteiro/domain/roteiro';
 
 export const Perfil = {
-  PLENARIO: 'PLEN',
-  COMISSAO: 'COM',
-  USER: 'USER',
+  PLENARIO: CategoriaOrgao.Plenario,
+  COMISSAO: CategoriaOrgao.Comissao,
+  USER: 0,
 } as const;
 
 export type Perfil = (typeof Perfil)[keyof typeof Perfil];
@@ -31,7 +31,7 @@ export class Usuario implements IUsuario {
   private codOrgaos: number[];
   private fromPlenario: boolean;
   private comissoes: SelectOption[];
-  private perfilAtivo: Perfil;
+  private perfilAtivo: number;
 
   readonly COD_MESA_PLEN = 4;
 
@@ -105,7 +105,7 @@ export class Usuario implements IUsuario {
   nomeUsuarioFormatado(): string {
     return `${this.getNome()} ( ${this.getPonto()} )`;
   }
-  getPerfilAtivo(): Perfil {
+  getPerfilAtivo(): number {
     return this.perfilAtivo;
   }
 }
