@@ -1,5 +1,5 @@
 import {computed, Ref} from 'vue';
-import WebSocketService from '@/services/websocketService';
+import WebSocketService from '@/services/WebsocketService';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
 

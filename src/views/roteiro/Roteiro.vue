@@ -22,8 +22,8 @@ import {
 } from '@/views/roteiro/domain/roteiro';
 import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
-import arquivoService from '@/services/arquivoService';
-import WebSocketService from '@/services/websocketService';
+import arquivoService from '@/services/ArquivoService';
+import WebSocketService from '@/services/WebsocketService';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useCustomToast} from '@/utils/messageToast';
 import OrdemDia from '@/views/ordemDia/OrdemDia.vue';
@@ -40,6 +40,7 @@ import VisualizadorPDF from '../pdf/VisualizadorPDF.vue';
 import AlertBanner from '@/components/AlertBanner.vue';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
 import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
@@ -140,12 +141,18 @@ const {
   setarSessionId,
 } = useEstadoEdicaoSimultanea();
 
+const {usuarioLogado} = useUsuarioStore();
+
 const {
   enviarAtualizacaoCampo,
   enviarAtualizacaoMotivoCancelamento,
   handleMensagemRoteiro,
   topicoRoteiroCampo,
-} = useRoteiroEdicaoWs(roteiroEmEdicao, sessionId);
+} = useRoteiroEdicaoWs(
+  roteiroEmEdicao,
+  sessionId,
+  usuarioLogado?.nomeUsuarioFormatado() || ''
+);
 
 const {
   enviarAtualizacaoSecaoAvulsa,

@@ -8,7 +8,7 @@ import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
 import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useProcedimentalWs} from '@/composables/useProcedimentalWs';
-import WebSocketService from '@/services/websocketService';
+import WebSocketService from '@/services/WebsocketService';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useFullscreen} from '@vueuse/core';
 import Slide from '@/components/Slide.vue';

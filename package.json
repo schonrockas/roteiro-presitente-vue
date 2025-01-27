@@ -33,6 +33,8 @@
     "bootstrap": "^5.1.3",
     "bootstrap-vue-next": "^0.24.23",
     "fa-icons": "^0.2.0",
+    "jwt-decode": "^4.0.0",
+    "oidc-spa": "^5.7.0",
     "pinia": "^2.2.1",
     "pretty-print-json": "^1.3.1",
     "project-version": "^2.0.0",
