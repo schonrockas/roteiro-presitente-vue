@@ -347,7 +347,7 @@ const formatarComissaSelecionada = (): void => {
   <AlertBanner :show="isServiceDown" />
   <div>
     <div class="row">
-      <div class="col-9 mt-4 overflow-y-auto menu-items">
+      <div class="col-12 mt-4 overflow-y-auto menu-items">
         <div
           v-if="!roteiroEmEdicao.codRoteiroPresidente"
           class="card"
@@ -864,35 +864,31 @@ const formatarComissaSelecionada = (): void => {
           </div>
         </div>
       </div>
-      <div class="col-3 mt-2">
-        <MenuRoteiro
-          :roteiro-em-edicao="roteiroEmEdicao"
-          :is-apresentando="isApresentando"
-          @salvar="() => salvar(true)"
-          @gerar-pdf="() => (showModal = true)"
-          @atualizar-ordem-dia="atualizarOrdemDia"
-          @atualizar-oradores="atualizarOradores"
-          :processando="processandoMenuLateral"
-        />
-        <b-modal
-          v-model="showModal"
-          size="xl"
-          title="Visualizar PDF"
-          hide-footer
-        >
-          <VisualizadorPDF
-            v-if="showModal"
-            :roteiro-em-edicao="roteiroEmEdicao"
-            @download="
-              (arquivo) => {
-                arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo);
-              }
-            "
-          />
-        </b-modal>
-      </div>
     </div>
   </div>
+  <MenuRoteiro
+    :roteiro-em-edicao="roteiroEmEdicao"
+    :is-apresentando="isApresentando"
+    @salvar="() => salvar(true)"
+    @gerar-pdf="() => (showModal = true)"
+    @atualizar-ordem-dia="atualizarOrdemDia"
+    @atualizar-oradores="atualizarOradores"
+    :processando="processandoMenuLateral"
+  />
+  <b-modal
+    v-model="showModal"
+    size="xl"
+    title="Visualizar PDF"
+    hide-footer
+  >
+    <VisualizadorPDF
+      v-if="showModal"
+      :roteiro-em-edicao="roteiroEmEdicao"
+      @download="(arquivo) => {
+        arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo);
+      }"
+    />
+  </b-modal>
 </template>
 
 <style scoped>
