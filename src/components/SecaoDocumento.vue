@@ -153,8 +153,6 @@ const scrollToElement = (id: string): void => {
         class="mb-0"
       >
         <EstilizadorTexto
-          theme="snow"
-          v-if="!esconderTextArea"
           :id="props.id"
           v-model="secaoRoteiro.valor"
           :disabled="disabled"
