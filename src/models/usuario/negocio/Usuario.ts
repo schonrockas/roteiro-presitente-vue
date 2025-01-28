@@ -108,4 +108,7 @@ export class Usuario implements IUsuario {
   getPerfilAtivo(): number {
     return this.perfilAtivo;
   }
+  setPerfilAtivo(perfil: Perfil): void {
+    this.perfilAtivo = perfil;
+  }
 }

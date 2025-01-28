@@ -15,6 +15,8 @@ import {
 import {useModeloStore} from '@/stores/useModeloStore';
 import RoteiroProposicaoForm from '@/views/ordemDia/RoteiroProposicaoForm.vue';
 import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
+import {Perfil} from '@/models/usuario/negocio/Usuario';
 
 const processando = ref(false);
 
@@ -24,11 +26,13 @@ const msg = useCustomToast();
 
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 
+const {usuarioLogado} = useUsuarioStore();
+
 const obterModeloRoteiro = async (): Promise<void> => {
   try {
     processando.value = true;
     const {data} = await axios.get<RoteiroProposicao>(
-      `/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`
+      `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/tipoProposicao/${tipoProposicaoSelecionada.value}`
     );
     Object.assign(roteiroProposicao, data);
   } catch (error) {
@@ -42,7 +46,7 @@ const salvarModelo = async (): Promise<void> => {
   try {
     processando.value = true;
     await axios.post(
-      `/v1/modelo/orgao/180/tipoProposicao/${tipoProposicaoSelecionada.value}`,
+      `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/tipoProposicao/${tipoProposicaoSelecionada.value}`,
       roteiroProposicao
     );
     msg.showSuccess('Modelo salvo com sucesso.');
@@ -170,7 +174,11 @@ onUnmounted(() => {
 <template>
   <div class="row overflow-y-auto menu-items mb-5">
     <div class="mt-4">
-      <h2>Cadastrar / Editar Modelos</h2>
+      <h2>
+        {{
+          `Cadastrar / Editar Modelos (${usuarioLogado?.getPerfilAtivo() === Perfil.PLENARIO ? 'Plenário' : 'Comissão'})`
+        }}
+      </h2>
       <div class="row mt-4">
         <div class="col-4">
           <BFormGroup

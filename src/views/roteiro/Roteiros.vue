@@ -7,6 +7,8 @@ import {useCustomToast} from '../../utils/messageToast';
 import roteiroService from './service/roteiroService';
 import {tratarErroPadrao} from '@/plugins/axios';
 import {RoteiroItemGrid} from './types';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
+import {Perfil} from '@/models/usuario/negocio/Usuario';
 
 const dataSelecionada = ref<Date | null>(null);
 const roteiros = ref<RoteiroItemGrid[]>([]);
@@ -26,6 +28,8 @@ const {confirm} = useModalController();
 const buscandoDados = ref(false);
 const textoBuscaApelido = ref<string>('');
 
+const {usuarioLogado} = useUsuarioStore();
+
 async function buscarDados(): Promise<void> {
   if (dataSelecionada.value === null && !textoBuscaApelido.value) {
     showError('Nenhum parâmetro selecionado!');
@@ -34,10 +38,23 @@ async function buscarDados(): Promise<void> {
 
   try {
     buscandoDados.value = true;
+
     const dataParam = dataSelecionada.value
       ? dataSelecionada.value.toISOString()
       : '';
+
+    if (usuarioLogado === null || usuarioLogado === undefined) {
+      showError('Erro ao obter usuário logado');
+      return;
+    }
+
+    const codOrgaos =
+      usuarioLogado.getPerfilAtivo() == Perfil.PLENARIO
+        ? [usuarioLogado.getPerfilAtivo()]
+        : usuarioLogado?.getComissoes().map((com) => Number(com.value));
+
     roteiros.value = (await roteiroService.getRoteirosSalvos(
+      codOrgaos,
       dataParam,
       textoBuscaApelido.value
     )) as RoteiroItemGrid[];

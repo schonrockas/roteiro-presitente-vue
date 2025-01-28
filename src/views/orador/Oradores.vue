@@ -4,6 +4,7 @@ import {BFormCheckbox, BTable} from 'bootstrap-vue-next';
 import axios from '@/plugins/axios';
 import {Orador} from '@/views/orador/types/Orador';
 import {TipoListaOrador} from './types/Orador';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 export interface OradoresProps {
   oradores: Orador[];
@@ -64,6 +65,8 @@ const oradoresContrarios = computed(() => {
   );
 });
 
+const {usuarioLogado} = useUsuarioStore();
+
 const atualizarOradores = (): void => {
   isUpdating.value = true; // Mostra o loader
 
@@ -74,7 +77,8 @@ const atualizarOradores = (): void => {
 
   axios
     .get(
-      `/v1/oradores/orgao/180/tipoLista/${Object.values(TipoListaOrador).indexOf(props.tipoListaOrador)}/proposicao/${props.codProposicao}`
+      `/v1/oradores/orgao/${usuarioLogado?.getPerfilAtivo()}/tipoLista/
+      ${Object.values(TipoListaOrador).indexOf(props.tipoListaOrador)}/proposicao/${props.codProposicao}`
     )
     .then(({data}) => {
       if (props.isDestaques) {

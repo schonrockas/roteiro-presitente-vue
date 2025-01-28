@@ -15,11 +15,7 @@ import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
-import {
-  CategoriaOrgao,
-  Sessao,
-  TipoEncerramento,
-} from '@/views/roteiro/domain/roteiro';
+import {Sessao, TipoEncerramento} from '@/views/roteiro/domain/roteiro';
 import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/ArquivoService';
@@ -41,6 +37,7 @@ import AlertBanner from '@/components/AlertBanner.vue';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
 import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
+import {Perfil} from '@/models/usuario/negocio/Usuario';
 
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
@@ -53,7 +50,6 @@ export interface RoteiroProps {
 const props = defineProps<RoteiroProps>();
 const reuniaoSelecionada = ref<SelectOption>();
 const motivoCancelamento = ref<SelectOption>();
-const codOrgaoSelecionado = ref<number>();
 
 const msg = useCustomToast();
 const route = useRoute();
@@ -251,12 +247,9 @@ const atualizarOradores = async (): Promise<void> => {
 let intervalId;
 let pingIntervalId: ReturnType<typeof setInterval>;
 
-
- 
 //Mounted | Unmounted
-onMounted(async () => {  
-  if (isEdicao.value) {    
-    
+onMounted(async () => {
+  if (isEdicao.value) {
     obterRoteiroParaEdicao();
     roteiroEmEdicao.codRoteiroPresidente = props.codRoteiroPresidente || null;
     if (roteiroEmEdicao.codRoteiroPresidente) {
@@ -306,6 +299,8 @@ onMounted(async () => {
         }
       }, 1000);
     }
+  } else {
+    obterRoteiroOrgao();
   }
   checkServiceStatus();
   pingIntervalId = setInterval(checkServiceStatus, 10000); // Verifica a cada 10 segundos
@@ -333,11 +328,17 @@ const checkServiceStatus = async (): Promise<void> => {
     isServiceDown.value = true;
   }
 };
+watch(
+  () => usuarioLogado?.getPerfilAtivo(),
+  () => {
+    obterRoteiroOrgao();
+  }
+);
 const obterRoteiroOrgao = async (): Promise<void> => {
   try {
     processandoObterRoteiro.value = true;
     const {data} = await axios.get(
-      `/v1/roteiros/orgao/${codOrgaoSelecionado.value}`
+      `/v1/roteiros/orgao/${usuarioLogado?.getPerfilAtivo()}`
     );
     store.$reset();
     Object.assign(roteiroEmEdicao, data);
@@ -347,10 +348,6 @@ const obterRoteiroOrgao = async (): Promise<void> => {
     processandoObterRoteiro.value = false;
   }
 };
-
-const formatarComissaSelecionada = (): void => {
-  roteiroEmEdicao.codOrgao = Number(roteiroEmEdicao.comissaoSelecionada?.value);
-};
 </script>
 
 <template>
@@ -358,36 +355,6 @@ const formatarComissaSelecionada = (): void => {
   <div>
     <div class="row">
       <div class="col-9 mt-4 overflow-y-auto menu-items">
-        <div
-          v-if="!roteiroEmEdicao.codRoteiroPresidente"
-          class="card"
-        >
-          <div class="card-body">
-            <h5 class="card-title">
-              Orgão
-              <span class="text-danger">*</span>
-            </h5>
-            <div>
-              <BFormRadio
-                v-model="codOrgaoSelecionado"
-                name="tipoOrgao"
-                :value="CategoriaOrgao.Plenario"
-                @change="obterRoteiroOrgao"
-              >
-                Plenário
-              </BFormRadio>
-              <BFormRadio
-                v-model="codOrgaoSelecionado"
-                name="tipoOrgao"
-                :value="CategoriaOrgao.Comissao"
-                @change="obterRoteiroOrgao"
-              >
-                Comissão
-              </BFormRadio>
-            </div>
-          </div>
-        </div>
-
         <div
           v-if="processandoObterRoteiro"
           class="d-flex justify-content-center mt-4"
@@ -409,18 +376,16 @@ const formatarComissaSelecionada = (): void => {
 
           <div
             v-if="
-              codOrgaoSelecionado === CategoriaOrgao.Comissao ||
-              roteiroEmEdicao.comissaoSelecionada
+              usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO &&
+              usuarioLogado?.isComissao()
             "
             class="card mt-4 p-2"
           >
             <h5 class="card-title">Comissão</h5>
             <div class="card-body">
-              <AutocompleteAsync
-                id="comissoes"
-                v-model="roteiroEmEdicao.comissaoSelecionada"
-                :api-url="`/v1/orgaos/selectOptions`"
-                @selecionado="formatarComissaSelecionada"
+              <BFormSelect
+                v-model="roteiroEmEdicao.codOrgao"
+                :options="usuarioLogado.getComissoes()"
               />
             </div>
           </div>

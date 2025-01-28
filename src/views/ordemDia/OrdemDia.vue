@@ -28,6 +28,7 @@ import {useCustomToast} from '@/utils/messageToast';
 import Destaques from '@/views/ordemDia/Destaques.vue';
 import {Sessao} from '../roteiro/domain/roteiro';
 import {useScrollingStore} from '@/stores/useScrollingStore';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 const store = useRoteiroStore();
 
@@ -225,6 +226,7 @@ const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
 
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 const {confirm, hide} = useModalController();
+const {usuarioLogado} = useUsuarioStore();
 
 const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
   try {
@@ -238,7 +240,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
     if (confirmarAplicacao) {
       procesando.value = true;
       const {data} = await axios.post<RoteiroProposicao>(
-        `/v1/modelo/orgao/180/proposicao/${proposicao.codProposicao}/tipoProposicao/${tipoProposicaoSelecionada.value}`
+        `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/proposicao/${proposicao.codProposicao}/tipoProposicao/${tipoProposicaoSelecionada.value}`
       );
       const modeloRoteiro = data;
       modeloRoteiro.roteirosProcedimentais =
