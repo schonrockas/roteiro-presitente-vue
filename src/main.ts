@@ -37,6 +37,7 @@ import {
   faTrashCan,
   faTv,
   faUpRightFromSquare,
+  faUser,
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
@@ -75,7 +76,8 @@ library.add(
   faDesktop,
   faTv,
   faCirclePlay,
-  faFileAlt
+  faFileAlt,
+  faUser
 ); // Adicione faFileAlt aqui
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
