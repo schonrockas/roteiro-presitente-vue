@@ -26,7 +26,7 @@ export const generatePDF = async (roteiroEmEdicao: Roteiro): Promise<void> => {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(12);
 
-    const splitText = doc.splitTextToSize(secao.valor.toUpperCase(), maxLineWidth);
+    const splitText = doc.splitTextToSize(secao.valor.replace(/<.*?>/gi, '').toUpperCase(), maxLineWidth);
 
     let cursorY = startY + 20;
 
