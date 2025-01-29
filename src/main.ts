@@ -37,13 +37,13 @@ import {
   faTrashCan,
   faTv,
   faUpRightFromSquare,
-  faUser,
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
 import {createOidc} from 'oidc-spa';
 import UsuarioService from './models/usuario/services/UsuarioService';
 import {useUsuarioStore} from './models/usuario/services/UseUsuarioStore';
+import axios from './plugins/axios';
 
 const app = createApp(App);
 
@@ -76,8 +76,7 @@ library.add(
   faDesktop,
   faTv,
   faCirclePlay,
-  faFileAlt,
-  faUser
+  faFileAlt
 ); // Adicione faFileAlt aqui
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
@@ -104,6 +103,15 @@ if (!oidc.isUserLoggedIn) {
   const {accessToken} = oidc.getTokens();
 
   console.log(accessToken);
+  axios.interceptors.request.use(
+    (config) => {
+      if (accessToken) {
+        config.headers.Authorization = `Bearer ${accessToken}`;
+      }
+      return config;
+    },
+    (error) => Promise.reject(error)
+  );
 
   const usuario = await UsuarioService.criarUsuario(accessToken);
   setUsuario(usuario);
