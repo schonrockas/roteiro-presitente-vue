@@ -36,5 +36,10 @@ export default defineConfig(({mode}) => {
     test: {
       globals: true,
     },
+    esbuild: {
+      supported: {
+        'top-level-await': true,
+      },
+    },
   };
 });
