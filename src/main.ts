@@ -43,7 +43,6 @@ import VueMultiselect from 'vue-multiselect';
 import {createOidc} from 'oidc-spa';
 import UsuarioService from './models/usuario/services/UsuarioService';
 import {useUsuarioStore} from './models/usuario/services/UseUsuarioStore';
-import axios from './plugins/axios';
 
 const app = createApp(App);
 
@@ -101,18 +100,7 @@ if (!oidc.isUserLoggedIn) {
   });
 } else {
   const {accessToken} = oidc.getTokens();
-
-  console.log(accessToken);
-  axios.interceptors.request.use(
-    (config) => {
-      if (accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`;
-      }
-      return config;
-    },
-    (error) => Promise.reject(error)
-  );
-
+  sessionStorage.setItem('accessToken', accessToken);
   const usuario = await UsuarioService.criarUsuario(accessToken);
   setUsuario(usuario);
 }

@@ -331,9 +331,7 @@ const checkServiceStatus = async (): Promise<void> => {
 watch(
   () => usuarioLogado?.getPerfilAtivo(),
   () => {
-    if (!isEdicao.value) {
-      obterRoteiroOrgao();
-    }
+    router.push('/');
   }
 );
 const obterRoteiroOrgao = async (): Promise<void> => {

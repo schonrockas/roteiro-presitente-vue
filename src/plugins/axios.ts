@@ -1,8 +1,21 @@
 import axios, {AxiosError} from 'axios';
 
-export default axios.create({
+const client = axios.create({
   baseURL: import.meta.env.VITE_API_ROTEIRO_BACKEND,
 });
+
+client.interceptors.request.use(
+  (config) => {
+    const accessToken = sessionStorage.getItem('accessToken');
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+export default client;
 
 export type ErrorResponse = {
   timestamp: Date;

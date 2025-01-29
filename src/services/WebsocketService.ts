@@ -51,7 +51,10 @@ class WebSocketService {
   sendMessage(topic, message): void {
     const destination = `/app/${topic}`;
     const payload = JSON.stringify(message);
-    this.client.publish({destination: destination, body: payload});
+    this.client.publish({
+      destination: destination,
+      body: payload,
+    });
   }
 
   subscribe(topico: string, handleCallback): void {
