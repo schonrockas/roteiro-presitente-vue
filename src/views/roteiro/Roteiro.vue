@@ -331,7 +331,7 @@ const checkServiceStatus = async (): Promise<void> => {
 watch(
   () => usuarioLogado?.getPerfilAtivo(),
   () => {
-    router.push('/');
+    obterRoteiroOrgao();
   }
 );
 const obterRoteiroOrgao = async (): Promise<void> => {
@@ -354,7 +354,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
   <AlertBanner :show="isServiceDown" />
   <div>
     <div class="row">
-      <div class="col-9 mt-4 overflow-y-auto menu-items">
+      <div class="col-12 mt-4 overflow-y-auto menu-items">
         <div
           v-if="processandoObterRoteiro"
           class="d-flex justify-content-center mt-4"
@@ -838,8 +838,8 @@ const obterRoteiroOrgao = async (): Promise<void> => {
           </div>
         </div>
       </div>
-      <div class="col-3 mt-2">
-        <MenuRoteiro
+    </div>
+    <MenuRoteiro
           :roteiro-em-edicao="roteiroEmEdicao"
           :is-apresentando="isApresentando"
           :processando="processandoMenuLateral"
@@ -864,8 +864,6 @@ const obterRoteiroOrgao = async (): Promise<void> => {
             "
           />
         </b-modal>
-      </div>
-    </div>
   </div>
 </template>
 
