@@ -1,22 +1,5 @@
 <script setup lang="ts">
-import { useUsuarioStore } from '@/models/usuario/services/UseUsuarioStore';
-import { ref } from 'vue';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-
-const usuarioStore = useUsuarioStore();
-const usuarioLogado = usuarioStore.usuarioLogado;
-const perfilSelecionado = ref(usuarioLogado?.getPerfilAtivo());
-
-const perfisDisponiveis = [
-  { label: 'Plenário', value: 1 },
-  { label: 'Comissão', value: 2 }
-];
-
-const selecionarPerfil = (perfil: number): void => {
-  perfilSelecionado.value = perfil;
-};
-
-console.log(usuarioLogado);
 </script>
 
 <template>
@@ -55,42 +38,7 @@ console.log(usuarioLogado);
         class="collapse navbar-collapse d-flex justify-content-end"
       >
         <ul class="navbar-nav mr-auto" />
-        <span class="navbar-text">
-          <div
-            v-if="usuarioLogado"
-            class="d-flex align-items-center text-white"
-          >
-            <i class="fas fa-user mx-2" />
-            <span>{{ usuarioLogado.nomeUsuarioFormatado() }}</span>
-            <div class="dropdown mx-2">
-              <button
-                id="dropdownMenuButton"
-                class="btn btn-secondary dropdown-toggle"
-                type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                Selecionar Perfil
-              </button>
-              <ul
-                class="dropdown-menu"
-                aria-labelledby="dropdownMenuButton"
-              >
-                <li
-                  v-for="perfil in perfisDisponiveis"
-                  :key="perfil.value"
-                >
-                  <a
-                    class="dropdown-item"
-                    @click="selecionarPerfil(perfil.value)"
-                  >
-                    {{ perfil.label }}
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </span>
+        <UserProfile />
       </div>
     </nav>
   </div>

@@ -30,7 +30,7 @@ import {
   faEye,
   faEyeSlash,
   faFilePdf,
-  faFileAlt, // Adicione esta linha
+  faFileAlt,
   faLink,
   faMinus,
   faPlus,
@@ -77,7 +77,7 @@ library.add(
   faTv,
   faCirclePlay,
   faFileAlt
-); // Adicione faFileAlt aqui
+);
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 
