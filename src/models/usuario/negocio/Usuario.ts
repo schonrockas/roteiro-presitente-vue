@@ -22,6 +22,7 @@ export interface IUsuario {
   isComissao(): boolean;
   nomeUsuarioFormatado(): string;
   getPerfilAtivo(): Perfil;
+  setPerfilAtivo(perfil: Perfil): void;
 }
 
 export class Usuario implements IUsuario {
@@ -102,12 +103,15 @@ export class Usuario implements IUsuario {
   isComissao(): boolean {
     return this.comissoes.length > 0;
   }
+
   nomeUsuarioFormatado(): string {
     return `${this.getNome()} ( ${this.getPonto()} )`;
   }
+
   getPerfilAtivo(): number {
     return this.perfilAtivo;
   }
+
   setPerfilAtivo(perfil: Perfil): void {
     this.perfilAtivo = perfil;
   }
