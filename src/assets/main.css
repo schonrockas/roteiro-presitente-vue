@@ -74,6 +74,33 @@
     }
 }
 
+.ql-editor {    
+    background-color: #ffffff; 
+}
+
+.ql-toolbar  {    
+    background-color: #ffffff; 
+}
+
+.ql-container.ql-disabled {
+    pointer-events: none;
+    opacity: 0.6;
+  }
+  
+
+.ql-container.ql-snow {
+    background-color: #ffffff !important; 
+    color: #000000 !important; 
+}
+
+.ql-container.ql-snow .ql-editor {
+    color: #000000 !important; 
+    background-color: #ffffff !important; 
+}
+
+.ql-container.ql-snow .ql-editor::placeholder {
+    color: #aaaaaa !important; 
+}
 
 .menu-lateral {
     border-right: 1px solid lightgray;
