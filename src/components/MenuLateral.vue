@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import {ref, watch} from 'vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import MenuNevagacao from '@/components/MenuNavegacao.vue';
@@ -8,23 +7,13 @@ import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.
 
 const store = useRoteiroStore();
 const {roteiroProposicao} = useModeloStore();
-const key = ref(0);
 
 const {secaoRoteiroEmApresentacao} = useHandleApresentacao(
   store.roteiroEmEdicao
 );
-
-watch(
-  () => store.roteiroEmEdicao,
-  () => {
-    key.value += 1;
-  },
-  {deep: true}
-);
 </script>
 
 <template>
-  <div :key="key" />
   <div class="alc-layout">
     <div class="alc-layout__content">
       <div class="nav-scrollable-container">
