@@ -52,13 +52,25 @@ watch(perfilSelecionado, (newPerfil) => {
 onMounted(() => {
   carregarPerfilSelecionado();
 });
+
+const sair = (): void => {
+  usuarioStore.logout();
+  window.location.reload();
+};
 </script>
 
 <template>
   <span class="navbar-text">
     <div v-if="usuarioLogado" class="d-flex align-items-center text-white">
-      <i class="fas fa-user mx-2" />
-      <span>{{ usuarioLogado.nomeUsuarioFormatado() }}</span>
+      <div class="d-flex align-items-center usuario-logado dropdown">
+        <div class="d-flex align-items-center dropdown-toggle" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+          <i class="fas fa-user mx-2" />
+          <span>{{ usuarioLogado.nomeUsuarioFormatado() }}</span>
+        </div>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
+          <li><a class="dropdown-item" href="#" @click="sair">Sair</a></li>
+        </ul>
+      </div>
       <div class="mx-2">
         <select
           v-model="perfilSelecionado"
@@ -87,5 +99,18 @@ onMounted(() => {
 .navbar-text .form-select:focus {
   box-shadow: none;
   border-color: #495057;
+}
+
+.usuario-logado .dropdown-menu {
+  background-color: #343a40;
+  color: #fff;
+}
+
+.usuario-logado .dropdown-item {
+  color: #fff;
+}
+
+.usuario-logado .dropdown-item:hover {
+  background-color: #495057;
 }
 </style>
