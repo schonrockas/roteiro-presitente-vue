@@ -12,7 +12,7 @@ import App from './App.vue';
 import router from './router';
 import {library} from '@fortawesome/fontawesome-svg-core';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
-import { QuillEditor } from '@vueup/vue-quill'
+import {QuillEditor} from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
 import {
   faArrowDown,
@@ -82,7 +82,7 @@ library.add(
 );
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
-app.component('QuillEditor', QuillEditor)
+app.component('QuillEditor', QuillEditor);
 app.use(createBootstrap());
 app.use(router);
 app.use(createPinia());
@@ -105,7 +105,6 @@ if (!oidc.isUserLoggedIn) {
   const {accessToken} = oidc.getTokens();
   sessionStorage.setItem('accessToken', accessToken);
 
-  console.log(accessToken);
   axios.interceptors.request.use(
     (config) => {
       if (accessToken) {

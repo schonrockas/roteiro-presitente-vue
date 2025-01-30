@@ -41,3 +41,11 @@ export function tratarErroPadrao(error): string {
     return 'Erro inesperado ocorreu. Por favor, tente novamente mais tarde.';
   }
 }
+
+export function isUnauthorized(error): boolean {
+  if (axios.isAxiosError(error)) {
+    const axiosError = error as AxiosError<ErrorResponse>;
+    return axiosError.response?.status === 401;
+  }
+  return false;
+}

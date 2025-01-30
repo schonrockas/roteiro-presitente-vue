@@ -17,7 +17,7 @@ import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
 import {Sessao, TipoEncerramento} from '@/views/roteiro/domain/roteiro';
 import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
-import axios, {tratarErroPadrao} from '@/plugins/axios';
+import axios, {isUnauthorized, tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/ArquivoService';
 import WebSocketService from '@/services/WebsocketService';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
@@ -253,46 +253,55 @@ onMounted(async () => {
     obterRoteiroParaEdicao();
     roteiroEmEdicao.codRoteiroPresidente = props.codRoteiroPresidente || null;
     if (roteiroEmEdicao.codRoteiroPresidente) {
-      sessionId.value = await WebSocketService.connect();
-      setarSessionId(sessionId.value);
-      WebSocketService.subscribe(
-        topicoRoteiroCampo.value,
-        handleMensagemRoteiro
-      );
-      WebSocketService.subscribe(topicoOrdemDia.value, handleMensagemOrdemDia);
-      WebSocketService.subscribe(
-        topicoSecaoAvulsa.value,
-        handleMensagemSecaoAvulsa
-      );
-      WebSocketService.subscribe(
-        topicoSecaoAvulsaOrdemDia.value,
-        handleMensagemOrdemDiaSecaoAvulsa
-      );
-      WebSocketService.subscribe(
-        topicoProcedimental.value,
-        handleMensagemProcedimental
-      );
-      WebSocketService.subscribe(
-        topicoApresentacao.value,
-        handleMensagemApresentacao
-      );
-      WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
-      WebSocketService.subscribe(
-        topicoSecaoAvulsaExcluir.value,
-        handleExclusaoSecaoAvulsa
-      );
-      WebSocketService.subscribe(
-        topicoExclusaoSecaoAvulsaOrdemDia.value,
-        handleExcluirSecaoOrdemDia
-      );
-      WebSocketService.subscribe(
-        topicoVisibilidade.value,
-        handleMensagemVisibilidade
-      );
-      WebSocketService.subscribe(
-        topicoAtualizarOradores.value,
-        handleMessagemAtualizarOradores
-      );
+      WebSocketService.connect()
+        .then((id) => {
+          sessionId.value = id;
+          setarSessionId(sessionId.value);
+          WebSocketService.subscribe(
+            topicoRoteiroCampo.value,
+            handleMensagemRoteiro
+          );
+          WebSocketService.subscribe(
+            topicoOrdemDia.value,
+            handleMensagemOrdemDia
+          );
+          WebSocketService.subscribe(
+            topicoSecaoAvulsa.value,
+            handleMensagemSecaoAvulsa
+          );
+          WebSocketService.subscribe(
+            topicoSecaoAvulsaOrdemDia.value,
+            handleMensagemOrdemDiaSecaoAvulsa
+          );
+          WebSocketService.subscribe(
+            topicoProcedimental.value,
+            handleMensagemProcedimental
+          );
+          WebSocketService.subscribe(
+            topicoApresentacao.value,
+            handleMensagemApresentacao
+          );
+          WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
+          WebSocketService.subscribe(
+            topicoSecaoAvulsaExcluir.value,
+            handleExclusaoSecaoAvulsa
+          );
+          WebSocketService.subscribe(
+            topicoExclusaoSecaoAvulsaOrdemDia.value,
+            handleExcluirSecaoOrdemDia
+          );
+          WebSocketService.subscribe(
+            topicoVisibilidade.value,
+            handleMensagemVisibilidade
+          );
+          WebSocketService.subscribe(
+            topicoAtualizarOradores.value,
+            handleMessagemAtualizarOradores
+          );
+        })
+        .catch(() => {
+          msg.showError('Erro ao tentar estabelecer conexão via websocket.');
+        });
       intervalId = setInterval(() => {
         if (emEdicao.value) {
           contador.value += 1;
@@ -321,12 +330,16 @@ onBeforeUnmount(() => {
 const isServiceDown = ref(false);
 
 const checkServiceStatus = async (): Promise<void> => {
-  try {
-    await axios.get('/api/ping');
-    isServiceDown.value = false;
-  } catch (error) {
-    isServiceDown.value = true;
-  }
+  axios
+    .get('/api/ping')
+    .then(() => {
+      isServiceDown.value = false;
+    })
+    .catch((error) => {
+      if (!isUnauthorized(error)) {
+        isServiceDown.value = true;
+      }
+    });
 };
 watch(
   () => usuarioLogado?.getPerfilAtivo(),
@@ -365,7 +378,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
         >
           <BSpinner variant="success" />
         </div>
-        <div v-else>
+        <div v-show="!processandoObterRoteiro">
           <InputEditavel
             v-model="roteiroEmEdicao.roteiro.apelido.valor"
             class="mb-2 mt-4"
