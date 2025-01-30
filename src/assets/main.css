@@ -82,18 +82,24 @@
     background-color: #ffffff; 
 }
 
+.ql-container.ql-disabled {
+    pointer-events: none;
+    opacity: 0.6;
+  }
+  
+
 .ql-container.ql-snow {
-    background-color: #ffffff !important; /* Define o fundo como branco */
-    color: #000000 !important; /* Define a cor do texto como preto */
+    background-color: #ffffff !important; 
+    color: #000000 !important; 
 }
 
 .ql-container.ql-snow .ql-editor {
-    color: #000000 !important; /* Certifique-se de que o texto no editor seja preto */
-    background-color: #ffffff !important; /* Certifique-se de que o fundo dentro do editor permaneça branco */
+    color: #000000 !important; 
+    background-color: #ffffff !important; 
 }
 
 .ql-container.ql-snow .ql-editor::placeholder {
-    color: #aaaaaa !important; /* Ajusta a cor do placeholder para garantir legibilidade */
+    color: #aaaaaa !important; 
 }
 
 .menu-lateral {
