@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onUnmounted, ref, useTemplateRef} from 'vue';
+import {computed, onUnmounted, ref} from 'vue';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
@@ -17,6 +17,7 @@ import RoteiroProposicaoForm from '@/views/ordemDia/RoteiroProposicaoForm.vue';
 import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
+import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
 
 const processando = ref(false);
 
@@ -119,7 +120,7 @@ export type TipoModelo = {
 };
 const tipoModelo = ref<TipoModelo>({sigla: '', descricao: ''});
 
-const modelosSelect = useTemplateRef('modelosSelect');
+const {tipoModeloOptions, atualizarTiposModelo} = useTipoModeloOptions();
 
 const salvarTipoModelo = async (): Promise<void> => {
   if (!validacaoSigla.value || !validacaoDescricao.value) {
@@ -129,7 +130,7 @@ const salvarTipoModelo = async (): Promise<void> => {
   try {
     salvandoTipoModelo.value = true;
     await axios.post(`/v1/modelo/orgao/tipoModeloRoteiro`, tipoModelo.value);
-    await modelosSelect.value?.obterTiposModelo();
+    await atualizarTiposModelo();
     tipoModelo.value = {sigla: '', descricao: ''};
     showFormTipoModelo.value = false;
   } catch (e) {
@@ -154,7 +155,7 @@ const deletarTipoSelecionado = async (): Promise<void> => {
       await axios.delete(
         `/v1/modelo/orgao/tipoModeloRoteiro/${tipoProposicaoSelecionada.value}`
       );
-      await modelosSelect.value?.obterTiposModelo();
+      await atualizarTiposModelo();
       tipoProposicaoSelecionada.value = null;
       $reset();
       msg.showSuccess('Tipo modelo deletado com sucesso.');
@@ -187,6 +188,7 @@ onUnmounted(() => {
           >
             <TiposModelosSelect
               ref="modelosSelect"
+              :opcoes-tipo-modelo="tipoModeloOptions"
               v-model="tipoProposicaoSelecionada"
               @change="obterModeloRoteiro"
             />

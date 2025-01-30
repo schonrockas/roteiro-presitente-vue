@@ -331,7 +331,11 @@ const checkServiceStatus = async (): Promise<void> => {
 watch(
   () => usuarioLogado?.getPerfilAtivo(),
   () => {
-    obterRoteiroOrgao();
+    if (isEdicao.value) {
+      router.push('/');
+    } else {
+      obterRoteiroOrgao();
+    }
   }
 );
 const obterRoteiroOrgao = async (): Promise<void> => {
@@ -351,8 +355,8 @@ const obterRoteiroOrgao = async (): Promise<void> => {
 </script>
 
 <template>
-  <AlertBanner :show="isServiceDown" />
   <div>
+    <AlertBanner :show="isServiceDown" />
     <div class="row">
       <div class="col-12 mt-4 overflow-y-auto menu-items">
         <div
@@ -361,7 +365,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
         >
           <BSpinner variant="success" />
         </div>
-        <div v-if="roteiroEmEdicao.codOrgao && !processandoObterRoteiro">
+        <div v-else>
           <InputEditavel
             v-model="roteiroEmEdicao.roteiro.apelido.valor"
             class="mb-2 mt-4"
@@ -840,30 +844,30 @@ const obterRoteiroOrgao = async (): Promise<void> => {
       </div>
     </div>
     <MenuRoteiro
-          :roteiro-em-edicao="roteiroEmEdicao"
-          :is-apresentando="isApresentando"
-          :processando="processandoMenuLateral"
-          @salvar="() => salvar(true)"
-          @gerar-pdf="() => (showModal = true)"
-          @atualizar-ordem-dia="atualizarOrdemDia"
-          @atualizar-oradores="atualizarOradores"
-        />
-        <b-modal
-          v-model="showModal"
-          size="xl"
-          title="Visualizar PDF"
-          hide-footer
-        >
-          <VisualizadorPDF
-            v-if="showModal"
-            :roteiro-em-edicao="roteiroEmEdicao"
-            @download="
-              (arquivo) => {
-                arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo);
-              }
-            "
-          />
-        </b-modal>
+      :roteiro-em-edicao="roteiroEmEdicao"
+      :is-apresentando="isApresentando"
+      :processando="processandoMenuLateral"
+      @salvar="() => salvar(true)"
+      @gerar-pdf="() => (showModal = true)"
+      @atualizar-ordem-dia="atualizarOrdemDia"
+      @atualizar-oradores="atualizarOradores"
+    />
+    <b-modal
+      v-model="showModal"
+      size="xl"
+      title="Visualizar PDF"
+      hide-footer
+    >
+      <VisualizadorPDF
+        v-if="showModal"
+        :roteiro-em-edicao="roteiroEmEdicao"
+        @download="
+          (arquivo) => {
+            arquivoService.baixarArquivo(arquivo.titulo, arquivo.conteudo);
+          }
+        "
+      />
+    </b-modal>
   </div>
 </template>
 

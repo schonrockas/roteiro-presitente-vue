@@ -2,34 +2,14 @@
 import {RouterView, useRoute} from 'vue-router';
 import Header from '@/components/Header.vue';
 import MenuLateral from '@/components/MenuLateral.vue';
-import {computed, onMounted, onUnmounted, ref} from 'vue';
-import axios from '@/plugins/axios';
+import {computed, onUnmounted} from 'vue';
 
 const route = useRoute();
 const layout = computed(() => {
   return route.meta.layout || null;
 });
 
-const isServiceDown = ref(false);
-
-const checkServiceStatus = async (): Promise<void> => {
-  try {
-    await axios.get('/api/ping');
-    isServiceDown.value = false;
-  } catch (error) {
-    isServiceDown.value = true;
-  }
-};
-
-let intervalId: ReturnType<typeof setInterval>;
-
-onMounted(() => {
-  checkServiceStatus();
-  intervalId = setInterval(checkServiceStatus, 10000);
-});
-
 onUnmounted(() => {
-  clearInterval(intervalId);
   return route.meta.layout || null;
 });
 </script>

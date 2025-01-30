@@ -29,6 +29,7 @@ import Destaques from '@/views/ordemDia/Destaques.vue';
 import {Sessao} from '../roteiro/domain/roteiro';
 import {useScrollingStore} from '@/stores/useScrollingStore';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
+import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
 
 const store = useRoteiroStore();
 
@@ -290,6 +291,8 @@ const removerProposicao = (sessao, subsessao, proposicao): void => {
   }
 };
 const {isIdSelected} = useScrollingStore();
+
+const {tipoModeloOptions} = useTipoModeloOptions();
 </script>
 
 <template>
@@ -391,6 +394,7 @@ const {isIdSelected} = useScrollingStore();
                   />
                   <span class="slide-text">Aplicar Modelo</span>
                   <TiposModelosSelect
+                    :opcoes-tipo-modelo="tipoModeloOptions"
                     v-model="tipoProposicaoSelecionada"
                     class="ms-2"
                     @change="() => aplicarModeloRoteiro(proposicao)"

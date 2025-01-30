@@ -18,6 +18,7 @@ export interface SecaoDocumentoProps {
   isVotacao?: boolean;
   isAvulsa?: boolean;
   tituloEditavel?: boolean;
+  estiloEditavel?: boolean;
 }
 
 const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
@@ -30,6 +31,7 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
   isAvulsa: false,
   tituloEditavel: false,
   msgEdicao: '',
+  estiloEditavel: true,
 });
 
 const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);
@@ -153,6 +155,7 @@ const scrollToElement = (id: string): void => {
         class="mb-0"
       >
         <EstilizadorTexto
+          v-if="estiloEditavel"
           :id="props.id"
           v-model="secaoRoteiro.valor"
           :disabled="disabled"
@@ -162,6 +165,18 @@ const scrollToElement = (id: string): void => {
           @blur="emit('blur')"
           @click="scrollToMenuId()"
         />
+        <BFormTextarea
+          v-if="!esconderTextArea && !estiloEditavel"
+          :id="props.id"
+          v-model="secaoRoteiro.valor"
+          :disabled="disabled"
+          :rows="row"
+          :placeholder="props.placeholder"
+          @keyup="emit('keyup')"
+          @blur="emit('blur')"
+          @click="scrollToMenuId()"
+        />
+
         <slot name="conteudoSecao" />
       </BFormGroup>
     </div>
