@@ -5,8 +5,10 @@ import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
 import ShareIcon from 'vue-material-design-icons/ShareVariant.vue';
 import CopyIcon from 'vue-material-design-icons/ContentCopy.vue';
+import PdfIcon from 'vue-material-design-icons/FilePdfBox.vue';
 import 'vue-pdf-embed/dist/styles/annotationLayer.css';
 import 'vue-pdf-embed/dist/styles/textLayer.css';
+import { generatePDF } from '../views/pdf/gerarPdf';
 
 export interface MenuRoteiroProps {
   processando?: boolean;
@@ -17,6 +19,10 @@ const props = withDefaults(defineProps<MenuRoteiroProps>(), {
   processando: false,
 });
 
+const onGeneratePDF = (): void => {
+  generatePDF(props.roteiroEmEdicao);
+};
+
 const emit = defineEmits(['salvar', 'gerarPdf', 'atualizarOrdemDia', 'atualizarOradores']);
 
 const mostrarLinkCompartilhar = ref(false);
@@ -24,9 +30,14 @@ const copiado = ref(false);
 
 const linkApresentacao = ref('');
 
+const abrirLinkEmNovaAba = (): void => {
+  window.open(linkApresentacao.value, '_blank');
+};
+
 const abrirCampoCompartilhar = (): void => {
   linkApresentacao.value = `${window.location.origin}/apresentacao/${props.roteiroEmEdicao.codRoteiroPresidente}`;
   mostrarLinkCompartilhar.value = !mostrarLinkCompartilhar.value;
+  abrirLinkEmNovaAba();
 };
 
 const copiarLink = (): void => {
@@ -91,6 +102,16 @@ const copiarLink = (): void => {
       >
         <ShareIcon :size="20" />
         Apresentar
+      </button>
+
+      <button
+        type="button"
+        class="menu-button btn-danger"
+        @click="onGeneratePDF"
+      >
+        <PdfIcon :size="20" />
+        <BSpinner v-if="processando" small />
+        Gerar PDF
       </button>
     </div>
 
@@ -179,6 +200,15 @@ const copiarLink = (): void => {
 
 .btn-light:hover {
   background-color: #e2e6ea;
+}
+
+.btn-danger {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background-color: #c82333;
 }
 
 /* Link compartilhável */
