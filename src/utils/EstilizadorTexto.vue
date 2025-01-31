@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { defineProps, defineEmits, watch, ref, onMounted, nextTick } from 'vue';
+import { defineProps, defineEmits, watch, onMounted, nextTick } from 'vue';
 import { QuillEditor } from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
 
@@ -7,7 +7,6 @@ export interface EstilizadorTextoProps {
   id: string;
   placeholder?: string;
   rows?: number;
-  modelValue?: string;
   disabled?: boolean;
   esconderTextArea?: boolean;
 }
@@ -16,25 +15,11 @@ export interface EstilizadorTextoProps {
 const props = withDefaults(defineProps<EstilizadorTextoProps>(), {
   placeholder: 'Digite aqui...',
   rows: 4,
-  modelValue: '',
   esconderTextArea: false,
 });
 
 const emit = defineEmits(['update:modelValue', 'keyup', 'blur', 'click']);
-
-const localValue = ref(props.modelValue || '');
-
-watch(
-  () => props.modelValue,
-  (newValue) => {
-    localValue.value = newValue || '';
-  }
-);
-
-watch(localValue, (newValue) => {
-  emit('update:modelValue', newValue);
-});
-
+const modelValue = defineModel<string>({required: true});
 
 const customToolbar = [
   [{ font: [] }],
@@ -112,15 +97,15 @@ watch(() => props.disabled, () => {
       v-if="!props.esconderTextArea"
       :id="props.id"
       :key="props.disabled"
-      v-model:content="localValue"
+      v-model:content="modelValue"
       :placeholder="props.disabled ? '' : props.placeholder"
       theme="snow"
       :read-only="props.disabled"    
       :toolbar="customToolbar"
       :content-type="'html'" 
       :style="{ minHeight: `${props.rows * 24}px` }"
-      @keyup="emit('keyup', localValue)"
-      @selection-change="emit('keyup', localValue)"
+      @keyup="emit('keyup', modelValue)"
+      @selection-change="emit('keyup', modelValue)"
       @blur="emit('blur')"
       @click="emit('click')"
     />
@@ -132,6 +117,7 @@ watch(() => props.disabled, () => {
 <style scoped>
   .editor-container {
   position: relative;
+	background-color: rgb(134, 134, 134);
 }
 
 .overlay {
