@@ -19,7 +19,8 @@ const props = withDefaults(defineProps<EstilizadorTextoProps>(), {
 });
 
 const emit = defineEmits(['update:modelValue', 'keyup', 'blur', 'click']);
-const modelValue = defineModel<string>({required: true});
+
+const secaoRoteiro = defineModel<string>({required: true});
 
 const customToolbar = [
   [{ font: [] }],
@@ -97,15 +98,15 @@ watch(() => props.disabled, () => {
       v-if="!props.esconderTextArea"
       :id="props.id"
       :key="props.disabled"
-      v-model:content="modelValue"
+      v-model:content="secaoRoteiro"
       :placeholder="props.disabled ? '' : props.placeholder"
       theme="snow"
       :read-only="props.disabled"    
       :toolbar="customToolbar"
       :content-type="'html'" 
       :style="{ minHeight: `${props.rows * 24}px` }"
-      @keyup="emit('keyup', modelValue)"
-      @selection-change="emit('keyup', modelValue)"
+      @keyup="emit('keyup', secaoRoteiro)"
+      @selection-change="emit('keyup', secaoRoteiro)"
       @blur="emit('blur')"
       @click="emit('click')"
     />
@@ -117,7 +118,7 @@ watch(() => props.disabled, () => {
 <style scoped>
   .editor-container {
   position: relative;
-	background-color: rgb(134, 134, 134);
+  background-color: rgb(134, 134, 134);
 }
 
 .overlay {
