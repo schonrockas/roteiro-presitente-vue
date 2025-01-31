@@ -203,7 +203,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     <slot name="oradores-discussao" />
 
     <SecaoDocumento
-      v-show="roteiroProposicao.discussao.isVisivel"
+      v-show="roteiroProposicao.encerramentoDiscussao.isVisivel"
       :id="roteiroProposicao.encerramentoDiscussao.uuid"
       v-model="roteiroProposicao.encerramentoDiscussao"
       :ancora="roteiroProposicao.encerramentoDiscussao.uuid"
@@ -216,7 +216,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           ?.emEdicao
       "
       :is-apresentando="
-        idSecaoEmApresentacao === roteiroProposicao.discussao.uuid
+        idSecaoEmApresentacao === roteiroProposicao.encerramentoDiscussao.uuid
       "
       @keyup="
         () =>
