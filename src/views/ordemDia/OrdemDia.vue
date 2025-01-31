@@ -195,13 +195,6 @@ const adicionarProposicao = (): void => {
   }
 };
 
-watch(
-  () => store.roteiroEmEdicao.roteiro.ordemDia,
-  () => {
-    atualizarOradores();
-  }
-);
-
 const atualizarOradores = (): Promise<void[]> => {
   const proposicoes = store.roteiroEmEdicao.obterProposicoesMap();
   const promises: Promise<void>[] = [];
