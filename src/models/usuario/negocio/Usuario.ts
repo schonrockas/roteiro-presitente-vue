@@ -9,6 +9,7 @@ export const Perfil = {
 
 export type Perfil = (typeof Perfil)[keyof typeof Perfil];
 export interface IUsuario {
+  perfilAtivo: number;
   getPonto(): string;
   setPonto(ponto: string): void;
   getNome(): string;
@@ -23,6 +24,7 @@ export interface IUsuario {
   nomeUsuarioFormatado(): string;
   getPerfilAtivo(): Perfil;
   setPerfilAtivo(perfil: Perfil): void;
+  getOpcoesPerfis(): SelectOption[];
 }
 
 export class Usuario implements IUsuario {
@@ -32,7 +34,7 @@ export class Usuario implements IUsuario {
   private codOrgaos: number[];
   private fromPlenario: boolean;
   private comissoes: SelectOption[];
-  private perfilAtivo: number;
+  public perfilAtivo: number;
 
   readonly COD_MESA_PLEN = 4;
 
@@ -114,5 +116,16 @@ export class Usuario implements IUsuario {
 
   setPerfilAtivo(perfil: Perfil): void {
     this.perfilAtivo = perfil;
+  }
+
+  getOpcoesPerfis(): SelectOption[] {
+    const perfis: SelectOption[] = [];
+    if (this.isPlenario()) {
+      perfis.push({text: 'Plenário', value: Perfil.PLENARIO.toString()});
+    }
+    if (this.isComissao()) {
+      perfis.push({text: 'Comissão', value: Perfil.COMISSAO.toString()});
+    }
+    return perfis;
   }
 }

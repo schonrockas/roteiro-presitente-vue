@@ -8,13 +8,15 @@ import {useRouter} from 'vue-router';
 const router = useRouter();
 
 onMounted(async () => {
-  const {setUsuario} = useUsuarioStore();
+  const store = useUsuarioStore();
   const user = await AuthService.getUser();
   if (user) {
     const usuario = await UsuarioService.criarUsuario(user);
-    setUsuario(usuario);
+    store.setUsuario(usuario);
+    router.push('/');
+  } else {
+    AuthService.signIn();
   }
-  router.push('/');
 });
 </script>
 

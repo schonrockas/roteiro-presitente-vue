@@ -87,11 +87,11 @@ app.use(createBootstrap());
 app.use(createPinia());
 app.use(router);
 
-const {setUsuario} = useUsuarioStore();
+const store = useUsuarioStore();
 const user = await AuthService.getUser();
 if (user) {
   const usuario = await UsuarioService.criarUsuario(user);
-  setUsuario(usuario);
+  store.setUsuario(usuario);
 }
 
 app.mount('#app');
