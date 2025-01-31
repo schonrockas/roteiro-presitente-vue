@@ -8,7 +8,7 @@ export const oidcSettings = {
   redirect_uri: `${import.meta.env.VITE_SECURITY_KEYCLOAK_REDIRECT_URI}/callback`,
   response_type: 'code',
   scope: 'openid profile email',
-  post_logout_redirect_uri: import.meta.env.VITE_SECURITY_KEYCLOAK_REDIRECT_URI,
+  post_logout_redirect_uri: `${import.meta.env.VITE_SECURITY_KEYCLOAK_REDIRECT_URI}/callback`,
   userStore: new WebStorageStateStore({store: window.sessionStorage}),
 };
 

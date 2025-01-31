@@ -1,65 +1,36 @@
 <script setup lang="ts">
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
-import {ref, watch, onMounted} from 'vue';
-import {CategoriaOrgao} from '@/views/roteiro/domain/roteiro';
+import {watch, onMounted} from 'vue';
 import AuthService from '@/auth/AuthService';
 
-const {usuarioLogado, logout} = useUsuarioStore();
-
-const perfilSelecionado = ref<number | null>(null);
-
-const perfisDisponiveis = ref<{label: string; value: number}[]>([]);
-
-if (usuarioLogado?.isPlenario()) {
-  perfisDisponiveis.value.push({
-    label: 'Plenário',
-    value: CategoriaOrgao.Plenario,
-  });
-}
-if (usuarioLogado?.isComissao()) {
-  perfisDisponiveis.value.push({
-    label: 'Comissão',
-    value: CategoriaOrgao.Comissao,
-  });
-}
-
-const carregarPerfilSelecionado = (): void => {
-  const perfilSalvo = localStorage.getItem('perfilSelecionado');
-  if (perfilSalvo) {
-    perfilSelecionado.value = Number(perfilSalvo);
-    if (usuarioLogado) {
-      usuarioLogado.setPerfilAtivo(perfilSelecionado.value);
-    }
-  } else if (perfisDisponiveis.value.length === 1) {
-    perfilSelecionado.value = perfisDisponiveis.value[0].value;
-    if (usuarioLogado) {
-      usuarioLogado.setPerfilAtivo(perfilSelecionado.value);
-    }
-  } else {
-    perfilSelecionado.value = usuarioLogado?.getPerfilAtivo() || null;
-  }
-};
+const store = useUsuarioStore();
 
 const salvarPerfilSelecionado = (perfil: number): void => {
   localStorage.setItem('perfilSelecionado', perfil.toString());
 };
 
-watch(perfilSelecionado, (newPerfil) => {
-  if (newPerfil !== null) {
-    salvarPerfilSelecionado(newPerfil);
-    if (usuarioLogado) {
-      usuarioLogado.setPerfilAtivo(newPerfil);
+watch(
+  () => store.usuarioLogado?.perfilAtivo,
+  (newPerfil) => {
+    if (store.usuarioLogado && newPerfil !== null && newPerfil !== undefined) {
+      salvarPerfilSelecionado(newPerfil);
+      if (store.usuarioLogado) {
+        store.usuarioLogado.setPerfilAtivo(newPerfil);
+      }
     }
   }
-});
+);
 
 onMounted(() => {
-  carregarPerfilSelecionado();
+  const perfilSelecionado = localStorage.getItem('perfilSelecionado');
+  if (perfilSelecionado) {
+    store.usuarioLogado?.setPerfilAtivo(Number(perfilSelecionado));
+  }
 });
 
 const sair = (): void => {
   AuthService.signOut().then(() => {
-    logout();
+    store.logout();
   });
 };
 </script>
@@ -67,19 +38,19 @@ const sair = (): void => {
 <template>
   <span class="navbar-text">
     <div
-      v-if="usuarioLogado"
+      v-if="store.usuarioLogado"
       class="d-flex align-items-center text-white"
     >
       <div class="d-flex align-items-center usuario-logado dropdown">
         <div
-          class="d-flex align-items-center dropdown-toggle"
           id="dropdownMenuButton"
+          class="d-flex align-items-center dropdown-toggle"
           data-bs-toggle="dropdown"
           aria-expanded="false"
           style="cursor: pointer"
         >
           <i class="fas fa-user mx-2" />
-          <span>{{ usuarioLogado.nomeUsuarioFormatado() }}</span>
+          <span>{{ store.usuarioLogado.nomeUsuarioFormatado() }}</span>
         </div>
         <ul
           class="dropdown-menu dropdown-menu-end"
@@ -97,18 +68,11 @@ const sair = (): void => {
         </ul>
       </div>
       <div class="mx-2">
-        <select
-          v-model="perfilSelecionado"
+        <BFormSelect
+          v-model="store.usuarioLogado.perfilAtivo"
           class="form-select bg-secondary text-white"
-        >
-          <option
-            v-for="perfil in perfisDisponiveis"
-            :key="perfil.value"
-            :value="perfil.value"
-          >
-            {{ perfil.label }}
-          </option>
-        </select>
+          :options="store.usuarioLogado.getOpcoesPerfis()"
+        />
       </div>
     </div>
   </span>
