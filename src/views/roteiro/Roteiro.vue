@@ -511,12 +511,6 @@ const obterRoteiroOrgao = async (): Promise<void> => {
               @remove="
                 (index) => enviarExclusaoSecaoAvulsa(index, 'secoesAtas')
               "
-              @apresentar-secao="
-                () =>
-                  enviarMensagemAvancarSlide({
-                    uuidSecaoRoteiro: roteiroEmEdicao.roteiro.atas.uuid,
-                  })
-              "
             />
 
             <SecaoDocumento
