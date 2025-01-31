@@ -458,7 +458,6 @@ const obterRoteiroOrgao = async (): Promise<void> => {
 
             <SecaoAvulsa
               v-model="roteiroEmEdicao.roteiro.secoesAbertura"
-              :estado-edicao="estadoSecoesRoteiro"
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (secaoAvulsa) =>
@@ -504,7 +503,6 @@ const obterRoteiroOrgao = async (): Promise<void> => {
 
             <SecaoAvulsa
               v-model="roteiroEmEdicao.roteiro.secoesAtas"
-              :estado-edicao="estadoSecoesRoteiro"
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (secaoAvulsa) =>
@@ -647,7 +645,6 @@ const obterRoteiroOrgao = async (): Promise<void> => {
             <SecaoAvulsa
               v-if="false"
               v-model="roteiroEmEdicao.roteiro.secoesLinkExpediente"
-              :estado-edicao="estadoSecoesRoteiro"
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (secaoAvulsa) =>
@@ -845,7 +842,6 @@ const obterRoteiroOrgao = async (): Promise<void> => {
             </div>
             <SecaoAvulsa
               v-model="roteiroEmEdicao.roteiro.secoesEncerramento"
-              :estado-edicao="estadoSecoesRoteiro"
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (codigo) =>
