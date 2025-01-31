@@ -8,7 +8,6 @@ export interface EstilizadorTextoProps {
   placeholder?: string;
   rows?: number;
   disabled?: boolean;
-  esconderTextArea?: boolean;
 }
 
 
@@ -18,7 +17,7 @@ const props = withDefaults(defineProps<EstilizadorTextoProps>(), {
   esconderTextArea: false,
 });
 
-const emit = defineEmits(['update:modelValue', 'keyup', 'blur', 'click']);
+const emit = defineEmits(['keyup', 'blur', 'click']);
 
 const secaoRoteiro = defineModel<string>({required: true});
 
@@ -63,21 +62,21 @@ const tooltips: Record<string, string> = {
 
 const addTooltipsToToolbar = (): void => {
   nextTick(() => {
-    const toolbar = document.querySelector('.ql-toolbar');
-    if (toolbar) {
+    const toolbars = document.querySelectorAll('.ql-toolbar');
+    toolbars.forEach(toolbar => {
       const buttons = toolbar.querySelectorAll('button, span.ql-picker, span.ql-color, span.ql-background');
       buttons.forEach((element) => {
         const classList = Array.from(element.classList);
         classList.forEach((cls) => {
           if (cls.startsWith('ql-')) {
             const key = cls.replace('ql-', '');
-            if (tooltips[key]) {
+            if (tooltips[key] && !element.hasAttribute('title')) {
               element.setAttribute('title', tooltips[key]);
             }
           }
         });
       });
-    }
+    });
   });
 };
 
@@ -95,7 +94,6 @@ watch(() => props.disabled, () => {
 <template>
   <div class="editor-container">
     <QuillEditor
-      v-if="!props.esconderTextArea"
       :id="props.id"
       :key="props.disabled"
       v-model:content="secaoRoteiro"
@@ -110,7 +108,6 @@ watch(() => props.disabled, () => {
       @blur="emit('blur')"
       @click="emit('click')"
     />
-    <!-- Div invisível sobrepondo o editor quando estiver bloqueado -->
     <div v-if="props.disabled" class="overlay"/>
   </div>
 </template>
