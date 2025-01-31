@@ -42,7 +42,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
-import {createOidc} from 'oidc-spa';
+import AuthService from './auth/AuthService';
 import UsuarioService from './models/usuario/services/UsuarioService';
 import {useUsuarioStore} from './models/usuario/services/UseUsuarioStore';
 
@@ -82,28 +82,15 @@ library.add(
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 app.component('QuillEditor', QuillEditor);
+
 app.use(createBootstrap());
-app.use(router);
 app.use(createPinia());
+app.use(router);
 
 const {setUsuario} = useUsuarioStore();
-
-const oidc = await createOidc({
-  issuerUri: `${import.meta.env.VITE_SECURITY_KEYCLOAK_URL}/realms/${
-    import.meta.env.VITE_SECURITY_KEYCLOAK_REALM
-  }`,
-  clientId: import.meta.env.VITE_SECURITY_KEYCLOAK_CLIENT,
-  publicUrl: import.meta.env.VITE_SECURITY_KEYCLOAK_REDIRECT_URI,
-});
-
-if (!oidc.isUserLoggedIn) {
-  oidc.login({
-    doesCurrentHrefRequiresAuth: false,
-  });
-} else {
-  const {accessToken} = oidc.getTokens();
-  sessionStorage.setItem('accessToken', accessToken);
-  const usuario = await UsuarioService.criarUsuario(accessToken);
+const user = await AuthService.getUser();
+if (user) {
+  const usuario = await UsuarioService.criarUsuario(user);
   setUsuario(usuario);
 }
 

@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
   isAvulsa: false,
   tituloEditavel: false,
   msgEdicao: '',
-  estiloEditavel: true,
+  estiloEditavel: false,
 });
 
 const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);
@@ -166,7 +166,7 @@ const scrollToElement = (id: string): void => {
           @click="scrollToMenuId()"
         />
         <BFormTextarea
-          v-if="!esconderTextArea && !estiloEditavel"
+          v-if="!esconderTextArea"
           :id="props.id"
           v-model="secaoRoteiro.valor"
           :disabled="disabled"
