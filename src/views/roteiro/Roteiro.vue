@@ -464,7 +464,8 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                   enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAbertura')
               "
               @remove="
-                (index) => enviarExclusaoSecaoAvulsa(index, 'secoesAbertura')
+                ({indiceSecao, uuid}) =>
+                  enviarExclusaoSecaoAvulsa(indiceSecao, uuid, 'secoesAbertura')
               "
             />
 
@@ -509,7 +510,8 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                   enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAtas')
               "
               @remove="
-                (index) => enviarExclusaoSecaoAvulsa(index, 'secoesAtas')
+                ({indiceSecao, uuid}) =>
+                  enviarExclusaoSecaoAvulsa(indiceSecao, uuid, 'secoesAtas')
               "
             />
 
@@ -648,8 +650,12 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                   )
               "
               @remove="
-                (index) =>
-                  enviarExclusaoSecaoAvulsa(index, 'secoesLinkExpediente')
+                ({indiceSecao, uuid}) =>
+                  enviarExclusaoSecaoAvulsa(
+                    indiceSecao,
+                    uuid,
+                    'secoesLinkExpediente'
+                  )
               "
             />
             <!-- <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao && roteiroEmEdicao.inversaoPautas.length > 0">
@@ -840,6 +846,14 @@ const obterRoteiroOrgao = async (): Promise<void> => {
               @keyup="
                 (codigo) =>
                   enviarAtualizacaoSecaoAvulsa(codigo, 'secoesEncerramento')
+              "
+              @remove="
+                ({indiceSecao, uuid}) =>
+                  enviarExclusaoSecaoAvulsa(
+                    indiceSecao,
+                    uuid,
+                    'secoesEncerramento'
+                  )
               "
             />
           </div>

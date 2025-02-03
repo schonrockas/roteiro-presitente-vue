@@ -43,6 +43,7 @@ export type EditSecaoAvulsaMsg = {
 
 export type RemovSecaoAvulsaMsg = {
   indiceSecao: number;
+  uuid: string;
   tipoSecao: PosSecaoAvulsaoProposicao;
 };
 
@@ -103,9 +104,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_EMENTA,
           })
       "
@@ -160,9 +162,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR,
           })
       "
@@ -251,9 +254,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO,
           })
       "
@@ -333,9 +337,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO,
           })
       "
@@ -391,9 +396,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO,
           })
       "
@@ -448,9 +454,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_BANCADA,
           })
       "
@@ -504,9 +511,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_VOTACAO,
           })
       "
@@ -563,9 +571,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL,
           })
       "

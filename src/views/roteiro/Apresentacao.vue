@@ -53,14 +53,19 @@ const {topicoRoteiroCampo} = useRoteiroEdicaoWs(
   ''
 );
 
-const {topicoSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
-
-const {topicoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
-
-const {topicoSecaoAvulsaOrdemDia} = useSecaoAvulsaOrdemDiaWs(
+const {topicoSecaoAvulsa, topicoSecaoAvulsaExcluir} = useSecaoAvulsaWs(
   store.roteiroEmEdicao,
   sessionId
 );
+
+const {topicoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+
+const {
+  topicoSecaoAvulsaOrdemDia,
+  topicoExclusaoSecaoAvulsaOrdemDia,
+  handleMensagemOrdemDiaSecaoAvulsa,
+  handleExcluirSecaoOrdemDia,
+} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {topicoProcedimental} = useProcedimentalWs(
   store.roteiroEmEdicao,
@@ -176,12 +181,86 @@ const handleAtualizacaoCampo = (mensagem): void => {
   slides.value.forEach((slide) => {
     if (
       slide.uuid === mensagem.uuidSecaoRoteiro ||
-      slide.uuid === mensagem.codigoSecao
+      slide.uuid === mensagem.uuid
     ) {
       slide.valor = mensagem.valor;
       return;
     }
   });
+};
+
+const toSlide = (uuid: string): void => {
+  slides.value.forEach((slide, index) => {
+    if (slide.uuid === uuid) {
+      currentSlide.value = index;
+      enviarApresentandoMessage(slides.value[currentSlide.value]);
+      return;
+    }
+  });
+};
+
+const handleAtualizacaoSecaoAvulsa = (mensagem): void => {
+  if (mensagem.sessionId === sessionId.value) return;
+
+  var secaoExistente = slides.value.filter(
+    (secao) => secao.uuid === mensagem.uuidSecaoRoteiro
+  );
+
+  if (secaoExistente.length > 0) {
+    secaoExistente[0].valor = mensagem.valor;
+  } else {
+    store.roteiroEmEdicao.atualizarSecaoAvulsa(
+      {
+        uuid: mensagem.uuid,
+        titulo: mensagem.titulo,
+        valor: mensagem.valor,
+        isVisivel: true,
+      },
+      mensagem.tipoSecaoAvulsa
+    );
+    const slideAtual = slides.value[currentSlide.value];
+    slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
+    toSlide(slideAtual.uuid);
+  }
+};
+
+const handleAtualizacaoSecaoAvulsaOrdemDia = (mensagem): void => {
+  const slideAtual = slides.value[currentSlide.value];
+  handleMensagemOrdemDiaSecaoAvulsa(mensagem);
+  slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
+  toSlide(slideAtual.uuid);
+};
+
+const handleExclusaoSecaoAvulsa = (mensagem): void => {
+  if (mensagem.sessionId === sessionId.value) return;
+
+  let indiceExcluido = Number.MIN_VALUE;
+
+  slides.value.forEach((secao, index) => {
+    if (secao.uuid === mensagem.uuid) {
+      slides.value.splice(index, 1);
+      indiceExcluido = index;
+      return;
+    }
+  });
+
+  if (
+    mensagem.indexProposicao !== null &&
+    mensagem.indexProposicao !== undefined
+  ) {
+    handleExcluirSecaoOrdemDia(mensagem);
+  } else {
+    store.roteiroEmEdicao.removerSecaoAvulsa(
+      mensagem.indexSecao,
+      mensagem.tipoSecaoAvulsa
+    );
+  }
+
+  if (indiceExcluido < currentSlide.value) {
+    currentSlide.value--;
+  }
+
+  enviarApresentandoMessage(slides.value[currentSlide.value]);
 };
 
 onMounted(async () => {
@@ -190,10 +269,21 @@ onMounted(async () => {
   sessionId.value = await WebSocketService.connect();
   WebSocketService.subscribe(topicoRoteiroCampo.value, handleAtualizacaoCampo);
   WebSocketService.subscribe(topicoOrdemDia.value, handleAtualizacaoCampo);
-  WebSocketService.subscribe(topicoSecaoAvulsa.value, handleAtualizacaoCampo);
+  WebSocketService.subscribe(
+    topicoSecaoAvulsa.value,
+    handleAtualizacaoSecaoAvulsa
+  );
   WebSocketService.subscribe(
     topicoSecaoAvulsaOrdemDia.value,
-    handleAtualizacaoCampo
+    handleAtualizacaoSecaoAvulsaOrdemDia
+  );
+  WebSocketService.subscribe(
+    topicoSecaoAvulsaExcluir.value,
+    handleExclusaoSecaoAvulsa
+  );
+  WebSocketService.subscribe(
+    topicoExclusaoSecaoAvulsaOrdemDia.value,
+    handleExclusaoSecaoAvulsa
   );
   WebSocketService.subscribe(topicoProcedimental.value, handleAtualizacaoCampo);
   WebSocketService.subscribe(
