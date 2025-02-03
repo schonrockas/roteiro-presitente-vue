@@ -91,10 +91,13 @@ const {topicoAtualizarOradores, handleMessagemAtualizarOradores} =
 
 const obterRoteiroParaEdicao = async (): Promise<void> => {
   try {
-    const {data} = await axios.get<Roteiro>(
-      `/v1/roteiros/${props.codRoteiroPresidente}`
+    const {data} = await axios.get(
+      `/v1/public/apresentacao/roteiro/${props.codRoteiroPresidente}`
     );
-    Object.assign(store.roteiroEmEdicao, data);
+    Object.assign(
+      store.roteiroEmEdicao,
+      new Roteiro(props.codRoteiroPresidente, null, null, null, data)
+    );
     slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
