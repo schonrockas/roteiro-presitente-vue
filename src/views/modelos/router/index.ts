@@ -6,5 +6,6 @@ export default [
     path: '/modelos',
     name: 'modelos',
     component: modelo,
+    meta: {requiresAuth: true},
   },
 ];

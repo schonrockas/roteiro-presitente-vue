@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
-import {watch, onMounted} from 'vue';
+import {watch, onMounted, computed} from 'vue';
 import AuthService from '@/auth/AuthService';
 
 const store = useUsuarioStore();
@@ -20,6 +20,10 @@ watch(
     }
   }
 );
+
+const opcoesPerfis = computed(() => {
+  return store.usuarioLogado?.getOpcoesPerfis();
+});
 
 onMounted(() => {
   const perfilSelecionado = localStorage.getItem('perfilSelecionado');
@@ -69,9 +73,10 @@ const sair = (): void => {
       </div>
       <div class="mx-2">
         <BFormSelect
+          v-if="opcoesPerfis && opcoesPerfis?.length > 0"
           v-model="store.usuarioLogado.perfilAtivo"
           class="form-select bg-secondary text-white"
-          :options="store.usuarioLogado.getOpcoesPerfis()"
+          :options="opcoesPerfis"
         />
       </div>
     </div>

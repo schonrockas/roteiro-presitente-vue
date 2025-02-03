@@ -11,11 +11,13 @@ export default [
     path: '/roteiros',
     name: 'roteiros',
     component: Roteiros,
+    meta: {requiresAuth: true},
   },
   {
     path: '/',
     name: 'criarRoteiro',
     component: Roteiro,
+    meta: {requiresAuth: true},
   },
   {
     path: '/:codRoteiroPresidente',
@@ -24,6 +26,7 @@ export default [
     props: (route): {codRoteiroPresidente: string; numberSlide?: string} => ({
       codRoteiroPresidente: route.params.codRoteiroPresidente,
     }),
+    meta: {requiresAuth: true},
   },
   {
     path: '/apresentacao/:codRoteiroPresidente/:numberSlide?',

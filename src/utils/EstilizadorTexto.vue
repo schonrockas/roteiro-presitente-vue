@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { defineProps, defineEmits, watch, onMounted, nextTick } from 'vue';
-import { QuillEditor } from '@vueup/vue-quill';
+import {defineProps, defineEmits, watch, onMounted, nextTick} from 'vue';
+import {QuillEditor} from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
 
 export interface EstilizadorTextoProps {
@@ -10,27 +10,25 @@ export interface EstilizadorTextoProps {
   disabled?: boolean;
 }
 
-
 const props = withDefaults(defineProps<EstilizadorTextoProps>(), {
   placeholder: 'Digite aqui...',
   rows: 4,
-  esconderTextArea: false,
 });
 
 const emit = defineEmits(['keyup', 'blur', 'click']);
 
-const secaoRoteiro = defineModel<string>({required: true});
+const valor = defineModel<string>({required: true});
 
 const customToolbar = [
-  [{ font: [] }],
-  [{ header: [1, 2, 3, 4, 5, 6, false] }],
-  [{ size: ['small', false, 'large', 'huge'] }],
+  [{font: []}],
+  [{header: [1, 2, 3, 4, 5, 6, false]}],
+  [{size: ['small', false, 'large', 'huge']}],
   ['bold', 'italic', 'underline', 'strike'],
-  [{ color: [] }, { background: [] }],
-  [{ script: 'sub' }, { script: 'super' }],
-  [{ list: 'ordered' }, { list: 'bullet' }, { indent: '-1' }, { indent: '+1' }],
-  [{ direction: 'rtl' }],
-  [{ align: [] }],
+  [{color: []}, {background: []}],
+  [{script: 'sub'}, {script: 'super'}],
+  [{list: 'ordered'}, {list: 'bullet'}, {indent: '-1'}, {indent: '+1'}],
+  [{direction: 'rtl'}],
+  [{align: []}],
   ['link'],
   ['clean'],
 ];
@@ -88,11 +86,14 @@ onMounted((): void => {
   addTooltipsToToolbar();
 });
 
-watch(() => props.disabled, () => {
-  nextTick(() => {
-    addTooltipsToToolbar();
-  });
-});
+watch(
+  () => props.disabled,
+  () => {
+    nextTick(() => {
+      addTooltipsToToolbar();
+    });
+  }
+);
 </script>
 
 <template>
@@ -100,24 +101,27 @@ watch(() => props.disabled, () => {
     <QuillEditor
       :id="props.id"
       :key="props.disabled"
-      v-model:content="secaoRoteiro"
+      v-model:content="valor"
       :placeholder="props.disabled ? '' : props.placeholder"
       theme="snow"
-      :read-only="props.disabled"    
+      :read-only="props.disabled"
       :toolbar="customToolbar"
-      :content-type="'html'" 
-      :style="{ minHeight: `${props.rows * 24}px` }"
-      @keyup="emit('keyup', secaoRoteiro)"
-      @selection-change="emit('keyup', secaoRoteiro)"
+      :content-type="'html'"
+      :style="{minHeight: `${props.rows * 24}px`}"
+      @keyup="emit('keyup', valor)"
+      @selection-change="emit('keyup', valor)"
       @blur="emit('blur')"
       @click="emit('click')"
     />
-    <div v-if="props.disabled" class="overlay"/>
+    <div
+      v-if="props.disabled"
+      class="overlay"
+    />
   </div>
 </template>
 
 <style scoped>
-  .editor-container {
+.editor-container {
   position: relative;
   background-color: rgb(134, 134, 134);
 }
