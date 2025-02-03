@@ -7,7 +7,7 @@ import {TipoListaOrador} from './types/Orador';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 export interface OradoresProps {
-  oradores: Orador[];
+  oradores: Orador[] | undefined;
   isApresentando?: boolean;
   isDestaques?: boolean;
   labelDestaque?: string;
@@ -27,7 +27,7 @@ const fields = [
   {key: 'situacaoFalou', label: 'Falou?'},
 ];
 
-const oradoresAtualizados = ref<Orador[]>(props.oradores);
+const oradoresAtualizados = ref<Orador[] | undefined>(props.oradores);
 const isUpdating = ref(false); // Variável reativa para controlar o estado do loader
 
 onMounted(() => {
@@ -88,7 +88,9 @@ const atualizarOradores = (): void => {
         });
       }
       oradoresAtualizados.value = data;
-      emit('atualizarOradores', oradoresAtualizados.value);
+      if (oradoresAtualizados.value) {
+        emit('atualizarOradores', oradoresAtualizados.value);
+      }
     })
     .catch((error) => {
       console.error('Erro ao atualizar oradores:', error);
