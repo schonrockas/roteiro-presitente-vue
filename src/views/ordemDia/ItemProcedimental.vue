@@ -55,14 +55,23 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 const fields = [{key: 'autor', label: 'Autores (selecione um)'}];
 
 const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
-  const regexLocalAutor = /do\(a\)(\s+[^.]+)(?=\.)?/;
+  const regexLocalAutor = /(do\(a\)|Autor:)\s+(\S+)/g;
 
-  return texto.replace(regexLocalAutor, (match, p1) => {
-    return match.replace(p1, ` ${nomeAutor}`);
+  return texto.replace(regexLocalAutor, (match, p1,) => {
+    return `${p1} ${nomeAutor}`;
   });
 };
 
 const onRowSelected = (item): void => {
+  roteiroProcedimental.value.anuncio.valor = incluirNomeAutor(
+    roteiroProcedimental.value.anuncio.valor,
+    item.autor
+  );
+  emitirAtualizacao(
+    roteiroProcedimental.value.anuncio.uuid,
+    roteiroProcedimental.value.anuncio.valor
+  );
+
   roteiroProcedimental.value.encaminhamento.valor = incluirNomeAutor(
     roteiroProcedimental.value.encaminhamento.valor,
     item.autor
@@ -79,6 +88,7 @@ const onRowSelected = (item): void => {
     roteiroProcedimental.value.votacao.uuid,
     roteiroProcedimental.value.votacao.valor
   );
+  
 };
 
 watch(
@@ -99,6 +109,10 @@ onMounted(() => {
     );
     roteiroProcedimental.value.votacao.valor = incluirNomeAutor(
       roteiroProcedimental.value.votacao.valor,
+      nomeAutor
+    );
+    roteiroProcedimental.value.anuncio.valor = incluirNomeAutor(
+      roteiroProcedimental.value.anuncio.valor,
       nomeAutor
     );
   }
