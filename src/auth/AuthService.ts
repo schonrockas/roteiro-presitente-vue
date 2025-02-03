@@ -1,4 +1,9 @@
-import {User, UserManager, WebStorageStateStore} from 'oidc-client-ts';
+import {
+  SignoutResponse,
+  User,
+  UserManager,
+  WebStorageStateStore,
+} from 'oidc-client-ts';
 
 export const oidcSettings = {
   authority: `${import.meta.env.VITE_SECURITY_KEYCLOAK_URL}/realms/${
@@ -8,7 +13,7 @@ export const oidcSettings = {
   redirect_uri: `${import.meta.env.VITE_SECURITY_KEYCLOAK_REDIRECT_URI}/callback`,
   response_type: 'code',
   scope: 'openid profile email',
-  post_logout_redirect_uri: `${import.meta.env.VITE_SECURITY_KEYCLOAK_REDIRECT_URI}/callback`,
+  post_logout_redirect_uri: `${import.meta.env.VITE_SECURITY_KEYCLOAK_REDIRECT_URI}/logout`,
   userStore: new WebStorageStateStore({store: window.sessionStorage}),
 };
 
@@ -26,5 +31,8 @@ export default {
   },
   getUser(): Promise<User | null> {
     return userManager.getUser();
+  },
+  handleRedirectLogout(): Promise<SignoutResponse | undefined> {
+    return userManager.signoutCallback();
   },
 };
