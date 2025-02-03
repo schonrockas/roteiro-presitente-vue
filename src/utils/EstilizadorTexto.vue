@@ -64,18 +64,22 @@ const addTooltipsToToolbar = (): void => {
   nextTick(() => {
     const toolbars = document.querySelectorAll('.ql-toolbar');
     toolbars.forEach(toolbar => {
-      const buttons = toolbar.querySelectorAll('button, span.ql-picker, span.ql-color, span.ql-background');
-      buttons.forEach((element) => {
-        const classList = Array.from(element.classList);
-        classList.forEach((cls) => {
-          if (cls.startsWith('ql-')) {
-            const key = cls.replace('ql-', '');
-            if (tooltips[key] && !element.hasAttribute('title')) {
-              element.setAttribute('title', tooltips[key]);
+      const observer = new MutationObserver(() => {
+        const buttons = toolbar.querySelectorAll('button, span.ql-picker, span.ql-color, span.ql-background');
+        buttons.forEach((element) => {
+          const classList = Array.from(element.classList);
+          classList.forEach((cls) => {
+            if (cls.startsWith('ql-')) {
+              const key = cls.replace('ql-', '');
+              if (tooltips[key] && !element.hasAttribute('title')) {
+                element.setAttribute('title', tooltips[key]);
+              }
             }
-          }
+          });
         });
       });
+
+      observer.observe(toolbar, { childList: true, subtree: true });
     });
   });
 };
