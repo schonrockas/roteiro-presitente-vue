@@ -16,7 +16,7 @@ import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
 import {Sessao, TipoEncerramento} from '@/views/roteiro/domain/roteiro';
-import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
+import {MotivoCancelamento, TextoCancelamento, TextoInversaoPauta} from '@/core/textoPadraoEnum';
 import axios, {isUnauthorized, tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/ArquivoService';
 import WebSocketService from '@/services/WebsocketService';
@@ -92,6 +92,9 @@ const atualizarReuniao = async (): Promise<void> => {
       })
       .catch((error) => msg.showError(tratarErroPadrao(error)))
       .finally(() => (processandoOrdemDia.value = false));
+
+      laodInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+      
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
   }
@@ -118,6 +121,24 @@ const salvar = (showMessage: boolean): void => {
       if (showMessage) {
         msg.showSuccess('Roteiro salvo com sucesso');
       }
+    })
+    .catch((error) => {
+      msg.showError(tratarErroPadrao(error));
+    })
+    .finally(() => {
+      processandoMenuLateral.value = false;
+    });
+};
+
+const laodInversaoPauta = (codReuniao: string): void => {
+  processandoMenuLateral.value = true;
+  axios
+    .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
+    .then(({data}) => {
+      const formattedData = data.map(item => 
+        `<li>DO DEP. ${item.nomeAutor}, PARA O ITEM ${item.item} ; PROPOSIÇÃO: ${item.proposicao};</li>`
+      ).join('');
+      roteiroEmEdicao.roteiro.inversaoPauta.valor = TextoInversaoPauta.padrao.replace("{inversaoPauta}", formattedData);
     })
     .catch((error) => {
       msg.showError(tratarErroPadrao(error));
@@ -517,6 +538,58 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                 () =>
                   enviarMensagemAvancarSlide({
                     uuidSecaoRoteiro: roteiroEmEdicao.roteiro.atas.uuid,
+                  })
+              "
+            />
+
+            <SecaoDocumento
+              v-show="roteiroEmEdicao.roteiro.inversaoPauta.isVisivel"
+              :id="roteiroEmEdicao.roteiro.inversaoPauta.uuid"
+              key="inversaoPauta"
+              v-model="roteiroEmEdicao.roteiro.inversaoPauta"
+              :ancora="roteiroEmEdicao.roteiro.inversaoPauta.uuid"
+              :is-apresentando="
+                roteiroEmEdicao.roteiro.inversaoPauta.uuid === secaoRoteiroEmApresentacao
+              "
+              :em-edicao="
+                estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.inversaoPauta.uuid)
+                  ?.emEdicao
+              "
+              :msg-edicao="
+                estadoSecoesRoteiro.get(roteiroEmEdicao.roteiro.inversaoPauta.uuid)
+                  ?.msgEdicao
+              "
+              @keyup="
+                () =>
+                  enviarAtualizacaoCampo(
+                    roteiroEmEdicao.roteiro.inversaoPauta.uuid,
+                    roteiroEmEdicao.roteiro.inversaoPauta.valor
+                  )
+              "
+              @apresentar-secao="
+                () =>
+                  enviarMensagemAvancarSlide({
+                    uuidSecaoRoteiro: roteiroEmEdicao.roteiro.inversaoPauta.uuid,
+                  })
+              "
+              @blur="() => enviarTerminoEdicaoCampo()"
+            />
+
+            <SecaoAvulsa
+              v-model="roteiroEmEdicao.roteiro.secoesInversaoPauta"
+              :estado-edicao="estadoSecoesRoteiro"
+              @blur="() => enviarTerminoEdicaoCampo()"
+              @keyup="
+                (secaoAvulsa) =>
+                  enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesInversaoPauta')
+              "
+              @remove="
+                (index) => enviarExclusaoSecaoAvulsa(index, 'secoesInversaoPauta')
+              "
+              @apresentar-secao="
+                () =>
+                  enviarMensagemAvancarSlide({
+                    uuidSecaoRoteiro: roteiroEmEdicao.roteiro.inversaoPauta.uuid,
                   })
               "
             />

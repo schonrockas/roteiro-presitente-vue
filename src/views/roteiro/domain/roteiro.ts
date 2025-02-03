@@ -96,7 +96,9 @@ export type TipoSecaoAvulsaRoteiro =
   | 'secoesAbertura'
   | 'secoesAtas'
   | 'secoesEncerramento'
-  | 'secoesLinkExpediente';
+  | 'secoesLinkExpediente'
+  | 'secoesInversaoPauta'
+  ;
 
 export type VisibilidadeComponente = {
   elemento: string;
@@ -108,6 +110,7 @@ export type Roteiro = {
   abertura: SecaoRoteiro;
   apelido: SecaoRoteiro;
   atas: SecaoRoteiro;
+  inversaoPauta: SecaoRoteiro;
   encerramento: SecaoRoteiro;
   expediente?: SecaoRoteiro;
   linkExpediente?: SecaoRoteiro;
@@ -116,6 +119,7 @@ export type Roteiro = {
   ordemDia: Sessao[];
   secoesAbertura: SecaoRoteiro[];
   secoesAtas: SecaoRoteiro[];
+  secoesInversaoPauta: SecaoRoteiro[];
   secoesEncerramento: SecaoRoteiro[];
   secoesLinkExpediente: SecaoRoteiro[];
   secoesTipoFinalizacao: SecaoRoteiro[];
@@ -139,6 +143,12 @@ export const roteiroPadrao: Roteiro = {
   atas: {
     valor: '',
     titulo: 'Atas',
+    isVisivel: true,
+    uuid: uuidv4(),
+  },
+  inversaoPauta: {
+    valor: '',
+    titulo: 'Inversão de Pauta',
     isVisivel: true,
     uuid: uuidv4(),
   },
@@ -178,6 +188,7 @@ export const roteiroPadrao: Roteiro = {
   secoesEncerramento: [],
   secoesLinkExpediente: [],
   secoesTipoFinalizacao: [],
+  secoesInversaoPauta: [],
   tipoCancelamento: '',
 };
 
