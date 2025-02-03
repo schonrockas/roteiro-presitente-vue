@@ -153,13 +153,6 @@ const handleVisibilidadeApresentacao = (
       enviarApresentandoMessage(slides.value[currentSlide.value]);
     }
   }
-
-  // slides.value.forEach((slide, index) => {
-  //   if (slide.uuid.includes(mensagem.idCampo) && !mensagem.isVisivel) {
-  //     slides.value.splice(index, 1);
-  //     enviarApresentandoMessage(slides.value[currentSlide.value]);
-  //   }
-  // });
 };
 
 const handleAvancarParaSlide = (mensagem: AvancarSlideMessage): void => {
