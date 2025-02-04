@@ -1,3 +1,4 @@
+import AuthService from '@/auth/AuthService';
 import axios, {AxiosError} from 'axios';
 
 const client = axios.create({
@@ -5,10 +6,10 @@ const client = axios.create({
 });
 
 client.interceptors.request.use(
-  (config) => {
-    const accessToken = sessionStorage.getItem('accessToken');
-    if (accessToken) {
-      config.headers.Authorization = `Bearer ${accessToken}`;
+  async (config) => {
+    const user = await AuthService.getUser();
+    if (user) {
+      config.headers.Authorization = `Bearer ${user.access_token}`;
     }
     return config;
   },

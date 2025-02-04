@@ -17,7 +17,7 @@ export interface ItemProcedimentalProps {
   procedimentais: Procedimental[];
   uuidSecaoRoteiro?: string;
   codRoteiro: number;
-  oradores: Orador[];
+  oradores: Orador[] | undefined;
   id: string;
   codProposicao: number;
   tipoListaOrador: TipoListaOrador;

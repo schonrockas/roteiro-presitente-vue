@@ -1,7 +1,8 @@
 import {Usuario} from '../negocio/Usuario';
-import {jwtDecode} from 'jwt-decode';
 import ComissoesService from './ComissoesService';
 import pldClient from '@/plugins/pldClient';
+import {User} from 'oidc-client-ts';
+// import {useUsuarioStore} from './UseUsuarioStore';
 
 export type UsuarioConfig = {
   lastRoute: {
@@ -50,20 +51,18 @@ export default {
   // buscarUsuarioAutenticado() {
   //   return axios.get(`${import.meta.env.VITE_API_PLD}/usuario-autenticado`);
   // },
-  async criarUsuario(token: string): Promise<Usuario> {
-    //TODO criar usuário e setar na store ou devolver usuário?
+  async criarUsuario(oidcUser: User): Promise<Usuario> {
     try {
-      const decodedToken = jwtDecode<DecodedToken>(token);
-      const ponto = decodedToken.preferred_username;
+      const ponto = oidcUser.profile.preferred_username || '';
       const perfisOrgaoResponse = await this.buscarUsuarioSileg(ponto);
       const comissoes = await ComissoesService.obterComissoes(
         perfisOrgaoResponse.orgaos
       );
 
       return new Usuario(
-        decodedToken.preferred_username,
-        decodedToken.name,
-        decodedToken.email,
+        ponto,
+        oidcUser.profile.name || '',
+        oidcUser.profile.email || '',
         perfisOrgaoResponse.orgaos,
         comissoes
       );

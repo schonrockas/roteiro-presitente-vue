@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref, watch} from 'vue';
+import {computed, ref, watch} from 'vue';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import ItemProcedimental from './ItemProcedimental.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
@@ -195,13 +195,6 @@ const adicionarProposicao = (): void => {
   }
 };
 
-watch(
-  () => store.roteiroEmEdicao.roteiro.ordemDia,
-  () => {
-    atualizarOradores();
-  }
-);
-
 const atualizarOradores = (): Promise<void[]> => {
   const proposicoes = store.roteiroEmEdicao.obterProposicoesMap();
   const promises: Promise<void>[] = [];
@@ -293,6 +286,19 @@ const removerProposicao = (sessao, subsessao, proposicao): void => {
 const {isIdSelected} = useScrollingStore();
 
 const {tipoModeloOptions} = useTipoModeloOptions();
+
+const proposicoesClicadas = computed(() => {
+  const map = new Map<string, boolean>();
+
+  store.roteiroEmEdicao.roteiro.ordemDia.forEach((sessao) => {
+    sessao.subsessao.forEach((subsessao) => {
+      subsessao.proposicoes.forEach((proposicao) => {
+        map.set(proposicao.roteiro.uuid, false);
+      });
+    });
+  });
+  return map;
+});
 </script>
 
 <template>
@@ -380,6 +386,7 @@ const {tipoModeloOptions} = useTipoModeloOptions();
             @remover-proposicao="
               removerProposicao(sessao, subsessao, proposicao)
             "
+            @shown="(uuid) => proposicoesClicadas.set(uuid, true)"
           >
             <template #conteudo>
               <div class="mt-2" />
@@ -402,7 +409,10 @@ const {tipoModeloOptions} = useTipoModeloOptions();
                 </button>
               </div>
 
-              <div class="mt-2">
+              <div
+                v-if="proposicoesClicadas.get(proposicao.roteiro.uuid)"
+                class="mt-2"
+              >
                 <p>{{ proposicao.subTitulo }}</p>
                 <RoteiroProposicaoForm
                   v-model="

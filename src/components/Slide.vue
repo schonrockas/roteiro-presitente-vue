@@ -28,9 +28,9 @@ const roteiroProposicao = computed(() => {
 
 const oradoresAFavor = computed(() => {
   if (props.slide.tipoListaOrador && roteiroProposicao.value) {
-    return roteiroProposicao.value.oradores[props.slide.tipoListaOrador].filter(
-      (orador) => orador.indFavoravelProposicao
-    );
+    return roteiroProposicao.value.oradores[
+      props.slide.tipoListaOrador
+    ]?.filter((orador) => orador.indFavoravelProposicao);
   }
 
   return [];
@@ -38,9 +38,9 @@ const oradoresAFavor = computed(() => {
 
 const oradoresContra = computed(() => {
   if (props.slide.tipoListaOrador && roteiroProposicao.value) {
-    return roteiroProposicao.value.oradores[props.slide.tipoListaOrador].filter(
-      (orador) => !orador.indFavoravelProposicao
-    );
+    return roteiroProposicao.value.oradores[
+      props.slide.tipoListaOrador
+    ]?.filter((orador) => !orador.indFavoravelProposicao);
   }
 
   return [];

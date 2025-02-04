@@ -1,51 +1,34 @@
 <script lang="ts" setup>
-import { defineProps, defineEmits, watch, ref, onMounted, nextTick } from 'vue';
-import { QuillEditor } from '@vueup/vue-quill';
+import {defineProps, defineEmits, watch, onMounted, nextTick} from 'vue';
+import {QuillEditor} from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
 
 export interface EstilizadorTextoProps {
   id: string;
   placeholder?: string;
   rows?: number;
-  modelValue?: string;
   disabled?: boolean;
-  esconderTextArea?: boolean;
 }
-
 
 const props = withDefaults(defineProps<EstilizadorTextoProps>(), {
   placeholder: 'Digite aqui...',
   rows: 4,
-  modelValue: '',
-  esconderTextArea: false,
 });
 
-const emit = defineEmits(['update:modelValue', 'keyup', 'blur', 'click']);
+const emit = defineEmits(['keyup', 'blur', 'click']);
 
-const localValue = ref(props.modelValue || '');
-
-watch(
-  () => props.modelValue,
-  (newValue) => {
-    localValue.value = newValue || '';
-  }
-);
-
-watch(localValue, (newValue) => {
-  emit('update:modelValue', newValue);
-});
-
+const valor = defineModel<string>({required: true});
 
 const customToolbar = [
-  [{ font: [] }],
-  [{ header: [1, 2, 3, 4, 5, 6, false] }],
-  [{ size: ['small', false, 'large', 'huge'] }],
+  [{font: []}],
+  [{header: [1, 2, 3, 4, 5, 6, false]}],
+  [{size: ['small', false, 'large', 'huge']}],
   ['bold', 'italic', 'underline', 'strike'],
-  [{ color: [] }, { background: [] }],
-  [{ script: 'sub' }, { script: 'super' }],
-  [{ list: 'ordered' }, { list: 'bullet' }, { indent: '-1' }, { indent: '+1' }],
-  [{ direction: 'rtl' }],
-  [{ align: [] }],
+  [{color: []}, {background: []}],
+  [{script: 'sub'}, {script: 'super'}],
+  [{list: 'ordered'}, {list: 'bullet'}, {indent: '-1'}, {indent: '+1'}],
+  [{direction: 'rtl'}],
+  [{align: []}],
   ['link'],
   ['clean'],
 ];
@@ -72,26 +55,28 @@ const tooltips: Record<string, string> = {
   blockquote: 'Bloco de Citação',
   'code-block': 'Bloco de Código',
   link: 'Inserir Link',
-  clean: 'Remover Formatação'
+  clean: 'Remover Formatação',
 };
 
 const addTooltipsToToolbar = (): void => {
   nextTick(() => {
-    const toolbar = document.querySelector('.ql-toolbar');
-    if (toolbar) {
-      const buttons = toolbar.querySelectorAll('button, span.ql-picker, span.ql-color, span.ql-background');
+    const toolbars = document.querySelectorAll('.ql-toolbar');
+    toolbars.forEach((toolbar) => {
+      const buttons = toolbar.querySelectorAll(
+        'button, span.ql-picker, span.ql-color, span.ql-background'
+      );
       buttons.forEach((element) => {
         const classList = Array.from(element.classList);
         classList.forEach((cls) => {
           if (cls.startsWith('ql-')) {
             const key = cls.replace('ql-', '');
-            if (tooltips[key]) {
+            if (tooltips[key] && !element.hasAttribute('title')) {
               element.setAttribute('title', tooltips[key]);
             }
           }
         });
       });
-    }
+    });
   });
 };
 
@@ -99,39 +84,44 @@ onMounted((): void => {
   addTooltipsToToolbar();
 });
 
-watch(() => props.disabled, () => {
-  nextTick(() => {
-    addTooltipsToToolbar();
-  });
-});
+watch(
+  () => props.disabled,
+  () => {
+    nextTick(() => {
+      addTooltipsToToolbar();
+    });
+  }
+);
 </script>
 
 <template>
   <div class="editor-container">
     <QuillEditor
-      v-if="!props.esconderTextArea"
       :id="props.id"
       :key="props.disabled"
-      v-model:content="localValue"
+      v-model:content="valor"
       :placeholder="props.disabled ? '' : props.placeholder"
       theme="snow"
-      :read-only="props.disabled"    
+      :read-only="props.disabled"
       :toolbar="customToolbar"
-      :content-type="'html'" 
-      :style="{ minHeight: `${props.rows * 24}px` }"
-      @keyup="emit('keyup', localValue)"
-      @selection-change="emit('keyup', localValue)"
+      :content-type="'html'"
+      :style="{minHeight: `${props.rows * 24}px`}"
+      @keyup="emit('keyup', valor)"
+      @selection-change="emit('keyup', valor)"
       @blur="emit('blur')"
       @click="emit('click')"
     />
-    <!-- Div invisível sobrepondo o editor quando estiver bloqueado -->
-    <div v-if="props.disabled" class="overlay"/>
+    <div
+      v-if="props.disabled"
+      class="overlay"
+    />
   </div>
 </template>
 
 <style scoped>
-  .editor-container {
+.editor-container {
   position: relative;
+  background-color: rgb(134, 134, 134);
 }
 
 .overlay {

@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
   isAvulsa: false,
   tituloEditavel: false,
   msgEdicao: '',
-  estiloEditavel: true,
+  estiloEditavel: false,
 });
 
 const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);

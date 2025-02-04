@@ -18,16 +18,19 @@ onUnmounted(() => {
   <component :is="layout || 'div'">
     <template v-if="!layout">
       <div>
-        <Header></Header>
+        <Header />
       </div>
       <div class="container-fluid">
         <div class="row">
-          <div class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral">
-            <MenuLateral></MenuLateral>
+          <div
+            v-if="!route.meta.hideMenu"
+            class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral"
+          >
+            <MenuLateral />
           </div>
           <div
-            class="col-md-9 col-lg-10 col-sm-9 col-xs-9 main-container"
             id="main-container"
+            class="col-md-9 col-lg-10 col-sm-9 col-xs-9 main-container"
           >
             <RouterView :key="$route.fullPath" />
           </div>
