@@ -51,7 +51,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
   />
 
   <ItemSecaoAvulsaNavegacao
-    :secoes-avulsas="roteiro.secoesAbertura"
+    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_ABERTURA"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="
       (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
@@ -71,7 +71,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
   />
 
   <ItemSecaoAvulsaNavegacao
-    :secoes-avulsas="roteiro.secoesAtas"
+    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_ATAS"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="
       (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
@@ -110,6 +110,14 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     "
   />
 
+  <ItemSecaoAvulsaNavegacao
+    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_EXPEDIENTE"
+    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+    @apresentar-secao="
+      (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
+    "
+  />
+
   <ItemMenuNavegacao
     v-if="roteiro.brevesComunicacoes"
     :id="roteiro.brevesComunicacoes.uuid"
@@ -144,15 +152,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
           uuidSecaoRoteiro: roteiro.introducaoOrdemDia?.uuid,
         })
     "
-  />
-
-  <ItemSecaoAvulsaNavegacao
-    :secoes-avulsas="roteiro.secoesLinkExpediente"
-    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
-    @apresentar-secao="
-      (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
-    "
-  />
+  /> 
 
   <div v-if="roteiro.ordemDia.length > 0">
     <div
@@ -216,7 +216,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
   />
 
   <ItemSecaoAvulsaNavegacao
-    :secoes-avulsas="roteiro.secoesEncerramento"
+    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_ENCERRAMENTO"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="
       (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
