@@ -3,20 +3,23 @@ import {computed, Ref} from 'vue';
 import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import Roteiro, {TipoSecaoAvulsaRoteiro} from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 const {emEdicao, contador, adicionarMensagemEdicaoRoteiro} =
   useEstadoEdicaoSimultanea();
 
 export type SecaoAvulsaMessage = {
-  codigoSecao: string;
+  uuid: string;
   titulo: string;
   valor: string;
   sessionId: string;
   tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro;
+  nomeUsuarioEditor: string;
 };
 
 export type SecaoAvulsaExclusaoMessage = {
   indexSecao: number;
+  uuid: string;
   sessionId: string;
   tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro;
 };
@@ -33,6 +36,7 @@ export function useSecaoAvulsaWs(
   ) => void;
   enviarExclusaoSecaoAvulsa: (
     indexSecao: number,
+    uuid: string,
     tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
   ) => void;
   handleMensagemSecaoAvulsa: (message: SecaoAvulsaMessage) => void;
@@ -48,16 +52,19 @@ export function useSecaoAvulsaWs(
       `roteiroPresidente/${roteiro?.codRoteiroPresidente}/secaoAvulsa/excluir`
   );
 
+  const usuarioLogado = useUsuarioStore().usuarioLogado;
+
   const enviarAtualizacaoSecaoAvulsa = (
     secaoAvulsa: SecaoRoteiro,
     tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
   ): void => {
     if (roteiro?.codRoteiroPresidente) {
       WebSocketService.sendMessage(topicoSecaoAvulsa.value, {
-        codigoSecao: secaoAvulsa.uuid,
+        uuid: secaoAvulsa.uuid,
         titulo: secaoAvulsa.titulo,
         valor: secaoAvulsa.valor,
         tipoSecaoAvulsa,
+        nomeUsuarioEditor: usuarioLogado?.nomeUsuarioFormatado(),
       });
     }
   };
@@ -68,24 +75,26 @@ export function useSecaoAvulsaWs(
       emEdicao.value = true;
       roteiro.atualizarSecaoAvulsa(
         {
-          uuid: message.codigoSecao,
+          uuid: message.uuid,
           valor: message.valor,
           titulo: message.titulo,
           isVisivel: true,
         },
         message.tipoSecaoAvulsa
       );
-      adicionarMensagemEdicaoRoteiro(message.codigoSecao, message.sessionId);
+      adicionarMensagemEdicaoRoteiro(message.uuid, message.nomeUsuarioEditor);
     }
   };
 
   const enviarExclusaoSecaoAvulsa = (
     indexSecao: number,
+    uuid: string,
     tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
   ): void => {
     if (roteiro?.codRoteiroPresidente) {
       WebSocketService.sendMessage(topicoSecaoAvulsaExcluir.value, {
         indexSecao,
+        uuid,
         tipoSecaoAvulsa,
       });
     }

@@ -314,10 +314,13 @@ onUnmounted(() => {
               {key: 'placeholder', label: 'Placeholder'},
               {key: 'description', label: 'Descrição'},
             ]"
-          ></BTable>
+          />
         </div>
       </div>
-      <RoteiroProposicaoForm v-model="roteiroProposicao" />
+      <RoteiroProposicaoForm
+        v-model="roteiroProposicao"
+        :enable-edit-titulo="true"
+      />
       <div class="floating-bar">
         <button
           class="btn btn-primary"

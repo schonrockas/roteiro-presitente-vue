@@ -27,7 +27,7 @@ export interface secaoAvulsaEmits {
   (event: 'mudancaItemProcedimental', payload: ProcedimentalUpdatedMsg): void;
   (event: 'keyup', payload: SecaoRoteiro): void;
   (event: 'blur'): void;
-  (event: 'remove', payload: number): void;
+  (event: 'remove', payload: {indiceSecao: number; uuid: string}): void;
 }
 
 const emit = defineEmits<secaoAvulsaEmits>();
@@ -64,7 +64,7 @@ const removerSecaoAvulsa = (uuid: string): void => {
   for (const [index, secao] of secoesAvulsas.value.entries()) {
     if (secao.uuid === uuid) {
       secoesAvulsas.value.splice(index, 1);
-      emit('remove', index);
+      emit('remove', {indiceSecao: index, uuid});
     }
   }
 };

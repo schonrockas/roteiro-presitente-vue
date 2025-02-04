@@ -81,7 +81,7 @@ const emitirMudancaSecaoAvulsa = (
   indexSessao: number,
   indexSubsessao: number,
   indexProposicao: number,
-  codigoSecao: string,
+  uuid: string,
   titulo: string,
   valor: string,
   tipoSecaoAvulsa: PosSecaoAvulsaoProposicao
@@ -90,7 +90,7 @@ const emitirMudancaSecaoAvulsa = (
     indexSessao: indexSessao,
     indexSubsessao: indexSubsessao,
     indexProposicao: indexProposicao,
-    codigoSecao,
+    uuid,
     titulo,
     valor,
     tipoSecaoAvulsa,
@@ -102,6 +102,7 @@ const emitirExclusaoSecaoAvulsa = (
   indexSubsessao: number,
   indexProposicao: number,
   indexSecao: number,
+  uuid: string,
   tipoSecaoAvulsa: PosSecaoAvulsaoProposicao
 ): void => {
   emit('exclusaoSecaoAvulsa', {
@@ -109,6 +110,7 @@ const emitirExclusaoSecaoAvulsa = (
     indexSubsessao,
     indexProposicao,
     indexSecao,
+    uuid,
     tipoSecaoAvulsa,
   });
 };
@@ -453,6 +455,7 @@ const proposicoesClicadas = computed(() => {
                         indexSubsessao,
                         indexProposicao,
                         removSecaoAvulsa.indiceSecao,
+                        removSecaoAvulsa.uuid,
                         removSecaoAvulsa.tipoSecao
                       )
                   "
@@ -1237,12 +1240,13 @@ const proposicoesClicadas = computed(() => {
                           )
                       "
                       @remove="
-                        (indiceSecao) =>
+                        ({indiceSecao, uuid}) =>
                           emitirExclusaoSecaoAvulsa(
                             indexSessao,
                             indexSubsessao,
                             indexProposicao,
                             indiceSecao,
+                            uuid,
                             PosSecaoAvulsaoProposicao.SECOES_DESTAQUES
                           )
                       "
