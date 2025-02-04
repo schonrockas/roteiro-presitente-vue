@@ -459,11 +459,11 @@ const obterRoteiroOrgao = async (): Promise<void> => {
               @blur="() => enviarTerminoEdicaoCampo()"              
               @keyup="
                 (secaoAvulsa) =>
-                  enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAbertura')
+                  enviarAtualizacaoSecaoAvulsa(secaoAvulsa, PosSecaoAvulsaoRoteiro.SECOES_ABERTURA)
               "
               @remove="
                 ({indiceSecao, uuid}) =>
-                  enviarExclusaoSecaoAvulsa(indiceSecao, uuid, 'secoesAbertura')
+                  enviarExclusaoSecaoAvulsa(indiceSecao, uuid, PosSecaoAvulsaoRoteiro.SECOES_ABERTURA)
               "
             />
 
@@ -506,11 +506,11 @@ const obterRoteiroOrgao = async (): Promise<void> => {
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (secaoAvulsa) =>
-                  enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesAtas')
+                  enviarAtualizacaoSecaoAvulsa(secaoAvulsa, PosSecaoAvulsaoRoteiro.SECOES_ATAS)
               "
               @remove="
                 ({indiceSecao, uuid}) =>
-                  enviarExclusaoSecaoAvulsa(indiceSecao, uuid, 'secoesAtas')
+                  enviarExclusaoSecaoAvulsa(indiceSecao, uuid, PosSecaoAvulsaoRoteiro.SECOES_ATAS)
               "
             />
 
@@ -645,7 +645,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                 (secaoAvulsa) =>
                   enviarAtualizacaoSecaoAvulsa(
                     secaoAvulsa,
-                    'secoesLinkExpediente'
+                    PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE
                   )
               "
               @remove="
@@ -653,7 +653,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                   enviarExclusaoSecaoAvulsa(
                     indiceSecao,
                     uuid,
-                    'secoesLinkExpediente'
+                    PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE
                   )
               "
             />
@@ -845,14 +845,14 @@ const obterRoteiroOrgao = async (): Promise<void> => {
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (codigo) =>
-                  enviarAtualizacaoSecaoAvulsa(codigo, 'secoesEncerramento')
+                  enviarAtualizacaoSecaoAvulsa(codigo, PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO)
               "
               @remove="
                 ({indiceSecao, uuid}) =>
                   enviarExclusaoSecaoAvulsa(
                     indiceSecao,
                     uuid,
-                    'secoesEncerramento'
+                    PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
                   )
               "
             />

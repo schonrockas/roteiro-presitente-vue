@@ -1,7 +1,7 @@
 import WebSocketService from '@/services/WebsocketService';
 import {computed, Ref} from 'vue';
 import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
-import Roteiro, {TipoSecaoAvulsaRoteiro} from '@/views/roteiro/domain/roteiro';
+import Roteiro, {PosSecaoAvulsaoRoteiro} from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
@@ -13,7 +13,7 @@ export type SecaoAvulsaMessage = {
   titulo: string;
   valor: string;
   sessionId: string;
-  tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro;
+  tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro;
   nomeUsuarioEditor: string;
 };
 
@@ -21,7 +21,7 @@ export type SecaoAvulsaExclusaoMessage = {
   indexSecao: number;
   uuid: string;
   sessionId: string;
-  tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro;
+  tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro;
 };
 
 export function useSecaoAvulsaWs(
@@ -32,12 +32,12 @@ export function useSecaoAvulsaWs(
   topicoSecaoAvulsaExcluir: Ref<string>;
   enviarAtualizacaoSecaoAvulsa: (
     secaoAvulsa: SecaoRoteiro,
-    tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
+    tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro
   ) => void;
   enviarExclusaoSecaoAvulsa: (
     indexSecao: number,
     uuid: string,
-    tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
+    tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro
   ) => void;
   handleMensagemSecaoAvulsa: (message: SecaoAvulsaMessage) => void;
   handleExclusaoSecaoAvulsa: (message: SecaoAvulsaExclusaoMessage) => void;
@@ -56,7 +56,7 @@ export function useSecaoAvulsaWs(
 
   const enviarAtualizacaoSecaoAvulsa = (
     secaoAvulsa: SecaoRoteiro,
-    tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
+    tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro
   ): void => {
     if (roteiro?.codRoteiroPresidente) {
       WebSocketService.sendMessage(topicoSecaoAvulsa.value, {
@@ -89,7 +89,7 @@ export function useSecaoAvulsaWs(
   const enviarExclusaoSecaoAvulsa = (
     indexSecao: number,
     uuid: string,
-    tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
+    tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro
   ): void => {
     if (roteiro?.codRoteiroPresidente) {
       WebSocketService.sendMessage(topicoSecaoAvulsaExcluir.value, {

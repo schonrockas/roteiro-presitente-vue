@@ -92,11 +92,6 @@ export enum SituacaoOrador {
   INSCRITO = '',
 }
 
-export type TipoSecaoAvulsaRoteiro =
-  | 'secoesAbertura'
-  | 'secoesAtas'
-  | 'secoesEncerramento'
-  | 'secoesLinkExpediente';
 
 export type VisibilidadeComponente = {
   elemento: string;
@@ -365,13 +360,13 @@ export default class RoteiroPresidente {
 
   atualizarSecaoAvulsa(
     secaoAvulsa: SecaoRoteiro,
-    tipo: TipoSecaoAvulsaRoteiro
+    tipo: PosSecaoAvulsaoRoteiro
   ): void {
     if (!this.roteiro) {
       return;
     }
 
-    const secaoExistente = this.roteiro[tipo].filter(
+    const secaoExistente = this.roteiro.secoesAvulsas[tipo].filter(
       (secao) => secao.uuid === secaoAvulsa.uuid
     );
 
@@ -379,16 +374,16 @@ export default class RoteiroPresidente {
       secaoExistente[0].titulo = secaoAvulsa.titulo;
       secaoExistente[0].valor = secaoAvulsa.valor;
     } else {
-      this.roteiro[tipo].push(secaoAvulsa);
+      this.roteiro.secoesAvulsas[tipo].push(secaoAvulsa);
     }
   }
 
-  removerSecaoAvulsa(indexSecao: number, tipo: TipoSecaoAvulsaRoteiro): void {
+  removerSecaoAvulsa(indexSecao: number, tipo: PosSecaoAvulsaoRoteiro): void {
     if (!this.roteiro) {
       return;
     }
 
-    this.roteiro[tipo].splice(indexSecao, 1);
+    this.roteiro.secoesAvulsas[tipo].splice(indexSecao, 1);
   }
 
   atualizarSecaoRoteiro(identificador: string, valor: string): void {
@@ -597,6 +592,7 @@ export default class RoteiroPresidente {
       });
     });
     addSecaoSeVisivel(roteiro.encerramento);
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ENCERRAMENTO);
     return secoesRoteiro;
   }
 }
