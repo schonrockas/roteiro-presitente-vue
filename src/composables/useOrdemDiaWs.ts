@@ -3,6 +3,7 @@ import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import WebSocketService from '@/services/WebsocketService';
 import Roteiro from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 const {emEdicao, contador, adicionarMensagemEdicaoOrdemDia} =
   useEstadoEdicaoSimultanea();
@@ -14,6 +15,7 @@ export type OrdemDoDiaMessage = {
   indexProposicao: number;
   uuidSecaoRoteiro: string;
   valor: string;
+  nomeUsuarioEditor: string;
 };
 
 export function useOrdemDiaWs(
@@ -29,9 +31,14 @@ export function useOrdemDiaWs(
       `roteiroPresidente/${roteiro?.codRoteiroPresidente}/ordemDia/atualizar`
   );
 
+  const usuarioLogado = useUsuarioStore().usuarioLogado;
+
   const enviarAtualizacaoOrdemDia = (msgOrdemDia: OrdemDoDiaMessage): void => {
     if (roteiro?.codRoteiroPresidente) {
-      WebSocketService.sendMessage(topicoOrdemDia.value, msgOrdemDia);
+      WebSocketService.sendMessage(topicoOrdemDia.value, {
+        ...msgOrdemDia,
+        nomeUsuarioEditor: usuarioLogado?.nomeUsuarioFormatado(),
+      });
     }
   };
 
@@ -61,7 +68,7 @@ export function useOrdemDiaWs(
 
       adicionarMensagemEdicaoOrdemDia(
         message.uuidSecaoRoteiro,
-        message.sessionId
+        message.nomeUsuarioEditor
       );
     }
   };

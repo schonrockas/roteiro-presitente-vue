@@ -3,6 +3,7 @@ import {computed, Ref} from 'vue';
 import {useEstadoEdicaoSimultanea} from './useEstadoEdicaoSimultanea';
 import Roteiro, {TipoSecaoAvulsaRoteiro} from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 const {emEdicao, contador, adicionarMensagemEdicaoRoteiro} =
   useEstadoEdicaoSimultanea();
@@ -13,6 +14,7 @@ export type SecaoAvulsaMessage = {
   valor: string;
   sessionId: string;
   tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro;
+  nomeUsuarioEditor: string;
 };
 
 export type SecaoAvulsaExclusaoMessage = {
@@ -50,6 +52,8 @@ export function useSecaoAvulsaWs(
       `roteiroPresidente/${roteiro?.codRoteiroPresidente}/secaoAvulsa/excluir`
   );
 
+  const usuarioLogado = useUsuarioStore().usuarioLogado;
+
   const enviarAtualizacaoSecaoAvulsa = (
     secaoAvulsa: SecaoRoteiro,
     tipoSecaoAvulsa: TipoSecaoAvulsaRoteiro
@@ -60,6 +64,7 @@ export function useSecaoAvulsaWs(
         titulo: secaoAvulsa.titulo,
         valor: secaoAvulsa.valor,
         tipoSecaoAvulsa,
+        nomeUsuarioEditor: usuarioLogado?.nomeUsuarioFormatado(),
       });
     }
   };
@@ -77,7 +82,7 @@ export function useSecaoAvulsaWs(
         },
         message.tipoSecaoAvulsa
       );
-      adicionarMensagemEdicaoRoteiro(message.uuid, message.sessionId);
+      adicionarMensagemEdicaoRoteiro(message.uuid, message.nomeUsuarioEditor);
     }
   };
 

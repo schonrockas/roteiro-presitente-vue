@@ -6,6 +6,7 @@ import {
   RoteiroProcedimental,
   TipoProcedimental,
 } from '@/views/ordemDia/types/Procedimental';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 const {emEdicao, contador, adicionarMensagemEdicaoOrdemDia} =
   useEstadoEdicaoSimultanea();
@@ -19,6 +20,7 @@ export type AtualizacaoProcedimentalMessage = {
   tipoProcedimental: string;
   uuidSecaoRoteiro: string;
   valor: string;
+  nomeUsuarioEditor: string;
 };
 
 export function useProcedimentalWs(
@@ -38,16 +40,21 @@ export function useProcedimentalWs(
       `roteiroPresidente/${roteiro.codRoteiroPresidente}/procedimentais/atualizar`
   );
 
+  const usuarioLogado = useUsuarioStore().usuarioLogado;
+
   const enviarAtualizacaoProcedimental = (
     message: AtualizacaoProcedimentalMessage
   ): void => {
     if (roteiro.codRoteiroPresidente) {
-      WebSocketService.sendMessage(topicoProcedimental.value, message);
+      WebSocketService.sendMessage(topicoProcedimental.value, {
+        ...message,
+        nomeUsuarioEditor: usuarioLogado?.nomeUsuarioFormatado(),
+      });
     }
   };
 
   const atualizarCampoRoteiro = (
-    sessionId: string,
+    nomeUsuarioEditor: string,
     uuidSecaoRoteiro: string,
     roteiroProcedimental: RoteiroProcedimental,
     novoValor: string
@@ -57,7 +64,7 @@ export function useProcedimentalWs(
 
       if (roteiro.isSecaoRoteiro(value) && value.uuid === uuidSecaoRoteiro) {
         value.valor = novoValor;
-        adicionarMensagemEdicaoOrdemDia(value.uuid, sessionId);
+        adicionarMensagemEdicaoOrdemDia(value.uuid, nomeUsuarioEditor);
       }
     });
   };
@@ -80,7 +87,7 @@ export function useProcedimentalWs(
         if (!roteiroProcedimental) return;
 
         atualizarCampoRoteiro(
-          message.sessionId,
+          message.nomeUsuarioEditor,
           message.uuidSecaoRoteiro,
           roteiroProcedimental,
           message.valor
@@ -90,7 +97,7 @@ export function useProcedimentalWs(
           proposicao.roteiro.roteirosProcedimentais[message.tipoProcedimental];
 
         atualizarCampoRoteiro(
-          message.sessionId,
+          message.nomeUsuarioEditor,
           message.uuidSecaoRoteiro,
           roteirosProcedimental,
           message.valor

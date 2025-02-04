@@ -144,11 +144,7 @@ const {
   enviarAtualizacaoMotivoCancelamento,
   handleMensagemRoteiro,
   topicoRoteiroCampo,
-} = useRoteiroEdicaoWs(
-  roteiroEmEdicao,
-  sessionId,
-  usuarioLogado?.nomeUsuarioFormatado() || ''
-);
+} = useRoteiroEdicaoWs(roteiroEmEdicao, sessionId);
 
 const {
   enviarAtualizacaoSecaoAvulsa,

@@ -49,8 +49,7 @@ const msg = useCustomToast();
 
 const {topicoRoteiroCampo} = useRoteiroEdicaoWs(
   store.roteiroEmEdicao,
-  sessionId,
-  ''
+  sessionId
 );
 
 const {topicoSecaoAvulsa, topicoSecaoAvulsaExcluir} = useSecaoAvulsaWs(
