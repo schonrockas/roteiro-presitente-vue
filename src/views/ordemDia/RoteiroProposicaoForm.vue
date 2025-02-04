@@ -15,9 +15,16 @@ export interface RoteiroProposicaoFormProps {
   indexSessao?: number;
   indexSubsessao?: number;
   indexProposicao?: number;
+  enableEditTitulo?: boolean;
 }
 
-defineProps<RoteiroProposicaoFormProps>();
+withDefaults(defineProps<RoteiroProposicaoFormProps>(), {
+  enableEditTitulo: false,
+  idSecaoEmApresentacao: '',
+  indexSessao: 0,
+  indexSubsessao: 0,
+  indexProposicao: 0,
+});
 
 const store = useRoteiroStore();
 
@@ -71,6 +78,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
         estadoSecoesRoteiro.get(roteiroProposicao.ementa.uuid)?.emEdicao
       "
       :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.ementa.uuid"
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -129,6 +137,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.parecerDoRelator.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
@@ -187,6 +196,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.discussao.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -221,6 +231,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.encerramentoDiscussao.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -304,6 +315,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.anuncioVotacao.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -361,6 +373,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.encaminhamento.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -421,6 +434,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.bancada.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -478,6 +492,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
         idSecaoEmApresentacao === roteiroProposicao.votacao.uuid
       "
       :is-votacao="true"
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -538,6 +553,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.redacaoFinal.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
