@@ -180,6 +180,7 @@ const {
   handleMensagemApresentacao,
   topicoApresentacao,
   $resetCamposApresentacao,
+  enviarMensagemAck,
 } = useHandleApresentacao(roteiroEmEdicao);
 
 const {handleMessagemOrador, topicoOrador} = useOradorWs(
@@ -294,6 +295,7 @@ onMounted(async () => {
             topicoAtualizarOradores.value,
             handleMessagemAtualizarOradores
           );
+          enviarMensagemAck();
         })
         .catch(() => {
           msg.showError('Erro ao tentar estabelecer conexão via websocket.');
