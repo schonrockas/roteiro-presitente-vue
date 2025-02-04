@@ -146,6 +146,20 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
       "
     />
 
+    <ItemMenuNavegacao
+      :id="roteiroProposicao.encerramentoDiscussao.uuid"
+      v-model="roteiroProposicao.encerramentoDiscussao.isVisivel"
+      :is-apresentando="
+        uuidSecaoEmApresentacao === roteiroProposicao.encerramentoDiscussao.uuid
+      "
+      :enable-collapse="false"
+      :titulo="roteiroProposicao.encerramentoDiscussao.titulo"
+      :ancora="roteiroProposicao.encerramentoDiscussao.uuid"
+      @apresentar-secao="
+        () => emitApresentarSecao(roteiroProposicao.encerramentoDiscussao.uuid)
+      "
+    />
+
     <ItemSecaoAvulsaNavegacao
       :secoes-avulsas="
         roteiroProposicao.secoesAvulsas[
