@@ -17,10 +17,19 @@ export enum TextoVotacao {
       "AQUELES QUE FOREM PELA APROVAÇÃO PERMANEÇAM COMO SE ACHAM."
 }
 
+// export enum TextoInversaoPauta {
+//     padrao = "\n<p>➤ ENCONTRAM-SE SOBRE A MESA OS SEGUINTES <strong>REQUERIMENTOS DE INVERSÃO DE PAUTA</strong>:</p>\n" +
+//     "{inversaoPauta}" +
+//     "\n➤ SUBMETO À VOTAÇÃO, EM BLOCO, DOS REQUERIMENTOS DE INVERSÃO APRESENTADOS." +
+//     "\n➤ AQUELES QUE OS APROVAM PERMANEÇAM COMO SE ENCONTRAM ..." +
+//     "\n➤ APROVADAS AS INVERSÕES DE PAUTA."
+// }
 export enum TextoInversaoPauta {
-    padrao = "\n<p>➤ ENCONTRAM-SE SOBRE A MESA OS SEGUINTES <strong>REQUERIMENTOS DE INVERSÃO DE PAUTA</strong>:</p>\n" +
-    "{inversaoPauta}" +
-    "\n➤ SUBMETO À VOTAÇÃO, EM BLOCO, DOS REQUERIMENTOS DE INVERSÃO APRESENTADOS." +
-    "\n➤ AQUELES QUE OS APROVAM PERMANEÇAM COMO SE ENCONTRAM ..." +
-    "\n➤ APROVADAS AS INVERSÕES DE PAUTA."
+    flesha = "=>",
+    padrao = `${TextoInversaoPauta.flesha} ENCONTRAM-SE SOBRE A MESA OS SEGUINTES REQUERIMENTOS DE INVERSÃO DE PAUTA:
+    \n{inversaoPauta}
+    \n${TextoInversaoPauta.flesha} SUBMETO À VOTAÇÃO, EM BLOCO, DOS REQUERIMENTOS DE INVERSÃO APRESENTADOS.
+    \n${TextoInversaoPauta.flesha} AQUELES QUE OS APROVAM PERMANEÇAM COMO SE ENCONTRAM ...
+    \n${TextoInversaoPauta.flesha} APROVADAS AS INVERSÕES DE PAUTA.
+    `
 }

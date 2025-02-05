@@ -136,7 +136,7 @@ const laodInversaoPauta = (codReuniao: string): void => {
     .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
     .then(({data}) => {
       const formattedData = data.map(item => 
-        `<li>DO DEP. ${item.nomeAutor}, PARA O ITEM ${item.item} ; PROPOSIÇÃO: ${item.proposicao};</li>`
+        `• DO DEP. ${item.nomeAutor}, PARA O ITEM ${item.item} ; PROPOSIÇÃO: ${item.proposicao};\n`
       ).join('');
       roteiroEmEdicao.roteiro.inversaoPauta.valor = TextoInversaoPauta.padrao.replace("{inversaoPauta}", formattedData);
     })
@@ -535,6 +535,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
             />
 
             <SecaoDocumento
+              v-if="roteiroEmEdicao.roteiro.inversaoPauta"
               v-show="roteiroEmEdicao.roteiro.inversaoPauta.isVisivel"
               :id="roteiroEmEdicao.roteiro.inversaoPauta.uuid"
               key="inversaoPauta"
@@ -569,7 +570,6 @@ const obterRoteiroOrgao = async (): Promise<void> => {
 
             <SecaoAvulsa
               v-model="roteiroEmEdicao.roteiro.secoesInversaoPauta"
-              :estado-edicao="estadoSecoesRoteiro"
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (secaoAvulsa) =>
@@ -725,12 +725,6 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                   enviarExclusaoSecaoAvulsa(index, 'secoesLinkExpediente')
               "
             />
-            <!-- <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao && roteiroEmEdicao.inversaoPautas.length > 0">
-              <h5 class="card-title">Inversão de pauta</h5>
-              <div class="card-body">
-                <SecaoDocumento id="secaoInversaoPauta" :row="3" v-model="roteiroEmEdicao.inversaoPautas" />
-              </div>
-            </div> -->
 
             <OrdemDia
               ref="ordemDia"

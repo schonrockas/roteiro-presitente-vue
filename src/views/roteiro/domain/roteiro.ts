@@ -522,7 +522,9 @@ export default class RoteiroPresidente {
     addSecaoSeVisivel(roteiro.abertura);
     addSecoesSeVisiveis(roteiro.secoesAbertura);
     addSecaoSeVisivel(roteiro.atas);
-    addSecoesSeVisiveis(roteiro.secoesAtas);
+    addSecoesSeVisiveis(roteiro.secoesAtas);    
+    addSecaoSeVisivel(roteiro.inversaoPauta);
+    addSecoesSeVisiveis(roteiro.secoesInversaoPauta);
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
     addSecaoSeVisivel(roteiro.expediente);
     addSecaoSeVisivel(roteiro.linkExpediente);
