@@ -48,9 +48,6 @@ export interface DecodedToken {
 }
 
 export default {
-  // buscarUsuarioAutenticado() {
-  //   return axios.get(`${import.meta.env.VITE_API_PLD}/usuario-autenticado`);
-  // },
   async criarUsuario(oidcUser: User): Promise<Usuario> {
     try {
       const ponto = oidcUser.profile.preferred_username || '';
@@ -85,21 +82,4 @@ export default {
         });
     });
   },
-  // buscarOrgaosDoUsuario() {
-  //   return axios.get(
-  //     `${import.meta.env.VITE_API_PLD}/usuario-autenticado/orgaos`
-  //   );
-  // },
-  // refreshUsuarioAutenticado() {
-  //   return axios.patch(
-  //     `${import.meta.env.VITE_API_PLD}/usuario-autenticado/refresh`
-  //   );
-  // },
-  // salvarConfiguracaoDeUsuario(configuracao: any) {
-  //   return axios.put(
-  //     `${import.meta.env.VITE_PLD_SILEG_API}/configuracoes-usuario`,
-  //     configuracao,
-  //     {headers: {'Content-Type': 'text/plain'}}
-  //   );
-  // },
 };
