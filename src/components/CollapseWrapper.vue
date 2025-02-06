@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import {ref, watch} from 'vue';
 
-// import {computed, ref} from 'vue';
-// import {useScrollingStore} from '@/stores/useScrollingStore';
-
 export interface CollapseWrapperProps {
   label: string;
   abrirCollapse?: boolean;

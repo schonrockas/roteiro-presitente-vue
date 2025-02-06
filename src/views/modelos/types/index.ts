@@ -1,7 +1,5 @@
-import {getEnumKeyByValue} from '@/utils/enum';
-
-export enum TipoProposicao{
-  PL  = 'PL',
+export enum TipoProposicao {
+  PL = 'PL',
   PLP = 'PLP',
   PRC = 'PRC',
   MSC = 'MSC',

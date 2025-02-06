@@ -24,32 +24,38 @@ const router = createRouter({
 
 router.beforeEach(async (to, from, next) => {
   if (to.path === '/callback') {
-    const oidcUser = await AuthService.handleRedirectCallback();
-    const usuario = await UsuarioService.criarUsuario(oidcUser);
-    if (!usuario.isComissao() && !usuario.isPlenario()) {
-      next({name: 'forbidden'});
+    try {
+      const oidcUser = await AuthService.handleRedirectCallback();
+      const usuario = await UsuarioService.criarUsuario(oidcUser);
+      if (!usuario.isComissao() && !usuario.isPlenario()) {
+        return next({name: 'forbidden'});
+      }
+      const usuarioStore = useUsuarioStore();
+      usuarioStore.setUsuario(usuario);
+      return next('/');
+    } catch (error) {
+      console.error(error);
+      return next('/');
     }
-    const usuarioStore = useUsuarioStore();
-    usuarioStore.setUsuario(usuario);
-    next('/');
-  } else if (to.path === '/logout') {
+  }
+
+  if (to.path === '/logout') {
     const response = await AuthService.handleRedirectLogout();
-    console.log(response);
     if (response && !response.error) {
-      next('/');
-    } else {
-      await AuthService.signOut();
+      return next('/');
     }
-  } else if (to.matched.some((record) => record.meta.requiresAuth)) {
+    await AuthService.signOut();
+    return next('/');
+  }
+
+  if (to.matched.some((record) => record.meta.requiresAuth)) {
     const user = await AuthService.getUser();
     if (!user) {
-      await AuthService.signIn();
-    } else {
-      next();
+      return AuthService.signIn();
     }
-  } else {
-    next();
   }
+
+  return next();
 });
 
 export default router;

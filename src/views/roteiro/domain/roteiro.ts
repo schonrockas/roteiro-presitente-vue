@@ -92,7 +92,6 @@ export enum SituacaoOrador {
   INSCRITO = '',
 }
 
-
 export type VisibilidadeComponente = {
   elemento: string;
   visivel: boolean;
@@ -102,7 +101,7 @@ export enum PosSecaoAvulsaoRoteiro {
   SECOES_ABERTURA = 'SECOES_ABERTURA',
   SECOES_ATAS = 'SECOES_ATAS',
   SECOES_ENCERRAMENTO = 'SECOES_ENCERRAMENTO',
-  SECOES_EXPEDIENTE = 'SECOES_EXPEDIENTE'
+  SECOES_EXPEDIENTE = 'SECOES_EXPEDIENTE',
 }
 
 export type Roteiro = {
@@ -117,8 +116,8 @@ export type Roteiro = {
   introducaoOrdemDia?: SecaoRoteiro;
   ordemDia: Sessao[];
   secoesAvulsas:
-      | Record<PosSecaoAvulsaoRoteiro, SecaoRoteiro[]>
-      | Record<string, never>;
+    | Record<PosSecaoAvulsaoRoteiro, SecaoRoteiro[]>
+    | Record<string, never>;
   tipoCancelamento: string;
 };
 
@@ -177,7 +176,7 @@ export const roteiroPadrao: Roteiro = {
     SECOES_ABERTURA: [],
     SECOES_ATAS: [],
     SECOES_ENCERRAMENTO: [],
-    SECOES_EXPEDIENTE: []
+    SECOES_EXPEDIENTE: [],
   },
   tipoCancelamento: '',
 };
@@ -422,10 +421,9 @@ export default class RoteiroPresidente {
     updateVisibility(this.roteiro?.introducaoOrdemDia);
     updateVisibility(this.roteiro?.encerramento);
 
-    this.roteiro?.secoesAvulsas.SECOES_ABERTURA.forEach(updateVisibility);
-    this.roteiro?.secoesAvulsas.SECOES_ATAS.forEach(updateVisibility);
-    this.roteiro?.secoesAvulsas.SECOES_ENCERRAMENTO.forEach(updateVisibility);
-    this.roteiro?.secoesAvulsas.SECOES_EXPEDIENTE.forEach(updateVisibility);
+    Object.values(this.roteiro.secoesAvulsas).forEach((secoes) => {
+      secoes.forEach(updateVisibility);
+    });
 
     this.roteiro?.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
