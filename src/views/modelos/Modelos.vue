@@ -324,50 +324,55 @@ onUnmounted(() => {
         :is-modelo="true"
       >
         <template #procedimental-retirada-pauta>
-          <CustomProcedimentais 
-            label="Espaço para Requerimento de VOTAÇÃO NOMINAL RETIRADA DE PAUTA" 
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL RETIRADA DE PAUTA"
           />
-          <CustomProcedimentais 
+          <CustomProcedimentais
             label="Espaço para Requerimento de RETIRADA DE PAUTA"
           />
-        </template>   
-        
+        </template>
+
         <template #procedimental-adiamento-discussao>
-          <CustomProcedimentais 
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE ADIAMENTO DA DISCUSSÃO"
+          />
+          <CustomProcedimentais
             label="Espaço para Requerimento de ADIAMENTO DA DISCUSSÃO"
           />
-        </template>   
+        </template>
 
         <template #oradores-discussao>
-          <CustomProcedimentais 
-            label="Espaço para ORADORES da DISCUSSÃO"
-          />
-        </template> 
+          <CustomProcedimentais label="Espaço para ORADORES da DISCUSSÃO" />
+        </template>
+
         <template #procedimental-encerramento-discussao>
-          <CustomProcedimentais 
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE ADIAMENTO DA VOTAÇÃO"
+          />
+          <CustomProcedimentais
             label="Espaço para Requerimento de ADIAMENTO DA VOTAÇÃO"
           />
         </template>
         <template #oradores-encaminhamento>
-          <CustomProcedimentais 
+          <CustomProcedimentais
             label="Espaço para ORADORES do ENCAMINHAMENTO"
           />
         </template>
         <template #procedimental-votacao-nominal>
-          <CustomProcedimentais 
+          <CustomProcedimentais
             label="Espaço para Requerimento de VOTAÇÃO NOMINAL"
           />
-        </template> 
+        </template>
         <template #procedimental-votacao-nominal-destaques>
-          <CustomProcedimentais 
-            label="Espaço para PROCEDIMENTAIS NOMINAL DE DESTAQUE"
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE DESTAQUE"
           />
         </template>
         <template #procedimental-destaques>
-          <CustomProcedimentais 
+          <CustomProcedimentais
             label="Espaço para PROCEDIMENTAIS DE DESTAQUE"
           />
-        </template>          
+        </template>
       </RoteiroProposicaoForm>
       <div class="floating-bar">
         <button
