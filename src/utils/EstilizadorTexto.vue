@@ -1,7 +1,19 @@
 <script lang="ts" setup>
-import {defineProps, defineEmits, watch, onMounted, nextTick} from 'vue';
-import {QuillEditor} from '@vueup/vue-quill';
-import '@vueup/vue-quill/dist/vue-quill.snow.css';
+import { defineProps, defineEmits, ref, onMounted, onUnmounted } from 'vue';
+import { Editor, EditorContent } from '@tiptap/vue-3';
+import StarterKit from '@tiptap/starter-kit';
+import Bold from '@tiptap/extension-bold';
+import Italic from '@tiptap/extension-italic';
+import Underline from '@tiptap/extension-underline';
+import Strike from '@tiptap/extension-strike';
+import Heading from '@tiptap/extension-heading';
+import BulletList from '@tiptap/extension-bullet-list';
+import OrderedList from '@tiptap/extension-ordered-list';
+import ListItem from '@tiptap/extension-list-item';
+import Blockquote from '@tiptap/extension-blockquote';
+import TextStyle from '@tiptap/extension-text-style';
+import Color from '@tiptap/extension-color';
+import Highlight from '@tiptap/extension-highlight';
 
 export interface EstilizadorTextoProps {
   id: string;
@@ -16,106 +28,140 @@ const props = withDefaults(defineProps<EstilizadorTextoProps>(), {
 });
 
 const emit = defineEmits(['keyup', 'blur', 'click']);
+const valor = defineModel<string>({ required: true });
 
-const valor = defineModel<string>({required: true});
+const editor = ref<Editor | null>(null);
 
-const customToolbar = [
-  [{font: []}],
-  [{header: [1, 2, 3, 4, 5, 6, false]}],
-  [{size: ['small', false, 'large', 'huge']}],
-  ['bold', 'italic', 'underline', 'strike'],
-  [{color: []}, {background: []}],
-  [{script: 'sub'}, {script: 'super'}],
-  [{list: 'ordered'}, {list: 'bullet'}, {indent: '-1'}, {indent: '+1'}],
-  [{direction: 'rtl'}],
-  [{align: []}],
-  ['link'],
-  ['clean'],
-];
-
-const tooltips: Record<string, string> = {
-  font: 'Fonte',
-  header: 'Cabeçalho',
-  size: 'Tamanho do Texto',
-  bold: 'Negrito',
-  italic: 'Itálico',
-  underline: 'Sublinhado',
-  strike: 'Tachado',
-  color: 'Cor do Texto',
-  background: 'Cor de Fundo',
-  script: 'Sobrescrito/Subscrito',
-  'script-sub': 'Subscrito',
-  'script-super': 'Sobrescrito',
-  'list-ordered': 'Lista Ordenada',
-  'list-bullet': 'Lista com Marcadores',
-  'indent-1': 'Diminuir Recuo',
-  'indent+1': 'Aumentar Recuo',
-  direction: 'Direção do Texto (RTL)',
-  align: 'Alinhamento do Texto',
-  blockquote: 'Bloco de Citação',
-  'code-block': 'Bloco de Código',
-  link: 'Inserir Link',
-  clean: 'Remover Formatação'
-};
-
-const addTooltipsToToolbar = (): void => {
-  nextTick(() => {
-    const toolbars = document.querySelectorAll('.ql-toolbar');
-    toolbars.forEach(toolbar => {
-      const observer = new MutationObserver(() => {
-        const buttons = toolbar.querySelectorAll('button, span.ql-picker, span.ql-color, span.ql-background');
-        buttons.forEach((element) => {
-          const classList = Array.from(element.classList);
-          classList.forEach((cls) => {
-            if (cls.startsWith('ql-')) {
-              const key = cls.replace('ql-', '');
-              if (tooltips[key] && !element.hasAttribute('title')) {
-                element.setAttribute('title', tooltips[key]);
-              }
-            }
-          });
-        });
-      });
-
-      observer.observe(toolbar, { childList: true, subtree: true });
-    });
+onMounted(() => {
+  editor.value = new Editor({
+    extensions: [
+      StarterKit,
+      Bold,
+      Italic,
+      Underline,
+      Strike,
+      Heading.configure({ levels: [1, 2, 3] }),
+      BulletList,
+      OrderedList,
+      ListItem,
+      Blockquote,
+      TextStyle,
+      Color.configure({ types: ['textStyle'] }),
+      Highlight.configure({ multicolor: true })
+    ],
+    content: valor.value,
+    editable: !props.disabled,
+    onUpdate: (): void => {
+      if (editor.value) {
+        const html = editor.value.getHTML();
+        if (valor.value !== html) {
+          valor.value = html;
+          emit('keyup', html);
+        }
+      }
+    },
   });
-};
-
-onMounted((): void => {
-  addTooltipsToToolbar();
 });
 
-watch(
-  () => props.disabled,
-  () => {
-    nextTick(() => {
-      addTooltipsToToolbar();
-    });
-  }
-);
+onUnmounted(() => {
+  editor.value?.destroy();
+});
 </script>
 
 <template>
   <div class="editor-container">
-    <QuillEditor
+    <div 
+      v-if="editor" 
+      class="toolbar"
+    >
+      <button 
+        v-tooltip="'Negrito'"          
+        :class="{ active: editor.isActive('bold') }"
+        @click="editor.chain().focus().toggleBold().run()"
+      >
+        <b>B</b>
+      </button>
+      <button 
+        v-tooltip="'Itálico'" 
+        :class="{ active: editor.isActive('italic') }" 
+        @click="editor.chain().focus().toggleItalic().run()"
+      >
+        <i>I</i>
+      </button>
+      <button 
+        v-tooltip="'Sublinhado'" 
+        :class="{ active: editor.isActive('underline') }"
+        @click="editor.chain().focus().toggleUnderline().run()"
+      >
+        <u>U</u>
+      </button>
+      <button 
+        v-tooltip="'Riscado'" 
+        :class="{ active: editor.isActive('strike') }"
+        @click="editor.chain().focus().toggleStrike().run()" 
+      >
+        <s>S</s>
+      </button>
+      <button 
+        v-tooltip="'Lista não ordenada'"
+        :class="{ active: editor.isActive('bulletList') }" 
+        @click="editor.chain().focus().toggleBulletList().run()" 
+      >
+        • Lista
+      </button>
+      <button 
+        v-tooltip="'Lista ordenada'"  
+        :class="{ active: editor.isActive('orderedList') }"
+        @click="editor.chain().focus().toggleOrderedList().run()"
+      >
+        1. Lista
+      </button>
+      <button 
+        v-tooltip="'Citação'" 
+        :class="{ active: editor.isActive('blockquote') }"
+        @click="editor.chain().focus().toggleBlockquote().run()"
+      >
+        ❝ Citação
+      </button>
+      <input v-tooltip="'Cor do texto'" type="color" @input="(e) => editor.chain().focus().setColor((e.target as HTMLInputElement).value).run()" />
+      <input v-tooltip="'Cor de fundo'" type="color" @input="(e) => editor.chain().focus().toggleHighlight({ color: (e.target as HTMLInputElement).value }).run()" />
+      <button 
+        v-tooltip="'Parágrafo'"         
+        :class="{ active: editor.isActive('paragraph') }"
+        @click="editor.chain().focus().setParagraph().run()"
+      >
+        ¶ Parágrafo
+      </button>
+      <button 
+        v-tooltip="'Título H1'" 
+        :class="{ active: editor.isActive('heading', { level: 1 }) }"
+        @click="editor.chain().focus().toggleHeading({ level: 1 }).run()" 
+      >
+        H1
+      </button>
+      <button 
+        v-tooltip="'Título H2'"
+        :class="{ active: editor.isActive('heading', { level: 2 }) }" 
+        @click="editor.chain().focus().toggleHeading({ level: 2 }).run()" 
+      >
+        H2
+      </button>
+      <button 
+        v-tooltip="'Título H3'"
+        :class="{ active: editor.isActive('heading', { level: 3 }) }" 
+        @click="editor.chain().focus().toggleHeading({ level: 3 }).run()" 
+      >
+        H3
+      </button>
+    </div>
+    <EditorContent 
+      v-if="editor" 
       :id="props.id"
-      :key="props.disabled"
-      v-model:content="valor"
-      :placeholder="props.disabled ? '' : props.placeholder"
-      theme="snow"
-      :read-only="props.disabled"
-      :toolbar="customToolbar"
-      :content-type="'html'"
-      :style="{minHeight: `${props.rows * 24}px`}"
-      @keyup="emit('keyup', valor)"
-      @selection-change="emit('keyup', valor)"
-      @blur="emit('blur')"
-      @click="emit('click')"
+      :editor="editor" 
     />
-    <div
-      v-if="props.disabled"
-      class="overlay"
+    <div 
+      v-if="props.disabled" 
+      class="overlay" 
     />
   </div>
 </template>
@@ -123,17 +169,39 @@ watch(
 <style scoped>
 .editor-container {
   position: relative;
-  background-color: rgb(134, 134, 134);
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  min-height: v-bind("`${props.rows * 24}px`");
 }
-
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+.toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #ddd;
+}
+.toolbar button {
+  border: none;
+  background: none;
+  padding: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.toolbar button:hover {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+.toolbar button.active {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+.toolbar input[type="color"] {
+  border: none;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   background: transparent;
-  cursor: not-allowed;
-  z-index: 10;
 }
 </style>
