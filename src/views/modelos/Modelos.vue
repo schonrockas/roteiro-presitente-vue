@@ -326,51 +326,64 @@ onUnmounted(() => {
         <template #procedimental-retirada-pauta>
           <CustomProcedimentais
             label="Espaço para VOTAÇÃO NOMINAL RETIRADA DE PAUTA"
+            class="mt-3"
           />
           <CustomProcedimentais
             label="Espaço para Requerimento de RETIRADA DE PAUTA"
+            class="mt-1"
           />
         </template>
 
         <template #procedimental-adiamento-discussao>
           <CustomProcedimentais
             label="Espaço para VOTAÇÃO NOMINAL DE ADIAMENTO DA DISCUSSÃO"
+            class="mt-3"
           />
           <CustomProcedimentais
             label="Espaço para Requerimento de ADIAMENTO DA DISCUSSÃO"
+            class="mt-1"
           />
         </template>
 
         <template #oradores-discussao>
-          <CustomProcedimentais label="Espaço para ORADORES da DISCUSSÃO" />
+          <CustomProcedimentais
+            label="Espaço para ORADORES da DISCUSSÃO"
+            class="mt-3"
+          />
         </template>
 
         <template #procedimental-encerramento-discussao>
           <CustomProcedimentais
             label="Espaço para VOTAÇÃO NOMINAL DE ADIAMENTO DA VOTAÇÃO"
+            class="mt-3"
           />
           <CustomProcedimentais
             label="Espaço para Requerimento de ADIAMENTO DA VOTAÇÃO"
+            class="mt-1"
           />
         </template>
         <template #oradores-encaminhamento>
           <CustomProcedimentais
             label="Espaço para ORADORES do ENCAMINHAMENTO"
+            class="mt-3"
           />
         </template>
         <template #procedimental-votacao-nominal>
           <CustomProcedimentais
             label="Espaço para Requerimento de VOTAÇÃO NOMINAL"
+            class="mt-3"
           />
         </template>
         <template #procedimental-votacao-nominal-destaques>
           <CustomProcedimentais
             label="Espaço para VOTAÇÃO NOMINAL DE DESTAQUE"
+            class="mt-3"
           />
         </template>
         <template #procedimental-destaques>
           <CustomProcedimentais
             label="Espaço para PROCEDIMENTAIS DE DESTAQUE"
+            class="mt-1"
           />
         </template>
       </RoteiroProposicaoForm>
