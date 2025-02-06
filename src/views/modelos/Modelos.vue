@@ -18,6 +18,7 @@ import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
 import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
+import CustomProcedimentais from './CustomProcedimentais.vue';
 
 const processando = ref(false);
 
@@ -321,7 +322,53 @@ onUnmounted(() => {
         v-model="roteiroProposicao"
         :enable-edit-titulo="true"
         :is-modelo="true"
-      />
+      >
+        <template #procedimental-retirada-pauta>
+          <CustomProcedimentais 
+            label="Espaço para Requerimento de VOTAÇÃO NOMINAL RETIRADA DE PAUTA" 
+          />
+          <CustomProcedimentais 
+            label="Espaço para Requerimento de RETIRADA DE PAUTA"
+          />
+        </template>   
+        
+        <template #procedimental-adiamento-discussao>
+          <CustomProcedimentais 
+            label="Espaço para Requerimento de ADIAMENTO DA DISCUSSÃO"
+          />
+        </template>   
+
+        <template #oradores-discussao>
+          <CustomProcedimentais 
+            label="Espaço para ORADORES da DISCUSSÃO"
+          />
+        </template> 
+        <template #procedimental-encerramento-discussao>
+          <CustomProcedimentais 
+            label="Espaço para Requerimento de ADIAMENTO DA VOTAÇÃO"
+          />
+        </template>
+        <template #oradores-encaminhamento>
+          <CustomProcedimentais 
+            label="Espaço para ORADORES do ENCAMINHAMENTO"
+          />
+        </template>
+        <template #procedimental-votacao-nominal>
+          <CustomProcedimentais 
+            label="Espaço para Requerimento de VOTAÇÃO NOMINAL"
+          />
+        </template> 
+        <template #procedimental-votacao-nominal-destaques>
+          <CustomProcedimentais 
+            label="Espaço para PROCEDIMENTAIS NOMINAL DE DESTAQUE"
+          />
+        </template>
+        <template #procedimental-destaques>
+          <CustomProcedimentais 
+            label="Espaço para PROCEDIMENTAIS DE DESTAQUE"
+          />
+        </template>          
+      </RoteiroProposicaoForm>
       <div class="floating-bar">
         <button
           class="btn btn-primary"
