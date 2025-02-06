@@ -9,6 +9,8 @@ import {
   PosSecaoAvulsaoProposicao,
   RoteiroProposicao,
 } from '@/views/ordemDia/types/Proposicao';
+import CustomProcedimentais from '../modelos/CustomProcedimentais.vue';
+import CustomOradores from '../modelos/CustomOradores.vue';
 
 export interface RoteiroProposicaoFormProps {
   idSecaoEmApresentacao?: string;
@@ -16,10 +18,12 @@ export interface RoteiroProposicaoFormProps {
   indexSubsessao?: number;
   indexProposicao?: number;
   enableEditTitulo?: boolean;
+  isModelo?: boolean;
 }
 
 withDefaults(defineProps<RoteiroProposicaoFormProps>(), {
   enableEditTitulo: false,
+  isModelo: false,
   idSecaoEmApresentacao: '',
   indexSessao: 0,
   indexSubsessao: 0,
@@ -96,6 +100,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     />
 
     <slot name="procedimental-retirada-pauta" />
+
+    <CustomProcedimentais 
+      v-if="isModelo" 
+      label="Requerimento de VOTAÇÃO NOMINAL RETIRADA DE PAUTA" 
+    />
+    <CustomProcedimentais 
+      v-if="isModelo" 
+      label="Requerimento de RETIRADA DE PAUTA"
+    />
 
     <SecaoAvulsa
       v-model="
@@ -180,6 +193,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       "
     />
 
+    <CustomProcedimentais 
+      v-if="isModelo" 
+      label="Requerimento de ADIAMENTO DA DISCUSSÃO"
+    />
     <slot name="procedimental-adiamento-discussao" />
 
     <SecaoDocumento
@@ -212,7 +229,8 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       "
       @blur="emit('blur')"
     />
-
+    
+    <CustomOradores v-if="isModelo" />
     <slot name="oradores-discussao" />
 
     <SecaoDocumento
@@ -274,6 +292,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       "
     />
 
+    <CustomProcedimentais 
+      v-if="isModelo" 
+      label="Requerimento de ADIAMENTO DA VOTAÇÃO"
+    />
     <slot name="procedimental-encerramento-discussao" />
 
     <!--  TODO: verificar para inclusão apenas quando for comissões.-->
@@ -389,7 +411,8 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       "
       @blur="emit('blur')"
     />
-
+   
+    <CustomOradores v-if="isModelo" />
     <slot name="oradores-encaminhamento" />
 
     <SecaoAvulsa
@@ -418,6 +441,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       "
     />
 
+    <CustomProcedimentais 
+      v-if="isModelo" 
+      label="Requerimento de VOTAÇÃO NOMINAL"
+    />
     <slot name="procedimental-votacao-nominal" />
 
     <SecaoDocumento
@@ -535,6 +562,18 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       "
     />
 
+    <CustomProcedimentais 
+      v-if="isModelo" 
+      label="PROCEDIMENTAIS DE DESTAQUE"
+    />
+    <CustomProcedimentais 
+      v-if="isModelo" 
+      label="DTQ 1"
+    />
+    <CustomProcedimentais 
+      v-if="isModelo" 
+      label="DTQ 2"
+    />
     <slot name="procedimental-votacao-nominal-destaques" />
 
     <slot name="procedimental-destaques" />
@@ -598,4 +637,5 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+</style>

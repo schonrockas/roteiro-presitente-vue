@@ -320,6 +320,7 @@ onUnmounted(() => {
       <RoteiroProposicaoForm
         v-model="roteiroProposicao"
         :enable-edit-titulo="true"
+        :is-modelo="true"
       />
       <div class="floating-bar">
         <button
