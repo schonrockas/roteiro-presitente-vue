@@ -579,13 +579,13 @@ export default class RoteiroPresidente {
           addSecoesSeVisiveis(proposicao.roteiro.secoesAvulsas.SECOES_BANCADA);
           addSecaoSeVisivel(proposicao.roteiro.votacao);
           addSecoesSeVisiveis(proposicao.roteiro.secoesAvulsas.SECOES_VOTACAO);
+          proposicao.roteiro.destaquesRoteiros.forEach((destaque) => {
+            addSecoesProcedimentais(destaque);
+          });
           addSecaoSeVisivel(proposicao.roteiro.redacaoFinal);
           addSecoesSeVisiveis(
             proposicao.roteiro.secoesAvulsas.SECOES_REDACAO_FINAL
           );
-          proposicao.roteiro.destaquesRoteiros.forEach((destaque) => {
-            addSecoesProcedimentais(destaque);
-          });
         });
       });
     });
