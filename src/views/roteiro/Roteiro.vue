@@ -15,7 +15,11 @@ import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
-import {PosSecaoAvulsaoRoteiro, Sessao, TipoEncerramento} from '@/views/roteiro/domain/roteiro';
+import {
+  PosSecaoAvulsaoRoteiro,
+  Sessao,
+  TipoEncerramento,
+} from '@/views/roteiro/domain/roteiro';
 import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
 import axios, {isUnauthorized, tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/ArquivoService';
@@ -391,7 +395,8 @@ const obterRoteiroOrgao = async (): Promise<void> => {
 
           <div
             v-if="
-              usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO && usuarioLogado?.isComissao()
+              usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO &&
+              usuarioLogado?.isComissao()
             "
             class="card mt-4 p-2"
           >
@@ -456,16 +461,25 @@ const obterRoteiroOrgao = async (): Promise<void> => {
             <SecaoAvulsa
               :key="roteiroEmEdicao.roteiro.abertura.uuid"
               v-model="
-                roteiroEmEdicao.roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_ABERTURA]
-              "                                  
-              @blur="() => enviarTerminoEdicaoCampo()"              
+                roteiroEmEdicao.roteiro.secoesAvulsas[
+                  PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+                ]
+              "
+              @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (secaoAvulsa) =>
-                  enviarAtualizacaoSecaoAvulsa(secaoAvulsa, PosSecaoAvulsaoRoteiro.SECOES_ABERTURA)
+                  enviarAtualizacaoSecaoAvulsa(
+                    secaoAvulsa,
+                    PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+                  )
               "
               @remove="
                 ({indiceSecao, uuid}) =>
-                  enviarExclusaoSecaoAvulsa(indiceSecao, uuid, PosSecaoAvulsaoRoteiro.SECOES_ABERTURA)
+                  enviarExclusaoSecaoAvulsa(
+                    indiceSecao,
+                    uuid,
+                    PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+                  )
               "
             />
 
@@ -504,15 +518,26 @@ const obterRoteiroOrgao = async (): Promise<void> => {
 
             <SecaoAvulsa
               :key="roteiroEmEdicao.roteiro.atas.uuid"
-              v-model="roteiroEmEdicao.roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_ATAS]"
+              v-model="
+                roteiroEmEdicao.roteiro.secoesAvulsas[
+                  PosSecaoAvulsaoRoteiro.SECOES_ATAS
+                ]
+              "
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (secaoAvulsa) =>
-                  enviarAtualizacaoSecaoAvulsa(secaoAvulsa, PosSecaoAvulsaoRoteiro.SECOES_ATAS)
+                  enviarAtualizacaoSecaoAvulsa(
+                    secaoAvulsa,
+                    PosSecaoAvulsaoRoteiro.SECOES_ATAS
+                  )
               "
               @remove="
                 ({indiceSecao, uuid}) =>
-                  enviarExclusaoSecaoAvulsa(indiceSecao, uuid, PosSecaoAvulsaoRoteiro.SECOES_ATAS)
+                  enviarExclusaoSecaoAvulsa(
+                    indiceSecao,
+                    uuid,
+                    PosSecaoAvulsaoRoteiro.SECOES_ATAS
+                  )
               "
             />
 
@@ -640,8 +665,15 @@ const obterRoteiroOrgao = async (): Promise<void> => {
             />
 
             <SecaoAvulsa
-              v-if="roteiroEmEdicao.roteiro.linkExpediente"
-              v-model="roteiroEmEdicao.roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE]"
+              :key="
+                roteiroEmEdicao.roteiro.linkExpediente?.uuid ??
+                roteiroEmEdicao.roteiro.brevesComunicacoes?.uuid
+              "
+              v-model="
+                roteiroEmEdicao.roteiro.secoesAvulsas[
+                  PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE
+                ]
+              "
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (secaoAvulsa) =>
@@ -843,11 +875,18 @@ const obterRoteiroOrgao = async (): Promise<void> => {
             </div>
             <SecaoAvulsa
               :key="roteiroEmEdicao.roteiro.encerramento.uuid"
-              v-model="roteiroEmEdicao.roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO]"
+              v-model="
+                roteiroEmEdicao.roteiro.secoesAvulsas[
+                  PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+                ]
+              "
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (codigo) =>
-                  enviarAtualizacaoSecaoAvulsa(codigo, PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO)
+                  enviarAtualizacaoSecaoAvulsa(
+                    codigo,
+                    PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+                  )
               "
               @remove="
                 ({indiceSecao, uuid}) =>

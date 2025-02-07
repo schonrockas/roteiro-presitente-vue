@@ -368,7 +368,6 @@ export default class RoteiroPresidente {
     const secaoExistente = this.roteiro.secoesAvulsas[tipo].filter(
       (secao) => secao.uuid === secaoAvulsa.uuid
     );
-
     if (secaoExistente.length > 0) {
       secaoExistente[0].titulo = secaoAvulsa.titulo;
       secaoExistente[0].valor = secaoAvulsa.valor;
@@ -514,6 +513,7 @@ export default class RoteiroPresidente {
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
     addSecaoSeVisivel(roteiro.expediente);
     addSecaoSeVisivel(roteiro.linkExpediente);
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_EXPEDIENTE);
     addSecaoSeVisivel(roteiro.introducaoOrdemDia);
 
     this.roteiro.ordemDia.forEach((sessao) => {
