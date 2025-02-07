@@ -582,6 +582,9 @@ export default class RoteiroPresidente {
           proposicao.roteiro.destaquesRoteiros.forEach((destaque) => {
             addSecoesProcedimentais(destaque);
           });
+          addSecoesSeVisiveis(
+            proposicao.roteiro.secoesAvulsas.SECOES_DESTAQUES
+          );
           addSecaoSeVisivel(proposicao.roteiro.redacaoFinal);
           addSecoesSeVisiveis(
             proposicao.roteiro.secoesAvulsas.SECOES_REDACAO_FINAL

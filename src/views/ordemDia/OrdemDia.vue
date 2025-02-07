@@ -1227,6 +1227,7 @@ const proposicoesClicadas = computed(() => {
                           PosSecaoAvulsaoProposicao.SECOES_DESTAQUES
                         ]
                       "
+                      :uuid-elemento-pai="proposicao.roteiro.uuid"
                       @keyup="
                         (secao) =>
                           emitirMudancaSecaoAvulsa(
