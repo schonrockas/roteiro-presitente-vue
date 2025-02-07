@@ -519,6 +519,9 @@ export default class RoteiroPresidente {
     this.roteiro.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
         subsessao.proposicoes.forEach((proposicao) => {
+          addSecoesSeVisiveis(
+            proposicao.roteiro.secoesAvulsas.SECOES_ANTES_EMENTA
+          );
           addSecaoSeVisivel(proposicao.roteiro.ementa);
           addSecoesProcedimentais(
             proposicao.roteiro.roteirosProcedimentais[

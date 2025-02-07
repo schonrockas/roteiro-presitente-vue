@@ -66,6 +66,31 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
 <template>
   <div>
+    <SecaoAvulsa
+      v-model="
+        roteiroProposicao.secoesAvulsas[
+          PosSecaoAvulsaoProposicao.SECOES_ANTES_EMENTA
+        ]
+      "
+      :uuid-elemento-pai="roteiroProposicao.uuid"
+      @keyup="
+        (secao) =>
+          emit('editSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANTES_EMENTA,
+          })
+      "
+      @remove="
+        ({indiceSecao, uuid}) =>
+          emit('removeSecaoAvulsa', {
+            indiceSecao: indiceSecao,
+            uuid,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANTES_EMENTA,
+          })
+      "
+    />
     <SecaoDocumento
       v-show="roteiroProposicao.ementa.isVisivel"
       :id="roteiroProposicao.ementa.uuid"
@@ -95,7 +120,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       @blur="emit('blur')"
     />
 
-    <slot name="procedimental-retirada-pauta" />    
+    <slot name="procedimental-retirada-pauta" />
 
     <SecaoAvulsa
       v-model="
@@ -212,7 +237,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       "
       @blur="emit('blur')"
     />
-    
+
     <slot name="oradores-discussao" />
 
     <SecaoDocumento
@@ -389,7 +414,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       "
       @blur="emit('blur')"
     />
-   
+
     <slot name="oradores-encaminhamento" />
 
     <SecaoAvulsa
@@ -418,7 +443,6 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       "
     />
 
-   
     <slot name="procedimental-votacao-nominal" />
 
     <SecaoDocumento
@@ -535,7 +559,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
     />
-    
+
     <slot name="procedimental-votacao-nominal-destaques" />
 
     <slot name="procedimental-destaques" />
@@ -599,5 +623,4 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
   </div>
 </template>
 
-<style scoped>
-</style>
+<style scoped></style>
