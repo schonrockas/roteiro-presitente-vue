@@ -93,7 +93,7 @@ const atualizarReuniao = async (): Promise<void> => {
       .catch((error) => msg.showError(tratarErroPadrao(error)))
       .finally(() => (processandoOrdemDia.value = false));
 
-      laodInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+      loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
       
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
@@ -130,11 +130,15 @@ const salvar = (showMessage: boolean): void => {
     });
 };
 
-const laodInversaoPauta = (codReuniao: string): void => {
+const loadInversaoPauta = (codReuniao: string): void => {
   processandoMenuLateral.value = true;
   axios
     .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
     .then(({data}) => {
+      if(data.length === 0) {
+        roteiroEmEdicao.roteiro.inversaoPauta.valor = TextoInversaoPauta.padrao;
+        return;
+      }
       const formattedData = data.map(item => 
         `• DO DEP. ${item.nomeAutor}, PARA O ITEM ${item.item} ; PROPOSIÇÃO: ${item.proposicao};\n`
       ).join('');
