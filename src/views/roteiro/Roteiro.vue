@@ -572,20 +572,15 @@ const obterRoteiroOrgao = async (): Promise<void> => {
             />
 
             <SecaoAvulsa
-              v-model="roteiroEmEdicao.roteiro.secoesInversaoPauta"
+              v-model="roteiroEmEdicao.roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA]"
               @blur="() => enviarTerminoEdicaoCampo()"
               @keyup="
                 (secaoAvulsa) =>
-                  enviarAtualizacaoSecaoAvulsa(secaoAvulsa, 'secoesInversaoPauta')
+                  enviarAtualizacaoSecaoAvulsa(secaoAvulsa, PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA)
               "
               @remove="
-                (index) => enviarExclusaoSecaoAvulsa(index, 'secoesInversaoPauta')
-              "
-              @apresentar-secao="
-                () =>
-                  enviarMensagemAvancarSlide({
-                    uuidSecaoRoteiro: roteiroEmEdicao.roteiro.inversaoPauta.uuid,
-                  })
+                ({indiceSecao, uuid}) =>
+                  enviarExclusaoSecaoAvulsa(indiceSecao, uuid, PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA)
               "
             />
 
