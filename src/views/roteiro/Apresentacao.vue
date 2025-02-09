@@ -14,7 +14,9 @@ import {useFullscreen} from '@vueuse/core';
 import Slide from '@/components/Slide.vue';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {
+  AckMessage,
   AvancarSlideMessage,
+  ProximoSlideMessage,
   useHandleApresentacao,
 } from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
@@ -38,10 +40,6 @@ const {isFullscreen, toggle} = useFullscreen(slideRef);
 const sessionId = ref('');
 const currentSlide = ref(0);
 
-if (props.numberSlide) {
-  currentSlide.value = props.numberSlide - 1;
-}
-
 const store = useRoteiroStore();
 const slides = ref<SecaoRoteiro[]>([]);
 
@@ -49,18 +47,22 @@ const msg = useCustomToast();
 
 const {topicoRoteiroCampo} = useRoteiroEdicaoWs(
   store.roteiroEmEdicao,
-  sessionId,
-  ''
+  sessionId
 );
 
-const {topicoSecaoAvulsa} = useSecaoAvulsaWs(store.roteiroEmEdicao, sessionId);
-
-const {topicoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
-
-const {topicoSecaoAvulsaOrdemDia} = useSecaoAvulsaOrdemDiaWs(
+const {topicoSecaoAvulsa, topicoSecaoAvulsaExcluir} = useSecaoAvulsaWs(
   store.roteiroEmEdicao,
   sessionId
 );
+
+const {topicoOrdemDia} = useOrdemDiaWs(store.roteiroEmEdicao, sessionId);
+
+const {
+  topicoSecaoAvulsaOrdemDia,
+  topicoExclusaoSecaoAvulsaOrdemDia,
+  handleMensagemOrdemDiaSecaoAvulsa,
+  handleExcluirSecaoOrdemDia,
+} = useSecaoAvulsaOrdemDiaWs(store.roteiroEmEdicao, sessionId);
 
 const {topicoProcedimental} = useProcedimentalWs(
   store.roteiroEmEdicao,
@@ -70,8 +72,12 @@ const {topicoProcedimental} = useProcedimentalWs(
 const {
   topicoApresentacao,
   topicoAvancarSlide,
+  topicoProximoSlide,
+  topicoAck,
   handleMensagemApresentacao,
   enviarApresentandoMessage,
+  enviarMensagemProximoSlide,
+  enviarMensagemAck,
 } = useHandleApresentacao(store.roteiroEmEdicao);
 
 const {topicoOrador, handleMessagemOrador} = useOradorWs(
@@ -91,10 +97,13 @@ const {topicoAtualizarOradores, handleMessagemAtualizarOradores} =
 
 const obterRoteiroParaEdicao = async (): Promise<void> => {
   try {
-    const {data} = await axios.get<Roteiro>(
-      `/v1/roteiros/${props.codRoteiroPresidente}`
+    const {data} = await axios.get(
+      `/v1/public/apresentacao/roteiro/${props.codRoteiroPresidente}`
     );
-    Object.assign(store.roteiroEmEdicao, data);
+    Object.assign(
+      store.roteiroEmEdicao,
+      new Roteiro(props.codRoteiroPresidente, null, null, null, data)
+    );
     slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
@@ -108,6 +117,7 @@ const nextSlide = (): void => {
     currentSlide.value = 0;
   }
   enviarApresentandoMessage(slides.value[currentSlide.value]);
+  enviarMensagemProximoSlide(currentSlide.value);
 };
 
 const prevSlide = (): void => {
@@ -117,6 +127,7 @@ const prevSlide = (): void => {
     currentSlide.value = slides.value.length - 1;
   }
   enviarApresentandoMessage(slides.value[currentSlide.value]);
+  enviarMensagemProximoSlide(currentSlide.value);
 };
 
 const handleKeyDown = (event: KeyboardEvent): void => {
@@ -143,12 +154,16 @@ const handleVisibilidadeApresentacao = (
     return;
   }
 
-  slides.value.forEach((slide, index) => {
-    if (slide.uuid === mensagem.idCampo && !mensagem.isVisivel) {
-      slides.value.splice(index, 1);
+  for (let i = 0; i < slides.value.length; i++) {
+    if (
+      slides.value[i].uuid.includes(mensagem.idCampo) &&
+      !mensagem.isVisivel
+    ) {
+      slides.value.splice(i, 1);
+      i--;
       enviarApresentandoMessage(slides.value[currentSlide.value]);
     }
-  });
+  }
 };
 
 const handleAvancarParaSlide = (mensagem: AvancarSlideMessage): void => {
@@ -169,12 +184,99 @@ const handleAtualizacaoCampo = (mensagem): void => {
   slides.value.forEach((slide) => {
     if (
       slide.uuid === mensagem.uuidSecaoRoteiro ||
-      slide.uuid === mensagem.codigoSecao
+      slide.uuid === mensagem.uuid
     ) {
       slide.valor = mensagem.valor;
       return;
     }
   });
+};
+
+const toSlide = (uuid: string): void => {
+  slides.value.forEach((slide, index) => {
+    if (slide.uuid === uuid) {
+      currentSlide.value = index;
+      enviarApresentandoMessage(slides.value[currentSlide.value]);
+      return;
+    }
+  });
+};
+
+const handleAtualizacaoSecaoAvulsa = (mensagem): void => {
+  if (mensagem.sessionId === sessionId.value) return;
+
+  var secaoExistente = slides.value.filter(
+    (secao) => secao.uuid === mensagem.uuidSecaoRoteiro
+  );
+
+  if (secaoExistente.length > 0) {
+    secaoExistente[0].valor = mensagem.valor;
+  } else {
+    store.roteiroEmEdicao.atualizarSecaoAvulsa(
+      {
+        uuid: mensagem.uuid,
+        titulo: mensagem.titulo,
+        valor: mensagem.valor,
+        isVisivel: true,
+      },
+      mensagem.tipoSecaoAvulsa
+    );
+    const slideAtual = slides.value[currentSlide.value];
+    slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
+    toSlide(slideAtual.uuid);
+  }
+};
+
+const handleAtualizacaoSecaoAvulsaOrdemDia = (mensagem): void => {
+  const slideAtual = slides.value[currentSlide.value];
+  handleMensagemOrdemDiaSecaoAvulsa(mensagem);
+  slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
+  toSlide(slideAtual.uuid);
+};
+
+const handleExclusaoSecaoAvulsa = (mensagem): void => {
+  if (mensagem.sessionId === sessionId.value) return;
+
+  let indiceExcluido = Number.MIN_VALUE;
+
+  slides.value.forEach((secao, index) => {
+    if (secao.uuid === mensagem.uuid) {
+      slides.value.splice(index, 1);
+      indiceExcluido = index;
+      return;
+    }
+  });
+
+  if (
+    mensagem.indexProposicao !== null &&
+    mensagem.indexProposicao !== undefined
+  ) {
+    handleExcluirSecaoOrdemDia(mensagem);
+  } else {
+    store.roteiroEmEdicao.removerSecaoAvulsa(
+      mensagem.indexSecao,
+      mensagem.tipoSecaoAvulsa
+    );
+  }
+
+  if (indiceExcluido < currentSlide.value) {
+    currentSlide.value--;
+  }
+
+  enviarApresentandoMessage(slides.value[currentSlide.value]);
+};
+
+const handleMensagemProximoSlide = (mensagem: ProximoSlideMessage): void => {
+  if (mensagem.sessionId === sessionId.value) return;
+
+  currentSlide.value = mensagem.indiceSlide;
+};
+
+const handleMensagemAck = (mensagem: AckMessage): void => {
+  if (mensagem.sessionId === sessionId.value) return;
+
+  enviarApresentandoMessage(slides.value[currentSlide.value]);
+  enviarMensagemProximoSlide(currentSlide.value);
 };
 
 onMounted(async () => {
@@ -183,10 +285,21 @@ onMounted(async () => {
   sessionId.value = await WebSocketService.connect();
   WebSocketService.subscribe(topicoRoteiroCampo.value, handleAtualizacaoCampo);
   WebSocketService.subscribe(topicoOrdemDia.value, handleAtualizacaoCampo);
-  WebSocketService.subscribe(topicoSecaoAvulsa.value, handleAtualizacaoCampo);
+  WebSocketService.subscribe(
+    topicoSecaoAvulsa.value,
+    handleAtualizacaoSecaoAvulsa
+  );
   WebSocketService.subscribe(
     topicoSecaoAvulsaOrdemDia.value,
-    handleAtualizacaoCampo
+    handleAtualizacaoSecaoAvulsaOrdemDia
+  );
+  WebSocketService.subscribe(
+    topicoSecaoAvulsaExcluir.value,
+    handleExclusaoSecaoAvulsa
+  );
+  WebSocketService.subscribe(
+    topicoExclusaoSecaoAvulsaOrdemDia.value,
+    handleExclusaoSecaoAvulsa
   );
   WebSocketService.subscribe(topicoProcedimental.value, handleAtualizacaoCampo);
   WebSocketService.subscribe(
@@ -203,6 +316,16 @@ onMounted(async () => {
     handleMessagemAtualizarOradores
   );
   WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
+  WebSocketService.subscribe(
+    topicoProximoSlide.value,
+    handleMensagemProximoSlide
+  );
+  WebSocketService.subscribe(topicoAck.value, handleMensagemAck);
+  if (props.numberSlide && props.numberSlide <= slides.value.length) {
+    currentSlide.value = props.numberSlide - 1;
+    enviarMensagemProximoSlide(currentSlide.value);
+  }
+  enviarMensagemAck();
   enviarApresentandoMessage(slides.value[currentSlide.value]);
 });
 

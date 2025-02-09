@@ -92,18 +92,18 @@ export enum SituacaoOrador {
   INSCRITO = '',
 }
 
-export type TipoSecaoAvulsaRoteiro =
-  | 'secoesAbertura'
-  | 'secoesAtas'
-  | 'secoesEncerramento'
-  | 'secoesLinkExpediente'
-  | 'secoesInversaoPauta'
-  ;
-
 export type VisibilidadeComponente = {
   elemento: string;
   visivel: boolean;
 };
+
+export enum PosSecaoAvulsaoRoteiro {
+  SECOES_ABERTURA = 'SECOES_ABERTURA',
+  SECOES_ATAS = 'SECOES_ATAS',
+  SECOES_ENCERRAMENTO = 'SECOES_ENCERRAMENTO',
+  SECOES_EXPEDIENTE = 'SECOES_EXPEDIENTE',
+  SECOES_INVERSAO_PAUTA = 'SECOES_INVERSAO_PAUTA',
+}
 
 export type Roteiro = {
   version: number;
@@ -117,12 +117,9 @@ export type Roteiro = {
   brevesComunicacoes?: SecaoRoteiro;
   introducaoOrdemDia?: SecaoRoteiro;
   ordemDia: Sessao[];
-  secoesAbertura: SecaoRoteiro[];
-  secoesAtas: SecaoRoteiro[];
-  secoesInversaoPauta: SecaoRoteiro[];
-  secoesEncerramento: SecaoRoteiro[];
-  secoesLinkExpediente: SecaoRoteiro[];
-  secoesTipoFinalizacao: SecaoRoteiro[];
+  secoesAvulsas:
+    | Record<PosSecaoAvulsaoRoteiro, SecaoRoteiro[]>
+    | Record<string, never>;
   tipoCancelamento: string;
 };
 
@@ -183,12 +180,13 @@ export const roteiroPadrao: Roteiro = {
     uuid: uuidv4(),
   },
   ordemDia: [],
-  secoesAbertura: [],
-  secoesAtas: [],
-  secoesEncerramento: [],
-  secoesLinkExpediente: [],
-  secoesTipoFinalizacao: [],
-  secoesInversaoPauta: [],
+  secoesAvulsas: {
+    SECOES_ABERTURA: [],
+    SECOES_ATAS: [],
+    SECOES_ENCERRAMENTO: [],
+    SECOES_EXPEDIENTE: [],
+    SECOES_INVERSAO_PAUTA: [],
+  },
   tipoCancelamento: '',
 };
 
@@ -370,13 +368,13 @@ export default class RoteiroPresidente {
 
   atualizarSecaoAvulsa(
     secaoAvulsa: SecaoRoteiro,
-    tipo: TipoSecaoAvulsaRoteiro
+    tipo: PosSecaoAvulsaoRoteiro
   ): void {
     if (!this.roteiro) {
       return;
     }
 
-    const secaoExistente = this.roteiro[tipo].filter(
+    const secaoExistente = this.roteiro.secoesAvulsas[tipo].filter(
       (secao) => secao.uuid === secaoAvulsa.uuid
     );
 
@@ -384,16 +382,16 @@ export default class RoteiroPresidente {
       secaoExistente[0].titulo = secaoAvulsa.titulo;
       secaoExistente[0].valor = secaoAvulsa.valor;
     } else {
-      this.roteiro[tipo].push(secaoAvulsa);
+      this.roteiro.secoesAvulsas[tipo].push(secaoAvulsa);
     }
   }
 
-  removerSecaoAvulsa(indexSecao: number, tipo: TipoSecaoAvulsaRoteiro): void {
+  removerSecaoAvulsa(indexSecao: number, tipo: PosSecaoAvulsaoRoteiro): void {
     if (!this.roteiro) {
       return;
     }
 
-    this.roteiro[tipo].splice(indexSecao, 1);
+    this.roteiro.secoesAvulsas[tipo].splice(indexSecao, 1);
   }
 
   atualizarSecaoRoteiro(identificador: string, valor: string): void {
@@ -432,10 +430,9 @@ export default class RoteiroPresidente {
     updateVisibility(this.roteiro?.introducaoOrdemDia);
     updateVisibility(this.roteiro?.encerramento);
 
-    this.roteiro?.secoesAbertura.forEach(updateVisibility);
-    this.roteiro?.secoesAtas.forEach(updateVisibility);
-    this.roteiro?.secoesEncerramento.forEach(updateVisibility);
-    this.roteiro?.secoesLinkExpediente.forEach(updateVisibility);
+    Object.values(this.roteiro.secoesAvulsas).forEach((secoes) => {
+      secoes.forEach(updateVisibility);
+    });
 
     this.roteiro?.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
@@ -520,11 +517,11 @@ export default class RoteiroPresidente {
     };
 
     addSecaoSeVisivel(roteiro.abertura);
-    addSecoesSeVisiveis(roteiro.secoesAbertura);
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ABERTURA);
     addSecaoSeVisivel(roteiro.atas);
-    addSecoesSeVisiveis(roteiro.secoesAtas);    
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ATAS);
     addSecaoSeVisivel(roteiro.inversaoPauta);
-    addSecoesSeVisiveis(roteiro.secoesInversaoPauta);
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
     addSecaoSeVisivel(roteiro.expediente);
     addSecaoSeVisivel(roteiro.linkExpediente);
@@ -604,6 +601,7 @@ export default class RoteiroPresidente {
       });
     });
     addSecaoSeVisivel(roteiro.encerramento);
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ENCERRAMENTO);
     return secoesRoteiro;
   }
 }

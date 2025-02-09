@@ -13,9 +13,18 @@ export type AvancarSlideMessage = {
   uuidSecaoRoteiro?: string;
 };
 
+export type ProximoSlideMessage = {
+  sessionId: string;
+  indiceSlide: number;
+};
+
 type AvancarSlideParam = Omit<AvancarSlideMessage, 'sessionId'>;
 
 const secaoRoteiroEmApresentacao = ref<string | undefined>();
+
+export type AckMessage = {
+  sessionId: string;
+};
 
 export function useHandleApresentacao(
   roteiro?: Roteiro | null,
@@ -23,6 +32,8 @@ export function useHandleApresentacao(
 ): {
   topicoApresentacao: ComputedRef<string>;
   topicoAvancarSlide: ComputedRef<string>;
+  topicoProximoSlide: ComputedRef<string>;
+  topicoAck: ComputedRef<string>;
   isApresentando: ComputedRef<boolean>;
   secaoRoteiroEmApresentacao: typeof secaoRoteiroEmApresentacao;
   enviarApresentandoMessage: (conteudoSlide: SecaoRoteiro) => void;
@@ -30,6 +41,8 @@ export function useHandleApresentacao(
   setProposicaoEmApresentacao: (uuidSecaoRoteiro: string) => void;
   enviarMensagemAvancarSlide: (param: AvancarSlideParam) => void;
   $resetCamposApresentacao: () => void;
+  enviarMensagemProximoSlide: (indiceSlide: number) => void;
+  enviarMensagemAck: () => void;
 } {
   const topicoApresentacao = computed(
     () =>
@@ -40,6 +53,14 @@ export function useHandleApresentacao(
     () =>
       `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao/avancar`
   );
+
+  const topicoProximoSlide = computed(() => {
+    return `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao/proximo`;
+  });
+
+  const topicoAck = computed(() => {
+    return `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/ack`;
+  });
 
   const isApresentando = computed(
     () =>
@@ -73,9 +94,25 @@ export function useHandleApresentacao(
     secaoRoteiroEmApresentacao.value = undefined;
   };
 
+  const enviarMensagemProximoSlide = (indiceSlide: number): void => {
+    if (roteiro?.codRoteiroPresidente) {
+      WebSocketService.sendMessage(topicoProximoSlide.value, {
+        indiceSlide,
+      });
+    }
+  };
+
+  const enviarMensagemAck = (): void => {
+    if (roteiro?.codRoteiroPresidente) {
+      WebSocketService.sendMessage(topicoAck.value, {});
+    }
+  };
+
   return {
     topicoApresentacao,
     topicoAvancarSlide,
+    topicoProximoSlide,
+    topicoAck,
     isApresentando,
     secaoRoteiroEmApresentacao,
     enviarApresentandoMessage,
@@ -83,5 +120,7 @@ export function useHandleApresentacao(
     setProposicaoEmApresentacao,
     enviarMensagemAvancarSlide,
     $resetCamposApresentacao,
+    enviarMensagemProximoSlide,
+    enviarMensagemAck,
   };
 }

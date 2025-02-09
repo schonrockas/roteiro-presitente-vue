@@ -3,9 +3,10 @@ import WebSocketService from '@/services/WebsocketService';
 import {computed, Ref} from 'vue';
 import Roteiro from '@/views/roteiro/domain/roteiro';
 import {PosSecaoAvulsaoProposicao} from '@/views/ordemDia/types/Proposicao';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 export type SecaoAvulsaMessage = {
-  codigoSecao: string;
+  uuid: string;
   titulo: string;
   valor: string;
   sessionId: string;
@@ -13,10 +14,12 @@ export type SecaoAvulsaMessage = {
   indexSubsessao: number;
   indexProposicao: number;
   tipoSecaoAvulsa: PosSecaoAvulsaoProposicao;
+  nomeUsuarioEditor: string;
 };
 
 export type SecaoAvulsaExclusaoMessage = {
   indexSecao: number;
+  uuid: string;
   sessionId: string;
   indexSessao: number;
   indexSubsessao: number;
@@ -52,14 +55,16 @@ export function useSecaoAvulsaOrdemDiaWs(
       `roteiroPresidente/${roteiro.codRoteiroPresidente}/ordemDia/secaoAvulsa/excluir`
   );
 
+  const usuarioLogado = useUsuarioStore().usuarioLogado;
+
   const enviarAtualizacaoSecaoAvulsaOrdemDia = (
     msgSecaoAvulsaOrdemDia: SecaoAvulsaMessage
   ): void => {
     if (roteiro.codRoteiroPresidente) {
-      WebSocketService.sendMessage(
-        topicoSecaoAvulsaOrdemDia.value,
-        msgSecaoAvulsaOrdemDia
-      );
+      WebSocketService.sendMessage(topicoSecaoAvulsaOrdemDia.value, {
+        ...msgSecaoAvulsaOrdemDia,
+        nomeUsuarioEditor: usuarioLogado?.nomeUsuarioFormatado(),
+      });
     }
   };
 
@@ -75,7 +80,7 @@ export function useSecaoAvulsaOrdemDiaWs(
         ].proposicoes[message.indexProposicao];
 
       const secaoAvulsa = {
-        uuid: message.codigoSecao,
+        uuid: message.uuid,
         titulo: message.titulo,
         valor: message.valor,
         isVisivel: true,
@@ -95,7 +100,7 @@ export function useSecaoAvulsaOrdemDiaWs(
         secoesAvulsas.push(secaoAvulsa);
       }
 
-      adicionarMensagemEdicaoOrdemDia(message.codigoSecao, message.sessionId);
+      adicionarMensagemEdicaoOrdemDia(message.uuid, message.nomeUsuarioEditor);
     }
   };
 

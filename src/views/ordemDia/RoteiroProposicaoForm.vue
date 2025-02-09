@@ -15,9 +15,16 @@ export interface RoteiroProposicaoFormProps {
   indexSessao?: number;
   indexSubsessao?: number;
   indexProposicao?: number;
+  enableEditTitulo?: boolean;
 }
 
-defineProps<RoteiroProposicaoFormProps>();
+withDefaults(defineProps<RoteiroProposicaoFormProps>(), {
+  enableEditTitulo: false,
+  idSecaoEmApresentacao: '',
+  indexSessao: 0,
+  indexSubsessao: 0,
+  indexProposicao: 0,
+});
 
 const store = useRoteiroStore();
 
@@ -43,6 +50,7 @@ export type EditSecaoAvulsaMsg = {
 
 export type RemovSecaoAvulsaMsg = {
   indiceSecao: number;
+  uuid: string;
   tipoSecao: PosSecaoAvulsaoProposicao;
 };
 
@@ -70,6 +78,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
         estadoSecoesRoteiro.get(roteiroProposicao.ementa.uuid)?.emEdicao
       "
       :is-apresentando="idSecaoEmApresentacao === roteiroProposicao.ementa.uuid"
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -103,9 +112,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_EMENTA,
           })
       "
@@ -127,6 +137,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.parecerDoRelator.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
@@ -160,9 +171,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR,
           })
       "
@@ -184,6 +196,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.discussao.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -218,6 +231,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.encerramentoDiscussao.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -251,9 +265,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO,
           })
       "
@@ -300,6 +315,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.anuncioVotacao.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -333,9 +349,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO,
           })
       "
@@ -356,6 +373,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.encaminhamento.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -391,9 +409,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO,
           })
       "
@@ -415,6 +434,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.bancada.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -448,9 +468,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_BANCADA,
           })
       "
@@ -471,6 +492,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
         idSecaoEmApresentacao === roteiroProposicao.votacao.uuid
       "
       :is-votacao="true"
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -504,9 +526,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_VOTACAO,
           })
       "
@@ -530,6 +553,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       :is-apresentando="
         idSecaoEmApresentacao === roteiroProposicao.redacaoFinal.uuid
       "
+      :titulo-editavel="enableEditTitulo"
       @keyup="
         () =>
           emit('editando', {
@@ -563,9 +587,10 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
       @remove="
-        (indiceSecao) =>
+        ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
             indiceSecao: indiceSecao,
+            uuid,
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL,
           })
       "
