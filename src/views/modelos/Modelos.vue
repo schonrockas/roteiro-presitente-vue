@@ -69,12 +69,12 @@ const placeholdersInfo = ref([
     description: 'Será substituído pelo Ano da proposição',
   },
   {
-    placeholder: '${situacao}',
-    description: 'Será substituído pelo Situação da sessão',
+    placeholder: '${turno}',
+    description: 'Será substituído pelo Turno da sessão',
   },
   {
-    placeholder: '${fase}',
-    description: 'Será substituído pelo Fase da subsessão',
+    placeholder: '${topico}',
+    description: 'Será substituído pelo Tópico da subsessão',
   },
   {
     placeholder: '${ementa}',
