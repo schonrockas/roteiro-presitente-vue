@@ -92,6 +92,10 @@ const placeholdersInfo = ref([
     placeholder: '${nomeProposicao}',
     description: 'Será substituído pela nomenclatura completa da proposição.',
   },
+  {
+    placeholder: '${relator}',
+    description: 'Será substituído pelo nome - partido do Relator.',
+  },
 ]);
 
 const showFormTipoModelo = ref(false);
