@@ -31,6 +31,17 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
 
 <template>
   <div>
+    <ItemSecaoAvulsaNavegacao
+      :secoes-avulsas="
+        roteiroProposicao.secoesAvulsas[
+          PosSecaoAvulsaoProposicao.SECOES_ANTES_EMENTA
+        ]
+      "
+      :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
+      @apresentar-secao="
+        (uuid) => emit('apresentarSecaoRoteiro', {uuidSecaoRoteiro: uuid})
+      "
+    />
     <ItemMenuNavegacao
       :id="roteiroProposicao.ementa.uuid"
       v-model="roteiroProposicao.ementa.isVisivel"

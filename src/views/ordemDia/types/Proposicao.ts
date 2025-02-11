@@ -17,6 +17,7 @@ export enum PosSecaoAvulsaoProposicao {
   SECOES_EMENTA = 'SECOES_EMENTA',
   SECOES_DESTAQUES = 'SECOES_DESTAQUES',
   SECOES_REDACAO_FINAL = 'SECOES_REDACAO_FINAL',
+  SECOES_ANTES_EMENTA = 'SECOES_ANTES_EMENTA',
 }
 
 export type CamposRoteiroProposicao =

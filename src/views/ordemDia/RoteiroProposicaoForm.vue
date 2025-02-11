@@ -66,6 +66,31 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
 <template>
   <div>
+    <SecaoAvulsa
+      v-model="
+        roteiroProposicao.secoesAvulsas[
+          PosSecaoAvulsaoProposicao.SECOES_ANTES_EMENTA
+        ]
+      "
+      :uuid-elemento-pai="roteiroProposicao.uuid"
+      @keyup="
+        (secao) =>
+          emit('editSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANTES_EMENTA,
+          })
+      "
+      @remove="
+        ({indiceSecao, uuid}) =>
+          emit('removeSecaoAvulsa', {
+            indiceSecao: indiceSecao,
+            uuid,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANTES_EMENTA,
+          })
+      "
+    />
     <SecaoDocumento
       v-show="roteiroProposicao.ementa.isVisivel"
       :id="roteiroProposicao.ementa.uuid"

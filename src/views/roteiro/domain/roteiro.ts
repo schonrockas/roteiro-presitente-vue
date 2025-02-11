@@ -377,7 +377,6 @@ export default class RoteiroPresidente {
     const secaoExistente = this.roteiro.secoesAvulsas[tipo].filter(
       (secao) => secao.uuid === secaoAvulsa.uuid
     );
-
     if (secaoExistente.length > 0) {
       secaoExistente[0].titulo = secaoAvulsa.titulo;
       secaoExistente[0].valor = secaoAvulsa.valor;
@@ -525,11 +524,15 @@ export default class RoteiroPresidente {
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
     addSecaoSeVisivel(roteiro.expediente);
     addSecaoSeVisivel(roteiro.linkExpediente);
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_EXPEDIENTE);
     addSecaoSeVisivel(roteiro.introducaoOrdemDia);
 
     this.roteiro.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
         subsessao.proposicoes.forEach((proposicao) => {
+          addSecoesSeVisiveis(
+            proposicao.roteiro.secoesAvulsas.SECOES_ANTES_EMENTA
+          );
           addSecaoSeVisivel(proposicao.roteiro.ementa);
           addSecoesProcedimentais(
             proposicao.roteiro.roteirosProcedimentais[
@@ -590,13 +593,16 @@ export default class RoteiroPresidente {
           addSecoesSeVisiveis(proposicao.roteiro.secoesAvulsas.SECOES_BANCADA);
           addSecaoSeVisivel(proposicao.roteiro.votacao);
           addSecoesSeVisiveis(proposicao.roteiro.secoesAvulsas.SECOES_VOTACAO);
+          proposicao.roteiro.destaquesRoteiros.forEach((destaque) => {
+            addSecoesProcedimentais(destaque);
+          });
+          addSecoesSeVisiveis(
+            proposicao.roteiro.secoesAvulsas.SECOES_DESTAQUES
+          );
           addSecaoSeVisivel(proposicao.roteiro.redacaoFinal);
           addSecoesSeVisiveis(
             proposicao.roteiro.secoesAvulsas.SECOES_REDACAO_FINAL
           );
-          proposicao.roteiro.destaquesRoteiros.forEach((destaque) => {
-            addSecoesProcedimentais(destaque);
-          });
         });
       });
     });

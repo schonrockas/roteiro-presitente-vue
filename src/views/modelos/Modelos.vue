@@ -18,6 +18,7 @@ import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
 import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
+import CustomProcedimentais from './CustomProcedimentais.vue';
 
 const processando = ref(false);
 
@@ -68,12 +69,12 @@ const placeholdersInfo = ref([
     description: 'Será substituído pelo Ano da proposição',
   },
   {
-    placeholder: '${situacao}',
-    description: 'Será substituído pelo Situação da sessão',
+    placeholder: '${turno}',
+    description: 'Será substituído pelo Turno da sessão',
   },
   {
-    placeholder: '${fase}',
-    description: 'Será substituído pelo Fase da subsessão',
+    placeholder: '${topico}',
+    description: 'Será substituído pelo Tópico da subsessão',
   },
   {
     placeholder: '${ementa}',
@@ -90,6 +91,10 @@ const placeholdersInfo = ref([
   {
     placeholder: '${nomeProposicao}',
     description: 'Será substituído pela nomenclatura completa da proposição.',
+  },
+  {
+    placeholder: '${relator}',
+    description: 'Será substituído pelo nome - partido do Relator.',
   },
 ]);
 
@@ -320,7 +325,72 @@ onUnmounted(() => {
       <RoteiroProposicaoForm
         v-model="roteiroProposicao"
         :enable-edit-titulo="true"
-      />
+        :is-modelo="true"
+      >
+        <template #procedimental-retirada-pauta>
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL RETIRADA DE PAUTA"
+            class="mt-3"
+          />
+          <CustomProcedimentais
+            label="Espaço para Requerimento de RETIRADA DE PAUTA"
+            class="mt-1"
+          />
+        </template>
+
+        <template #procedimental-adiamento-discussao>
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE ADIAMENTO DA DISCUSSÃO"
+            class="mt-3"
+          />
+          <CustomProcedimentais
+            label="Espaço para Requerimento de ADIAMENTO DA DISCUSSÃO"
+            class="mt-1"
+          />
+        </template>
+
+        <template #oradores-discussao>
+          <CustomProcedimentais
+            label="Espaço para ORADORES da DISCUSSÃO"
+            class="mt-3"
+          />
+        </template>
+
+        <template #procedimental-encerramento-discussao>
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE ADIAMENTO DA VOTAÇÃO"
+            class="mt-3"
+          />
+          <CustomProcedimentais
+            label="Espaço para Requerimento de ADIAMENTO DA VOTAÇÃO"
+            class="mt-1"
+          />
+        </template>
+        <template #oradores-encaminhamento>
+          <CustomProcedimentais
+            label="Espaço para ORADORES do ENCAMINHAMENTO"
+            class="mt-3"
+          />
+        </template>
+        <template #procedimental-votacao-nominal>
+          <CustomProcedimentais
+            label="Espaço para Requerimento de VOTAÇÃO NOMINAL"
+            class="mt-3"
+          />
+        </template>
+        <template #procedimental-votacao-nominal-destaques>
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE DESTAQUE"
+            class="mt-3"
+          />
+        </template>
+        <template #procedimental-destaques>
+          <CustomProcedimentais
+            label="Espaço para PROCEDIMENTAIS DE DESTAQUE"
+            class="mt-1"
+          />
+        </template>
+      </RoteiroProposicaoForm>
       <div class="floating-bar">
         <button
           class="btn btn-primary"
