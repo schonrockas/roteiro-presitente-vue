@@ -19,6 +19,7 @@ import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
 import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
 import CustomProcedimentais from './CustomProcedimentais.vue';
+import {storeToRefs} from 'pinia';
 
 const processando = ref(false);
 
@@ -28,13 +29,13 @@ const msg = useCustomToast();
 
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 
-const {usuarioLogado} = useUsuarioStore();
+const {usuarioLogado} = storeToRefs(useUsuarioStore());
 
 const obterModeloRoteiro = async (): Promise<void> => {
   try {
     processando.value = true;
     const {data} = await axios.get<RoteiroProposicao>(
-      `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/tipoProposicao/${tipoProposicaoSelecionada.value}`
+      `/v1/modelo/orgao/${usuarioLogado.value?.getPerfilAtivo()}/tipoProposicao/${tipoProposicaoSelecionada.value}`
     );
     Object.assign(roteiroProposicao, data);
   } catch (error) {
@@ -48,7 +49,7 @@ const salvarModelo = async (): Promise<void> => {
   try {
     processando.value = true;
     await axios.post(
-      `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/tipoProposicao/${tipoProposicaoSelecionada.value}`,
+      `/v1/modelo/orgao/${usuarioLogado.value?.getPerfilAtivo()}/tipoProposicao/${tipoProposicaoSelecionada.value}`,
       roteiroProposicao
     );
     msg.showSuccess('Modelo salvo com sucesso.');
@@ -172,6 +173,12 @@ const deletarTipoSelecionado = async (): Promise<void> => {
   }
 };
 
+const perfilLabel = computed(() => {
+  return Number(usuarioLogado.value?.getPerfilAtivo()) === Perfil.PLENARIO
+    ? 'Plenário'
+    : 'Comissão';
+});
+
 onUnmounted(() => {
   $reset();
 });
@@ -181,9 +188,7 @@ onUnmounted(() => {
   <div class="row overflow-y-auto menu-items mb-5">
     <div class="mt-4">
       <h2>
-        {{
-          `Cadastrar / Editar Modelos (${usuarioLogado?.getPerfilAtivo() === Perfil.PLENARIO ? 'Plenário' : 'Comissão'})`
-        }}
+        {{ `Cadastrar / Editar Modelos (${perfilLabel})` }}
       </h2>
       <div class="row mt-4">
         <div class="col-4">
