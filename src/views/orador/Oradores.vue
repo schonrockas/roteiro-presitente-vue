@@ -5,6 +5,7 @@ import axios from '@/plugins/axios';
 import {Orador} from '@/views/orador/types/Orador';
 import {TipoListaOrador} from './types/Orador';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
+import pako from "pako";
 
 export interface OradoresProps {
   oradores: Orador[] | undefined;
@@ -42,7 +43,7 @@ watch(
 );
 
 export interface OradoresEmits {
-  (event: 'atualizarOradores', payload: Orador[]): void;
+  (event: 'atualizarOradores', payload: string): void;
 }
 
 const emit = defineEmits<OradoresEmits>();
@@ -89,7 +90,10 @@ const atualizarOradores = (): void => {
       }
       oradoresAtualizados.value = data;
       if (oradoresAtualizados.value) {
-        emit('atualizarOradores', oradoresAtualizados.value);
+        const jsonData = JSON.stringify(data);
+        const compressedData = pako.deflate(jsonData);
+        const base64Data = btoa(String.fromCharCode(...compressedData));
+        emit('atualizarOradores', base64Data);
       }
     })
     .catch((error) => {
