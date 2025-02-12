@@ -612,6 +612,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
             />
 
             <SecaoAvulsa
+              v-if="roteiroEmEdicao.roteiro.inversaoPauta"
               :key="roteiroEmEdicao.roteiro.inversaoPauta.uuid"
               v-model="
                 roteiroEmEdicao.roteiro.secoesAvulsas[
