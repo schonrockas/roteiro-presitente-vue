@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onUnmounted, ref} from 'vue';
+import {computed, onUnmounted, ref, watch} from 'vue';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
@@ -182,6 +182,13 @@ const perfilLabel = computed(() => {
     ? 'Plenário'
     : 'Comissão';
 });
+
+watch(
+  () => usuarioLogado.value?.getPerfilAtivo(),
+  () => {
+    obterModeloRoteiro();
+  }
+);
 
 onUnmounted(() => {
   $reset();
