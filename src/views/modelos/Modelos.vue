@@ -16,7 +16,6 @@ import {useModeloStore} from '@/stores/useModeloStore';
 import RoteiroProposicaoForm from '@/views/ordemDia/RoteiroProposicaoForm.vue';
 import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
-// import {Perfil} from '@/models/usuario/negocio/Usuario';
 import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
 import CustomProcedimentais from './CustomProcedimentais.vue';
 
