@@ -23,8 +23,8 @@ const props = withDefaults(defineProps<OradoresProps>(), {
 
 const fields = [
   {key: 'nomeOradorFormatado', label: 'Oradores'},
-  {key: 'situacaoChamado', label: 'Chamado?'},
-  {key: 'situacaoFalou', label: 'Falou?'},
+  {key: 'situacaoChamado', label: 'Chamado?',  thClass: 'coluna-checkbox', tdClass: 'coluna-checkbox' },
+  {key: 'situacaoFalou', label: 'Falou?',  thClass: 'coluna-checkbox', tdClass: 'coluna-checkbox' },
 ];
 
 const oradoresAtualizados = ref<Orador[] | undefined>(props.oradores);
@@ -152,16 +152,20 @@ watch(
               {{ 'A favor:' }}
             </template>
             <template #cell(situacaoChamado)="data">
-              <BFormCheckbox
-                v-model="data.item.isChamado"
-                :disabled="true"
-              />
+              <div class="text-center">
+                <BFormCheckbox
+                  v-model="data.item.isChamado"
+                  :disabled="true"
+                />
+              </div>
             </template>
             <template #cell(situacaoFalou)="data">
-              <BFormCheckbox
-                v-model="data.item.isFalou"
-                :disabled="true"
-              />
+              <div class="text-center">
+                <BFormCheckbox
+                  v-model="data.item.isFalou"
+                  :disabled="true"
+                />
+             </div>
             </template>
           </BTable>
         </div>
@@ -177,16 +181,20 @@ watch(
               {{ 'Contra:' }}
             </template>
             <template #cell(situacaoChamado)="data">
-              <BFormCheckbox
-                v-model="data.item.isChamado"
-                :disabled="true"
-              />
+              <div class="text-center">
+                <BFormCheckbox
+                  v-model="data.item.isChamado"
+                  :disabled="true"
+                />
+              </div>
             </template>
             <template #cell(situacaoFalou)="data">
-              <BFormCheckbox
-                v-model="data.item.isFalou"
-                :disabled="true"
-              />
+              <div class="text-center">
+                <BFormCheckbox
+                  v-model="data.item.isFalou"
+                  :disabled="true"
+                />
+              </div>
             </template>
           </BTable>
         </div>
@@ -237,5 +245,9 @@ watch(
   .table-column {
     flex: 1 1 100%;
   }
+}
+
+.coluna-checkbox {
+  text-align: center !important;
 }
 </style>
