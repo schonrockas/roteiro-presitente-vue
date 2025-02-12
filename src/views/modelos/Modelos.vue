@@ -176,16 +176,12 @@ const deletarTipoSelecionado = async (): Promise<void> => {
   }
 };
 
-const perfilLabel = computed(() => {
-  return Number(usuarioLogado.value?.getPerfilAtivo()) === Perfil.PLENARIO
-    ? 'Plenário'
-    : 'Comissão';
-});
-
 watch(
   () => usuarioLogado.value?.getPerfilAtivo(),
   () => {
-    obterModeloRoteiro();
+    if (tipoProposicaoSelecionada.value) {
+      obterModeloRoteiro();
+    }
   }
 );
 
@@ -201,7 +197,9 @@ onUnmounted(() => {
   >
     <div class="mt-4">
       <h2>
-        {{ `Cadastrar / Editar Modelos (${perfilLabel})` }}
+        {{
+          `Cadastrar / Editar Modelos (${usuarioLogado.getPerfilAtivoLabel()})`
+        }}
       </h2>
       <div class="row mt-4">
         <div class="col-4">

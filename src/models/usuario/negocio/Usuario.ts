@@ -73,8 +73,8 @@ export class Usuario implements IUsuario {
       perfis.push(Perfil.COMISSAO);
     }
 
-    if (perfisSileg.includes('PLD_GERENCIAR_QUALQUER_TEMPORARIA')) {
-      perfis.push(Perfil['Comissão temporária']);
+    if (perfisSileg.includes('PLD_SEGURANCA_COMISSOES_TEMPORARIAS')) {
+      perfis.push(Perfil.COMISSAO_TEMPORARIA);
     }
 
     return new Usuario(ponto, nome, email, comissoes, perfis);
