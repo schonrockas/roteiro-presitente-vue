@@ -41,7 +41,7 @@ export type ProcedimentalUpdatedMsg = {
 export interface ItemProcedimentalEmits {
   (event: 'mudancaItemProcedimental', payload: ProcedimentalUpdatedMsg): void;
   (event: 'blur'): void;
-  (event: 'atualizarOradores', payload: Orador[]): void;
+  (event: 'atualizarOradores', payload: string): void;
 }
 
 const emit = defineEmits<ItemProcedimentalEmits>();
@@ -57,7 +57,7 @@ const fields = [{key: 'autor', label: 'Autores (selecione um)'}];
 const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
   const regexLocalAutor = /(do\(a\)|Autor:)\s+(\S+)/g;
 
-  return texto.replace(regexLocalAutor, (match, p1,) => {
+  return texto.replace(regexLocalAutor, (match, p1) => {
     return `${p1} ${nomeAutor}`;
   });
 };
@@ -88,7 +88,6 @@ const onRowSelected = (item): void => {
     roteiroProcedimental.value.votacao.uuid,
     roteiroProcedimental.value.votacao.valor
   );
-  
 };
 
 watch(
