@@ -101,7 +101,8 @@ const atualizarReuniao = async (): Promise<void> => {
       .catch((error) => msg.showError(tratarErroPadrao(error)))
       .finally(() => (processandoOrdemDia.value = false));
 
-    loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+      loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
   }
@@ -138,22 +139,23 @@ const salvar = (showMessage: boolean): void => {
 };
 
 const loadInversaoPauta = (codReuniao: string): void => {
+  
+  roteiroEmEdicao.roteiro.inversaoPauta.valor = "NENHUMA INVERSÃO DE PAUTA FOI ENCONTRADA";
+
   processandoMenuLateral.value = true;
   axios
     .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
     .then(({data}) => {
-      if (data.length === 0) {
-        roteiroEmEdicao.roteiro.inversaoPauta.valor = TextoInversaoPauta.padrao;
-        return;
-      }
+      if (data.length > 0) {
       const formattedData = data
         .map(
           (item) =>
             `• DO DEP. ${item.nomeAutor}, PARA O ITEM ${item.item} ; PROPOSIÇÃO: ${item.proposicao};\n`
         )
         .join('');
-      roteiroEmEdicao.roteiro.inversaoPauta.valor =
-        TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
+
+        roteiroEmEdicao.roteiro.inversaoPauta.valor = TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
+      }
     })
     .catch((error) => {
       msg.showError(tratarErroPadrao(error));
@@ -284,6 +286,7 @@ let pingIntervalId: ReturnType<typeof setInterval>;
 onMounted(async () => {
   if (isEdicao.value) {
     obterRoteiroParaEdicao();
+    loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
     roteiroEmEdicao.codRoteiroPresidente = props.codRoteiroPresidente || null;
     if (roteiroEmEdicao.codRoteiroPresidente) {
       WebSocketService.connect()
