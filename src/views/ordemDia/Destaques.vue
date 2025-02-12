@@ -28,7 +28,7 @@ export type DestaqueUpdateMsg = {
 export interface DestaquesEmits {
   (event: 'mudancaItemProcedimental', payload: DestaqueUpdateMsg): void;
   (event: 'blur'): void;
-  (event: 'atualizarOradores', payload: Orador[]): void;
+  (event: 'atualizarOradores', payload: string): void;
   (event: 'apresentarSecao', payload: {uuidSecaoRoteiro: string}): void;
 }
 
