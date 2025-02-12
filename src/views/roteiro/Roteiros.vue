@@ -49,9 +49,11 @@ async function buscarDados(): Promise<void> {
     }
 
     const codOrgaos =
-      usuarioLogado.getPerfilAtivo() == Perfil.PLENARIO
+      usuarioLogado.getPerfilAtivo() == Perfil.PLENARIO.id
         ? [usuarioLogado.getPerfilAtivo()]
-        : usuarioLogado?.getComissoes().map((com) => Number(com.value));
+        : usuarioLogado
+            ?.getComissoesPermanentes()
+            .map((com) => Number(com.value));
 
     roteiros.value = (await roteiroService.getRoteirosSalvos(
       codOrgaos,

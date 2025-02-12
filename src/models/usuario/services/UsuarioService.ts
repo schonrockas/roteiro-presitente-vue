@@ -2,7 +2,6 @@ import {Usuario} from '../negocio/Usuario';
 import ComissoesService from './ComissoesService';
 import pldClient from '@/plugins/pldClient';
 import {User} from 'oidc-client-ts';
-// import {useUsuarioStore} from './UseUsuarioStore';
 
 export type UsuarioConfig = {
   lastRoute: {
@@ -56,12 +55,13 @@ export default {
         perfisOrgaoResponse.orgaos
       );
 
-      return new Usuario(
+      return Usuario.criarUsuario(
         ponto,
         oidcUser.profile.name || '',
         oidcUser.profile.email || '',
         perfisOrgaoResponse.orgaos,
-        comissoes
+        comissoes,
+        perfisOrgaoResponse.perfis
       );
     } catch (error) {
       console.error(error);

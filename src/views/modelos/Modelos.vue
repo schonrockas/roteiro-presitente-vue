@@ -16,7 +16,7 @@ import {useModeloStore} from '@/stores/useModeloStore';
 import RoteiroProposicaoForm from '@/views/ordemDia/RoteiroProposicaoForm.vue';
 import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
-import {Perfil} from '@/models/usuario/negocio/Usuario';
+// import {Perfil} from '@/models/usuario/negocio/Usuario';
 import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
 import CustomProcedimentais from './CustomProcedimentais.vue';
 
@@ -178,11 +178,14 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="row overflow-y-auto menu-items mb-5">
+  <div
+    v-if="usuarioLogado"
+    class="row overflow-y-auto menu-items mb-5"
+  >
     <div class="mt-4">
       <h2>
         {{
-          `Cadastrar / Editar Modelos (${usuarioLogado?.getPerfilAtivo() === Perfil.PLENARIO ? 'Plenário' : 'Comissão'})`
+          `Cadastrar / Editar Modelos (${usuarioLogado.getPerfilAtivoLabel()})`
         }}
       </h2>
       <div class="row mt-4">

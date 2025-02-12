@@ -66,6 +66,7 @@ export interface EstadoVisibilidade {
 export enum CategoriaOrgao {
   Plenario = 180,
   Comissao = 1,
+  ComissaoTemporaria = 2,
 }
 
 export enum TipoEncerramento {

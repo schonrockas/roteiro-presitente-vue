@@ -426,17 +426,14 @@ const obterRoteiroOrgao = async (): Promise<void> => {
           />
 
           <div
-            v-if="
-              usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO &&
-              usuarioLogado?.isComissao()
-            "
+            v-if="usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO.id"
             class="card mt-4 p-2"
           >
             <h5 class="card-title">Comissão</h5>
             <div class="card-body">
               <BFormSelect
                 v-model="roteiroEmEdicao.codOrgao"
-                :options="usuarioLogado.getComissoes()"
+                :options="usuarioLogado.getComissoesPermanentes()"
               />
             </div>
           </div>
