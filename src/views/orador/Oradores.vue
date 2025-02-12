@@ -24,12 +24,12 @@ const props = withDefaults(defineProps<OradoresProps>(), {
 
 const fields = [
   {key: 'nomeOradorFormatado', label: 'Oradores'},
-  {key: 'situacaoChamado', label: 'Chamado?'},
-  {key: 'situacaoFalou', label: 'Falou?'},
+  {key: 'situacaoChamado', label: 'Chamado?', thClass: 'text-center', tdClass: 'text-center'},
+  {key: 'situacaoFalou', label: 'Falou?', thClass: 'text-center', tdClass: 'text-center'},
 ];
 
 const oradoresAtualizados = ref<Orador[] | undefined>(props.oradores);
-const isUpdating = ref(false); // Variável reativa para controlar o estado do loader
+const isUpdating = ref(false);
 
 onMounted(() => {
   oradoresAtualizados.value = props.oradores;
@@ -69,10 +69,10 @@ const oradoresContrarios = computed(() => {
 const {usuarioLogado} = useUsuarioStore();
 
 const atualizarOradores = (): void => {
-  isUpdating.value = true; // Mostra o loader
+  isUpdating.value = true;
 
   if (!props.tipoListaOrador) {
-    isUpdating.value = false; // Esconde o loader
+    isUpdating.value = false;
     return;
   }
 
