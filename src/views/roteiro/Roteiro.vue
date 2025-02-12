@@ -149,7 +149,7 @@ const loadInversaoPauta = (codReuniao: string): void => {
         const formattedData = data
           .map(
             (item) =>
-              `• DO DEP. ${item.nomeAutor}, PARA O ITEM ${item.item} ; PROPOSIÇÃO: ${item.proposicao};\n`
+              `• DO DEP. ${item.nomeAutor}, PARA O ${item.item} ; PROPOSIÇÃO: ${item.proposicao};\n`
           )
           .join('');
 
