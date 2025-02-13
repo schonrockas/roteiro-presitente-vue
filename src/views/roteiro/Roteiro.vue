@@ -57,7 +57,6 @@ export interface RoteiroProps {
 
 const props = defineProps<RoteiroProps>();
 const reuniaoSelecionada = ref<SelectOption>();
-const motivoCancelamento = ref<SelectOption>();
 
 const msg = useCustomToast();
 const route = useRoute();
@@ -108,12 +107,15 @@ const atualizarReuniao = async (): Promise<void> => {
 };
 
 const formatarMotivoCancelamento = (): void => {
-  if (motivoCancelamento.value && !isEdicao.value && roteiroEmEdicao.roteiro) {
+  if (roteiroEmEdicao.roteiro.motivoCancelamento && roteiroEmEdicao.roteiro) {
     roteiroEmEdicao.roteiro.encerramento.valor =
-      TextoCancelamento[motivoCancelamento.value.value];
+      TextoCancelamento[roteiroEmEdicao.roteiro.motivoCancelamento];
   }
   if (isEdicao.value) {
-    enviarAtualizacaoMotivoCancelamento(motivoCancelamento.value?.value);
+    enviarAtualizacaoCampo(
+      roteiroEmEdicao.roteiro.encerramento.uuid,
+      roteiroEmEdicao.roteiro.encerramento.valor
+    );
   }
 };
 
@@ -177,12 +179,8 @@ const {
 
 const {usuarioLogado} = useUsuarioStore();
 
-const {
-  enviarAtualizacaoCampo,
-  enviarAtualizacaoMotivoCancelamento,
-  handleMensagemRoteiro,
-  topicoRoteiroCampo,
-} = useRoteiroEdicaoWs(roteiroEmEdicao, sessionId);
+const {enviarAtualizacaoCampo, handleMensagemRoteiro, topicoRoteiroCampo} =
+  useRoteiroEdicaoWs(roteiroEmEdicao, sessionId);
 
 const {
   enviarAtualizacaoSecaoAvulsa,
@@ -401,6 +399,16 @@ const obterRoteiroOrgao = async (): Promise<void> => {
     processandoObterRoteiro.value = false;
   }
 };
+
+const comissaoTemporariaSelecionada = ref<SelectOption>();
+
+const setCodOgaoComissaoTemp = (): void => {
+  if (comissaoTemporariaSelecionada.value) {
+    roteiroEmEdicao.codOrgao = Number(
+      comissaoTemporariaSelecionada.value?.value
+    );
+  }
+};
 </script>
 
 <template>
@@ -428,14 +436,28 @@ const obterRoteiroOrgao = async (): Promise<void> => {
           />
 
           <div
-            v-if="usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO.id"
+            v-if="
+              usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO.id ||
+              usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO_TEMPORARIA.id
+            "
             class="card mt-4 p-2"
           >
             <h5 class="card-title">Comissão</h5>
             <div class="card-body">
               <BFormSelect
+                v-if="usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO.id"
                 v-model="roteiroEmEdicao.codOrgao"
                 :options="usuarioLogado.getComissoesPermanentes()"
+              />
+              <AutocompleteAsync
+                v-if="
+                  usuarioLogado?.getPerfilAtivo() ==
+                  Perfil.COMISSAO_TEMPORARIA.id
+                "
+                id="comissoes-temporarias"
+                v-model="comissaoTemporariaSelecionada"
+                api-url="/v1/orgaos/comissoes-temporarias/selectOptions"
+                @selecionado="setCodOgaoComissaoTemp"
               />
             </div>
           </div>
@@ -901,7 +923,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                 <div class="card-body">
                   <h5 class="card-title">Motivo</h5>
                   <b-form-select
-                    v-model="motivoCancelamento"
+                    v-model="roteiroEmEdicao.roteiro.motivoCancelamento"
                     :options="[
                       {
                         value: MotivoCancelamento.FaltaQuorum,
@@ -926,7 +948,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                   roteiroEmEdicao.roteiro.tipoCancelamento &&
                   (roteiroEmEdicao.roteiro.tipoCancelamento ===
                     TipoEncerramento.Encerramento ||
-                    motivoCancelamento)
+                    roteiroEmEdicao.roteiro.motivoCancelamento)
                 "
                 :id="roteiroEmEdicao.roteiro.encerramento.uuid"
                 v-model="roteiroEmEdicao.roteiro.encerramento"

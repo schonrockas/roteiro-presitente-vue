@@ -122,6 +122,7 @@ export type Roteiro = {
     | Record<PosSecaoAvulsaoRoteiro, SecaoRoteiro[]>
     | Record<string, never>;
   tipoCancelamento: string;
+  motivoCancelamento?: string;
 };
 
 export const roteiroPadrao: Roteiro = {
@@ -189,6 +190,7 @@ export const roteiroPadrao: Roteiro = {
     SECOES_INVERSAO_PAUTA: [],
   },
   tipoCancelamento: '',
+  motivoCancelamento: '',
 };
 
 export default class RoteiroPresidente {
