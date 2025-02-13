@@ -24,12 +24,12 @@ const props = withDefaults(defineProps<OradoresProps>(), {
 
 const fields = [
   {key: 'nomeOradorFormatado', label: 'Oradores'},
-  {key: 'situacaoChamado', label: 'Chamado?',  thClass: 'coluna-checkbox', tdClass: 'coluna-checkbox' },
-  {key: 'situacaoFalou', label: 'Falou?',  thClass: 'coluna-checkbox', tdClass: 'coluna-checkbox' },
+  {key: 'situacaoChamado', label: 'Chamado?', thClass: 'text-center', tdClass: 'text-center'},
+  {key: 'situacaoFalou', label: 'Falou?', thClass: 'text-center', tdClass: 'text-center'},
 ];
 
 const oradoresAtualizados = ref<Orador[] | undefined>(props.oradores);
-const isUpdating = ref(false); // Variável reativa para controlar o estado do loader
+const isUpdating = ref(false);
 
 onMounted(() => {
   oradoresAtualizados.value = props.oradores;
@@ -69,10 +69,10 @@ const oradoresContrarios = computed(() => {
 const {usuarioLogado} = useUsuarioStore();
 
 const atualizarOradores = (): void => {
-  isUpdating.value = true; // Mostra o loader
+  isUpdating.value = true;
 
   if (!props.tipoListaOrador) {
-    isUpdating.value = false; // Esconde o loader
+    isUpdating.value = false;
     return;
   }
 
@@ -100,7 +100,7 @@ const atualizarOradores = (): void => {
       console.error('Erro ao atualizar oradores:', error);
     })
     .finally(() => {
-      isUpdating.value = false; // Esconde o loader
+      isUpdating.value = false;
     });
 };
 
@@ -156,20 +156,16 @@ watch(
               {{ 'A favor:' }}
             </template>
             <template #cell(situacaoChamado)="data">
-              <div class="text-center">
-                <BFormCheckbox
-                  v-model="data.item.isChamado"
-                  :disabled="true"
-                />
-              </div>
+              <BFormCheckbox
+                v-model="data.item.isChamado"
+                :disabled="true"
+              />
             </template>
             <template #cell(situacaoFalou)="data">
-              <div class="text-center">
-                <BFormCheckbox
-                  v-model="data.item.isFalou"
-                  :disabled="true"
-                />
-             </div>
+              <BFormCheckbox
+                v-model="data.item.isFalou"
+                :disabled="true"
+              />
             </template>
           </BTable>
         </div>
@@ -185,20 +181,16 @@ watch(
               {{ 'Contra:' }}
             </template>
             <template #cell(situacaoChamado)="data">
-              <div class="text-center">
-                <BFormCheckbox
-                  v-model="data.item.isChamado"
-                  :disabled="true"
-                />
-              </div>
+              <BFormCheckbox
+                v-model="data.item.isChamado"
+                :disabled="true"
+              />
             </template>
             <template #cell(situacaoFalou)="data">
-              <div class="text-center">
-                <BFormCheckbox
-                  v-model="data.item.isFalou"
-                  :disabled="true"
-                />
-              </div>
+              <BFormCheckbox
+                v-model="data.item.isFalou"
+                :disabled="true"
+              />
             </template>
           </BTable>
         </div>
@@ -249,9 +241,5 @@ watch(
   .table-column {
     flex: 1 1 100%;
   }
-}
-
-.coluna-checkbox {
-  text-align: center !important;
 }
 </style>
