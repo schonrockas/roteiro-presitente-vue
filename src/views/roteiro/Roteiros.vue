@@ -58,7 +58,8 @@ async function buscarDados(): Promise<void> {
     roteiros.value = (await roteiroService.getRoteirosSalvos(
       codOrgaos,
       dataParam,
-      textoBuscaApelido.value
+      textoBuscaApelido.value,
+      usuarioLogado.getPerfilAtivo() == Perfil.COMISSAO_TEMPORARIA.id
     )) as RoteiroItemGrid[];
   } catch (error) {
     showError(tratarErroPadrao(error));

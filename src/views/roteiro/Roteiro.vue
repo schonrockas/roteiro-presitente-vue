@@ -400,12 +400,10 @@ const obterRoteiroOrgao = async (): Promise<void> => {
   }
 };
 
-const comissaoTemporariaSelecionada = ref<SelectOption>();
-
 const setCodOgaoComissaoTemp = (): void => {
-  if (comissaoTemporariaSelecionada.value) {
+  if (roteiroEmEdicao.comissaoSelecionada?.value) {
     roteiroEmEdicao.codOrgao = Number(
-      comissaoTemporariaSelecionada.value?.value
+      roteiroEmEdicao.comissaoSelecionada.value
     );
   }
 };
@@ -455,7 +453,7 @@ const setCodOgaoComissaoTemp = (): void => {
                   Perfil.COMISSAO_TEMPORARIA.id
                 "
                 id="comissoes-temporarias"
-                v-model="comissaoTemporariaSelecionada"
+                v-model="roteiroEmEdicao.comissaoSelecionada"
                 api-url="/v1/orgaos/comissoes-temporarias/selectOptions"
                 @selecionado="setCodOgaoComissaoTemp"
               />

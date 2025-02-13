@@ -73,7 +73,7 @@ export class Usuario implements IUsuario {
       perfis.push(Perfil.COMISSAO);
     }
 
-    if (perfisSileg.includes('PLD_SEGURANCA_COMISSOES_TEMPORARIAS')) {
+    if (perfisSileg.includes('PLD_GERENCIAR_QUALQUER_TEMPORARIA')) {
       perfis.push(Perfil.COMISSAO_TEMPORARIA);
     }
 

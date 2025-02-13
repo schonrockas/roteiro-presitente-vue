@@ -23,7 +23,6 @@ export function useRoteiroEdicaoWs(
     idCampo: string | undefined,
     valorCampo: string | undefined
   ) => void;
-  enviarAtualizacaoMotivoCancelamento: (valor: string | undefined) => void;
   handleMensagemRoteiro: (message: CampoRoteiroMessage) => void;
 } {
   const topicoRoteiroCampo = computed(
@@ -49,16 +48,6 @@ export function useRoteiroEdicaoWs(
     }
   };
 
-  const enviarAtualizacaoMotivoCancelamento = (
-    valor: string | undefined
-  ): void => {
-    if (valor) {
-      WebSocketService.sendMessage(topicoRoteiroCampo.value, {
-        motivoCancelamento: valor,
-      });
-    }
-  };
-
   const handleMensagemRoteiro = (message: CampoRoteiroMessage): void => {
     if (message.sessionId !== sessionId.value) {
       contador.value = 0;
@@ -74,7 +63,6 @@ export function useRoteiroEdicaoWs(
   return {
     topicoRoteiroCampo,
     enviarAtualizacaoCampo,
-    enviarAtualizacaoMotivoCancelamento,
     handleMensagemRoteiro,
   };
 }

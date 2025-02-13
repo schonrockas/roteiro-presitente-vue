@@ -51,16 +51,17 @@ export default {
     try {
       const ponto = oidcUser.profile.preferred_username || '';
       const perfisOrgaoResponse = await this.buscarUsuarioSileg(ponto);
-      const comissoes = await ComissoesService.obterComissoes(
-        perfisOrgaoResponse.orgaos
-      );
+      const comissoesPermanentes =
+        await ComissoesService.obterComissoesPermanentes(
+          perfisOrgaoResponse.orgaos
+        );
 
       return Usuario.criarUsuario(
         ponto,
         oidcUser.profile.name || '',
         oidcUser.profile.email || '',
         perfisOrgaoResponse.orgaos,
-        comissoes,
+        comissoesPermanentes,
         perfisOrgaoResponse.perfis
       );
     } catch (error) {
