@@ -283,13 +283,14 @@ export default class RoteiroPresidente {
   ): void {
     roteiro.uuid = this.replaceLastSegment(roteiro.uuid, newUUID);
 
-    roteiro.anuncio.uuid += `@${roteiro.uuid}`;
-
-    roteiro.votacao.uuid += `@${roteiro.uuid}`;
-
-    roteiro.encaminhamento.uuid += `@${roteiro.uuid}`;
-
-    roteiro.orientacaoBancada.uuid += `@${roteiro.uuid}`;
+    for (const key in roteiro) {
+      if (Object.prototype.hasOwnProperty.call(roteiro, key)) {
+        const value = roteiro[key];
+        if (this.isSecaoRoteiro(value)) {
+          (roteiro[key] as SecaoRoteiro).uuid += `@${roteiro.uuid}`;
+        }
+      }
+    }
   }
 
   mergeOrdemDia(ordemDiaExterno: Sessao[]): Sessao[] {
