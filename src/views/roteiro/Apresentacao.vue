@@ -110,6 +110,8 @@ const obterRoteiroParaEdicao = async (): Promise<void> => {
   }
 };
 
+const slideContent = ref<HTMLElement | null>(null);
+
 const nextSlide = (): void => {
   if (currentSlide.value < slides.value.length - 1) {
     currentSlide.value++;
@@ -118,6 +120,9 @@ const nextSlide = (): void => {
   }
   enviarApresentandoMessage(slides.value[currentSlide.value]);
   enviarMensagemProximoSlide(currentSlide.value);
+  if (slideContent.value) {
+    slideContent.value.scrollTo(0, 0);
+  }
 };
 
 const prevSlide = (): void => {
@@ -128,6 +133,9 @@ const prevSlide = (): void => {
   }
   enviarApresentandoMessage(slides.value[currentSlide.value]);
   enviarMensagemProximoSlide(currentSlide.value);
+  if (slideContent.value) {
+    slideContent.value.scrollTo(0, 0);
+  }
 };
 
 const handleKeyDown = (event: KeyboardEvent): void => {
@@ -343,7 +351,7 @@ onUnmounted(() => {
       ref="slideRef"
       class="slideshow-container"
     >
-      <div class="slideshow">
+      <div class="slideshow" ref="slideContent">
         <Slide
           :key="currentSlide"
           :slide="slides[currentSlide]"
