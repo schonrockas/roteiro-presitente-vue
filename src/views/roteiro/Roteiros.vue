@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref} from 'vue';
+import {ref, watch} from 'vue';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import {BTable, TableFieldRaw, useModalController} from 'bootstrap-vue-next';
 import {useRouter} from 'vue-router';
@@ -9,6 +9,7 @@ import {tratarErroPadrao} from '@/plugins/axios';
 import {RoteiroItemGrid} from './types';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
+import {storeToRefs} from 'pinia';
 
 const dataSelecionada = ref<Date | null>(null);
 const roteiros = ref<RoteiroItemGrid[]>([]);
@@ -28,10 +29,20 @@ const {confirm} = useModalController();
 const buscandoDados = ref(false);
 const textoBuscaApelido = ref<string>('');
 
-const {usuarioLogado} = useUsuarioStore();
+const {usuarioLogado} = storeToRefs(useUsuarioStore());
+
+const semParametrosSelecionados = (): boolean =>
+  dataSelecionada.value === null && !textoBuscaApelido.value;
+
+watch(
+  () => usuarioLogado.value?.perfilAtivo,
+  () => {
+    if (!semParametrosSelecionados()) buscarDados();
+  }
+);
 
 async function buscarDados(): Promise<void> {
-  if (dataSelecionada.value === null && !textoBuscaApelido.value) {
+  if (semParametrosSelecionados()) {
     showError('Nenhum parâmetro selecionado!');
     return;
   }
@@ -43,23 +54,23 @@ async function buscarDados(): Promise<void> {
       ? dataSelecionada.value.toISOString()
       : '';
 
-    if (usuarioLogado === null || usuarioLogado === undefined) {
+    if (usuarioLogado.value === null || usuarioLogado.value === undefined) {
       showError('Erro ao obter usuário logado');
       return;
     }
 
     const codOrgaos =
-      usuarioLogado.getPerfilAtivo() == Perfil.PLENARIO.id
-        ? [usuarioLogado.getPerfilAtivo()]
-        : usuarioLogado
-            ?.getComissoesPermanentes()
+      usuarioLogado.value.getPerfilAtivo() == Perfil.PLENARIO.id
+        ? [usuarioLogado.value.getPerfilAtivo()]
+        : usuarioLogado.value
+            .getComissoesPermanentes()
             .map((com) => Number(com.value));
 
     roteiros.value = (await roteiroService.getRoteirosSalvos(
       codOrgaos,
       dataParam,
       textoBuscaApelido.value,
-      usuarioLogado.getPerfilAtivo() == Perfil.COMISSAO_TEMPORARIA.id
+      usuarioLogado.value.getPerfilAtivo() == Perfil.COMISSAO_TEMPORARIA.id
     )) as RoteiroItemGrid[];
   } catch (error) {
     showError(tratarErroPadrao(error));
