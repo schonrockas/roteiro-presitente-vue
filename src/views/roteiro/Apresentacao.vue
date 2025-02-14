@@ -158,7 +158,7 @@ const handleVisibilidadeApresentacao = (
 
   if (mensagem.isVisivel) {
     slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
-    enviarApresentandoMessage(slides.value[currentSlide.value]);
+    enviarApresentandoMessage(slides.value[currentSlide.value]);    
     return;
   }
 
@@ -181,6 +181,9 @@ const handleAvancarParaSlide = (mensagem: AvancarSlideMessage): void => {
     if (slide.uuid === mensagem.uuidSecaoRoteiro) {
       currentSlide.value = index;
       enviarApresentandoMessage(slides.value[currentSlide.value]);
+      if (slideContent.value) {
+        slideContent.value.scrollTo(0, 0);
+      }
       return;
     }
   });
@@ -351,7 +354,10 @@ onUnmounted(() => {
       ref="slideRef"
       class="slideshow-container"
     >
-      <div class="slideshow" ref="slideContent">
+      <div 
+        ref="slideContent" 
+        class="slideshow"
+      >
         <Slide
           :key="currentSlide"
           :slide="slides[currentSlide]"
