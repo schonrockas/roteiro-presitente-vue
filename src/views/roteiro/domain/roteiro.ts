@@ -279,6 +279,32 @@ export default class RoteiroPresidente {
     return proposicoesMap;
   }
 
+  replaceLastSegment(input: string, newSegment: string): string {
+    const lastAtIndex = input.lastIndexOf('@');
+
+    if (lastAtIndex === -1) {
+      return input;
+    }
+
+    return input.substring(0, lastAtIndex + 1) + newSegment;
+  }
+
+  setUUIDRoteiroProcedimental(
+    roteiro: RoteiroProcedimental,
+    newUUID: string
+  ): void {
+    roteiro.uuid = this.replaceLastSegment(roteiro.uuid, newUUID);
+
+    for (const key in roteiro) {
+      if (Object.prototype.hasOwnProperty.call(roteiro, key)) {
+        const value = roteiro[key];
+        if (this.isSecaoRoteiro(value)) {
+          (roteiro[key] as SecaoRoteiro).uuid += `@${roteiro.uuid}`;
+        }
+      }
+    }
+  }
+
   mergeOrdemDia(ordemDiaExterno: Sessao[]): Sessao[] {
     if (!this.roteiro?.ordemDia) {
       return [];
@@ -297,11 +323,44 @@ export default class RoteiroPresidente {
           const proposicaoExistente = proposicoesMap.get(
             proposicaoExterna.codProposicao
           );
+
           if (proposicaoExistente) {
             proposicaoExistente.roteiro.roteirosProcedimentais =
               proposicaoExterna.roteiro.roteirosProcedimentais;
+
+            const uuidRoteiroProposicaoExistente =
+              proposicaoExistente.roteiro.uuid;
+
+            Object.values(TipoProcedimental).forEach((tipoProcedimental) => {
+              if (
+                proposicaoExistente.roteiro.roteirosProcedimentais[
+                  tipoProcedimental
+                ]
+              ) {
+                this.setUUIDRoteiroProcedimental(
+                  proposicaoExistente.roteiro.roteirosProcedimentais[
+                    tipoProcedimental
+                  ],
+                  uuidRoteiroProposicaoExistente
+                );
+              }
+            });
+
+            proposicaoExistente.roteiro.destaquesRoteiros =
+              proposicaoExterna.roteiro.destaquesRoteiros;
+
+            proposicaoExistente.roteiro.destaquesRoteiros.forEach(
+              (roteiroDestaque) => {
+                this.setUUIDRoteiroProcedimental(
+                  roteiroDestaque,
+                  uuidRoteiroProposicaoExistente
+                );
+              }
+            );
+
             proposicaoExistente.procedimentais =
               proposicaoExterna.procedimentais;
+
             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
 
             proposicoesMap.delete(proposicaoExterna.codProposicao);

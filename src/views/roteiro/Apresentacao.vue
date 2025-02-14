@@ -110,6 +110,8 @@ const obterRoteiroParaEdicao = async (): Promise<void> => {
   }
 };
 
+const slideContent = ref<HTMLElement | null>(null);
+
 const nextSlide = (): void => {
   if (currentSlide.value < slides.value.length - 1) {
     currentSlide.value++;
@@ -118,6 +120,9 @@ const nextSlide = (): void => {
   }
   enviarApresentandoMessage(slides.value[currentSlide.value]);
   enviarMensagemProximoSlide(currentSlide.value);
+  if (slideContent.value) {
+    slideContent.value.scrollTo(0, 0);
+  }
 };
 
 const prevSlide = (): void => {
@@ -128,6 +133,9 @@ const prevSlide = (): void => {
   }
   enviarApresentandoMessage(slides.value[currentSlide.value]);
   enviarMensagemProximoSlide(currentSlide.value);
+  if (slideContent.value) {
+    slideContent.value.scrollTo(0, 0);
+  }
 };
 
 const handleKeyDown = (event: KeyboardEvent): void => {
@@ -150,7 +158,7 @@ const handleVisibilidadeApresentacao = (
 
   if (mensagem.isVisivel) {
     slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
-    enviarApresentandoMessage(slides.value[currentSlide.value]);
+    enviarApresentandoMessage(slides.value[currentSlide.value]);    
     return;
   }
 
@@ -173,6 +181,9 @@ const handleAvancarParaSlide = (mensagem: AvancarSlideMessage): void => {
     if (slide.uuid === mensagem.uuidSecaoRoteiro) {
       currentSlide.value = index;
       enviarApresentandoMessage(slides.value[currentSlide.value]);
+      if (slideContent.value) {
+        slideContent.value.scrollTo(0, 0);
+      }
       return;
     }
   });
@@ -343,7 +354,10 @@ onUnmounted(() => {
       ref="slideRef"
       class="slideshow-container"
     >
-      <div class="slideshow">
+      <div 
+        ref="slideContent" 
+        class="slideshow"
+      >
         <Slide
           :key="currentSlide"
           :slide="slides[currentSlide]"
