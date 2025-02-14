@@ -700,6 +700,10 @@ const setCodOgaoComissaoTemp = (): void => {
               key="linkExpediente"
               v-model="roteiroEmEdicao.roteiro.linkExpediente"
               :ancora="roteiroEmEdicao.roteiro.linkExpediente.uuid"
+              :is-apresentando="
+                roteiroEmEdicao.roteiro.expediente?.uuid ===
+                secaoRoteiroEmApresentacao
+              "
               :row="1"
               :esconder-text-area="true"
             >
@@ -723,7 +727,7 @@ const setCodOgaoComissaoTemp = (): void => {
                     () =>
                       enviarMensagemAvancarSlide({
                         uuidSecaoRoteiro:
-                          roteiroEmEdicao.roteiro.linkExpediente?.uuid,
+                          roteiroEmEdicao.roteiro.expediente?.uuid,
                       })
                   "
                   @keyup="

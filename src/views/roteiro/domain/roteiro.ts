@@ -584,8 +584,14 @@ export default class RoteiroPresidente {
     addSecaoSeVisivel(roteiro.inversaoPauta);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
+    if (
+      roteiro.expediente &&
+      roteiro.linkExpediente &&
+      roteiro.linkExpediente.valor
+    ) {
+      roteiro.expediente.valor += `<br> <br> <a href=https://${roteiro.linkExpediente.valor}>Link Expediente</a>`;
+    }
     addSecaoSeVisivel(roteiro.expediente);
-    addSecaoSeVisivel(roteiro.linkExpediente);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_EXPEDIENTE);
     addSecaoSeVisivel(roteiro.introducaoOrdemDia);
 
