@@ -271,7 +271,7 @@ export default class RoteiroPresidente {
     const lastAtIndex = input.lastIndexOf('@');
 
     if (lastAtIndex === -1) {
-      return input; // Return original if no @ found
+      return input;
     }
 
     return input.substring(0, lastAtIndex + 1) + newSegment;
