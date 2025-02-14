@@ -23,10 +23,29 @@ export interface ItemProcedimentalProps {
   tipoListaOrador: TipoListaOrador;
 }
 
+export type Reuniao = {
+  dataReuniao: string;
+  tituloDataToString: string;
+};
+
+
+
 const props = defineProps<ItemProcedimentalProps>();
 const roteiroProcedimental = defineModel<RoteiroProcedimental>({
   required: true,
 });
+
+
+const getUniqueProcedimentaisByAutor = (procedimentais: Procedimental[]): Procedimental[] => {
+  const autoresSet = new Set();
+  return procedimentais.filter((procedimental) => {
+    if (!autoresSet.has(procedimental.autor)) {
+      autoresSet.add(procedimental.autor);
+      return true;
+    }
+    return false;
+  });
+};
 
 const {enviarMensagemAvancarSlide} = useHandleApresentacao(
   null,
@@ -55,10 +74,13 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 const fields = [{key: 'autor', label: 'Autores (selecione um)'}];
 
 const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
-  const regexLocalAutor = /(do\(a\)|Autor:)\s+(\S+)/g;
+  const regexLocalAutor = /(do\(a\)|Autor:)\s+([^\s]+(?:\s+[^\s]+)*)/g;
 
-  return texto.replace(regexLocalAutor, (match, p1) => {
-    return `${p1} ${nomeAutor}`;
+  return texto.replace(regexLocalAutor, (match, p1, p2) => {
+    if (p2 !== nomeAutor) {
+      return `${p1} ${nomeAutor}`;
+    }
+    return match;
   });
 };
 
@@ -97,6 +119,7 @@ watch(
       onRowSelected(props.procedimentais[0]);
     }
   }
+  
 );
 
 onMounted(() => {
@@ -169,7 +192,7 @@ const {isIdSelected} = useScrollingStore();
           "
           ref="selectableTable"
           :fields="fields"
-          :items="procedimentais"
+          :items="getUniqueProcedimentaisByAutor(procedimentais)"
           selectable
           select-mode="single"
           responsive="sm"
