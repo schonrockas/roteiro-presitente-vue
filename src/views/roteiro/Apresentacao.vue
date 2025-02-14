@@ -158,7 +158,7 @@ const handleVisibilidadeApresentacao = (
 
   if (mensagem.isVisivel) {
     slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
-    enviarApresentandoMessage(slides.value[currentSlide.value]);    
+    enviarApresentandoMessage(slides.value[currentSlide.value]);
     return;
   }
 
@@ -290,8 +290,18 @@ const handleMensagemAck = (mensagem: AckMessage): void => {
   enviarMensagemProximoSlide(currentSlide.value);
 };
 
+const pararApresentacao = (): void => {
+  enviarApresentandoMessage({
+    uuid: '',
+    titulo: '',
+    valor: '',
+    isVisivel: true,
+  });
+};
+
 onMounted(async () => {
   window.addEventListener('keydown', handleKeyDown);
+  window.addEventListener('beforeunload', pararApresentacao);
   await obterRoteiroParaEdicao();
   sessionId.value = await WebSocketService.connect();
   WebSocketService.subscribe(topicoRoteiroCampo.value, handleAtualizacaoCampo);
@@ -344,6 +354,7 @@ onUnmounted(() => {
   store.$reset();
   WebSocketService.disconnect();
   window.removeEventListener('keydown', handleKeyDown);
+  window.removeEventListener('beforeunload', pararApresentacao);
 });
 </script>
 
@@ -354,8 +365,8 @@ onUnmounted(() => {
       ref="slideRef"
       class="slideshow-container"
     >
-      <div 
-        ref="slideContent" 
+      <div
+        ref="slideContent"
         class="slideshow"
       >
         <Slide
@@ -364,9 +375,9 @@ onUnmounted(() => {
         />
       </div>
 
-      <div 
+      <div
         class="page-indicator"
-        :class="{ fullscreen: isFullscreen }"
+        :class="{fullscreen: isFullscreen}"
       >
         {{ currentSlide + 1 }} / {{ slides.length }}
       </div>
@@ -374,14 +385,14 @@ onUnmounted(() => {
       <div class="nav-buttons">
         <button
           class="nav-button prev"
-          :class="{ fullscreen: isFullscreen }"
+          :class="{fullscreen: isFullscreen}"
           @click="prevSlide"
         >
           <FontAwesomeIcon icon="fa-arrow-left" />
         </button>
         <button
           class="nav-button next"
-          :class="{ fullscreen: isFullscreen }"
+          :class="{fullscreen: isFullscreen}"
           @click="nextSlide"
         >
           <FontAwesomeIcon icon="fa-arrow-right" />
@@ -390,7 +401,7 @@ onUnmounted(() => {
 
       <button
         class="fullscreen-button"
-        :class="{ fullscreen: isFullscreen }"
+        :class="{fullscreen: isFullscreen}"
         @click="toggle"
       >
         <FontAwesomeIcon :icon="isFullscreen ? 'fa-compress' : 'fa-expand'" />
@@ -489,7 +500,4 @@ onUnmounted(() => {
 .nav-button.next.fullscreen {
   color: white; /* Cor quando estiver em fullscreen */
 }
-
-
-
 </style>
