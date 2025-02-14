@@ -364,19 +364,24 @@ onUnmounted(() => {
         />
       </div>
 
-      <div class="page-indicator">
+      <div 
+        class="page-indicator"
+        :class="{ fullscreen: isFullscreen }"
+      >
         {{ currentSlide + 1 }} / {{ slides.length }}
       </div>
 
       <div class="nav-buttons">
         <button
           class="nav-button prev"
+          :class="{ fullscreen: isFullscreen }"
           @click="prevSlide"
         >
           <FontAwesomeIcon icon="fa-arrow-left" />
         </button>
         <button
           class="nav-button next"
+          :class="{ fullscreen: isFullscreen }"
           @click="nextSlide"
         >
           <FontAwesomeIcon icon="fa-arrow-right" />
@@ -385,6 +390,7 @@ onUnmounted(() => {
 
       <button
         class="fullscreen-button"
+        :class="{ fullscreen: isFullscreen }"
         @click="toggle"
       >
         <FontAwesomeIcon :icon="isFullscreen ? 'fa-compress' : 'fa-expand'" />
@@ -458,4 +464,32 @@ onUnmounted(() => {
   cursor: pointer;
   user-select: none;
 }
+
+.nav-button,
+.fullscreen-button,
+.page-indicator {
+  color: black; /* Cor padrão */
+  transition: color 0.3s ease-in-out;
+}
+
+/* Quando estiver em fullscreen, todos os botões e o indicador de página ficam brancos */
+.nav-button.fullscreen,
+.fullscreen-button.fullscreen,
+.page-indicator.fullscreen {
+  color: white;
+}
+
+/* Especificamente para os botões prev e next */
+.nav-button.prev,
+.nav-button.next {
+  color: black; /* Cor padrão */
+}
+
+.nav-button.prev.fullscreen,
+.nav-button.next.fullscreen {
+  color: white; /* Cor quando estiver em fullscreen */
+}
+
+
+
 </style>
