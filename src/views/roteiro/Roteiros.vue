@@ -49,14 +49,17 @@ async function buscarDados(): Promise<void> {
     }
 
     const codOrgaos =
-      usuarioLogado.getPerfilAtivo() == Perfil.PLENARIO
+      usuarioLogado.getPerfilAtivo() == Perfil.PLENARIO.id
         ? [usuarioLogado.getPerfilAtivo()]
-        : usuarioLogado?.getComissoes().map((com) => Number(com.value));
+        : usuarioLogado
+            ?.getComissoesPermanentes()
+            .map((com) => Number(com.value));
 
     roteiros.value = (await roteiroService.getRoteirosSalvos(
       codOrgaos,
       dataParam,
-      textoBuscaApelido.value
+      textoBuscaApelido.value,
+      usuarioLogado.getPerfilAtivo() == Perfil.COMISSAO_TEMPORARIA.id
     )) as RoteiroItemGrid[];
   } catch (error) {
     showError(tratarErroPadrao(error));

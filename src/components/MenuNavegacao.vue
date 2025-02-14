@@ -79,6 +79,30 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
   />
 
   <ItemMenuNavegacao
+    v-if="roteiro.inversaoPauta"
+    :id="roteiro.inversaoPauta.uuid"
+    v-model="roteiro.inversaoPauta.isVisivel"
+    titulo="Inversão de Pauta"
+    :ancora="roteiro.inversaoPauta.uuid"
+    :enable-collapse="false"
+    :is-apresentando="roteiro.inversaoPauta.uuid === secaoRoteiroEmApresentacao"
+    @apresentar-secao="
+      () =>
+        enviarMensagemAvancarSlide({
+          uuidSecaoRoteiro: roteiro.inversaoPauta.uuid,
+        })
+    "
+  />
+
+  <ItemSecaoAvulsaNavegacao
+    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA"
+    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+    @apresentar-secao="
+      (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
+    "
+  />
+
+  <ItemMenuNavegacao
     v-if="roteiro.expediente"
     :id="roteiro.expediente.uuid"
     v-model="roteiro.expediente.isVisivel"

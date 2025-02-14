@@ -2,7 +2,6 @@ import {Usuario} from '../negocio/Usuario';
 import ComissoesService from './ComissoesService';
 import pldClient from '@/plugins/pldClient';
 import {User} from 'oidc-client-ts';
-// import {useUsuarioStore} from './UseUsuarioStore';
 
 export type UsuarioConfig = {
   lastRoute: {
@@ -48,23 +47,22 @@ export interface DecodedToken {
 }
 
 export default {
-  // buscarUsuarioAutenticado() {
-  //   return axios.get(`${import.meta.env.VITE_API_PLD}/usuario-autenticado`);
-  // },
   async criarUsuario(oidcUser: User): Promise<Usuario> {
     try {
       const ponto = oidcUser.profile.preferred_username || '';
       const perfisOrgaoResponse = await this.buscarUsuarioSileg(ponto);
-      const comissoes = await ComissoesService.obterComissoes(
-        perfisOrgaoResponse.orgaos
-      );
+      const comissoesPermanentes =
+        await ComissoesService.obterComissoesPermanentes(
+          perfisOrgaoResponse.orgaos
+        );
 
-      return new Usuario(
+      return Usuario.criarUsuario(
         ponto,
         oidcUser.profile.name || '',
         oidcUser.profile.email || '',
         perfisOrgaoResponse.orgaos,
-        comissoes
+        comissoesPermanentes,
+        perfisOrgaoResponse.perfis
       );
     } catch (error) {
       console.error(error);
@@ -85,21 +83,4 @@ export default {
         });
     });
   },
-  // buscarOrgaosDoUsuario() {
-  //   return axios.get(
-  //     `${import.meta.env.VITE_API_PLD}/usuario-autenticado/orgaos`
-  //   );
-  // },
-  // refreshUsuarioAutenticado() {
-  //   return axios.patch(
-  //     `${import.meta.env.VITE_API_PLD}/usuario-autenticado/refresh`
-  //   );
-  // },
-  // salvarConfiguracaoDeUsuario(configuracao: any) {
-  //   return axios.put(
-  //     `${import.meta.env.VITE_PLD_SILEG_API}/configuracoes-usuario`,
-  //     configuracao,
-  //     {headers: {'Content-Type': 'text/plain'}}
-  //   );
-  // },
 };

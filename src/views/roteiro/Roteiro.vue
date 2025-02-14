@@ -16,11 +16,15 @@ import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
 import {
+  MotivoCancelamento,
+  TextoCancelamento,
+  TextoInversaoPauta,
+} from '@/core/textoPadraoEnum';
+import {
   PosSecaoAvulsaoRoteiro,
   Sessao,
   TipoEncerramento,
 } from '@/views/roteiro/domain/roteiro';
-import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
 import axios, {isUnauthorized, tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/ArquivoService';
 import WebSocketService from '@/services/WebsocketService';
@@ -53,7 +57,6 @@ export interface RoteiroProps {
 
 const props = defineProps<RoteiroProps>();
 const reuniaoSelecionada = ref<SelectOption>();
-const motivoCancelamento = ref<SelectOption>();
 
 const msg = useCustomToast();
 const route = useRoute();
@@ -96,18 +99,23 @@ const atualizarReuniao = async (): Promise<void> => {
       })
       .catch((error) => msg.showError(tratarErroPadrao(error)))
       .finally(() => (processandoOrdemDia.value = false));
+
+    loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
   }
 };
 
 const formatarMotivoCancelamento = (): void => {
-  if (motivoCancelamento.value && !isEdicao.value && roteiroEmEdicao.roteiro) {
+  if (roteiroEmEdicao.roteiro.motivoCancelamento && roteiroEmEdicao.roteiro) {
     roteiroEmEdicao.roteiro.encerramento.valor =
-      TextoCancelamento[motivoCancelamento.value.value];
+      TextoCancelamento[roteiroEmEdicao.roteiro.motivoCancelamento];
   }
   if (isEdicao.value) {
-    enviarAtualizacaoMotivoCancelamento(motivoCancelamento.value?.value);
+    enviarAtualizacaoCampo(
+      roteiroEmEdicao.roteiro.encerramento.uuid,
+      roteiroEmEdicao.roteiro.encerramento.valor
+    );
   }
 };
 
@@ -131,6 +139,34 @@ const salvar = (showMessage: boolean): void => {
     });
 };
 
+const loadInversaoPauta = (codReuniao: string): void => {
+  roteiroEmEdicao.roteiro.inversaoPauta.valor =
+    'NENHUMA INVERSÃO DE PAUTA FOI ENCONTRADA';
+
+  processandoMenuLateral.value = true;
+  axios
+    .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
+    .then(({data}) => {
+      if (data.length > 0) {
+        const formattedData = data
+          .map(
+            (item) =>
+              `• DO DEP. ${item.nomeAutor}, PARA O ${item.item} ; PROPOSIÇÃO: ${item.proposicao};\n`
+          )
+          .join('');
+
+        roteiroEmEdicao.roteiro.inversaoPauta.valor =
+          TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
+      }
+    })
+    .catch((error) => {
+      msg.showError(tratarErroPadrao(error));
+    })
+    .finally(() => {
+      processandoMenuLateral.value = false;
+    });
+};
+
 // Comunicação web socket
 
 const {
@@ -143,12 +179,8 @@ const {
 
 const {usuarioLogado} = useUsuarioStore();
 
-const {
-  enviarAtualizacaoCampo,
-  enviarAtualizacaoMotivoCancelamento,
-  handleMensagemRoteiro,
-  topicoRoteiroCampo,
-} = useRoteiroEdicaoWs(roteiroEmEdicao, sessionId);
+const {enviarAtualizacaoCampo, handleMensagemRoteiro, topicoRoteiroCampo} =
+  useRoteiroEdicaoWs(roteiroEmEdicao, sessionId);
 
 const {
   enviarAtualizacaoSecaoAvulsa,
@@ -367,6 +399,14 @@ const obterRoteiroOrgao = async (): Promise<void> => {
     processandoObterRoteiro.value = false;
   }
 };
+
+const setCodOgaoComissaoTemp = (): void => {
+  if (roteiroEmEdicao.comissaoSelecionada?.value) {
+    roteiroEmEdicao.codOrgao = Number(
+      roteiroEmEdicao.comissaoSelecionada.value
+    );
+  }
+};
 </script>
 
 <template>
@@ -395,16 +435,27 @@ const obterRoteiroOrgao = async (): Promise<void> => {
 
           <div
             v-if="
-              usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO &&
-              usuarioLogado?.isComissao()
+              usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO.id ||
+              usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO_TEMPORARIA.id
             "
             class="card mt-4 p-2"
           >
             <h5 class="card-title">Comissão</h5>
             <div class="card-body">
               <BFormSelect
+                v-if="usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO.id"
                 v-model="roteiroEmEdicao.codOrgao"
-                :options="usuarioLogado.getComissoes()"
+                :options="usuarioLogado.getComissoesPermanentes()"
+              />
+              <AutocompleteAsync
+                v-if="
+                  usuarioLogado?.getPerfilAtivo() ==
+                  Perfil.COMISSAO_TEMPORARIA.id
+                "
+                id="comissoes-temporarias"
+                v-model="roteiroEmEdicao.comissaoSelecionada"
+                api-url="/v1/orgaos/comissoes-temporarias/selectOptions"
+                @selecionado="setCodOgaoComissaoTemp"
               />
             </div>
           </div>
@@ -537,6 +588,70 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                     indiceSecao,
                     uuid,
                     PosSecaoAvulsaoRoteiro.SECOES_ATAS
+                  )
+              "
+            />
+
+            <SecaoDocumento
+              v-if="roteiroEmEdicao.roteiro.inversaoPauta"
+              v-show="roteiroEmEdicao.roteiro.inversaoPauta.isVisivel"
+              :id="roteiroEmEdicao.roteiro.inversaoPauta.uuid"
+              key="inversaoPauta"
+              v-model="roteiroEmEdicao.roteiro.inversaoPauta"
+              :ancora="roteiroEmEdicao.roteiro.inversaoPauta.uuid"
+              :is-apresentando="
+                roteiroEmEdicao.roteiro.inversaoPauta.uuid ===
+                secaoRoteiroEmApresentacao
+              "
+              :em-edicao="
+                estadoSecoesRoteiro.get(
+                  roteiroEmEdicao.roteiro.inversaoPauta.uuid
+                )?.emEdicao
+              "
+              :msg-edicao="
+                estadoSecoesRoteiro.get(
+                  roteiroEmEdicao.roteiro.inversaoPauta.uuid
+                )?.msgEdicao
+              "
+              @keyup="
+                () =>
+                  enviarAtualizacaoCampo(
+                    roteiroEmEdicao.roteiro.inversaoPauta.uuid,
+                    roteiroEmEdicao.roteiro.inversaoPauta.valor
+                  )
+              "
+              @apresentar-secao="
+                () =>
+                  enviarMensagemAvancarSlide({
+                    uuidSecaoRoteiro:
+                      roteiroEmEdicao.roteiro.inversaoPauta.uuid,
+                  })
+              "
+              @blur="() => enviarTerminoEdicaoCampo()"
+            />
+
+            <SecaoAvulsa
+              v-if="roteiroEmEdicao.roteiro.inversaoPauta"
+              :key="roteiroEmEdicao.roteiro.inversaoPauta.uuid"
+              v-model="
+                roteiroEmEdicao.roteiro.secoesAvulsas[
+                  PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA
+                ]
+              "
+              @blur="() => enviarTerminoEdicaoCampo()"
+              @keyup="
+                (secaoAvulsa) =>
+                  enviarAtualizacaoSecaoAvulsa(
+                    secaoAvulsa,
+                    PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA
+                  )
+              "
+              @remove="
+                ({indiceSecao, uuid}) =>
+                  enviarExclusaoSecaoAvulsa(
+                    indiceSecao,
+                    uuid,
+                    PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA
                   )
               "
             />
@@ -691,12 +806,6 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                   )
               "
             />
-            <!-- <div class="card mt-4 p-2" v-if="roteiroEmEdicao.reuniao && roteiroEmEdicao.inversaoPautas.length > 0">
-              <h5 class="card-title">Inversão de pauta</h5>
-              <div class="card-body">
-                <SecaoDocumento id="secaoInversaoPauta" :row="3" v-model="roteiroEmEdicao.inversaoPautas" />
-              </div>
-            </div> -->
 
             <OrdemDia
               ref="ordemDia"
@@ -812,7 +921,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                 <div class="card-body">
                   <h5 class="card-title">Motivo</h5>
                   <b-form-select
-                    v-model="motivoCancelamento"
+                    v-model="roteiroEmEdicao.roteiro.motivoCancelamento"
                     :options="[
                       {
                         value: MotivoCancelamento.FaltaQuorum,
@@ -837,7 +946,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                   roteiroEmEdicao.roteiro.tipoCancelamento &&
                   (roteiroEmEdicao.roteiro.tipoCancelamento ===
                     TipoEncerramento.Encerramento ||
-                    motivoCancelamento)
+                    roteiroEmEdicao.roteiro.motivoCancelamento)
                 "
                 :id="roteiroEmEdicao.roteiro.encerramento.uuid"
                 v-model="roteiroEmEdicao.roteiro.encerramento"

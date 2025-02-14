@@ -16,7 +16,6 @@ import {useModeloStore} from '@/stores/useModeloStore';
 import RoteiroProposicaoForm from '@/views/ordemDia/RoteiroProposicaoForm.vue';
 import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
-import {Perfil} from '@/models/usuario/negocio/Usuario';
 import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
 import CustomProcedimentais from './CustomProcedimentais.vue';
 import {storeToRefs} from 'pinia';
@@ -177,16 +176,12 @@ const deletarTipoSelecionado = async (): Promise<void> => {
   }
 };
 
-const perfilLabel = computed(() => {
-  return Number(usuarioLogado.value?.getPerfilAtivo()) === Perfil.PLENARIO
-    ? 'Plenário'
-    : 'Comissão';
-});
-
 watch(
   () => usuarioLogado.value?.getPerfilAtivo(),
   () => {
-    obterModeloRoteiro();
+    if (tipoProposicaoSelecionada.value) {
+      obterModeloRoteiro();
+    }
   }
 );
 
@@ -196,10 +191,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="row overflow-y-auto menu-items mb-5">
+  <div
+    v-if="usuarioLogado"
+    class="row overflow-y-auto menu-items mb-5"
+  >
     <div class="mt-4">
       <h2>
-        {{ `Cadastrar / Editar Modelos (${perfilLabel})` }}
+        {{
+          `Cadastrar / Editar Modelos (${usuarioLogado.getPerfilAtivoLabel()})`
+        }}
       </h2>
       <div class="row mt-4">
         <div class="col-4">

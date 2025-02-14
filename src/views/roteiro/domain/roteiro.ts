@@ -66,6 +66,7 @@ export interface EstadoVisibilidade {
 export enum CategoriaOrgao {
   Plenario = 180,
   Comissao = 1,
+  ComissaoTemporaria = 2,
 }
 
 export enum TipoEncerramento {
@@ -102,6 +103,7 @@ export enum PosSecaoAvulsaoRoteiro {
   SECOES_ATAS = 'SECOES_ATAS',
   SECOES_ENCERRAMENTO = 'SECOES_ENCERRAMENTO',
   SECOES_EXPEDIENTE = 'SECOES_EXPEDIENTE',
+  SECOES_INVERSAO_PAUTA = 'SECOES_INVERSAO_PAUTA',
 }
 
 export type Roteiro = {
@@ -109,6 +111,7 @@ export type Roteiro = {
   abertura: SecaoRoteiro;
   apelido: SecaoRoteiro;
   atas: SecaoRoteiro;
+  inversaoPauta: SecaoRoteiro;
   encerramento: SecaoRoteiro;
   expediente?: SecaoRoteiro;
   linkExpediente?: SecaoRoteiro;
@@ -119,6 +122,7 @@ export type Roteiro = {
     | Record<PosSecaoAvulsaoRoteiro, SecaoRoteiro[]>
     | Record<string, never>;
   tipoCancelamento: string;
+  motivoCancelamento?: string;
 };
 
 export const roteiroPadrao: Roteiro = {
@@ -138,6 +142,12 @@ export const roteiroPadrao: Roteiro = {
   atas: {
     valor: '',
     titulo: 'Atas',
+    isVisivel: true,
+    uuid: uuidv4(),
+  },
+  inversaoPauta: {
+    valor: '',
+    titulo: 'Inversão de Pauta',
     isVisivel: true,
     uuid: uuidv4(),
   },
@@ -177,8 +187,10 @@ export const roteiroPadrao: Roteiro = {
     SECOES_ATAS: [],
     SECOES_ENCERRAMENTO: [],
     SECOES_EXPEDIENTE: [],
+    SECOES_INVERSAO_PAUTA: [],
   },
   tipoCancelamento: '',
+  motivoCancelamento: '',
 };
 
 export default class RoteiroPresidente {
@@ -267,8 +279,33 @@ export default class RoteiroPresidente {
     return proposicoesMap;
   }
 
+  replaceLastSegment(input: string, newSegment: string): string {
+    const lastAtIndex = input.lastIndexOf('@');
+
+    if (lastAtIndex === -1) {
+      return input;
+    }
+
+    return input.substring(0, lastAtIndex + 1) + newSegment;
+  }
+
+  setUUIDRoteiroProcedimental(
+    roteiro: RoteiroProcedimental,
+    newUUID: string
+  ): void {
+    roteiro.uuid = this.replaceLastSegment(roteiro.uuid, newUUID);
+
+    for (const key in roteiro) {
+      if (Object.prototype.hasOwnProperty.call(roteiro, key)) {
+        const value = roteiro[key];
+        if (this.isSecaoRoteiro(value)) {
+          (roteiro[key] as SecaoRoteiro).uuid += `@${roteiro.uuid}`;
+        }
+      }
+    }
+  }
+
   mergeOrdemDia(ordemDiaExterno: Sessao[]): Sessao[] {
-    //TODO entender o porquê da referência dos uuid estar se perdendo.
     if (!this.roteiro?.ordemDia) {
       return [];
     }
@@ -286,16 +323,45 @@ export default class RoteiroPresidente {
           const proposicaoExistente = proposicoesMap.get(
             proposicaoExterna.codProposicao
           );
+
           if (proposicaoExistente) {
             proposicaoExistente.roteiro.roteirosProcedimentais =
               proposicaoExterna.roteiro.roteirosProcedimentais;
 
+            const uuidRoteiroProposicaoExistente =
+              proposicaoExistente.roteiro.uuid;
+
+            Object.values(TipoProcedimental).forEach((tipoProcedimental) => {
+              if (
+                proposicaoExistente.roteiro.roteirosProcedimentais[
+                  tipoProcedimental
+                ]
+              ) {
+                this.setUUIDRoteiroProcedimental(
+                  proposicaoExistente.roteiro.roteirosProcedimentais[
+                    tipoProcedimental
+                  ],
+                  uuidRoteiroProposicaoExistente
+                );
+              }
+            });
+
+            proposicaoExistente.roteiro.destaquesRoteiros =
+              proposicaoExterna.roteiro.destaquesRoteiros;
+
+            proposicaoExistente.roteiro.destaquesRoteiros.forEach(
+              (roteiroDestaque) => {
+                this.setUUIDRoteiroProcedimental(
+                  roteiroDestaque,
+                  uuidRoteiroProposicaoExistente
+                );
+              }
+            );
+
             proposicaoExistente.procedimentais =
               proposicaoExterna.procedimentais;
 
-            const uuidRoteiroExterno = proposicaoExterna.roteiro.uuid;
             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
-            proposicaoExterna.roteiro.uuid = uuidRoteiroExterno;
 
             proposicoesMap.delete(proposicaoExterna.codProposicao);
           }
@@ -515,6 +581,8 @@ export default class RoteiroPresidente {
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ABERTURA);
     addSecaoSeVisivel(roteiro.atas);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ATAS);
+    addSecaoSeVisivel(roteiro.inversaoPauta);
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
     addSecaoSeVisivel(roteiro.expediente);
     addSecaoSeVisivel(roteiro.linkExpediente);

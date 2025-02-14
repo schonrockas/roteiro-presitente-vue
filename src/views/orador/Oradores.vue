@@ -100,7 +100,7 @@ const atualizarOradores = (): void => {
       console.error('Erro ao atualizar oradores:', error);
     })
     .finally(() => {
-      isUpdating.value = false; // Esconde o loader
+      isUpdating.value = false;
     });
 };
 
