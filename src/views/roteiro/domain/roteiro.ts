@@ -268,6 +268,7 @@ export default class RoteiroPresidente {
   }
 
   mergeOrdemDia(ordemDiaExterno: Sessao[]): Sessao[] {
+    //TODO entender o porquê da referência dos uuid estar se perdendo.
     if (!this.roteiro?.ordemDia) {
       return [];
     }
@@ -288,9 +289,13 @@ export default class RoteiroPresidente {
           if (proposicaoExistente) {
             proposicaoExistente.roteiro.roteirosProcedimentais =
               proposicaoExterna.roteiro.roteirosProcedimentais;
+
             proposicaoExistente.procedimentais =
               proposicaoExterna.procedimentais;
+
+            const uuidRoteiroExterno = proposicaoExterna.roteiro.uuid;
             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
+            proposicaoExterna.roteiro.uuid = uuidRoteiroExterno;
 
             proposicoesMap.delete(proposicaoExterna.codProposicao);
           }
