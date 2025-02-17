@@ -100,7 +100,7 @@ const atualizarReuniao = async (): Promise<void> => {
       })
       .catch((error) => msg.showError(tratarErroPadrao(error)))
       .finally(() => (processandoOrdemDia.value = false));
-    if (roteiroEmEdicao.codOrgao != CategoriaOrgao.Plenario) {
+    if (roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
       loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
     }
   } catch (error) {
