@@ -179,7 +179,6 @@ const atualizarCaracteresRestantes = (): void => {
       />
       <BFormGroup
         :label-for="props.id"
-        :invalid-feedback="msgEdicao"
         :state="!emEdicao"
         class="mb-0"
       >
@@ -202,25 +201,35 @@ const atualizarCaracteresRestantes = (): void => {
           :rows="row"
           :placeholder="props.placeholder"
           :maxlength="maxCaracteres"
+          :class="{'border-danger': caracteresRestantes < 1}"
           @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
           @blur="() => { emit('blur'); handleBlur(); }"
           @focus="handleFocus"
           @click="scrollToMenuId()"
         />
-        <small
+        <div 
           v-if="!esconderTextArea && !estiloEditavel" 
-          :class="{
-            'text-muted': isFocused && caracteresRestantes >= 1, 
-            'text-white': !isFocused && caracteresRestantes >= 1, 
-            'text-danger blink': caracteresRestantes < 1, 
-            'text-end': true, 
-            'd-block': true, 
-            'mt-1': true
-          }" 
-        >
-          {{ caracteresRestantes < 1 ? 'Limite máximo de '+ maxCaracteres +' caracteres foi atingido!' : `${caracteresRestantes} caracteres restantes` }}
-        </small>
-
+          class="d-flex justify-content-between mt-1">
+          <div 
+            v-if="msgEdicao"
+            class="text-danger" 
+          >
+            {{ msgEdicao }}
+          </div>
+          <small
+            :class="{
+              'text-muted': isFocused && caracteresRestantes >= 1, 
+              'text-danger': caracteresRestantes < 1,
+              'text-end': true
+            }"
+            class="ms-auto"
+          >
+            {{ caracteresRestantes < 1 
+              ? 'Limite máximo de ' + maxCaracteres + ' caracteres foi atingido!' 
+              : `${caracteresRestantes} caracteres restantes` 
+            }}
+          </small>
+        </div>
         <slot name="conteudoSecao" />
       </BFormGroup>
     </div>
@@ -244,28 +253,8 @@ const atualizarCaracteresRestantes = (): void => {
   transition: color 0.3s ease;
 }
 
-.text-white {
-  transition: color 0.3s ease;
-}
-
 .text-danger {
   color: #dc3545;
 }
 
-.blink {
-  animation: blink-animation 2s steps(5, start) infinite;
-  -webkit-animation: blink-animation 2s steps(5, start) infinite;
-}
-
-@keyframes blink-animation {
-  to {
-    visibility: hidden;
-  }
-}
-
-@-webkit-keyframes blink-animation {
-  to {
-    visibility: hidden;
-  }
-}
 </style>
