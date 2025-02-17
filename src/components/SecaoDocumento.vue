@@ -36,8 +36,9 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
 
 const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);
 
-const secaoRoteiro = defineModel<SecaoRoteiro>({required: true});
+const secaoRoteiro = defineModel<SecaoRoteiro>({required: true, default: () => ({ valor: '' })});
 const disabled = ref(props.emEdicao);
+const maxCaracteres = 10000;
 
 watch(
   () => props.emEdicao,
@@ -83,6 +84,34 @@ const scrollToElement = (id: string): void => {
   if (element) {
     element.scrollIntoView({behavior: 'smooth'});
   }
+};
+
+
+const caracteresRestantes = ref(maxCaracteres);
+
+watch(
+  () => secaoRoteiro.value.valor,
+  (novoValor) => {
+    if (novoValor.length > maxCaracteres) {
+      secaoRoteiro.value.valor = novoValor.slice(0, maxCaracteres);
+    }
+    caracteresRestantes.value = maxCaracteres - secaoRoteiro.value.valor.length;
+  },
+  { immediate: true }
+);
+
+const isFocused = ref(false);
+
+const handleFocus = (): void => {
+  isFocused.value = true;
+};
+
+const handleBlur = (): void => {
+  isFocused.value = false;
+};
+
+const atualizarCaracteresRestantes = (): void => {
+  caracteresRestantes.value = maxCaracteres - (secaoRoteiro.value?.valor?.length || 0);
 };
 </script>
 
@@ -150,7 +179,6 @@ const scrollToElement = (id: string): void => {
       />
       <BFormGroup
         :label-for="props.id"
-        :invalid-feedback="msgEdicao"
         :state="!emEdicao"
         class="mb-0"
       >
@@ -161,7 +189,7 @@ const scrollToElement = (id: string): void => {
           :disabled="disabled"
           :rows="row"
           :placeholder="props.placeholder"
-          @keyup="emit('keyup')"
+          @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
           @blur="emit('blur')"
           @click="scrollToMenuId()"
         />
@@ -172,11 +200,36 @@ const scrollToElement = (id: string): void => {
           :disabled="disabled"
           :rows="row"
           :placeholder="props.placeholder"
-          @keyup="emit('keyup')"
-          @blur="emit('blur')"
+          :maxlength="maxCaracteres"
+          :class="{'border-danger': caracteresRestantes < 1}"
+          @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
+          @blur="() => { emit('blur'); handleBlur(); }"
+          @focus="handleFocus"
           @click="scrollToMenuId()"
         />
-
+        <div 
+          v-if="!esconderTextArea && !estiloEditavel" 
+          class="d-flex justify-content-between mt-1">
+          <div 
+            v-if="msgEdicao"
+            class="text-danger" 
+          >
+            {{ msgEdicao }}
+          </div>
+          <small
+            :class="{
+              'text-muted': isFocused && caracteresRestantes >= 1, 
+              'text-danger': caracteresRestantes < 1,
+              'text-end': true
+            }"
+            class="ms-auto"
+          >
+            {{ caracteresRestantes < 1 
+              ? 'Limite máximo de ' + maxCaracteres + ' caracteres foi atingido!' 
+              : `${caracteresRestantes} caracteres restantes` 
+            }}
+          </small>
+        </div>
         <slot name="conteudoSecao" />
       </BFormGroup>
     </div>
@@ -195,4 +248,13 @@ const scrollToElement = (id: string): void => {
   background-color: #ccc;
   margin-right: 10px;
 }
+
+.text-muted {
+  transition: color 0.3s ease;
+}
+
+.text-danger {
+  color: #dc3545;
+}
+
 </style>

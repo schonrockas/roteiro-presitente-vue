@@ -403,8 +403,8 @@ const proposicoesClicadas = computed(() => {
                   />
                   <span class="slide-text">Aplicar Modelo</span>
                   <TiposModelosSelect
-                    :opcoes-tipo-modelo="tipoModeloOptions"
                     v-model="tipoProposicaoSelecionada"
+                    :opcoes-tipo-modelo="tipoModeloOptions"
                     class="ms-2"
                     @change="() => aplicarModeloRoteiro(proposicao)"
                   />
@@ -412,7 +412,10 @@ const proposicoesClicadas = computed(() => {
               </div>
 
               <div
-                v-if="proposicoesClicadas.get(proposicao.roteiro.uuid)"
+                v-if="
+                  proposicoesClicadas.get(proposicao.roteiro.uuid) ||
+                  isIdSelected(proposicao.roteiro.uuid)
+                "
                 class="mt-2"
               >
                 <p>{{ proposicao.subTitulo }}</p>
@@ -1227,6 +1230,7 @@ const proposicoesClicadas = computed(() => {
                           PosSecaoAvulsaoProposicao.SECOES_DESTAQUES
                         ]
                       "
+                      :uuid-elemento-pai="proposicao.roteiro.uuid"
                       @keyup="
                         (secao) =>
                           emitirMudancaSecaoAvulsa(

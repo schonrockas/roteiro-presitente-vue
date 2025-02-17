@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onUnmounted, ref} from 'vue';
+import {computed, onUnmounted, ref, watch} from 'vue';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
@@ -16,9 +16,9 @@ import {useModeloStore} from '@/stores/useModeloStore';
 import RoteiroProposicaoForm from '@/views/ordemDia/RoteiroProposicaoForm.vue';
 import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
-import {Perfil} from '@/models/usuario/negocio/Usuario';
 import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
 import CustomProcedimentais from './CustomProcedimentais.vue';
+import {storeToRefs} from 'pinia';
 
 const processando = ref(false);
 
@@ -28,13 +28,13 @@ const msg = useCustomToast();
 
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 
-const {usuarioLogado} = useUsuarioStore();
+const {usuarioLogado} = storeToRefs(useUsuarioStore());
 
 const obterModeloRoteiro = async (): Promise<void> => {
   try {
     processando.value = true;
     const {data} = await axios.get<RoteiroProposicao>(
-      `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/tipoProposicao/${tipoProposicaoSelecionada.value}`
+      `/v1/modelo/orgao/${usuarioLogado.value?.getPerfilAtivo()}/tipoProposicao/${tipoProposicaoSelecionada.value}`
     );
     Object.assign(roteiroProposicao, data);
   } catch (error) {
@@ -48,7 +48,7 @@ const salvarModelo = async (): Promise<void> => {
   try {
     processando.value = true;
     await axios.post(
-      `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/tipoProposicao/${tipoProposicaoSelecionada.value}`,
+      `/v1/modelo/orgao/${usuarioLogado.value?.getPerfilAtivo()}/tipoProposicao/${tipoProposicaoSelecionada.value}`,
       roteiroProposicao
     );
     msg.showSuccess('Modelo salvo com sucesso.');
@@ -69,12 +69,16 @@ const placeholdersInfo = ref([
     description: 'Será substituído pelo Ano da proposição',
   },
   {
-    placeholder: '${situacao}',
-    description: 'Será substituído pelo Situação da sessão',
+    placeholder: '${turno}',
+    description: 'Será substituído pelo Turno da proposição',
   },
   {
-    placeholder: '${fase}',
-    description: 'Será substituído pelo Fase da subsessão',
+    placeholder: '${topico}',
+    description: 'Será substituído pelo Tópico da subsessão',
+  },
+  {
+    placeholder: '${topicoPai}',
+    description: 'Será substituído pelo Tópico da sessão',
   },
   {
     placeholder: '${ementa}',
@@ -91,6 +95,10 @@ const placeholdersInfo = ref([
   {
     placeholder: '${nomeProposicao}',
     description: 'Será substituído pela nomenclatura completa da proposição.',
+  },
+  {
+    placeholder: '${relator}',
+    description: 'Será substituído pelo nome - partido do Relator.',
   },
 ]);
 
@@ -168,17 +176,29 @@ const deletarTipoSelecionado = async (): Promise<void> => {
   }
 };
 
+watch(
+  () => usuarioLogado.value?.getPerfilAtivo(),
+  () => {
+    if (tipoProposicaoSelecionada.value) {
+      obterModeloRoteiro();
+    }
+  }
+);
+
 onUnmounted(() => {
   $reset();
 });
 </script>
 
 <template>
-  <div class="row overflow-y-auto menu-items mb-5">
+  <div
+    v-if="usuarioLogado"
+    class="row overflow-y-auto menu-items mb-5"
+  >
     <div class="mt-4">
       <h2>
         {{
-          `Cadastrar / Editar Modelos (${usuarioLogado?.getPerfilAtivo() === Perfil.PLENARIO ? 'Plenário' : 'Comissão'})`
+          `Cadastrar / Editar Modelos (${usuarioLogado.getPerfilAtivoLabel()})`
         }}
       </h2>
       <div class="row mt-4">
@@ -324,50 +344,68 @@ onUnmounted(() => {
         :is-modelo="true"
       >
         <template #procedimental-retirada-pauta>
-          <CustomProcedimentais 
-            label="Espaço para Requerimento de VOTAÇÃO NOMINAL RETIRADA DE PAUTA" 
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL RETIRADA DE PAUTA"
+            class="mt-3"
           />
-          <CustomProcedimentais 
+          <CustomProcedimentais
             label="Espaço para Requerimento de RETIRADA DE PAUTA"
+            class="mt-1"
           />
-        </template>   
-        
+        </template>
+
         <template #procedimental-adiamento-discussao>
-          <CustomProcedimentais 
-            label="Espaço para Requerimento de ADIAMENTO DA DISCUSSÃO"
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE ADIAMENTO DA DISCUSSÃO"
+            class="mt-3"
           />
-        </template>   
+          <CustomProcedimentais
+            label="Espaço para Requerimento de ADIAMENTO DA DISCUSSÃO"
+            class="mt-1"
+          />
+        </template>
 
         <template #oradores-discussao>
-          <CustomProcedimentais 
+          <CustomProcedimentais
             label="Espaço para ORADORES da DISCUSSÃO"
+            class="mt-3"
           />
-        </template> 
+        </template>
+
         <template #procedimental-encerramento-discussao>
-          <CustomProcedimentais 
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE ADIAMENTO DA VOTAÇÃO"
+            class="mt-3"
+          />
+          <CustomProcedimentais
             label="Espaço para Requerimento de ADIAMENTO DA VOTAÇÃO"
+            class="mt-1"
           />
         </template>
         <template #oradores-encaminhamento>
-          <CustomProcedimentais 
+          <CustomProcedimentais
             label="Espaço para ORADORES do ENCAMINHAMENTO"
+            class="mt-3"
           />
         </template>
         <template #procedimental-votacao-nominal>
-          <CustomProcedimentais 
+          <CustomProcedimentais
             label="Espaço para Requerimento de VOTAÇÃO NOMINAL"
+            class="mt-3"
           />
-        </template> 
+        </template>
         <template #procedimental-votacao-nominal-destaques>
-          <CustomProcedimentais 
-            label="Espaço para PROCEDIMENTAIS NOMINAL DE DESTAQUE"
+          <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE DESTAQUE"
+            class="mt-3"
           />
         </template>
         <template #procedimental-destaques>
-          <CustomProcedimentais 
+          <CustomProcedimentais
             label="Espaço para PROCEDIMENTAIS DE DESTAQUE"
+            class="mt-1"
           />
-        </template>          
+        </template>
       </RoteiroProposicaoForm>
       <div class="floating-bar">
         <button

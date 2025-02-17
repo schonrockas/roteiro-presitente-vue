@@ -5,12 +5,13 @@ export default {
   async getRoteirosSalvos(
     codOrgaos: number[],
     date: string,
-    apelido: string
+    apelido: string,
+    fromComissoesTemporarias: boolean
   ): Promise<RoteiroItemGrid[]> {
     return new Promise((resolve, reject) => {
       axios
         .get<RoteiroItemGrid[]>(
-          `/v1/roteiros?codOrgaos=${codOrgaos}&datRoteiro=${date}&apelido=${apelido}`
+          `/v1/roteiros?codOrgaos=${codOrgaos}&datRoteiro=${date}&apelido=${apelido}&fromComissoesTemporarias=${fromComissoesTemporarias}`
         )
         .then(({data}) => {
           resolve(data);

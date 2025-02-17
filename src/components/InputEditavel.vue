@@ -1,6 +1,5 @@
-```vue
 <script setup lang="ts">
-import {ref, defineModel, useTemplateRef} from 'vue';
+import { ref, defineModel, useTemplateRef, watch } from 'vue';
 
 export interface InputEditavelProps {
   disabled?: boolean;
@@ -13,25 +12,25 @@ const props = withDefaults(defineProps<InputEditavelProps>(), {
 });
 
 const isEditando = ref(false);
-const textoEditavel = defineModel<string>({required: true});
+const maxCaracteres = 80;
+const textoEditavel = defineModel<string>({ required: true });
 const inputRef = useTemplateRef('inputRef');
+
+const caracteresRestantes = ref(maxCaracteres - (textoEditavel.value?.length || 0));
+
+watch(
+  () => textoEditavel.value,
+  (novoValor) => {
+    if (novoValor.length > maxCaracteres) {
+      textoEditavel.value = novoValor.slice(0, maxCaracteres);
+    }
+    caracteresRestantes.value = maxCaracteres - textoEditavel.value.length;
+  }
+);
 
 const toggleEdicao = (): void => {
   isEditando.value = !isEditando.value;
 };
-
-// watch(isEditando, async (newVal) => {
-//   if (newVal) {
-//     await nextTick();
-//     const inputElement =
-//       inputRef.value?.$refs.input ||
-//       inputRef.value?.$el?.querySelector('input');
-//     if (inputElement) {
-//       inputElement.focus();
-//       inputElement.select();
-//     }
-//   }
-// });
 </script>
 
 <template>
@@ -44,9 +43,11 @@ const toggleEdicao = (): void => {
         'label',
         'input-editavel',
         'border-transparent',
-        props.textClass,
+        { 'border-danger': caracteresRestantes < 1 }, 
+        props.textClass
       ]"
       :disabled="disabled"
+      :maxlength="maxCaracteres"
       @blur="toggleEdicao"
       @keyup.enter="toggleEdicao"
     />
@@ -57,6 +58,23 @@ const toggleEdicao = (): void => {
     >
       {{ textoEditavel }}
     </span>
+    <div 
+      v-if="isEditando && !disabled" 
+      class="mt-1"
+    >
+      <small 
+        v-if="caracteresRestantes >= 1" 
+        class="text-muted"
+      >
+        {{ caracteresRestantes }} caracteres restantes
+      </small>
+      <small 
+        v-else 
+        class="text-danger"
+      >
+        Limite máximo de {{ maxCaracteres }} caracteres foi atingido!
+      </small>
+    </div>
   </div>
 </template>
 
@@ -76,6 +94,11 @@ const toggleEdicao = (): void => {
 .border-transparent {
   border-color: transparent !important;
 }
+
+.border-danger {
+  border: 2px solid #dc3545 !important;
+}
+
 .h5 {
   font-size: 1.25rem;
   font-weight: 500;

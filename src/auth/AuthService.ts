@@ -19,6 +19,14 @@ export const oidcSettings = {
 
 const userManager = new UserManager(oidcSettings);
 
+userManager.events.addAccessTokenExpired(async () => {
+  try {
+    await userManager.signinSilent();
+  } catch (error) {
+    console.error('Silent sign-in failed:', error);
+  }
+});
+
 export default {
   signIn(): Promise<void> {
     return userManager.signinRedirect();

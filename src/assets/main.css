@@ -117,7 +117,7 @@
 .menu-items {
     max-height: calc(100vh - 160px); /* Subtrai a altura da barra de navegação do viewport */
     overflow-y: auto; /* Adicione rolagem apenas à área de conteúdo do menu */
-   
+    padding-bottom: 75px;
 }
 .input {
     font-size: 1.5rem;

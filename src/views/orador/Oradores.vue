@@ -5,6 +5,7 @@ import axios from '@/plugins/axios';
 import {Orador} from '@/views/orador/types/Orador';
 import {TipoListaOrador} from './types/Orador';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
+import pako from "pako";
 
 export interface OradoresProps {
   oradores: Orador[] | undefined;
@@ -23,12 +24,12 @@ const props = withDefaults(defineProps<OradoresProps>(), {
 
 const fields = [
   {key: 'nomeOradorFormatado', label: 'Oradores'},
-  {key: 'situacaoChamado', label: 'Chamado?'},
-  {key: 'situacaoFalou', label: 'Falou?'},
+  {key: 'situacaoChamado', label: 'Chamado?', thClass: 'text-center', tdClass: 'text-center'},
+  {key: 'situacaoFalou', label: 'Falou?', thClass: 'text-center', tdClass: 'text-center'},
 ];
 
 const oradoresAtualizados = ref<Orador[] | undefined>(props.oradores);
-const isUpdating = ref(false); // Variável reativa para controlar o estado do loader
+const isUpdating = ref(false);
 
 onMounted(() => {
   oradoresAtualizados.value = props.oradores;
@@ -42,7 +43,7 @@ watch(
 );
 
 export interface OradoresEmits {
-  (event: 'atualizarOradores', payload: Orador[]): void;
+  (event: 'atualizarOradores', payload: string): void;
 }
 
 const emit = defineEmits<OradoresEmits>();
@@ -68,10 +69,10 @@ const oradoresContrarios = computed(() => {
 const {usuarioLogado} = useUsuarioStore();
 
 const atualizarOradores = (): void => {
-  isUpdating.value = true; // Mostra o loader
+  isUpdating.value = true;
 
   if (!props.tipoListaOrador) {
-    isUpdating.value = false; // Esconde o loader
+    isUpdating.value = false;
     return;
   }
 
@@ -89,14 +90,17 @@ const atualizarOradores = (): void => {
       }
       oradoresAtualizados.value = data;
       if (oradoresAtualizados.value) {
-        emit('atualizarOradores', oradoresAtualizados.value);
+        const jsonData = JSON.stringify(data);
+        const compressedData = pako.deflate(jsonData);
+        const base64Data = btoa(String.fromCharCode(...compressedData));
+        emit('atualizarOradores', base64Data);
       }
     })
     .catch((error) => {
       console.error('Erro ao atualizar oradores:', error);
     })
     .finally(() => {
-      isUpdating.value = false; // Esconde o loader
+      isUpdating.value = false;
     });
 };
 

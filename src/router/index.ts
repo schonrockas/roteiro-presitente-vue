@@ -27,7 +27,7 @@ router.beforeEach(async (to, from, next) => {
     try {
       const oidcUser = await AuthService.handleRedirectCallback();
       const usuario = await UsuarioService.criarUsuario(oidcUser);
-      if (!usuario.isComissao() && !usuario.isPlenario()) {
+      if (usuario.getPerfis().length === 0) {
         return next({name: 'forbidden'});
       }
       const usuarioStore = useUsuarioStore();
