@@ -99,8 +99,9 @@ const atualizarReuniao = async (): Promise<void> => {
       })
       .catch((error) => msg.showError(tratarErroPadrao(error)))
       .finally(() => (processandoOrdemDia.value = false));
-
-    loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+      if(roteiroEmEdicao.codOrgao == 2003){
+        loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+      }
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
   }

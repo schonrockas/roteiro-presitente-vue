@@ -72,7 +72,7 @@ export const generatePDF = async (roteiroEmEdicao: Roteiro): Promise<void> => {
   const blob = new Blob([pdfBytes], {type: 'application/pdf'});
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = 'roteiro.pdf';
+  link.download = roteiroEmEdicao.roteiro.apelido.valor +'.pdf';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
