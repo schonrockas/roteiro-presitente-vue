@@ -73,16 +73,28 @@ const placeholdersInfo = ref([
     description: 'Será substituído pelo Turno da proposição',
   },
   {
-    placeholder: '${topico}',
-    description: 'Será substituído pelo Tópico da subsessão',
+    placeholder: '${fase}',
+    description: 'Será substituído pelo Fase da subsessão',
   },
   {
-    placeholder: '${topicoPai}',
-    description: 'Será substituído pelo Tópico da sessão',
+    placeholder: '${regimeTramitacao}',
+    description: 'Será substituído pelo Regime da Tramitação da sessão',
   },
   {
     placeholder: '${ementa}',
     description: 'Será substituído pela Ementa da proposição',
+  },
+  {
+    placeholder: '${nomeProposicaoResumido}',
+    description: 'Será substituído pelo nome resumido da proposição',
+  },
+  {
+    placeholder: '${nomeProposicaoExtenso}',
+    description: 'Será substituído pelo nome por extenso da proposição',
+  },
+  {
+    placeholder: '${tipoProposicao}',
+    description: 'Será substituído pelo tipo da proposição',
   },
   {
     placeholder: '${nomeAutor}',
@@ -91,10 +103,6 @@ const placeholdersInfo = ref([
   {
     placeholder: '${prefixoAutor}',
     description: 'Será substituído pelo Prefixo do autor',
-  },
-  {
-    placeholder: '${nomeProposicao}',
-    description: 'Será substituído pela nomenclatura completa da proposição.',
   },
   {
     placeholder: '${relator}',
