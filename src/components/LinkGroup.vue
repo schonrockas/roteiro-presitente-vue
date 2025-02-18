@@ -35,7 +35,8 @@ watch(
     <slot name="toggle-button">
       <button
         v-show="enabledCollapse"
-        class="btn btn-link toggle-button"
+        class="btn btn-link toggle-button button-colapse"
+        :class="{'collapsed': isCollapsed, 'expanded': !isCollapsed}"
         @click="toggleCollapse"
       >
         <span v-if="isCollapsed">
@@ -47,8 +48,8 @@ watch(
       </button>
     </slot>
   </div>
-  <div
-    v-if="!isCollapsed"
+  <div 
+    v-show="!isCollapsed"
     :class="{'screen-sharing-div': isApresentando}"
   >
     <slot />

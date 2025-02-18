@@ -5,6 +5,8 @@ import {TextoVotacao} from '@/core/textoPadraoEnum';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import EstilizadorTexto from '@/utils/EstilizadorTexto.vue';
+import { nextTick } from "vue";
+import eventBus from "@/utils/eventBus";
 
 export interface SecaoDocumentoProps {
   id: string;
@@ -76,13 +78,22 @@ const textoPadrao = (): void => {
 const scrollToMenuId = (): void => {
   if (props.ancora) {
     scrollToElement(props.ancora);
+    eventBus.emit("campoEditado", props.ancora);
   }
 };
 
-const scrollToElement = (id: string): void => {
-  const element = document.querySelector(`[menu-id='${id}']`);
+const scrollToElement = async (id: string): Promise<void> => {
+  let element = document.querySelector(`[menu-id='${id}']`);
+
+    // Emitindo evento para abrir o menu correspondente
+    eventBus.emit("abrirCollapse", id);
+
+    // Aguarda a renderização antes de tentar encontrar novamente
+    await nextTick();
+    element = document.querySelector(`[menu-id='${id}']`);
+
   if (element) {
-    element.scrollIntoView({behavior: 'smooth'});
+    element.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 };
 

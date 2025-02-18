@@ -2,13 +2,14 @@
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
-import {computed, nextTick, watch} from 'vue';
+import {computed, nextTick, onMounted, onUnmounted, watch} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import LinkGroup from '@/components/LinkGroup.vue';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
+import eventBus from "@/utils/eventBus";
 
 export interface MenuNavegacaoProps {
   secaoRoteiroEmApresentacao?: string;
@@ -28,6 +29,49 @@ watch(
     }
   }
 );
+
+/**
+ * Function to open the collapse menu.
+ * 
+ * @param {unknown} id - The identifier of the menu to be opened.
+ * @returns {void}
+ */
+const abrirCollapseDoMenu = (id: unknown): void => {
+  const linkGroup = document.querySelector(`[menu-id='${id}']`);
+  if (linkGroup) {
+    let parentNavItem = linkGroup.closest(".nav-master");
+    if (parentNavItem) {
+      const toggleButton = parentNavItem.querySelector(".toggle-button");
+      if (toggleButton && toggleButton.classList.contains('collapsed')) {
+        (toggleButton as HTMLElement).click();
+      }
+    }
+  }
+};
+
+const campoEditado = (id: unknown): void => {
+  document.querySelectorAll(".pencil-icon").forEach((icon) => icon.classList.add("d-none"));
+  document.querySelectorAll(".collapse-header").forEach((header) => header.classList.remove("border-editing"));
+  const menuItem = document.querySelector(`[menu-id='${id}']`);
+  if (menuItem) {
+    menuItem.closest("div")?.querySelector(".pencil-icon")?.classList.remove("d-none");
+    const collapseHeader = menuItem.closest(".collapse-header");
+    if (collapseHeader) {
+      collapseHeader.classList.add("border-editing");
+    }
+  }
+};
+
+onMounted(() => {
+  eventBus.on("abrirCollapse", abrirCollapseDoMenu);
+  eventBus.on("campoEditado", campoEditado);
+});
+
+// Remove o ouvinte ao desmontar o componente (boa prática para evitar vazamento de memória)
+onUnmounted(() => {
+  eventBus.off("abrirCollapse", abrirCollapseDoMenu);
+  eventBus.off("campoEditado", campoEditado);
+});
 
 const {enviarMensagemAvancarSlide} = useHandleApresentacao(
   props.roteiroPresidente
@@ -191,7 +235,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
           v-for="proposicao in subsessao.proposicoes"
           :key="proposicao.roteiro.uuid"
         >
-          <li class="nav-item sub-title flex-container">
+          <li class="nav-item sub-title flex-container nav-master">
             <LinkGroup
               :enabled-collapse="true"
               :abrir-collapse="
@@ -268,5 +312,14 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
   to {
     visibility: hidden;
   }
+}
+
+.pencil-icon {
+  margin-left: auto;
+  color: #d3d3d3;
+}
+
+.collapse-header.border-editing {
+  border: 1px solid #86b7fe; /* Ajustar a borda do menu para azul quando em edição */
 }
 </style>

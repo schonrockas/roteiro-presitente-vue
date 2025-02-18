@@ -33,13 +33,16 @@ const handleClick = async (): Promise<void> => {
 </script>
 
 <template>
-  <a
-    :class="['btn btn-link', props.isApresentando ? 'apresentando' : '']"
-    :menu-id="props.ancora"
-    @click.prevent="handleClick"
-  >
-    {{ props.titulo || props.placeholder }}
-  </a>
+  <div class="link-container">
+    <a
+      :class="['btn btn-link', props.isApresentando ? 'apresentando' : '']"
+      :menu-id="props.ancora"
+      @click.prevent="handleClick"
+    >
+      {{ props.titulo || props.placeholder }}
+    </a>
+    <i class="fas fa-pencil-alt editing pencil-icon d-none" />
+  </div>
 </template>
 
 <style scoped>
@@ -67,5 +70,16 @@ const handleClick = async (): Promise<void> => {
 
 .shake {
   animation: shake 0.5s ease-in-out;
+}
+
+.link-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pencil-icon {
+  margin-left: auto;
+  color: #d3d3d3;
 }
 </style>
