@@ -155,7 +155,11 @@
     align-items: center;
     transform: translateY(-5px);
 }
-
+.screen-sharing-div textarea,
+.screen-sharing-div .editor-container {
+  color: black !important;
+  background-color: white !important; /* Se necessário, para evitar fundo vermelho dentro do editor */
+}
 .screen-sharing-icon {
     position: absolute;
     top: 10px;

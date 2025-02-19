@@ -86,16 +86,20 @@ const scrollToElement = (id: string): void => {
   }
 };
 
+const stripHtmlTags = (html: string): string => {
+  return html.replace(/<[^>]*>/g, ''); 
+};
 
 const caracteresRestantes = ref(maxCaracteres);
 
 watch(
   () => secaoRoteiro.value.valor,
   (novoValor) => {
-    if (novoValor.length > maxCaracteres) {
+    const textoSemTags = stripHtmlTags(novoValor); 
+    if (textoSemTags.length > maxCaracteres) {
       secaoRoteiro.value.valor = novoValor.slice(0, maxCaracteres);
     }
-    caracteresRestantes.value = maxCaracteres - secaoRoteiro.value.valor.length;
+    caracteresRestantes.value = maxCaracteres - textoSemTags.length;
   },
   { immediate: true }
 );
@@ -188,9 +192,11 @@ const atualizarCaracteresRestantes = (): void => {
           v-model="secaoRoteiro.valor"
           :disabled="disabled"
           :rows="row"
+          :class="{'border-danger': caracteresRestantes < 1}"
           :placeholder="props.placeholder"
           @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
-          @blur="emit('blur')"
+          @blur="() => { emit('blur'); handleBlur(); }"
+          @focus="handleFocus"
           @click="scrollToMenuId()"
         />
         <BFormTextarea
@@ -207,9 +213,9 @@ const atualizarCaracteresRestantes = (): void => {
           @focus="handleFocus"
           @click="scrollToMenuId()"
         />
-        <div 
-          v-if="!esconderTextArea && !estiloEditavel" 
-          class="d-flex justify-content-between mt-1">
+        <div           
+          class="d-flex justify-content-between mt-1"
+        >
           <div 
             v-if="msgEdicao"
             class="text-danger" 
