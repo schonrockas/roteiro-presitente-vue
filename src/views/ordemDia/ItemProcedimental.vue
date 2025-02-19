@@ -28,15 +28,15 @@ export type Reuniao = {
   tituloDataToString: string;
 };
 
-
-
 const props = defineProps<ItemProcedimentalProps>();
+
 const roteiroProcedimental = defineModel<RoteiroProcedimental>({
   required: true,
 });
 
-
-const getUniqueProcedimentaisByAutor = (procedimentais: Procedimental[]): Procedimental[] => {
+const getUniqueProcedimentaisByAutor = (
+  procedimentais: Procedimental[]
+): Procedimental[] => {
   const autoresSet = new Set();
   return procedimentais.filter((procedimental) => {
     if (!autoresSet.has(procedimental.autor)) {
@@ -119,7 +119,6 @@ watch(
       onRowSelected(props.procedimentais[0]);
     }
   }
-  
 );
 
 onMounted(() => {

@@ -382,6 +382,17 @@ onUnmounted(() => {
 
         <template #procedimental-encerramento-discussao>
           <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE ENCERRAMENTO DISCUSSAO"
+            class="mt-3"
+          />
+          <CustomProcedimentais
+            label="Espaço para Requerimento DE ENCERRAMENTO DISCUSSAO"
+            class="mt-1"
+          />
+        </template>
+
+        <template #procedimental-adiamento-votacao>
+          <CustomProcedimentais
             label="Espaço para VOTAÇÃO NOMINAL DE ADIAMENTO DA VOTAÇÃO"
             class="mt-3"
           />
