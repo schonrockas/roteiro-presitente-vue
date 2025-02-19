@@ -6,16 +6,16 @@ defineProps<{
 }>();
 
 const {isApresentando: renderizarApresentacao} = useHandleApresentacao();
-
 const emit = defineEmits(['apresentarSecao']);
 </script>
 
 <template>
   <div
-    class="icon-container"
     v-show="renderizarApresentacao"
+    class="icon-container"
   >
-    <div class="vertical-separator"></div>
+    <div class="vertical-separator " />
+
     <font-awesome-icon
       class="jum-to-slide-icon"
       :icon="['fa', 'circle-play']"

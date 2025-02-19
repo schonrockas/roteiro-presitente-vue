@@ -24,7 +24,7 @@ watch(
 </script>
 
 <template>
-  <div :class="isApresentando ? 'screen-sharing-div' : 'collapse-header'">
+  <div :class="[isApresentando ? 'screen-sharing-div' : 'collapse-header', 'container-menu']">
     <div>
       <slot
         v-if="enabledCollapse"
@@ -46,11 +46,12 @@ watch(
           <font-awesome-icon icon="fas fa-chevron-up" />
         </span>
       </button>
-    </slot>
+    </slot>    
+    <slot name="buttons" />
   </div>
   <div 
     v-show="!isCollapsed"
-    :class="{'screen-sharing-div': isApresentando}"
+    :class="{'screen-sharing-div': isApresentando, 'collapse-text': true}"
   >
     <slot />
   </div>

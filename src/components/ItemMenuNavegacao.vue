@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import LinkGroup from '@/components/LinkGroup.vue';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
-import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
+import OptionsItemMenu from '@/components/OptionsItemMenu.vue';
 
 export interface ItemMenuNavegacaoProps {
   id: string;
@@ -40,8 +40,10 @@ const isVisivel = defineModel<boolean>({required: true});
         :is-apresentando="isApresentando"
       />
       <template #toggle-button>
-        <JumpToSlideIcon
+        <OptionsItemMenu
           :is-apresentando="isApresentando"
+          :is-showing-editing-menu="true"
+          :is-showing-jump-to-slide-icon="true"
           @apresentar-secao="() => emit('apresentarSecao')"
         />
       </template>
@@ -58,4 +60,9 @@ nav-item {
   padding-left: 2em;
 }
 
+.icon-container {
+  display: flex;
+  align-items: center;
+  margin-left: auto; /* Alinha os ícones à direita */
+}
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {defineModel, ref, watch} from 'vue';
+import {defineModel, ref, watch, onMounted, onBeforeUnmount} from 'vue';
 import {BFormCheckbox, BFormGroup} from 'bootstrap-vue-next';
 import {TextoVotacao} from '@/core/textoPadraoEnum';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
@@ -78,17 +78,26 @@ const textoPadrao = (): void => {
 const scrollToMenuId = (): void => {
   if (props.ancora) {
     scrollToElement(props.ancora);
-    eventBus.emit("campoEditado", props.ancora);
+    showEditinMenu();
   }
 };
+
+const showEditinMenu = (): void => {
+  cleanEditinMenu();
+  eventBus.emit("campoEditado", props.ancora);
+};
+
+const cleanEditinMenu = (): void => {
+  document.querySelectorAll(".pencil-icon").forEach((icon) => icon.classList.add("d-none"));
+  document.querySelectorAll(".container-menu").forEach((header) => header.classList.remove("border-editing"));
+};
+
 
 const scrollToElement = async (id: string): Promise<void> => {
   let element = document.querySelector(`[menu-id='${id}']`);
 
-    // Emitindo evento para abrir o menu correspondente
     eventBus.emit("abrirCollapse", id);
 
-    // Aguarda a renderização antes de tentar encontrar novamente
     await nextTick();
     element = document.querySelector(`[menu-id='${id}']`);
 
@@ -124,6 +133,24 @@ const handleBlur = (): void => {
 const atualizarCaracteresRestantes = (): void => {
   caracteresRestantes.value = maxCaracteres - (secaoRoteiro.value?.valor?.length || 0);
 };
+
+const textareaRef = ref<HTMLElement | null>(null);
+
+const handleClickOutside = (event: MouseEvent): void => {
+  if (event.target && !(event.target as Element).closest('.textarea-container') && isFocused.value) {
+    cleanEditinMenu();
+    isFocused.value = false;
+  }
+};
+
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
+
 </script>
 
 <template>
@@ -204,23 +231,27 @@ const atualizarCaracteresRestantes = (): void => {
           @blur="emit('blur')"
           @click="scrollToMenuId()"
         />
-        <BFormTextarea
-          v-if="!esconderTextArea && !estiloEditavel"
-          :id="props.id"
-          v-model="secaoRoteiro.valor"
-          :disabled="disabled"
-          :rows="row"
-          :placeholder="props.placeholder"
-          :maxlength="maxCaracteres"
-          :class="{'border-danger': caracteresRestantes < 1}"
-          @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
-          @blur="() => { emit('blur'); handleBlur(); }"
-          @focus="handleFocus"
-          @click="scrollToMenuId()"
-        />
+        <div class="textarea-container">
+          <BFormTextarea
+            :id="props.id"
+            ref="textareaRef"
+            v-model="secaoRoteiro.valor"
+            :disabled="disabled"
+            :rows="row"
+            :placeholder="props.placeholder"
+            :maxlength="maxCaracteres"
+            :class="{'border-danger': caracteresRestantes < 1}"
+            @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
+            @blur="() => { emit('blur'); handleBlur(); }"
+            @focus="handleFocus"
+            @click="scrollToMenuId()"
+          />
+        </div>
+
         <div 
           v-if="!esconderTextArea && !estiloEditavel" 
-          class="d-flex justify-content-between mt-1">
+          class="d-flex justify-content-between mt-1"
+        >
           <div 
             v-if="msgEdicao"
             class="text-danger" 
@@ -266,6 +297,12 @@ const atualizarCaracteresRestantes = (): void => {
 
 .text-danger {
   color: #dc3545;
+}
+
+.textarea-container {
+  position: relative;
+  display: inline-block;
+  width: 100%;
 }
 
 </style>

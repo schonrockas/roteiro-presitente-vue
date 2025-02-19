@@ -49,13 +49,11 @@ const abrirCollapseDoMenu = (id: unknown): void => {
   }
 };
 
-const campoEditado = (id: unknown): void => {
-  document.querySelectorAll(".pencil-icon").forEach((icon) => icon.classList.add("d-none"));
-  document.querySelectorAll(".collapse-header").forEach((header) => header.classList.remove("border-editing"));
+const showEditingMenu = (id: unknown): void => {
   const menuItem = document.querySelector(`[menu-id='${id}']`);
   if (menuItem) {
-    menuItem.closest("div")?.querySelector(".pencil-icon")?.classList.remove("d-none");
-    const collapseHeader = menuItem.closest(".collapse-header");
+    menuItem.closest(".container-menu")?.querySelector(".pencil-icon")?.classList.remove("d-none");
+    const collapseHeader = menuItem.closest(".container-menu");
     if (collapseHeader) {
       collapseHeader.classList.add("border-editing");
     }
@@ -64,13 +62,12 @@ const campoEditado = (id: unknown): void => {
 
 onMounted(() => {
   eventBus.on("abrirCollapse", abrirCollapseDoMenu);
-  eventBus.on("campoEditado", campoEditado);
+  eventBus.on("campoEditado", showEditingMenu);
 });
 
-// Remove o ouvinte ao desmontar o componente (boa prática para evitar vazamento de memória)
 onUnmounted(() => {
   eventBus.off("abrirCollapse", abrirCollapseDoMenu);
-  eventBus.off("campoEditado", campoEditado);
+  eventBus.off("campoEditado", showEditingMenu);
 });
 
 const {enviarMensagemAvancarSlide} = useHandleApresentacao(
@@ -314,10 +311,6 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
   }
 }
 
-.pencil-icon {
-  margin-left: auto;
-  color: #d3d3d3;
-}
 
 .collapse-header.border-editing {
   border: 1px solid #86b7fe; /* Ajustar a borda do menu para azul quando em edição */
