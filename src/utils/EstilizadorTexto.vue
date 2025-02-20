@@ -7,6 +7,7 @@ import Color from '@tiptap/extension-color';
 import Highlight from '@tiptap/extension-highlight';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
+import FontSize from 'tiptap-extension-font-size';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { faFont, faFillDrip, faListOl, faListUl, faAlignRight, faAlignLeft, faAlignCenter, faAlignJustify, faEraser, faTextHeight } from '@fortawesome/free-solid-svg-icons';
 import { BTooltip} from 'bootstrap-vue-next';
@@ -74,7 +75,8 @@ onMounted(async () => {
   editor.value = new Editor({
     extensions: [
       StarterKit,     
-      Underline, 
+      Underline,
+      FontSize, 
       Color.configure({ types: ['textStyle'] }),
       Highlight.configure({ multicolor: true }),
       TextStyle.configure(),
@@ -120,14 +122,16 @@ const predefinedColors = [
   '#a61c00', '#cc0000', '#e69138', '#f1c232', '#6aa84f', '#45818e', '#3c78d8', '#3d85c6', '#674ea7', '#a64d79'
 ];
 
-const selectedFontSize = ref("16px");
-const fontSizes = ["10px", "12px", "14px", "16px", "18px", "20px", "24px", "28px", "32px", "36px", "40px"];
+const selectedFontSize = ref("16");
+const fontSizes = ["10", "12", "14", "16", "18", "20", "24", "28", "32", "36", "40"];
 
-const setFontSize = (): void => {  
+
+const setFontSize = (): void => {
   if (editor.value) {
-    editor.value.chain().focus().setMark('textStyle', { fontSize: selectedFontSize.value }).run();
+    editor.value.chain().focus().setFontSize(selectedFontSize.value + 'px').run();
   }
 };
+
 
 const moveCursorToEnd = (event: MouseEvent): void => {
   if (!editor.value) return;
