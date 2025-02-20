@@ -93,8 +93,8 @@ const scrollToElement = async (id: string): Promise<void> => {
   let element = document.querySelector(`[menu-id='${id}']`);
   const idfull = props.ancora.split('@')[1];
   const menuId = `${idfull}`;
-  alert('');
-  menuControlStore.setCollapseState(menuId, true);
+
+  menuControlStore.setCollapseState(menuId, false);
 
   await nextTick();
 

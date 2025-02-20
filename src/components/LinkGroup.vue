@@ -29,6 +29,15 @@ watch(
     }
   }
 );
+
+// watch(
+//   () => menuControlStore.collapseStates[props.id],
+//   (newValue) => {
+//     if (newValue !== undefined) {
+//       isCollapsed.value = newValue;
+//     }
+//   }
+// );
 </script>
 
 <template>

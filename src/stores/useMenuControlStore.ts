@@ -24,12 +24,11 @@ export const useMenuControlStore = defineStore('menuControl', () => {
   };
   
   const setCollapseState = (id: string, state: boolean): void => {
-    console.log('setCollapseState', id, state);
     collapseStates.value = { ...collapseStates.value, [id]: state };
   };  
   
   const setShowEditing = (id: string, state: boolean): void => {
-    collapseStates.value = { ...showEditingStates.value, [id]: state };
+    showEditingStates.value = { ...showEditingStates.value, [id]: state };
   };
   
   return {
