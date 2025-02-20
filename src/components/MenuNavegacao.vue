@@ -2,14 +2,14 @@
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
-import {computed, nextTick, onMounted, onUnmounted, watch} from 'vue';
+import {computed, nextTick, onMounted, watch} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import LinkGroup from '@/components/LinkGroup.vue';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
-import eventBus from "@/utils/eventBus";
+import { useMenuControlStore } from "@/stores/useMenuControlStore";
 
 export interface MenuNavegacaoProps {
   secaoRoteiroEmApresentacao?: string;
@@ -60,14 +60,19 @@ const showEditingMenu = (id: unknown): void => {
   }
 };
 
-onMounted(() => {
-  eventBus.on("abrirCollapse", abrirCollapseDoMenu);
-  eventBus.on("campoEditado", showEditingMenu);
-});
+const menuControlStore = useMenuControlStore();
 
-onUnmounted(() => {
-  eventBus.off("abrirCollapse", abrirCollapseDoMenu);
-  eventBus.off("campoEditado", showEditingMenu);
+onMounted(() => {
+  menuControlStore.$subscribe((mutation, state) => {
+    if (mutation.storeId === "eventBus") {
+      if (state.abrirCollapse) {
+        abrirCollapseDoMenu(state.campoEditado);
+      }
+      if (state.campoEditado) {
+        showEditingMenu(state.campoEditado);
+      }
+    }
+  });
 });
 
 const {enviarMensagemAvancarSlide} = useHandleApresentacao(
@@ -233,11 +238,13 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
           :key="proposicao.roteiro.uuid"
         >
           <li class="nav-item sub-title flex-container nav-master">
+            <!-- link-group- -->
             <LinkGroup
               :enabled-collapse="true"
               :abrir-collapse="
                 secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)
               "
+              :id="`${proposicao.roteiro.uuid}`"
             >
               <template #link-pai>
                 <VisibilidadeElemento

@@ -21,7 +21,7 @@ const emit = defineEmits(['apresentarSecao']);
     />
     
     <JumpToSlideIcon
-      v-show="isShowingJumpToSlideIcon"
+      v-show="isApresentando"
       :is-apresentando="isApresentando"
       @apresentar-secao="() => emit('apresentarSecao')"
     />

@@ -1,30 +1,41 @@
 <script setup lang="ts">
-import {ref, watch} from 'vue';
+import { watch, computed, onMounted } from 'vue';
+import { useMenuControlStore } from '@/stores/useMenuControlStore';
 
 const props = defineProps<{
   enabledCollapse: boolean;
   isApresentando?: boolean;
   abrirCollapse?: boolean;
+  id: string;
 }>();
 
-const isCollapsed = ref(true);
+const menuControlStore = useMenuControlStore();
+
+const isCollapsed = computed(() => menuControlStore.isCollapsed(props.id));
 
 const toggleCollapse = (): void => {
-  isCollapsed.value = !isCollapsed.value;
+  menuControlStore.toggleCollapse(props.id);
 };
+
+onMounted(() => {
+  menuControlStore.setCollapseState(props.id, true); // Começa fechado
+});
 
 watch(
   () => props.abrirCollapse,
   (newValue) => {
     if (newValue !== undefined) {
-      isCollapsed.value = !newValue;
+      menuControlStore.toggleCollapse(props.id);
     }
   }
 );
 </script>
 
 <template>
-  <div :class="[isApresentando ? 'screen-sharing-div' : 'collapse-header', 'container-menu']">
+  <div
+    :debug-id="props.id"
+    :class="[isApresentando ? 'screen-sharing-div' : 'collapse-header', 'container-menu']"
+  >
     <div>
       <slot
         v-if="enabledCollapse"
@@ -39,11 +50,11 @@ watch(
         :class="{'collapsed': isCollapsed, 'expanded': !isCollapsed}"
         @click="toggleCollapse"
       >
-        <span v-if="isCollapsed">
-          <font-awesome-icon icon="fas fa-chevron-down" />
+        <span v-if="!isCollapsed">
+          <font-awesome-icon icon="fas fa-chevron-up" />
         </span>
         <span v-else>
-          <font-awesome-icon icon="fas fa-chevron-up" />
+          <font-awesome-icon icon="fas fa-chevron-down" />
         </span>
       </button>
     </slot>    

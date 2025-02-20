@@ -6,7 +6,7 @@ import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import EstilizadorTexto from '@/utils/EstilizadorTexto.vue';
 import { nextTick } from "vue";
-import eventBus from "@/utils/eventBus";
+import { useMenuControlStore } from "@/stores/useMenuControlStore";
 
 export interface SecaoDocumentoProps {
   id: string;
@@ -82,9 +82,11 @@ const scrollToMenuId = (): void => {
   }
 };
 
+const menuControlStore = useMenuControlStore();
+
 const showEditinMenu = (): void => {
   cleanEditinMenu();
-  eventBus.emit("campoEditado", props.ancora);
+  menuControlStore.emitirCampoEditado(props.ancora);
 };
 
 const cleanEditinMenu = (): void => {
@@ -94,12 +96,16 @@ const cleanEditinMenu = (): void => {
 
 
 const scrollToElement = async (id: string): Promise<void> => {
+
   let element = document.querySelector(`[menu-id='${id}']`);
+  const idfull = props.ancora.split('@')[1];
+  const menuId = `${idfull}`;
 
-    eventBus.emit("abrirCollapse", id);
+  menuControlStore.setCollapseState(menuId, false);
 
-    await nextTick();
-    element = document.querySelector(`[menu-id='${id}']`);
+  await nextTick();
+
+  element = document.querySelector(`[menu-id='${id}']`);
 
   if (element) {
     element.scrollIntoView({ behavior: "smooth", block: "start" });

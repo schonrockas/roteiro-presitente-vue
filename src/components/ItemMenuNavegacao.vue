@@ -26,9 +26,12 @@ const isVisivel = defineModel<boolean>({required: true});
     :id="`item-${id}`"
     class="nav-item sub-title flex-container"
   >
+    <!-- link-group- -->
     <LinkGroup
+      :id="`${id}`"
       :enabled-collapse="enableCollapse"
       :is-apresentando="isApresentando"
+      :abrir-collapse="isVisivel"
     >
       <VisibilidadeElemento
         v-model="isVisivel"
