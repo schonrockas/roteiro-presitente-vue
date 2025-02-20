@@ -2,14 +2,8 @@ import {defineStore} from 'pinia';
 import {ref} from 'vue';
 
 export const useMenuControlStore = defineStore('menuControl', () => {
-  const campoEditado = ref<string | null>(null);
-  const abrirCollapse = ref<boolean>(false);
   const collapseStates = ref<Record<string, boolean>>({});
   const showEditingStates = ref<Record<string, boolean>>({});
-
-  const emitirAbrirCollapse = (): void => {
-    abrirCollapse.value = !abrirCollapse.value;
-  };
 
   const toggleCollapse = (id: string): void => {
     collapseStates.value[id] = !collapseStates.value[id];
@@ -24,26 +18,23 @@ export const useMenuControlStore = defineStore('menuControl', () => {
   }
   
   const setCollapseState = (id: string, state: boolean): void => {
-    collapseStates.value[id] = state;
+    collapseStates.value[id] = state ?? false;
   };  
   
-  const setShowEditing = (id: string, state: boolean): void => {
-    Object.keys(showEditingStates.value).forEach((key) => {
-      showEditingStates.value[key] = false;
-    });
+  const setShowEditingIcon = (id: string, state: boolean): void => {
+    //zera a lista de showEditingStates para evitar que mais de um item seja exibido ao mesmo tempo
+    // o icone de editar é exibido em um item por vez
+    showEditingStates.value = {};
     showEditingStates.value[id] = state;
   };
   
   
   return {
-    campoEditado,
-    abrirCollapse,
-    emitirAbrirCollapse,
     toggleCollapse,
     isCollapsed,
     setCollapseState,
     isShowEditingIconView,
-    setShowEditing,
+    setShowEditingIcon,
     showEditingStates
   };
   

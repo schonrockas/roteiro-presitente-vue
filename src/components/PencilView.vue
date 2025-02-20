@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMenuControlStore } from '@/stores/useMenuControlStore';
-import { computed, onMounted } from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps<{
   enabled: boolean | true;
@@ -13,9 +13,10 @@ const menuControlStore = useMenuControlStore();
 const isShow = computed(() => {
   return menuControlStore.showEditingStates[props.id] ?? false;
 });
-onMounted(() => {
-  menuControlStore.setShowEditing(props.id, false);
-});
+
+// onMounted(() => {
+//   menuControlStore.setShowEditingIcon(props.id, false);
+// });
 
 </script>
 

@@ -13,6 +13,10 @@ const menuControlStore = useMenuControlStore();
 
 const isCollapsed = computed(() => menuControlStore.isCollapsed(props.id));
 
+const isShowBorderEditing = computed(() => {
+  return menuControlStore.showEditingStates[props.id] ?? false;
+});
+
 const toggleCollapse = (): void => {
   menuControlStore.toggleCollapse(props.id);
 };
@@ -29,21 +33,16 @@ watch(
     }
   }
 );
-
-// watch(
-//   () => menuControlStore.collapseStates[props.id],
-//   (newValue) => {
-//     if (newValue !== undefined) {
-//       isCollapsed.value = newValue;
-//     }
-//   }
-// );
 </script>
 
 <template>
   <div
     :debug-id="props.id"
-    :class="[isApresentando ? 'screen-sharing-div' : 'collapse-header', 'container-menu']"
+    :class="[
+      isApresentando ? 'screen-sharing-div' : 'collapse-header',
+      'container-menu',
+      isShowBorderEditing ? 'border-editing' : ''
+    ]"
   >
     <div>
       <slot
@@ -71,7 +70,7 @@ watch(
   </div>
   <div 
     v-show="!isCollapsed"
-    :class="{'screen-sharing-div': isApresentando, 'collapse-text': true}"
+    :class="[isApresentando ? 'screen-sharing-div': 'collapse-text']"
   >
     <slot />
   </div>
@@ -125,5 +124,9 @@ watch(
 }
 .debug {
   border: 2px solid red;
+}
+
+.border-editing {
+  border: 1px solid #86b7fe;
 }
 </style>

@@ -85,7 +85,7 @@ const scrollToMenuId = (): void => {
 const menuControlStore = useMenuControlStore();
 
 const showEditinMenu = (): void => {
-  menuControlStore.setShowEditing(props.ancora, true);
+  menuControlStore.setShowEditingIcon(props.ancora, true);
 };
 
 const scrollToElement = async (id: string): Promise<void> => {
