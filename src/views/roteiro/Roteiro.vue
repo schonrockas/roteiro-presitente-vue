@@ -122,6 +122,14 @@ const formatarMotivoCancelamento = (): void => {
 };
 
 const salvar = (showMessage: boolean): void => {
+  if (
+    usuarioLogado?.getPerfilAtivo() !== Perfil.PLENARIO.id &&
+    (roteiroEmEdicao.codOrgao === CategoriaOrgao.Comissao ||
+      roteiroEmEdicao.codOrgao === CategoriaOrgao.ComissaoTemporaria)
+  ) {
+    msg.showError('Você deve selecionar uma comissão antes de salvar!');
+    return;
+  }
   processandoMenuLateral.value = true;
   axios
     .put('/v1/roteiros', roteiroEmEdicao)

@@ -73,16 +73,28 @@ const placeholdersInfo = ref([
     description: 'Será substituído pelo Turno da proposição',
   },
   {
-    placeholder: '${topico}',
-    description: 'Será substituído pelo Tópico da subsessão',
+    placeholder: '${fase}',
+    description: 'Será substituído pelo Fase da subsessão',
   },
   {
-    placeholder: '${topicoPai}',
-    description: 'Será substituído pelo Tópico da sessão',
+    placeholder: '${regimeTramitacao}',
+    description: 'Será substituído pelo Regime da Tramitação da sessão',
   },
   {
     placeholder: '${ementa}',
     description: 'Será substituído pela Ementa da proposição',
+  },
+  {
+    placeholder: '${nomeProposicaoResumido}',
+    description: 'Será substituído pelo nome resumido da proposição',
+  },
+  {
+    placeholder: '${nomeProposicaoExtenso}',
+    description: 'Será substituído pelo nome por extenso da proposição',
+  },
+  {
+    placeholder: '${tipoProposicao}',
+    description: 'Será substituído pelo tipo da proposição',
   },
   {
     placeholder: '${nomeAutor}',
@@ -91,10 +103,6 @@ const placeholdersInfo = ref([
   {
     placeholder: '${prefixoAutor}',
     description: 'Será substituído pelo Prefixo do autor',
-  },
-  {
-    placeholder: '${nomeProposicao}',
-    description: 'Será substituído pela nomenclatura completa da proposição.',
   },
   {
     placeholder: '${relator}',
@@ -374,6 +382,17 @@ onUnmounted(() => {
 
         <template #procedimental-encerramento-discussao>
           <CustomProcedimentais
+            label="Espaço para VOTAÇÃO NOMINAL DE ENCERRAMENTO DISCUSSAO"
+            class="mt-3"
+          />
+          <CustomProcedimentais
+            label="Espaço para Requerimento DE ENCERRAMENTO DISCUSSAO"
+            class="mt-1"
+          />
+        </template>
+
+        <template #procedimental-adiamento-votacao>
+          <CustomProcedimentais
             label="Espaço para VOTAÇÃO NOMINAL DE ADIAMENTO DA VOTAÇÃO"
             class="mt-3"
           />
@@ -403,6 +422,12 @@ onUnmounted(() => {
         <template #procedimental-destaques>
           <CustomProcedimentais
             label="Espaço para PROCEDIMENTAIS DE DESTAQUE"
+            class="mt-1"
+          />
+        </template>
+        <template #procedimental-quebra-intersticio>
+          <CustomProcedimentais
+            label="Espaço para PROCEDIMENTAIS DE QUEBRA DE INTERSTICIO"
             class="mt-1"
           />
         </template>

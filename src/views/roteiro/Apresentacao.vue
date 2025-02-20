@@ -15,6 +15,8 @@ import Slide from '@/components/Slide.vue';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {
   AckMessage,
+  ApresentacaoMessage,
+  AtualizarSlidesMessage,
   AvancarSlideMessage,
   ProximoSlideMessage,
   useHandleApresentacao,
@@ -26,6 +28,7 @@ import {
   useVisibilidade,
 } from '@/composables/useVisibilidadeWs';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import {unzip} from '@/utils/ZipService';
 
 export interface RoteiroProps {
   codRoteiroPresidente: number;
@@ -74,7 +77,7 @@ const {
   topicoAvancarSlide,
   topicoProximoSlide,
   topicoAck,
-  handleMensagemApresentacao,
+  topicoAtualizarSlides,
   enviarApresentandoMessage,
   enviarMensagemProximoSlide,
   enviarMensagemAck,
@@ -283,6 +286,14 @@ const handleMensagemProximoSlide = (mensagem: ProximoSlideMessage): void => {
   currentSlide.value = mensagem.indiceSlide;
 };
 
+const handleMensagemAtualizarSlides = (
+  mensagem: AtualizarSlidesMessage
+): void => {
+  if (mensagem.sessionId === sessionId.value) return;
+
+  slides.value = unzip<SecaoRoteiro[]>(mensagem.slides);
+};
+
 const handleMensagemAck = (mensagem: AckMessage): void => {
   if (mensagem.sessionId === sessionId.value) return;
 
@@ -297,6 +308,16 @@ const pararApresentacao = (): void => {
     valor: '',
     isVisivel: true,
   });
+};
+
+const handleMensagemPararApresentacao = (
+  mensagem: ApresentacaoMessage
+): void => {
+  if (mensagem.sessionId === sessionId.value) return;
+
+  if (mensagem.uuidSecaoRoteiro === '') {
+    enviarApresentandoMessage(slides.value[currentSlide.value]);
+  }
 };
 
 onMounted(async () => {
@@ -325,7 +346,7 @@ onMounted(async () => {
   WebSocketService.subscribe(topicoProcedimental.value, handleAtualizacaoCampo);
   WebSocketService.subscribe(
     topicoApresentacao.value,
-    handleMensagemApresentacao
+    handleMensagemPararApresentacao
   );
   WebSocketService.subscribe(
     topicoVisibilidade.value,
@@ -342,6 +363,10 @@ onMounted(async () => {
     handleMensagemProximoSlide
   );
   WebSocketService.subscribe(topicoAck.value, handleMensagemAck);
+  WebSocketService.subscribe(
+    topicoAtualizarSlides.value,
+    handleMensagemAtualizarSlides
+  );
   if (props.numberSlide && props.numberSlide <= slides.value.length) {
     currentSlide.value = props.numberSlide - 1;
     enviarMensagemProximoSlide(currentSlide.value);

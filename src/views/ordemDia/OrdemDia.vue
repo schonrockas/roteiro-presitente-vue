@@ -1256,6 +1256,64 @@ const proposicoesClicadas = computed(() => {
                       "
                     />
                   </template>
+                  <template #procedimental-quebra-intersticio>
+                    <ItemProcedimental
+                      v-if="
+                        proposicao.procedimentais &&
+                        proposicao.procedimentais[
+                          TipoProcedimental.QUEBRA_INTERSTICIO
+                        ]
+                      "
+                      :id="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.QUEBRA_INTERSTICIO
+                        ].uuid
+                      "
+                      v-model="
+                        proposicao.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.QUEBRA_INTERSTICIO
+                        ]
+                      "
+                      :cod-roteiro="
+                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                      "
+                      :procedimentais="
+                        proposicao.procedimentais[
+                          TipoProcedimental.QUEBRA_INTERSTICIO
+                        ]
+                      "
+                      :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
+                      :oradores="
+                        proposicao.roteiro.oradores[
+                          TipoListaOrador.QUEBRA_INTERSTICIO
+                        ]
+                      "
+                      :cod-proposicao="proposicao.codProposicao"
+                      :tipo-lista-orador="TipoListaOrador.QUEBRA_INTERSTICIO"
+                      @atualizar-oradores="
+                        (oradores) =>
+                          emitirAtualizarOradores(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoListaOrador.QUEBRA_INTERSTICIO,
+                            oradores
+                          )
+                      "
+                      @mudanca-item-procedimental="
+                        (campoValor) =>
+                          emitirMudancaProcedimental(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            TipoProcedimental.QUEBRA_INTERSTICIO,
+                            campoValor.uuidSecaoRoteiro,
+                            campoValor.valor
+                          )
+                      "
+                      @blur="emit('blur')"
+                    />
+                  </template>
                 </RoteiroProposicaoForm>
               </div>
             </template>

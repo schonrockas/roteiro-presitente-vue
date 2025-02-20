@@ -73,7 +73,7 @@ export class Usuario implements IUsuario {
       perfis.push(Perfil.COMISSAO);
     }
 
-    if (perfisSileg.includes('PLD_GERENCIAR_QUALQUER_TEMPORARIA')) {
+    if (perfisSileg.includes('DECOM-CCT')) {
       perfis.push(Perfil.COMISSAO_TEMPORARIA);
     }
 
