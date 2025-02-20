@@ -563,6 +563,8 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
 
     <slot name="procedimental-destaques" />
 
+    <slot name="procedimental-quebra-intersticio" />
+
     <SecaoDocumento
       v-show="roteiroProposicao.redacaoFinal.isVisivel"
       :id="roteiroProposicao.redacaoFinal.uuid"

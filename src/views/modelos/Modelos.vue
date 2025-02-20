@@ -425,6 +425,12 @@ onUnmounted(() => {
             class="mt-1"
           />
         </template>
+        <template #procedimental-quebra-intersticio>
+          <CustomProcedimentais
+            label="Espaço para PROCEDIMENTAIS DE QUEBRA DE INTERSTICIO"
+            class="mt-1"
+          />
+        </template>
       </RoteiroProposicaoForm>
       <div class="floating-bar">
         <button
