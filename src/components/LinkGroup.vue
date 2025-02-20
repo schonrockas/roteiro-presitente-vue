@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch, computed, onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useMenuControlStore } from '@/stores/useMenuControlStore';
 
 const props = defineProps<{
@@ -24,15 +24,6 @@ const toggleCollapse = (): void => {
 onMounted(() => {
   menuControlStore.setCollapseState(props.id, true); // Começa fechado
 });
-
-watch(
-  () => props.abrirCollapse,
-  (newValue) => {
-    if (newValue !== undefined) {
-      menuControlStore.toggleCollapse(props.id);
-    }
-  }
-);
 </script>
 
 <template>
