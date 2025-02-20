@@ -20,16 +20,20 @@ export const useMenuControlStore = defineStore('menuControl', () => {
   };  
   
   const isShowEditingIconView = (id: string): boolean => {
-    return showEditingStates.value[id] ?? true;
-  };
+    return Object.prototype.hasOwnProperty.call(showEditingStates.value, id) ? showEditingStates.value[id] : false;
+  }
   
   const setCollapseState = (id: string, state: boolean): void => {
-    collapseStates.value = { ...collapseStates.value, [id]: state };
+    collapseStates.value[id] = state;
   };  
   
   const setShowEditing = (id: string, state: boolean): void => {
-    showEditingStates.value = { ...showEditingStates.value, [id]: state };
+    Object.keys(showEditingStates.value).forEach((key) => {
+      showEditingStates.value[key] = false;
+    });
+    showEditingStates.value[id] = state;
   };
+  
   
   return {
     campoEditado,
@@ -39,7 +43,8 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     isCollapsed,
     setCollapseState,
     isShowEditingIconView,
-    setShowEditing
+    setShowEditing,
+    showEditingStates
   };
   
 });
