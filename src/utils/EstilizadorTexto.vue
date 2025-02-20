@@ -1,22 +1,15 @@
 <script lang="ts" setup>
-import { defineProps, defineEmits, ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
+import { defineProps, defineEmits, ref, onMounted, onUnmounted, watch, nextTick, computed } from 'vue';
 import { Editor, EditorContent } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
-import Bold from '@tiptap/extension-bold';
-import Italic from '@tiptap/extension-italic';
-import Underline from '@tiptap/extension-underline';
-import Strike from '@tiptap/extension-strike';
-import Heading from '@tiptap/extension-heading';
-import BulletList from '@tiptap/extension-bullet-list';
-import OrderedList from '@tiptap/extension-ordered-list';
-import ListItem from '@tiptap/extension-list-item';
-import Blockquote from '@tiptap/extension-blockquote';
 import TextStyle from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
 import Highlight from '@tiptap/extension-highlight';
+import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
-import { faFont, faFillDrip, faListOl, faListUl, faAlignRight, faAlignLeft, faAlignCenter, faAlignJustify, faEraser } from '@fortawesome/free-solid-svg-icons';
+import { faFont, faFillDrip, faListOl, faListUl, faAlignRight, faAlignLeft, faAlignCenter, faAlignJustify, faEraser, faTextHeight } from '@fortawesome/free-solid-svg-icons';
+import { BTooltip} from 'bootstrap-vue-next';
 
 export interface EstilizadorTextoProps {
   id: string;
@@ -74,31 +67,25 @@ const clearFormatting = (): void => {
   editor.value.chain().focus().clearNodes().unsetAllMarks().run();
 };
 
+const minHeight = computed(() => `${props.rows * 1.5}em`);
+const maxHeight = ref(`${props.rows * 1.5}em`);
+
 onMounted(async () => {
   editor.value = new Editor({
     extensions: [
-      StarterKit,
-      Bold,
-      Italic,
-      Underline,
-      Strike,
-      Heading.configure({ levels: [1, 2, 3] }),
-      BulletList,
-      OrderedList,
-      ListItem,
-      Blockquote,
-      TextStyle,
+      StarterKit,     
+      Underline, 
       Color.configure({ types: ['textStyle'] }),
       Highlight.configure({ multicolor: true }),
+      TextStyle.configure(),
       TextAlign.configure({ types: ['heading', 'paragraph'] })
     ],
-    content: valor,
+    content: valor.value || '<p><br></p>'.repeat(props.rows),
     onUpdate: (): void => {
       if (editor.value) {
         const html = editor.value.getHTML();
         if (valor.value !== html) {
           valor.value = html;
-          emit('update:modelValue', editor.value.getHTML());
           emit('keyup', html);
         }
       }
@@ -132,6 +119,50 @@ const predefinedColors = [
   '#cc4125', '#e06666', '#f6b26b', '#ffd966', '#93c47d', '#76a5af', '#6d9eeb', '#6fa8dc', '#8e7cc3', '#c27ba0', 
   '#a61c00', '#cc0000', '#e69138', '#f1c232', '#6aa84f', '#45818e', '#3c78d8', '#3d85c6', '#674ea7', '#a64d79'
 ];
+
+const selectedFontSize = ref("16px");
+const fontSizes = ["10px", "12px", "14px", "16px", "18px", "20px", "24px", "28px", "32px", "36px", "40px"];
+
+const setFontSize = (): void => {  
+  if (editor.value) {
+    editor.value.chain().focus().setMark('textStyle', { fontSize: selectedFontSize.value }).run();
+  }
+};
+
+const moveCursorToEnd = (event: MouseEvent): void => {
+  if (!editor.value) return;
+
+  const target = event.target as HTMLElement;
+  
+  if (target.classList.contains('editor-content')) {
+    nextTick(() => {
+      editor.value?.commands.focus('end');
+    });
+  }
+};
+
+
+const startResizing = (event: MouseEvent): void => {
+  event.preventDefault();
+  const startY = event.clientY;
+  const startHeight = parseInt(maxHeight.value, 10);
+
+  const onMouseMove = (moveEvent: MouseEvent): void => {
+    const newHeight = startHeight + (moveEvent.clientY - startY);
+    if (newHeight >= parseInt(minHeight.value, 10)) {
+      maxHeight.value = `${newHeight}px`;
+    }
+  };
+
+  const onMouseUp = (): void => {
+    document.removeEventListener("mousemove", onMouseMove);
+    document.removeEventListener("mouseup", onMouseUp);
+  };
+
+  document.addEventListener("mousemove", onMouseMove);
+  document.addEventListener("mouseup", onMouseUp);
+};
+
 </script>
 
 <template>
@@ -140,34 +171,59 @@ const predefinedColors = [
       v-if="editor" 
       class="toolbar"
     >
-      <button 
-        v-tooltip="'Negrito'" 
+      <div class="font-size-container">
+        <label>
+          <FontAwesomeIcon :icon="faTextHeight" />
+        </label>
+        <select 
+          v-model="selectedFontSize" 
+          @change="setFontSize"
+        >
+          <option 
+            v-for="size in fontSizes" 
+            :key="size" 
+            :value="size"
+          > 
+            {{ size }}
+          </option>
+        </select>
+      </div>
+      <button  
         :class="{ active: editor.isActive('bold') }" 
         @click="editor.chain().focus().toggleBold().run()"
       >
+        <BTooltip text="Negrito">
+          <b>Negrito</b>
+        </BTooltip>
         <b>B</b>
       </button>
       <button 
-        v-tooltip="'Itálico'" 
         :class="{ active: editor.isActive('italic') }" 
         @click="editor.chain().focus().toggleItalic().run()"
       >
+        <BTooltip text="Itálico">
+          <b>Itálico</b>
+        </BTooltip>
         <i>I</i>
       </button>
       <button 
-        v-tooltip="'Sublinhado'" 
         :class="{ active: editor.isActive('underline') }" 
         @click="editor.chain().focus().toggleUnderline().run()"
       >
+        <BTooltip text="Sublinhado">
+          <b>Sublinhado</b>
+        </BTooltip>
         <u>U</u>
       </button>
 
       <div class="color-picker-container">
         <button 
-          v-tooltip="'Cor do texto'" 
           class="color-button" 
           @click="toggleTextColorPicker"
         >
+          <BTooltip text="Cor do Texto">
+            <b>Cor do texto</b>
+          </BTooltip>
           <FontAwesomeIcon :icon="faFont" />
         </button>
         <div 
@@ -187,10 +243,12 @@ const predefinedColors = [
 
       <div class="color-picker-container">
         <button 
-          v-tooltip="'Cor de fundo'" 
           class="color-button" 
           @click="toggleBgColorPicker"
         >
+          <BTooltip text="Cor de Destaque">
+            <b>Cor de destaque</b>
+          </BTooltip>
           <FontAwesomeIcon :icon="faFillDrip" />
         </button>
         <div 
@@ -208,45 +266,60 @@ const predefinedColors = [
         </div>
       </div>
       <button 
-        v-tooltip="'Lista numerada'" 
         @click="editor.chain().focus().toggleOrderedList().run()"
       >
+        <BTooltip text="Lista numerada">
+          <b>Lista numerada</b>
+        </BTooltip>
         <FontAwesomeIcon :icon="faListOl" />
       </button>
-      <button 
-        v-tooltip="'Lista com marcadores'" 
+      <button
         @click="editor.chain().focus().toggleBulletList().run()"
       >
+        <BTooltip text="Lista com Marcadores">
+          <b>Lista com marcadores</b>
+        </BTooltip>
         <FontAwesomeIcon :icon="faListUl" />
       </button>
       <button 
-        v-tooltip="'Alinhar à esquerda'" 
         @click="editor.chain().focus().setTextAlign('left').run()"
       >
+        <BTooltip text="Alinhar à esquerda">
+          <b>Alinhar à esquerda</b>
+        </BTooltip>
         <FontAwesomeIcon :icon="faAlignLeft" />
       </button>
       <button 
-        v-tooltip="'Centralizar texto'" 
         @click="editor.chain().focus().setTextAlign('center').run()"
       >
+        <BTooltip text="Centralizar texto">
+          <b>Centralizar texto</b>
+        </BTooltip>
         <FontAwesomeIcon :icon="faAlignCenter" />
       </button>
       <button 
-        v-tooltip="'Alinhar à direita'" 
         @click="editor.chain().focus().setTextAlign('right').run()"
       >
+        <BTooltip text="Alinhar à direita">
+          <b>Alinhar à direita</b>
+        </BTooltip>
         <FontAwesomeIcon :icon="faAlignRight" />
       </button>
       <button 
-        v-tooltip="'Justificar texto'" 
         @click="editor.chain().focus().setTextAlign('justify').run()"
       >
+        <BTooltip text="Justificar texto">
+          <b>Justificar texto</b>
+        </BTooltip>
         <FontAwesomeIcon :icon="faAlignJustify" />
       </button>   
       <button 
-        v-tooltip="'Remover formatação'" 
+        PFRYGZ="'Remover formatação'" 
         @click="clearFormatting"
       >
+        <BTooltip text="Remover formatação">
+          <b>Remover formatação</b>
+        </BTooltip>
         <FontAwesomeIcon :icon="faEraser" />
       </button>   
     </div>
@@ -255,8 +328,12 @@ const predefinedColors = [
       v-if="editor" 
       :id="props.id" 
       :disabled="props.disabled" 
-      :editor?="editor" 
+      :editor="editor" 
+      class="editor-content"
+      :style="{ maxHeight: maxHeight }"
+      @click="moveCursorToEnd"
     />
+    <div class="resizer" @mousedown="startResizing">⬍</div>
     <div 
       v-if="props.disabled" 
       class="overlay" 
@@ -269,18 +346,78 @@ const predefinedColors = [
   position: relative;
   border: 1px solid #ccc;
   border-radius: 4px;
+  font-family: Arial, sans-serif;
   background: #fff;
-  min-height: v-bind("`${props.rows * 24}px`");
+  font-size: 16px;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: v-bind(minHeight); 
+}
+
+.editor-content-wrapper {
+  flex-grow: 1; 
+  cursor: text; 
+}
+.ProseMirror [style] {
+  font-size: inherit !important;
+}
+.editor-content {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: text;
+  min-height: 150px;
+  resize: none;
+  box-sizing: border-box;
+  padding: 8px; 
+  line-height: 1.5;
+}
+
+.tiptap-ProseMirror{
+  height: 100%;
+  width: 100%;
+}
+
+.editor-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.editor-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.editor-content::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.editor-content::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+.resizer {
+  width: 100%;
+  height: 5px;
+  background: #ddd;
+  cursor: ns-resize;
+  text-align: center;
+  font-size: 10px;
+  color: #555;
+  user-select: none;
 }
 
 .toolbar {
   display: flex;
   gap: 12px;
   padding: 4px;
-  background: #f5f5f5;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid #ecebeb;
+  border-radius: 10px;
 }
+
 .toolbar button {
   border: none;
   background: none;
@@ -288,29 +425,24 @@ const predefinedColors = [
   cursor: pointer;
   font-size: 1rem;
 }
+
 .toolbar button:hover {
   background: rgba(0, 0, 0, 0.1);
   border-radius: 4px;
 }
+
 .toolbar button.active {
   background: rgba(0, 0, 0, 0.2);
   border-radius: 4px;
 }
-.toolbar input[type="color"] {
-  border: none;
-  cursor: pointer;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  background: transparent;
-}
+
 .overlay {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(200, 200, 200, 0.5); /* Cinza claro semi-transparente */
+  background: rgba(200, 200, 200, 0.5);
   cursor: not-allowed;
   border-radius: 4px;
 }
@@ -356,13 +488,20 @@ const predefinedColors = [
 .color-grid button:hover {
   border: 2px solid black;
 }
-.color-button img {
-  width: 20px;
-  height: 20px;
+
+.font-size-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.editor-content {
-  min-height: 100px;
-  cursor: text; 
+.font-size-container select {
+  border: 1px solid #ccc;
+  padding: 1px;
+  font-size: 14px;
+}
+.toolbar svg {
+  color: #646363 !important;
+  fill: #646363 !important;
 }
 </style>
