@@ -6,6 +6,7 @@ defineProps<{
   isApresentando: boolean;
   isShowingEditingMenu: boolean;
   isShowingJumpToSlideIcon: boolean;
+  id: string;
 }>();
 
 const emit = defineEmits(['apresentarSecao']);
@@ -16,12 +17,11 @@ const emit = defineEmits(['apresentarSecao']);
     class="icon-container icon-container-options"
   >
     <PencilView
-      v-show="isShowingEditingMenu"
-      @apresentar-secao="() => emit('apresentarSecao')"
+      :id="id"
+      :enabled="true"
     />
     
     <JumpToSlideIcon
-      v-show="isApresentando"
       :is-apresentando="isApresentando"
       @apresentar-secao="() => emit('apresentarSecao')"
     />

@@ -85,23 +85,16 @@ const scrollToMenuId = (): void => {
 const menuControlStore = useMenuControlStore();
 
 const showEditinMenu = (): void => {
-  cleanEditinMenu();
-  menuControlStore.emitirCampoEditado(props.ancora);
+  menuControlStore.setShowEditing(props.ancora, true);
 };
-
-const cleanEditinMenu = (): void => {
-  document.querySelectorAll(".pencil-icon").forEach((icon) => icon.classList.add("d-none"));
-  document.querySelectorAll(".container-menu").forEach((header) => header.classList.remove("border-editing"));
-};
-
 
 const scrollToElement = async (id: string): Promise<void> => {
 
   let element = document.querySelector(`[menu-id='${id}']`);
   const idfull = props.ancora.split('@')[1];
   const menuId = `${idfull}`;
-
-  menuControlStore.setCollapseState(menuId, false);
+  alert('');
+  menuControlStore.setCollapseState(menuId, true);
 
   await nextTick();
 
@@ -144,7 +137,6 @@ const textareaRef = ref<HTMLElement | null>(null);
 
 const handleClickOutside = (event: MouseEvent): void => {
   if (event.target && !(event.target as Element).closest('.textarea-container') && isFocused.value) {
-    cleanEditinMenu();
     isFocused.value = false;
   }
 };

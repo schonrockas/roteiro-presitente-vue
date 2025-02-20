@@ -44,6 +44,7 @@ const isVisivel = defineModel<boolean>({required: true});
       />
       <template #toggle-button>
         <OptionsItemMenu
+          :id="id"
           :is-apresentando="isApresentando"
           :is-showing-editing-menu="true"
           :is-showing-jump-to-slide-icon="true"

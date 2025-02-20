@@ -1,10 +1,29 @@
 
 <script setup lang="ts">
+import { useMenuControlStore } from '@/stores/useMenuControlStore';
+import { computed, onMounted } from 'vue';
+
+const props = defineProps<{
+  enabled: boolean | true;
+  id: string;
+}>();
+
+
+const menuControlStore = useMenuControlStore();
+
+const isShow = computed(() => menuControlStore.isShowEditingIconView(props.id));
+
+onMounted(() => {
+  menuControlStore.setShowEditing(props.id, true);
+});
+
 </script>
 
 <template>
   <i
-    class="fas fa-pencil-alt editing pencil-icon d-none pulse"
+    :v-show="isShow"
+    :debug-id="props.id"
+    class="fas fa-pencil-alt editing pencil-icon pulse"
   />
 </template>
 
