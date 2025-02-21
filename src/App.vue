@@ -26,13 +26,13 @@ onUnmounted(() => {
         <div class="row">
           <div
             v-if="!route.meta.hideMenu"
-            class="col-md-3 col-lg-2 col-sm-3 col-xs-3 menu-lateral"
+            class="col-md-4 col-lg-3 col-sm-4 col-xs-3 menu-lateral"
           >
             <MenuLateral />
           </div>
           <div
             id="main-container"
-            class="col-md-9 col-lg-10 col-sm-9 col-xs-9 main-container"
+            class="col-md-8 col-lg-9 col-sm-8 col-xs-9 main-container"
           >
             <RouterView :key="$route.fullPath" />
           </div>
@@ -40,7 +40,6 @@ onUnmounted(() => {
       </div>
       <BToastOrchestrator />
       <BModalOrchestrator />
-      
     </template>
     <template v-else>
       <RouterView :key="$route.fullPath" />
