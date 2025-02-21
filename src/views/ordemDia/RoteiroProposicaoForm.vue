@@ -239,6 +239,7 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     />
 
     <slot name="oradores-discussao" />
+    <slot name="procedimental-encerramento-discussao" />
 
     <SecaoDocumento
       v-show="roteiroProposicao.encerramentoDiscussao.isVisivel"
@@ -298,8 +299,6 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
     />
-
-    <slot name="procedimental-encerramento-discussao" />
 
     <!--  TODO: verificar para inclusão apenas quando for comissões.-->
     <!--  <SecaoDocumento-->
@@ -563,6 +562,8 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
     <slot name="procedimental-votacao-nominal-destaques" />
 
     <slot name="procedimental-destaques" />
+
+    <slot name="procedimental-quebra-intersticio" />
 
     <SecaoDocumento
       v-show="roteiroProposicao.redacaoFinal.isVisivel"

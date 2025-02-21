@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import {defineModel, ref, watch, onMounted, onBeforeUnmount} from 'vue';
+import {defineModel, ref, watch} from 'vue';
 import {BFormCheckbox, BFormGroup} from 'bootstrap-vue-next';
 import {TextoVotacao} from '@/core/textoPadraoEnum';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
-import EstilizadorTexto from '@/utils/EstilizadorTexto.vue';
+import EstilizadorTexto from '@/components/EstilizadorTexto.vue';
 import { nextTick } from "vue";
 import { useMenuControlStore } from "@/stores/useMenuControlStore";
 
@@ -33,12 +33,15 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
   isAvulsa: false,
   tituloEditavel: false,
   msgEdicao: '',
-  estiloEditavel: false,
+  estiloEditavel: true,
 });
 
 const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);
 
-const secaoRoteiro = defineModel<SecaoRoteiro>({required: true, default: () => ({ valor: '' })});
+const secaoRoteiro = defineModel<SecaoRoteiro>({
+  required: true,
+  default: () => ({valor: ''}),
+});
 const disabled = ref(props.emEdicao);
 const maxCaracteres = 10000;
 
@@ -105,18 +108,22 @@ const scrollToElement = async (id: string): Promise<void> => {
   }
 };
 
+const stripHtmlTags = (html: string): string => {
+  return html.replace(/<[^>]*>/g, '');
+};
 
 const caracteresRestantes = ref(maxCaracteres);
 
 watch(
   () => secaoRoteiro.value.valor,
   (novoValor) => {
-    if (novoValor.length > maxCaracteres) {
+    const textoSemTags = stripHtmlTags(novoValor);
+    if (textoSemTags.length > maxCaracteres) {
       secaoRoteiro.value.valor = novoValor.slice(0, maxCaracteres);
     }
-    caracteresRestantes.value = maxCaracteres - secaoRoteiro.value.valor.length;
+    caracteresRestantes.value = maxCaracteres - textoSemTags.length;
   },
-  { immediate: true }
+  {immediate: true}
 );
 
 const isFocused = ref(false);
@@ -130,24 +137,9 @@ const handleBlur = (): void => {
 };
 
 const atualizarCaracteresRestantes = (): void => {
-  caracteresRestantes.value = maxCaracteres - (secaoRoteiro.value?.valor?.length || 0);
+  caracteresRestantes.value =
+    maxCaracteres - (secaoRoteiro.value?.valor?.length || 0);
 };
-
-const textareaRef = ref<HTMLElement | null>(null);
-
-const handleClickOutside = (event: MouseEvent): void => {
-  if (event.target && !(event.target as Element).closest('.textarea-container') && isFocused.value) {
-    isFocused.value = false;
-  }
-};
-
-onMounted(() => {
-  document.addEventListener('click', handleClickOutside);
-});
-
-onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside);
-});
 
 </script>
 
@@ -224,49 +216,68 @@ onBeforeUnmount(() => {
           v-model="secaoRoteiro.valor"
           :disabled="disabled"
           :rows="row"
+          :class="{'border-danger': caracteresRestantes < 1}"
           :placeholder="props.placeholder"
-          @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
-          @blur="emit('blur')"
+          @keyup="
+            () => {
+              emit('keyup');
+              atualizarCaracteresRestantes();
+            }
+          "
+          @blur="
+            () => {
+              emit('blur');
+              handleBlur();
+            }
+          "
+          @focus="handleFocus"
           @click="scrollToMenuId()"
         />
-        <div class="textarea-container">
-          <BFormTextarea
-            :id="props.id"
-            ref="textareaRef"
-            v-model="secaoRoteiro.valor"
-            :disabled="disabled"
-            :rows="row"
-            :placeholder="props.placeholder"
-            :maxlength="maxCaracteres"
-            :class="{'border-danger': caracteresRestantes < 1}"
-            @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
-            @blur="() => { emit('blur'); handleBlur(); }"
-            @focus="handleFocus"
-            @click="scrollToMenuId()"
-          />
-        </div>
-
-        <div 
-          v-if="!esconderTextArea && !estiloEditavel" 
-          class="d-flex justify-content-between mt-1"
-        >
-          <div 
+        <BFormTextarea
+          v-if="!esconderTextArea && !estiloEditavel"
+          :id="props.id"
+          v-model="secaoRoteiro.valor"
+          :disabled="disabled"
+          :rows="row"
+          :placeholder="props.placeholder"
+          :maxlength="maxCaracteres"
+          :class="{'border-danger': caracteresRestantes < 1}"
+          @keyup="
+            () => {
+              emit('keyup');
+              atualizarCaracteresRestantes();
+            }
+          "
+          @blur="
+            () => {
+              emit('blur');
+              handleBlur();
+            }
+          "
+          @focus="handleFocus"
+          @click="scrollToMenuId()"
+        />
+        <div class="d-flex justify-content-between mt-1">
+          <div
             v-if="msgEdicao"
-            class="text-danger" 
+            class="text-danger"
           >
             {{ msgEdicao }}
           </div>
           <small
             :class="{
-              'text-muted': isFocused && caracteresRestantes >= 1, 
+              'text-muted': isFocused && caracteresRestantes >= 1,
               'text-danger': caracteresRestantes < 1,
-              'text-end': true
+              'text-end': true,
             }"
             class="ms-auto"
           >
-            {{ caracteresRestantes < 1 
-              ? 'Limite máximo de ' + maxCaracteres + ' caracteres foi atingido!' 
-              : `${caracteresRestantes} caracteres restantes` 
+            {{
+              caracteresRestantes < 1
+                ? 'Limite máximo de ' +
+                  maxCaracteres +
+                  ' caracteres foi atingido!'
+                : `${caracteresRestantes} caracteres restantes`
             }}
           </small>
         </div>
