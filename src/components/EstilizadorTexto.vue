@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<EstilizadorTextoProps>(), {
   rows: 4,
 });
 
-const emit = defineEmits(['keyup', 'update:modelValue']);
+const emit = defineEmits(['keyup', 'update:modelValue', 'blur']);
 const valor = defineModel<string>({ required: true });
 const editor = ref<Editor | null>(null);
 
@@ -91,6 +91,9 @@ onMounted(async () => {
           emit('keyup', html);
         }
       }
+    },
+    onBlur: (): void => {
+      emit('blur'); // Emitir o evento blur para o componente pai
     }
   });
   document.addEventListener('click', closeColorPickers);
