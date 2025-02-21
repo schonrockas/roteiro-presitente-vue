@@ -51,6 +51,7 @@ const emit = defineEmits([
   'mudancaProcedimental',
   'atualizarOradores',
   'novaSecaoAvulsa',
+  'atualizacaoModelo',
 ]);
 
 const procesando = ref(false);
@@ -282,20 +283,20 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
       const novaProposicao = store.roteiroEmEdicao
         .obterProposicoesMap()
         .get(codProposicao);
-      
-        if (novaProposicao && novaProposicao.roteiro.uuid) {
-          secaoRoteiroEmApresentacao.value = [novaProposicao.roteiro.uuid];
+
+      if (novaProposicao && novaProposicao.roteiro.uuid) {
+        secaoRoteiroEmApresentacao.value = [novaProposicao.roteiro.uuid];
         if (!Array.isArray(secaoRoteiroEmApresentacao.value)) {
           secaoRoteiroEmApresentacao.value = [];
         }
 
-        secaoRoteiroEmApresentacao.value = secaoRoteiroEmApresentacao.value.filter(
-          (id) => id !== antigoUuid
-        );
+        secaoRoteiroEmApresentacao.value =
+          secaoRoteiroEmApresentacao.value.filter((id) => id !== antigoUuid);
         secaoRoteiroEmApresentacao.value.push(novaProposicao.roteiro.uuid);
         proposicoesClicadas.value.set(novaProposicao.roteiro.uuid, true);
       }
-    
+
+      emit('atualizacaoModelo');
       msg.showSuccess('Modelo aplicado com sucesso.');
     }
   } catch (error) {

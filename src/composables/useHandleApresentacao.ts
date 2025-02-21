@@ -2,7 +2,6 @@ import {computed, ComputedRef, ref} from 'vue';
 import WebSocketService from '@/services/WebsocketService';
 import Roteiro from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
-import {zip} from '@/utils/ZipService';
 
 export type ApresentacaoMessage = {
   sessionId: string;
@@ -49,8 +48,8 @@ export function useHandleApresentacao(
   enviarMensagemAvancarSlide: (param: AvancarSlideParam) => void;
   $resetCamposApresentacao: () => void;
   enviarMensagemProximoSlide: (indiceSlide: number) => void;
-  enviarMensagemAtualizarSlides: (slides: SecaoRoteiro[]) => void;
   enviarMensagemAck: () => void;
+  enviarMensagemAtualizarSlides: () => void;
 } {
   const topicoApresentacao = computed(
     () =>
@@ -107,14 +106,12 @@ export function useHandleApresentacao(
   };
 
   const topicoAtualizarSlides = computed(() => {
-    return `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/slides/atualizar`;
+    return `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao/atualizar`;
   });
 
-  const enviarMensagemAtualizarSlides = (slides: SecaoRoteiro[]): void => {
+  const enviarMensagemAtualizarSlides = (): void => {
     if (roteiro?.codRoteiroPresidente) {
-      WebSocketService.sendMessage(topicoAtualizarSlides.value, {
-        slides: zip(slides),
-      });
+      WebSocketService.sendMessage(topicoAtualizarSlides.value, {});
     }
   };
 
@@ -142,7 +139,7 @@ export function useHandleApresentacao(
     enviarMensagemAvancarSlide,
     $resetCamposApresentacao,
     enviarMensagemProximoSlide,
-    enviarMensagemAtualizarSlides,
     enviarMensagemAck,
+    enviarMensagemAtualizarSlides,
   };
 }

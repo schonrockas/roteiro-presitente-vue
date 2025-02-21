@@ -227,6 +227,7 @@ const {
   topicoApresentacao,
   $resetCamposApresentacao,
   enviarMensagemAck,
+  enviarMensagemAtualizarSlides,
 } = useHandleApresentacao(roteiroEmEdicao);
 
 const {handleMessagemOrador, topicoOrador} = useOradorWs(
@@ -868,10 +869,16 @@ const setCodOgaoComissaoTemp = (): void => {
               v-model="roteiroEmEdicao.roteiro.ordemDia"
               :processando-ordem-dia="processandoOrdemDia"
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
+              @atualizacao-modelo="
+                () => {
+                  salvar(false);
+                  enviarMensagemAtualizarSlides();
+                }
+              "
               @exclusao-secao-avulsa="
                 (payload) => {
-                  enviarExclusaoSecaoAvulsaOrdemDia(payload);
                   salvar(false);
+                  enviarExclusaoSecaoAvulsaOrdemDia(payload);
                 }
               "
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
@@ -880,8 +887,8 @@ const setCodOgaoComissaoTemp = (): void => {
               @atualizar-oradores="enviarMensagemAtualizarOradores"
               @nova-secao-avulsa="
                 (payload) => {
-                  enviarAtualizacaoSecaoAvulsaOrdemDia(payload);
                   salvar(false);
+                  enviarAtualizacaoSecaoAvulsaOrdemDia(payload);
                 }
               "
             >
