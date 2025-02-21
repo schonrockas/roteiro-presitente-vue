@@ -250,9 +250,10 @@ const {scrollToElement} = useScrollToElement();
 watch(
   () => secaoRoteiroEmApresentacao.value,
   async (novoValor) => {
-    if (novoValor && Array.isArray(novoValor) && novoValor.length > 0) {
-      await nextTick();
-      scrollToElement(`anchor-${novoValor[0]}`, false);
+    if (novoValor && novoValor.length > 0) {
+      setTimeout(() => {
+        scrollToElement(`anchor-${novoValor}`, false);
+      }, 100);
     }
   }
 );
@@ -268,7 +269,6 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
     });
     if (confirmarAplicacao) {
       procesando.value = true;
-      const antigoUuid = proposicao.roteiro.uuid;
       const codProposicao = proposicao.codProposicao;
       const {data} = await axios.post<RoteiroProposicao>(
         `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/proposicao/${proposicao.codProposicao}/tipoProposicao/${tipoProposicaoSelecionada.value}`
@@ -285,15 +285,12 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
         .get(codProposicao);
 
       if (novaProposicao && novaProposicao.roteiro.uuid) {
-        secaoRoteiroEmApresentacao.value = [novaProposicao.roteiro.uuid];
-        if (!Array.isArray(secaoRoteiroEmApresentacao.value)) {
-          secaoRoteiroEmApresentacao.value = [];
-        }
+        secaoRoteiroEmApresentacao.value = novaProposicao.roteiro.uuid;
 
-        secaoRoteiroEmApresentacao.value =
-          secaoRoteiroEmApresentacao.value.filter((id) => id !== antigoUuid);
-        secaoRoteiroEmApresentacao.value.push(novaProposicao.roteiro.uuid);
+        secaoRoteiroEmApresentacao.value = novaProposicao.roteiro.uuid;
         proposicoesClicadas.value.set(novaProposicao.roteiro.uuid, true);
+        await nextTick();
+        scrollToElement(`anchor-${novaProposicao.roteiro.uuid}`, false);
       }
 
       emit('atualizacaoModelo');
