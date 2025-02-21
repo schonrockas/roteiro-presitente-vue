@@ -39,6 +39,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
       class="nav-item sub-title flex-container item-procedimental"
     >
       <LinkGroup
+        :id="`${roteiroProcedimental.uuid}`"
         :enabled-collapse="enableCollapse"
         :abrir-collapse="isApresentandoProcedimental"
       >
@@ -58,6 +59,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
             </div>
 
             <OptionsItemMenu
+              :id="roteiroProcedimental.uuid"
               :is-apresentando="isApresentandoProcedimental"
               :is-showing-editing-menu="true"
               :is-showing-jump-to-slide-icon="true"

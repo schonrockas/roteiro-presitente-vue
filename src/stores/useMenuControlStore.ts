@@ -20,6 +20,14 @@ export const useMenuControlStore = defineStore('menuControl', () => {
   const setCollapseState = (id: string, state: boolean): void => {
     collapseStates.value[id] = state ?? false;
   };  
+
+  const searchCollapseState = (id: string, state: boolean): void => {
+    for (const key in collapseStates.value) {
+      if (key.includes(id)) {
+        collapseStates.value[key] = state;
+      }
+    }
+  };
   
   const setShowEditingIcon = (id: string, state: boolean): void => {
     //zera a lista de showEditingStates para evitar que mais de um item seja exibido ao mesmo tempo
@@ -35,7 +43,8 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     setCollapseState,
     isShowEditingIconView,
     setShowEditingIcon,
-    showEditingStates
+    showEditingStates,
+    searchCollapseState
   };
   
 });

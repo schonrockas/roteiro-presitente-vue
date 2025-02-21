@@ -43,6 +43,7 @@ const emit = defineEmits(['apresentarSecao']);
           </div>
           <small class="secao-avulsa-label">(Seção Avulsa)</small>
           <OptionsItemMenu
+            :id="secao.uuid"
             :is-apresentando="secao.uuid == codSecaoEmApresentacao"
             :is-showing-editing-menu="true"
             :is-showing-jump-to-slide-icon="true"

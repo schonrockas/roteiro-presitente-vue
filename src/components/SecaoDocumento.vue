@@ -7,6 +7,7 @@ import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import EstilizadorTexto from '@/components/EstilizadorTexto.vue';
 import { nextTick } from "vue";
 import { useMenuControlStore } from "@/stores/useMenuControlStore";
+import { onClickOutside } from '@vueuse/core'
 
 export interface SecaoDocumentoProps {
   id: string;
@@ -36,7 +37,7 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
   estiloEditavel: true,
 });
 
-const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);
+const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao', 'click-outside']);
 
 const secaoRoteiro = defineModel<SecaoRoteiro>({
   required: true,
@@ -79,8 +80,8 @@ const textoPadrao = (): void => {
 };
 
 const scrollToMenuId = (): void => {
-  if (props.ancora) {
-    scrollToElement(props.ancora);
+  if (props.id) {
+    scrollToElement(props.id);
     showEditinMenu();
   }
 };
@@ -88,16 +89,26 @@ const scrollToMenuId = (): void => {
 const menuControlStore = useMenuControlStore();
 
 const showEditinMenu = (): void => {
-  menuControlStore.setShowEditingIcon(props.ancora, true);
+  menuControlStore.setShowEditingIcon(props.id, true);
 };
 
 const scrollToElement = async (id: string): Promise<void> => {
 
   let element = document.querySelector(`[menu-id='${id}']`);
-  const idfull = props.ancora.split('@')[1];
-  const menuId = `${idfull}`;
 
-  menuControlStore.setCollapseState(menuId, false);
+  const niveis = props.id.split('@');
+  
+  if (niveis.length === 2) {
+    menuControlStore.setCollapseState(niveis[1], false);
+  } else if (niveis.length > 2) {
+    menuControlStore.setCollapseState(niveis[niveis.length - 1], false);
+    menuControlStore.setCollapseState(`${niveis[niveis.length - 2]}@${niveis[niveis.length - 1]}`, false);
+  }
+
+  // // tem que fazer um for e começar a pegar a partir do primeiro nivel
+  // for (let i = 1; i < niveis.length; i++) {
+  //   menuControlStore.searchCollapseState(niveis[i], false);
+  // }
 
   await nextTick();
 
@@ -128,6 +139,7 @@ watch(
 
 const isFocused = ref(false);
 
+
 const handleFocus = (): void => {
   isFocused.value = true;
 };
@@ -141,6 +153,15 @@ const atualizarCaracteresRestantes = (): void => {
     maxCaracteres - (secaoRoteiro.value?.valor?.length || 0);
 };
 
+const textAreaRef = ref(null);
+
+const handleClickOutside = () : void => {
+  if (isFocused.value) {
+    emit('click-outside');
+  }
+};
+
+onClickOutside(textAreaRef, handleClickOutside);
 </script>
 
 <template>
@@ -213,50 +234,34 @@ const atualizarCaracteresRestantes = (): void => {
         <EstilizadorTexto
           v-if="estiloEditavel"
           :id="props.id"
+          ref="textAreaRef"
           v-model="secaoRoteiro.valor"
           :disabled="disabled"
           :rows="row"
           :class="{'border-danger': caracteresRestantes < 1}"
           :placeholder="props.placeholder"
-          @keyup="
-            () => {
-              emit('keyup');
-              atualizarCaracteresRestantes();
-            }
-          "
-          @blur="
-            () => {
-              emit('blur');
-              handleBlur();
-            }
-          "
+          @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
+          @blur="handleBlur"
           @focus="handleFocus"
           @click="scrollToMenuId()"
         />
+
         <BFormTextarea
           v-if="!esconderTextArea && !estiloEditavel"
           :id="props.id"
+          ref="textAreaRef"
           v-model="secaoRoteiro.valor"
           :disabled="disabled"
           :rows="row"
           :placeholder="props.placeholder"
           :maxlength="maxCaracteres"
           :class="{'border-danger': caracteresRestantes < 1}"
-          @keyup="
-            () => {
-              emit('keyup');
-              atualizarCaracteresRestantes();
-            }
-          "
-          @blur="
-            () => {
-              emit('blur');
-              handleBlur();
-            }
-          "
+          @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
+          @blur="handleBlur"
           @focus="handleFocus"
           @click="scrollToMenuId()"
         />
+
         <div class="d-flex justify-content-between mt-1">
           <div
             v-if="msgEdicao"

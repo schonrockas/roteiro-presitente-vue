@@ -195,11 +195,11 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
           <li class="nav-item sub-title flex-container nav-master">
             <!-- link-group- -->
             <LinkGroup
+              :id="`${proposicao.roteiro.uuid}`"
               :enabled-collapse="true"
               :abrir-collapse="
                 secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)
               "
-              :id="`${proposicao.roteiro.uuid}`"
             >
               <template #link-pai>
                 <VisibilidadeElemento

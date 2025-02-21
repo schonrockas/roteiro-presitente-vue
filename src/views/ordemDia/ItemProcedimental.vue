@@ -147,7 +147,7 @@ const {isIdSelected} = useScrollingStore();
     :is-rascunho="false"
     :abrir-collapse="
       uuidSecaoRoteiro?.includes(roteiroProcedimental.uuid) ||
-      isIdSelected(roteiroProcedimental.uuid)
+        isIdSelected(roteiroProcedimental.uuid)
     "
     :label="`Requerimento de ${procedimentais[0].tipo}`"
   >
@@ -187,7 +187,7 @@ const {isIdSelected} = useScrollingStore();
         <BTable
           v-show="
             procedimentais.length > 1 &&
-            roteiroProcedimental.encaminhamento.isVisivel
+              roteiroProcedimental.encaminhamento.isVisivel
           "
           ref="selectableTable"
           :fields="fields"
@@ -195,7 +195,7 @@ const {isIdSelected} = useScrollingStore();
           selectable
           select-mode="single"
           responsive="sm"
-          @rowUnselected="onRowSelected"
+          @row-unselected="onRowSelected"
         />
 
         <SecaoDocumento
@@ -246,6 +246,7 @@ const {isIdSelected} = useScrollingStore();
           v-show="roteiroProcedimental.orientacaoBancada.isVisivel"
           :id="roteiroProcedimental.orientacaoBancada.uuid"
           v-model="roteiroProcedimental.orientacaoBancada"
+          :ancora="roteiroProcedimental.orientacaoBancada.uuid"
           titulo="Orientação de Bancada"
           :is-apresentando="
             uuidSecaoRoteiro === roteiroProcedimental.orientacaoBancada.uuid

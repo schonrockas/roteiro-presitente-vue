@@ -47,7 +47,7 @@ const adicionarSecaoAvulsa = (): void => {
   const novaSecao: SecaoRoteiro = {
     uuid:
       props.uuidElementoPai !== ''
-        ? props.uuidElementoPai + '@' + uuidv4()
+        ? uuidv4() + '@' + props.uuidElementoPai
         : uuidv4(),
     titulo: 'Titulo (clique para editar)',
     valor: '',
