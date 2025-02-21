@@ -5,7 +5,7 @@ import {defineModel, nextTick} from 'vue';
 
 const visibilidade = defineModel<boolean>({required: true});
 
-const {roteiroEmEdicao} = useRoteiroStore();
+const {roteiroEmEdicao, salvarRoteiro} = useRoteiroStore();
 
 const {enviarMensagemVisibilidade} = useVisibilidade(roteiroEmEdicao);
 
@@ -19,6 +19,7 @@ const alternarVisibilidade = async (): Promise<void> => {
   visibilidade.value = !visibilidade.value;
   await nextTick();
   enviarMensagemVisibilidade(props.idSecaoRoteiro, visibilidade.value);
+  salvarRoteiro();
 };
 </script>
 
