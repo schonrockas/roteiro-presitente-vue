@@ -1,3 +1,4 @@
+import axios from '@/plugins/axios';
 import Roteiro from '@/views/roteiro/domain/roteiro';
 import {defineStore} from 'pinia';
 import {computed, reactive} from 'vue';
@@ -18,9 +19,23 @@ export const useRoteiroStore = defineStore('roteiro', () => {
     );
   });
 
+  const salvarRoteiro = async (): Promise<number> => {
+    return new Promise((resolve, reject) => {
+      axios
+        .put<number>('/v1/roteiros', roteiroEmEdicao)
+        .then(({data}) => {
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  };
+
   return {
     isEdicao,
     $reset,
     roteiroEmEdicao,
+    salvarRoteiro,
   };
 });

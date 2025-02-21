@@ -50,6 +50,7 @@ import {Perfil} from '@/models/usuario/negocio/Usuario';
 
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
+const {salvarRoteiro} = store;
 const sessionId = ref('');
 
 export interface RoteiroProps {
@@ -131,9 +132,8 @@ const salvar = (showMessage: boolean): void => {
     return;
   }
   processandoMenuLateral.value = true;
-  axios
-    .put('/v1/roteiros', roteiroEmEdicao)
-    .then(({data}) => {
+  salvarRoteiro()
+    .then((data) => {
       if (!isEdicao.value) {
         router.push(`/${data}`);
       }
