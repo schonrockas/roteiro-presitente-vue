@@ -5,6 +5,8 @@ import {TextoVotacao} from '@/core/textoPadraoEnum';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import EstilizadorTexto from '@/components/EstilizadorTexto.vue';
+import { nextTick } from "vue";
+import { useMenuControlStore } from "@/stores/useMenuControlStore";
 
 export interface SecaoDocumentoProps {
   id: string;
@@ -79,13 +81,30 @@ const textoPadrao = (): void => {
 const scrollToMenuId = (): void => {
   if (props.ancora) {
     scrollToElement(props.ancora);
+    showEditinMenu();
   }
 };
 
-const scrollToElement = (id: string): void => {
-  const element = document.querySelector(`[menu-id='${id}']`);
+const menuControlStore = useMenuControlStore();
+
+const showEditinMenu = (): void => {
+  menuControlStore.setShowEditingIcon(props.ancora, true);
+};
+
+const scrollToElement = async (id: string): Promise<void> => {
+
+  let element = document.querySelector(`[menu-id='${id}']`);
+  const idfull = props.ancora.split('@')[1];
+  const menuId = `${idfull}`;
+
+  menuControlStore.setCollapseState(menuId, false);
+
+  await nextTick();
+
+  element = document.querySelector(`[menu-id='${id}']`);
+
   if (element) {
-    element.scrollIntoView({behavior: 'smooth'});
+    element.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 };
 
@@ -121,6 +140,7 @@ const atualizarCaracteresRestantes = (): void => {
   caracteresRestantes.value =
     maxCaracteres - (secaoRoteiro.value?.valor?.length || 0);
 };
+
 </script>
 
 <template>
@@ -287,4 +307,11 @@ const atualizarCaracteresRestantes = (): void => {
 .text-danger {
   color: #dc3545;
 }
+
+.textarea-container {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
 </style>

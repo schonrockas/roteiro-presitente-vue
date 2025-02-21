@@ -29,6 +29,7 @@ watch(
   }
 );
 
+
 const {enviarMensagemAvancarSlide} = useHandleApresentacao(
   props.roteiroPresidente
 );
@@ -191,12 +192,14 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
           v-for="proposicao in subsessao.proposicoes"
           :key="proposicao.roteiro.uuid"
         >
-          <li class="nav-item sub-title flex-container">
+          <li class="nav-item sub-title flex-container nav-master">
+            <!-- link-group- -->
             <LinkGroup
               :enabled-collapse="true"
               :abrir-collapse="
                 secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)
               "
+              :id="`${proposicao.roteiro.uuid}`"
             >
               <template #link-pai>
                 <VisibilidadeElemento
@@ -263,7 +266,6 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
   padding-left: 2em;
 }
 
-/* Blinking effect */
 @keyframes blink {
   to {
     visibility: hidden;

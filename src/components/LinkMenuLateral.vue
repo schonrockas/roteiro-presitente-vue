@@ -68,4 +68,10 @@ const handleClick = async (): Promise<void> => {
 .shake {
   animation: shake 0.5s ease-in-out;
 }
+
+.link-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 </style>

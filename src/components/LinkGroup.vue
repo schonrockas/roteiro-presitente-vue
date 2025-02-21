@@ -1,30 +1,40 @@
 <script setup lang="ts">
-import {ref, watch} from 'vue';
+import { computed, onMounted } from 'vue';
+import { useMenuControlStore } from '@/stores/useMenuControlStore';
 
 const props = defineProps<{
   enabledCollapse: boolean;
   isApresentando?: boolean;
   abrirCollapse?: boolean;
+  id: string;
 }>();
 
-const isCollapsed = ref(true);
+const menuControlStore = useMenuControlStore();
+
+const isCollapsed = computed(() => menuControlStore.isCollapsed(props.id));
+
+const isShowBorderEditing = computed(() => {
+  return menuControlStore.showEditingStates[props.id] ?? false;
+});
 
 const toggleCollapse = (): void => {
-  isCollapsed.value = !isCollapsed.value;
+  menuControlStore.toggleCollapse(props.id);
 };
 
-watch(
-  () => props.abrirCollapse,
-  (newValue) => {
-    if (newValue !== undefined) {
-      isCollapsed.value = !newValue;
-    }
-  }
-);
+onMounted(() => {
+  menuControlStore.setCollapseState(props.id, true); // Começa fechado
+});
 </script>
 
 <template>
-  <div :class="isApresentando ? 'screen-sharing-div' : 'collapse-header'">
+  <div
+    :debug-id="props.id"
+    :class="[
+      isApresentando ? 'screen-sharing-div' : 'collapse-header',
+      'container-menu',
+      isShowBorderEditing ? 'border-editing' : ''
+    ]"
+  >
     <div>
       <slot
         v-if="enabledCollapse"
@@ -35,21 +45,23 @@ watch(
     <slot name="toggle-button">
       <button
         v-show="enabledCollapse"
-        class="btn btn-link toggle-button"
+        class="btn btn-link toggle-button button-colapse"
+        :class="{'collapsed': isCollapsed, 'expanded': !isCollapsed}"
         @click="toggleCollapse"
       >
-        <span v-if="isCollapsed">
-          <font-awesome-icon icon="fas fa-chevron-down" />
-        </span>
-        <span v-else>
+        <span v-if="!isCollapsed">
           <font-awesome-icon icon="fas fa-chevron-up" />
         </span>
+        <span v-else>
+          <font-awesome-icon icon="fas fa-chevron-down" />
+        </span>
       </button>
-    </slot>
+    </slot>    
+    <slot name="buttons" />
   </div>
-  <div
-    v-if="!isCollapsed"
-    :class="{'screen-sharing-div': isApresentando}"
+  <div 
+    v-show="!isCollapsed"
+    :class="[isApresentando ? 'screen-sharing-div': 'collapse-text']"
   >
     <slot />
   </div>
@@ -103,5 +115,9 @@ watch(
 }
 .debug {
   border: 2px solid red;
+}
+
+.border-editing {
+  border: 1px solid #86b7fe;
 }
 </style>

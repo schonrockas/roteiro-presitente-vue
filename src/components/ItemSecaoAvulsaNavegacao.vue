@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
-import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
+import OptionsItemMenu from './OptionsItemMenu.vue';
 
 export interface ItemSecaoAvulsaNavegacaoProps {
   secoesAvulsas: SecaoRoteiro[];
@@ -42,8 +42,10 @@ const emit = defineEmits(['apresentarSecao']);
             />
           </div>
           <small class="secao-avulsa-label">(Seção Avulsa)</small>
-          <JumpToSlideIcon
+          <OptionsItemMenu
             :is-apresentando="secao.uuid == codSecaoEmApresentacao"
+            :is-showing-editing-menu="true"
+            :is-showing-jump-to-slide-icon="true"
             @apresentar-secao="() => emit('apresentarSecao', secao.uuid)"
           />
         </div>
