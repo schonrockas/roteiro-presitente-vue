@@ -534,13 +534,24 @@ const setCodOgaoComissaoTemp = (): void => {
                     PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
                   )
               "
+              @nova-secao="
+                (secaoAvulsa) => {
+                  enviarAtualizacaoSecaoAvulsa(
+                    secaoAvulsa,
+                    PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+                  );
+                  salvar(false);
+                }
+              "
               @remove="
-                ({indiceSecao, uuid}) =>
+                ({indiceSecao, uuid}) => {
                   enviarExclusaoSecaoAvulsa(
                     indiceSecao,
                     uuid,
                     PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
-                  )
+                  );
+                  salvar(false);
+                }
               "
             />
 
@@ -591,6 +602,15 @@ const setCodOgaoComissaoTemp = (): void => {
                     secaoAvulsa,
                     PosSecaoAvulsaoRoteiro.SECOES_ATAS
                   )
+              "
+              @nova-secao="
+                (secaoAvulsa) => {
+                  enviarAtualizacaoSecaoAvulsa(
+                    secaoAvulsa,
+                    PosSecaoAvulsaoRoteiro.SECOES_ATAS
+                  );
+                  salvar(false);
+                }
               "
               @remove="
                 ({indiceSecao, uuid}) =>
@@ -656,13 +676,24 @@ const setCodOgaoComissaoTemp = (): void => {
                     PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA
                   )
               "
+              @nova-secao="
+                (secaoAvulsa) => {
+                  enviarAtualizacaoSecaoAvulsa(
+                    secaoAvulsa,
+                    PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA
+                  );
+                  salvar(false);
+                }
+              "
               @remove="
-                ({indiceSecao, uuid}) =>
+                ({indiceSecao, uuid}) => {
                   enviarExclusaoSecaoAvulsa(
                     indiceSecao,
                     uuid,
                     PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA
-                  )
+                  );
+                  salvar(false);
+                }
               "
             />
 
@@ -811,13 +842,24 @@ const setCodOgaoComissaoTemp = (): void => {
                     PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE
                   )
               "
+              @nova-secao="
+                (secaoAvulsa) => {
+                  enviarAtualizacaoSecaoAvulsa(
+                    secaoAvulsa,
+                    PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE
+                  );
+                  salvar(false);
+                }
+              "
               @remove="
-                ({indiceSecao, uuid}) =>
+                ({indiceSecao, uuid}) => {
                   enviarExclusaoSecaoAvulsa(
                     indiceSecao,
                     uuid,
                     PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE
-                  )
+                  );
+                  salvar(false);
+                }
               "
             />
 
@@ -826,11 +868,22 @@ const setCodOgaoComissaoTemp = (): void => {
               v-model="roteiroEmEdicao.roteiro.ordemDia"
               :processando-ordem-dia="processandoOrdemDia"
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
-              @exclusao-secao-avulsa="enviarExclusaoSecaoAvulsaOrdemDia"
+              @exclusao-secao-avulsa="
+                (payload) => {
+                  enviarExclusaoSecaoAvulsaOrdemDia(payload);
+                  salvar(false);
+                }
+              "
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
               @mudanca-procedimental="enviarAtualizacaoProcedimental"
               @blur="enviarTerminoEdicaoCampo"
               @atualizar-oradores="enviarMensagemAtualizarOradores"
+              @nova-secao-avulsa="
+                (payload) => {
+                  enviarAtualizacaoSecaoAvulsaOrdemDia(payload);
+                  salvar(false);
+                }
+              "
             >
               <template #pre-ordem-dia>
                 <SecaoDocumento
@@ -1011,13 +1064,24 @@ const setCodOgaoComissaoTemp = (): void => {
                     PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
                   )
               "
+              @nova-secao="
+                (secaoAvulsa) => {
+                  enviarAtualizacaoSecaoAvulsa(
+                    secaoAvulsa,
+                    PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+                  );
+                  salvar(false);
+                }
+              "
               @remove="
-                ({indiceSecao, uuid}) =>
+                ({indiceSecao, uuid}) => {
                   enviarExclusaoSecaoAvulsa(
                     indiceSecao,
                     uuid,
                     PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
-                  )
+                  );
+                  salvar(false);
+                }
               "
             />
           </div>

@@ -50,6 +50,7 @@ const emit = defineEmits([
   'exclusaoSecaoAvulsa',
   'mudancaProcedimental',
   'atualizarOradores',
+  'novaSecaoAvulsa',
 ]);
 
 const procesando = ref(false);
@@ -87,6 +88,26 @@ const emitirMudancaSecaoAvulsa = (
   tipoSecaoAvulsa: PosSecaoAvulsaoProposicao
 ): void => {
   emit('mudancaSecaoAvulsa', {
+    indexSessao: indexSessao,
+    indexSubsessao: indexSubsessao,
+    indexProposicao: indexProposicao,
+    uuid,
+    titulo,
+    valor,
+    tipoSecaoAvulsa,
+  });
+};
+
+const emitirNovaSecaoAvulsa = (
+  indexSessao: number,
+  indexSubsessao: number,
+  indexProposicao: number,
+  uuid: string,
+  titulo: string,
+  valor: string,
+  tipoSecaoAvulsa: PosSecaoAvulsaoProposicao
+): void => {
+  emit('novaSecaoAvulsa', {
     indexSessao: indexSessao,
     indexSubsessao: indexSubsessao,
     indexProposicao: indexProposicao,
@@ -449,6 +470,18 @@ const proposicoesClicadas = computed(() => {
                         editSecaoAvulsa.titulo,
                         editSecaoAvulsa.valor,
                         editSecaoAvulsa.tipoSecao
+                      )
+                  "
+                  @nova-secao-avulsa="
+                    (novaSecaoAvulsa: EditSecaoAvulsaMsg) =>
+                      emitirNovaSecaoAvulsa(
+                        indexSessao,
+                        indexSubsessao,
+                        indexProposicao,
+                        novaSecaoAvulsa.uuid,
+                        novaSecaoAvulsa.titulo,
+                        novaSecaoAvulsa.valor,
+                        novaSecaoAvulsa.tipoSecao
                       )
                   "
                   @remove-secao-avulsa="
@@ -1234,6 +1267,18 @@ const proposicoesClicadas = computed(() => {
                       @keyup="
                         (secao) =>
                           emitirMudancaSecaoAvulsa(
+                            indexSessao,
+                            indexSubsessao,
+                            indexProposicao,
+                            secao.uuid,
+                            secao.titulo,
+                            secao.valor,
+                            PosSecaoAvulsaoProposicao.SECOES_DESTAQUES
+                          )
+                      "
+                      @nova-secao="
+                        (secao) =>
+                          emitirNovaSecaoAvulsa(
                             indexSessao,
                             indexSubsessao,
                             indexProposicao,

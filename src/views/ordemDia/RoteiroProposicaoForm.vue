@@ -57,6 +57,7 @@ export type RemovSecaoAvulsaMsg = {
 export interface RoteiroProposicaoEmit {
   (event: 'editando', payload: EditProposicaoMsg): void;
   (event: 'editSecaoAvulsa', payload: EditSecaoAvulsaMsg): void;
+  (event: 'novaSecaoAvulsa', payload: EditSecaoAvulsaMsg): void;
   (event: 'removeSecaoAvulsa', payload: RemovSecaoAvulsaMsg): void;
   (event: 'blur'): void;
 }
@@ -76,6 +77,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       @keyup="
         (secao) =>
           emit('editSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANTES_EMENTA,
+          })
+      "
+      @nova-secao="
+        (secao) =>
+          emit('novaSecaoAvulsa', {
             uuid: secao.uuid,
             titulo: secao.titulo,
             valor: secao.valor,
@@ -136,6 +146,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_EMENTA,
           })
       "
+      @nova-secao="
+        (secao) =>
+          emit('novaSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_EMENTA,
+          })
+      "
       @remove="
         ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
@@ -189,6 +208,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       @keyup="
         (secao) =>
           emit('editSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_PARECER_DO_RELATOR,
+          })
+      "
+      @nova-secao="
+        (secao) =>
+          emit('novaSecaoAvulsa', {
             uuid: secao.uuid,
             titulo: secao.titulo,
             valor: secao.valor,
@@ -290,6 +318,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO,
           })
       "
+      @nova-secao="
+        (secao) =>
+          emit('novaSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCERRAMENTO_DISCUSSAO,
+          })
+      "
       @remove="
         ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
@@ -372,6 +409,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO,
           })
       "
+      @nova-secao="
+        (secao) =>
+          emit('novaSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO,
+          })
+      "
       @remove="
         ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
@@ -426,6 +472,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       @keyup="
         (secao) =>
           emit('editSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_ENCAMINHAMENTO,
+          })
+      "
+      @nova-secao="
+        (secao) =>
+          emit('novaSecaoAvulsa', {
             uuid: secao.uuid,
             titulo: secao.titulo,
             valor: secao.valor,
@@ -491,6 +546,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
             tipoSecao: PosSecaoAvulsaoProposicao.SECOES_BANCADA,
           })
       "
+      @nova-secao="
+        (secao) =>
+          emit('novaSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_BANCADA,
+          })
+      "
       @remove="
         ({indiceSecao, uuid}) =>
           emit('removeSecaoAvulsa', {
@@ -543,6 +607,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       @keyup="
         (secao) =>
           emit('editSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_VOTACAO,
+          })
+      "
+      @nova-secao="
+        (secao) =>
+          emit('novaSecaoAvulsa', {
             uuid: secao.uuid,
             titulo: secao.titulo,
             valor: secao.valor,
@@ -606,6 +679,15 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
       @keyup="
         (secao) =>
           emit('editSecaoAvulsa', {
+            uuid: secao.uuid,
+            titulo: secao.titulo,
+            valor: secao.valor,
+            tipoSecao: PosSecaoAvulsaoProposicao.SECOES_REDACAO_FINAL,
+          })
+      "
+      @nova-secao="
+        (secao) =>
+          emit('novaSecaoAvulsa', {
             uuid: secao.uuid,
             titulo: secao.titulo,
             valor: secao.valor,
