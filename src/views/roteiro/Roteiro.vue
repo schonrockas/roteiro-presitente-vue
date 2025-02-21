@@ -50,6 +50,7 @@ import {Perfil} from '@/models/usuario/negocio/Usuario';
 
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
+const {salvarRoteiro} = store;
 const sessionId = ref('');
 
 export interface RoteiroProps {
@@ -121,7 +122,7 @@ const formatarMotivoCancelamento = (): void => {
   }
 };
 
-const salvar = (showMessage: boolean): void => {
+const salvar = (showMessage: boolean, resolve?: () => void): void => {
   if (
     usuarioLogado?.getPerfilAtivo() !== Perfil.PLENARIO.id &&
     (roteiroEmEdicao.codOrgao === CategoriaOrgao.Comissao ||
@@ -131,15 +132,15 @@ const salvar = (showMessage: boolean): void => {
     return;
   }
   processandoMenuLateral.value = true;
-  axios
-    .put('/v1/roteiros', roteiroEmEdicao)
-    .then(({data}) => {
+  salvarRoteiro()
+    .then((data) => {
       if (!isEdicao.value) {
         router.push(`/${data}`);
       }
       if (showMessage) {
         msg.showSuccess('Roteiro salvo com sucesso');
       }
+      resolve?.();
     })
     .catch((error) => {
       msg.showError(tratarErroPadrao(error));
@@ -227,6 +228,7 @@ const {
   topicoApresentacao,
   $resetCamposApresentacao,
   enviarMensagemAck,
+  enviarMensagemAtualizarSlides,
 } = useHandleApresentacao(roteiroEmEdicao);
 
 const {handleMessagemOrador, topicoOrador} = useOradorWs(
@@ -268,6 +270,7 @@ const atualizarOrdemDia = async (): Promise<void> => {
       `/v1/roteiros/${roteiroEmEdicao.codRoteiroPresidente}/ordemDia`
     );
     roteiroEmEdicao.mergeOrdemDia(data);
+    enviarMensagemAtualizarSlides();
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
   } finally {
@@ -536,21 +539,23 @@ const setCodOgaoComissaoTemp = (): void => {
               "
               @nova-secao="
                 (secaoAvulsa) => {
-                  enviarAtualizacaoSecaoAvulsa(
-                    secaoAvulsa,
-                    PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+                  salvar(false, () =>
+                    enviarAtualizacaoSecaoAvulsa(
+                      secaoAvulsa,
+                      PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+                    )
                   );
-                  salvar(false);
                 }
               "
               @remove="
                 ({indiceSecao, uuid}) => {
-                  enviarExclusaoSecaoAvulsa(
-                    indiceSecao,
-                    uuid,
-                    PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+                  salvar(false, () =>
+                    enviarExclusaoSecaoAvulsa(
+                      indiceSecao,
+                      uuid,
+                      PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+                    )
                   );
-                  salvar(false);
                 }
               "
             />
@@ -605,11 +610,12 @@ const setCodOgaoComissaoTemp = (): void => {
               "
               @nova-secao="
                 (secaoAvulsa) => {
-                  enviarAtualizacaoSecaoAvulsa(
-                    secaoAvulsa,
-                    PosSecaoAvulsaoRoteiro.SECOES_ATAS
+                  salvar(false, () =>
+                    enviarAtualizacaoSecaoAvulsa(
+                      secaoAvulsa,
+                      PosSecaoAvulsaoRoteiro.SECOES_ATAS
+                    )
                   );
-                  salvar(false);
                 }
               "
               @remove="
@@ -678,21 +684,23 @@ const setCodOgaoComissaoTemp = (): void => {
               "
               @nova-secao="
                 (secaoAvulsa) => {
-                  enviarAtualizacaoSecaoAvulsa(
-                    secaoAvulsa,
-                    PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA
+                  salvar(false, () =>
+                    enviarAtualizacaoSecaoAvulsa(
+                      secaoAvulsa,
+                      PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA
+                    )
                   );
-                  salvar(false);
                 }
               "
               @remove="
                 ({indiceSecao, uuid}) => {
-                  enviarExclusaoSecaoAvulsa(
-                    indiceSecao,
-                    uuid,
-                    PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA
+                  salvar(false, () =>
+                    enviarExclusaoSecaoAvulsa(
+                      indiceSecao,
+                      uuid,
+                      PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA
+                    )
                   );
-                  salvar(false);
                 }
               "
             />
@@ -844,21 +852,23 @@ const setCodOgaoComissaoTemp = (): void => {
               "
               @nova-secao="
                 (secaoAvulsa) => {
-                  enviarAtualizacaoSecaoAvulsa(
-                    secaoAvulsa,
-                    PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE
+                  salvar(false, () =>
+                    enviarAtualizacaoSecaoAvulsa(
+                      secaoAvulsa,
+                      PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE
+                    )
                   );
-                  salvar(false);
                 }
               "
               @remove="
                 ({indiceSecao, uuid}) => {
-                  enviarExclusaoSecaoAvulsa(
-                    indiceSecao,
-                    uuid,
-                    PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE
+                  salvar(false, () =>
+                    enviarExclusaoSecaoAvulsa(
+                      indiceSecao,
+                      uuid,
+                      PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE
+                    )
                   );
-                  salvar(false);
                 }
               "
             />
@@ -868,10 +878,16 @@ const setCodOgaoComissaoTemp = (): void => {
               v-model="roteiroEmEdicao.roteiro.ordemDia"
               :processando-ordem-dia="processandoOrdemDia"
               @mudanca-secao-avulsa="enviarAtualizacaoSecaoAvulsaOrdemDia"
+              @atualizacao-modelo="
+                () => {
+                  salvar(false, () => enviarMensagemAtualizarSlides());
+                }
+              "
               @exclusao-secao-avulsa="
                 (payload) => {
-                  enviarExclusaoSecaoAvulsaOrdemDia(payload);
-                  salvar(false);
+                  salvar(false, () =>
+                    enviarExclusaoSecaoAvulsaOrdemDia(payload)
+                  );
                 }
               "
               @mudanca-ordem-dia="enviarAtualizacaoOrdemDia"
@@ -880,8 +896,9 @@ const setCodOgaoComissaoTemp = (): void => {
               @atualizar-oradores="enviarMensagemAtualizarOradores"
               @nova-secao-avulsa="
                 (payload) => {
-                  enviarAtualizacaoSecaoAvulsaOrdemDia(payload);
-                  salvar(false);
+                  salvar(false, () =>
+                    enviarAtualizacaoSecaoAvulsaOrdemDia(payload)
+                  );
                 }
               "
             >
@@ -1066,21 +1083,23 @@ const setCodOgaoComissaoTemp = (): void => {
               "
               @nova-secao="
                 (secaoAvulsa) => {
-                  enviarAtualizacaoSecaoAvulsa(
-                    secaoAvulsa,
-                    PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+                  salvar(false, () =>
+                    enviarAtualizacaoSecaoAvulsa(
+                      secaoAvulsa,
+                      PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+                    )
                   );
-                  salvar(false);
                 }
               "
               @remove="
                 ({indiceSecao, uuid}) => {
-                  enviarExclusaoSecaoAvulsa(
-                    indiceSecao,
-                    uuid,
-                    PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+                  salvar(false, () =>
+                    enviarExclusaoSecaoAvulsa(
+                      indiceSecao,
+                      uuid,
+                      PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+                    )
                   );
-                  salvar(false);
                 }
               "
             />

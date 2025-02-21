@@ -5,6 +5,7 @@ import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
 import ShareIcon from 'vue-material-design-icons/ShareVariant.vue';
 import CopyIcon from 'vue-material-design-icons/ContentCopy.vue';
+import CloseIcon from 'vue-material-design-icons/Close.vue';
 import PdfIcon from 'vue-material-design-icons/FilePdfBox.vue';
 import 'vue-pdf-embed/dist/styles/annotationLayer.css';
 import 'vue-pdf-embed/dist/styles/textLayer.css';
@@ -53,6 +54,9 @@ const copiarLink = (): void => {
     .catch((err) => {
       console.error('Erro ao copiar o link: ', err);
     });
+};
+const fecharCampoCompartilhar = (): void => {
+  mostrarLinkCompartilhar.value = false;
 };
 </script>
 
@@ -120,6 +124,9 @@ const copiarLink = (): void => {
         <input type="text" class="form-control" :value="linkApresentacao" readonly />
         <button class="btn btn-outline-secondary" title="Copiar Link" @click="copiarLink">
           <CopyIcon :size="20" />
+        </button>
+        <button class="btn btn-outline-danger" title="Fechar" @click="fecharCampoCompartilhar">
+          <CloseIcon :size="20" />
         </button>
       </div>
       <small v-if="copiado" class="text-success mt-2">

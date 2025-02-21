@@ -16,7 +16,6 @@ import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {
   AckMessage,
   ApresentacaoMessage,
-  AtualizarSlidesMessage,
   AvancarSlideMessage,
   ProximoSlideMessage,
   useHandleApresentacao,
@@ -28,7 +27,6 @@ import {
   useVisibilidade,
 } from '@/composables/useVisibilidadeWs';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
-import {unzip} from '@/utils/ZipService';
 
 export interface RoteiroProps {
   codRoteiroPresidente: number;
@@ -286,14 +284,6 @@ const handleMensagemProximoSlide = (mensagem: ProximoSlideMessage): void => {
   currentSlide.value = mensagem.indiceSlide;
 };
 
-const handleMensagemAtualizarSlides = (
-  mensagem: AtualizarSlidesMessage
-): void => {
-  if (mensagem.sessionId === sessionId.value) return;
-
-  slides.value = unzip<SecaoRoteiro[]>(mensagem.slides);
-};
-
 const handleMensagemAck = (mensagem: AckMessage): void => {
   if (mensagem.sessionId === sessionId.value) return;
 
@@ -318,6 +308,11 @@ const handleMensagemPararApresentacao = (
   if (mensagem.uuidSecaoRoteiro === '') {
     enviarApresentandoMessage(slides.value[currentSlide.value]);
   }
+};
+
+const handleRecalcularSlides = async (): Promise<void> => {
+  await obterRoteiroParaEdicao();
+  enviarApresentandoMessage(slides.value[currentSlide.value]);
 };
 
 onMounted(async () => {
@@ -365,12 +360,14 @@ onMounted(async () => {
   WebSocketService.subscribe(topicoAck.value, handleMensagemAck);
   WebSocketService.subscribe(
     topicoAtualizarSlides.value,
-    handleMensagemAtualizarSlides
+    handleRecalcularSlides
   );
+
   if (props.numberSlide && props.numberSlide <= slides.value.length) {
     currentSlide.value = props.numberSlide - 1;
     enviarMensagemProximoSlide(currentSlide.value);
   }
+
   enviarMensagemAck();
   enviarApresentandoMessage(slides.value[currentSlide.value]);
 });

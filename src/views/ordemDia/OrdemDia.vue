@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue';
+import {computed, nextTick, ref, watch} from 'vue';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import ItemProcedimental from './ItemProcedimental.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
@@ -30,7 +30,7 @@ import {Sessao} from '../roteiro/domain/roteiro';
 import {useScrollingStore} from '@/stores/useScrollingStore';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
-
+import {useScrollToElement} from '@/composables/useScrollToElement';
 const store = useRoteiroStore();
 
 const msg = useCustomToast();
@@ -51,6 +51,7 @@ const emit = defineEmits([
   'mudancaProcedimental',
   'atualizarOradores',
   'novaSecaoAvulsa',
+  'atualizacaoModelo',
 ]);
 
 const procesando = ref(false);
@@ -244,6 +245,18 @@ const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
 const {confirm, hide} = useModalController();
 const {usuarioLogado} = useUsuarioStore();
+const {scrollToElement} = useScrollToElement();
+
+watch(
+  () => secaoRoteiroEmApresentacao.value,
+  async (novoValor) => {
+    if (novoValor && novoValor.length > 0) {
+      setTimeout(() => {
+        scrollToElement(`anchor-${novoValor}`, false);
+      }, 100);
+    }
+  }
+);
 
 const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
   try {
@@ -256,6 +269,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
     });
     if (confirmarAplicacao) {
       procesando.value = true;
+      const codProposicao = proposicao.codProposicao;
       const {data} = await axios.post<RoteiroProposicao>(
         `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/proposicao/${proposicao.codProposicao}/tipoProposicao/${tipoProposicaoSelecionada.value}`
       );
@@ -264,6 +278,22 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
         proposicao.roteiro.roteirosProcedimentais;
       modeloRoteiro.oradores = proposicao.roteiro.oradores;
       proposicao.roteiro = modeloRoteiro;
+
+      await nextTick();
+      const novaProposicao = store.roteiroEmEdicao
+        .obterProposicoesMap()
+        .get(codProposicao);
+
+      if (novaProposicao && novaProposicao.roteiro.uuid) {
+        secaoRoteiroEmApresentacao.value = novaProposicao.roteiro.uuid;
+
+        secaoRoteiroEmApresentacao.value = novaProposicao.roteiro.uuid;
+        proposicoesClicadas.value.set(novaProposicao.roteiro.uuid, true);
+        await nextTick();
+        scrollToElement(`anchor-${novaProposicao.roteiro.uuid}`, false);
+      }
+
+      emit('atualizacaoModelo');
       msg.showSuccess('Modelo aplicado com sucesso.');
     }
   } catch (error) {
