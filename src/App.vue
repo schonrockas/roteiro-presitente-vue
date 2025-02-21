@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import {RouterView, useRoute} from 'vue-router';
+import { RouterView, useRoute } from 'vue-router';
 import Header from '@/components/Header.vue';
 import MenuLateral from '@/components/MenuLateral.vue';
-import {computed, onUnmounted} from 'vue';
+import { computed, onUnmounted } from 'vue';
+// import TestCollapse from '@/components/TestCollapse.vue';
 
 const route = useRoute();
 const layout = computed(() => {
@@ -16,6 +17,7 @@ onUnmounted(() => {
 
 <template>
   <component :is="layout || 'div'">
+    <!-- <TestCollapse /> -->
     <template v-if="!layout">
       <div>
         <Header />
@@ -38,6 +40,7 @@ onUnmounted(() => {
       </div>
       <BToastOrchestrator />
       <BModalOrchestrator />
+      
     </template>
     <template v-else>
       <RouterView :key="$route.fullPath" />

@@ -3,9 +3,9 @@ import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import {RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {computed} from 'vue';
 import LinkGroup from '@/components/LinkGroup.vue';
-import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
+import OptionsItemMenu from './OptionsItemMenu.vue';
 
 export interface ItemProcedimentaisNavegacaoProps {
   uuidSecaoEmApresentacao?: string;
@@ -56,8 +56,11 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
                 :ancora="`anchor-${roteiroProcedimental.uuid}`"
               />
             </div>
-            <JumpToSlideIcon
+
+            <OptionsItemMenu
               :is-apresentando="isApresentandoProcedimental"
+              :is-showing-editing-menu="true"
+              :is-showing-jump-to-slide-icon="true"
               @apresentar-secao="
                 emit('apresentarSecao', {
                   uuid: roteiroProcedimental.anuncio.uuid,
@@ -89,7 +92,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
             v-model="roteiroProcedimental.encaminhamento.isVisivel"
             :is-apresentando="
               uuidSecaoEmApresentacao ===
-              roteiroProcedimental.encaminhamento.uuid
+                roteiroProcedimental.encaminhamento.uuid
             "
             :enable-collapse="false"
             titulo="Encaminhamento"
@@ -107,7 +110,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
             v-model="roteiroProcedimental.orientacaoBancada.isVisivel"
             :is-apresentando="
               uuidSecaoEmApresentacao ===
-              roteiroProcedimental.orientacaoBancada.uuid
+                roteiroProcedimental.orientacaoBancada.uuid
             "
             :enable-collapse="false"
             titulo="Orientação de Bancada"
