@@ -7,7 +7,6 @@ import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import EstilizadorTexto from '@/components/EstilizadorTexto.vue';
 import { nextTick } from "vue";
 import { useMenuControlStore } from "@/stores/useMenuControlStore";
-import { onClickOutside } from '@vueuse/core'
 
 export interface SecaoDocumentoProps {
   id: string;
@@ -82,14 +81,15 @@ const textoPadrao = (): void => {
 const scrollToMenuId = (): void => {
   if (props.id) {
     scrollToElement(props.id);
-    showEditinMenu();
+    showEditinMenu(props.id);
   }
 };
 
 const menuControlStore = useMenuControlStore();
 
-const showEditinMenu = (): void => {
-  menuControlStore.setShowEditingIcon(props.id, true);
+//parametro aceita null
+const showEditinMenu = (id : string | null): void => {
+  menuControlStore.setShowEditingIcon(id, true);
 };
 
 const scrollToElement = async (id: string): Promise<void> => {
@@ -146,6 +146,7 @@ const handleFocus = (): void => {
 
 const handleBlur = (): void => {
   isFocused.value = false;
+  showEditinMenu(null);
 };
 
 const atualizarCaracteresRestantes = (): void => {
@@ -155,13 +156,6 @@ const atualizarCaracteresRestantes = (): void => {
 
 const textAreaRef = ref(null);
 
-const handleClickOutside = () : void => {
-  if (isFocused.value) {
-    emit('click-outside');
-  }
-};
-
-onClickOutside(textAreaRef, handleClickOutside);
 </script>
 
 <template>
@@ -241,7 +235,12 @@ onClickOutside(textAreaRef, handleClickOutside);
           :class="{'border-danger': caracteresRestantes < 1}"
           :placeholder="props.placeholder"
           @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
-          @blur="handleBlur"
+          @blur="
+            () => {
+              emit('blur');
+              handleBlur();
+            }
+          "
           @focus="handleFocus"
           @click="scrollToMenuId()"
         />
@@ -257,7 +256,12 @@ onClickOutside(textAreaRef, handleClickOutside);
           :maxlength="maxCaracteres"
           :class="{'border-danger': caracteresRestantes < 1}"
           @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
-          @blur="handleBlur"
+          @blur="
+            () => {
+              emit('blur');
+              handleBlur();
+            }
+          "
           @focus="handleFocus"
           @click="scrollToMenuId()"
         />

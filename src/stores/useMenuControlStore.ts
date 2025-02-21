@@ -29,11 +29,14 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     }
   };
   
-  const setShowEditingIcon = (id: string, state: boolean): void => {
+  const setShowEditingIcon = (id : string | null, state: boolean): void => {
     //zera a lista de showEditingStates para evitar que mais de um item seja exibido ao mesmo tempo
     // o icone de editar é exibido em um item por vez
     showEditingStates.value = {};
-    showEditingStates.value[id] = state;
+
+    if (id) {
+      showEditingStates.value[id] = state;
+    }
   };
   
   
