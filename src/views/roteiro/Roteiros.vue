@@ -169,18 +169,6 @@ const excluirRoteiro = async (codRoteiroPresidente: number): Promise<void> => {
         <template #cell(acao)="data">
           <BButton
             variant="link"
-            class="rounded-pill p-0 me-3"
-            @click="duplicarRoteiro(data.item.codRoteiroPresidente)"
-          >
-            <font-awesome-icon
-              :icon="['fa', 'copy']"
-              alt="Botão duplicar roteiro"
-              title="Duplicar"
-              style="color: #38945b"
-            />
-          </BButton>
-          <BButton
-            variant="link"
             class="rounded-pill p-0 px-1 me-3"
             @click="abrirRoteiro(data.item.codRoteiroPresidente)"
           >
@@ -189,6 +177,18 @@ const excluirRoteiro = async (codRoteiroPresidente: number): Promise<void> => {
               alt="Abrir roteiro"
               title="Abrir"
               style="color: #007bff"
+            />
+          </BButton>
+          <BButton
+            variant="link"
+            class="rounded-pill p-0 me-3"
+            @click="duplicarRoteiro(data.item.codRoteiroPresidente)"
+          >
+            <font-awesome-icon
+              :icon="['fa', 'copy']"
+              alt="Botão duplicar roteiro"
+              title="Duplicar"
+              style="color: #38945b"
             />
           </BButton>
           <BButton

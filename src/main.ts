@@ -14,6 +14,7 @@ import {library} from '@fortawesome/fontawesome-svg-core';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {QuillEditor} from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
+
 import {
   faArrowDown,
   faArrowLeft,
@@ -39,6 +40,7 @@ import {
   faTrashCan,
   faTv,
   faUpRightFromSquare,
+  faPencilAlt
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
@@ -77,7 +79,8 @@ library.add(
   faDesktop,
   faTv,
   faCirclePlay,
-  faFileAlt
+  faFileAlt,
+  faPencilAlt
 );
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);

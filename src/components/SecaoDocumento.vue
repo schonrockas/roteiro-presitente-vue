@@ -4,7 +4,9 @@ import {BFormCheckbox, BFormGroup} from 'bootstrap-vue-next';
 import {TextoVotacao} from '@/core/textoPadraoEnum';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
-import EstilizadorTexto from '@/utils/EstilizadorTexto.vue';
+import EstilizadorTexto from '@/components/EstilizadorTexto.vue';
+import { nextTick } from "vue";
+import { useMenuControlStore } from "@/stores/useMenuControlStore";
 
 export interface SecaoDocumentoProps {
   id: string;
@@ -36,7 +38,10 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
 
 const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao']);
 
-const secaoRoteiro = defineModel<SecaoRoteiro>({required: true, default: () => ({ valor: '' })});
+const secaoRoteiro = defineModel<SecaoRoteiro>({
+  required: true,
+  default: () => ({valor: ''}),
+});
 const disabled = ref(props.emEdicao);
 const maxCaracteres = 10000;
 
@@ -76,18 +81,35 @@ const textoPadrao = (): void => {
 const scrollToMenuId = (): void => {
   if (props.ancora) {
     scrollToElement(props.ancora);
+    showEditinMenu();
   }
 };
 
-const scrollToElement = (id: string): void => {
-  const element = document.querySelector(`[menu-id='${id}']`);
+const menuControlStore = useMenuControlStore();
+
+const showEditinMenu = (): void => {
+  menuControlStore.setShowEditingIcon(props.ancora, true);
+};
+
+const scrollToElement = async (id: string): Promise<void> => {
+
+  let element = document.querySelector(`[menu-id='${id}']`);
+  const idfull = props.ancora.split('@')[1];
+  const menuId = `${idfull}`;
+
+  menuControlStore.setCollapseState(menuId, false);
+
+  await nextTick();
+
+  element = document.querySelector(`[menu-id='${id}']`);
+
   if (element) {
-    element.scrollIntoView({behavior: 'smooth'});
+    element.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 };
 
 const stripHtmlTags = (html: string): string => {
-  return html.replace(/<[^>]*>/g, ''); 
+  return html.replace(/<[^>]*>/g, '');
 };
 
 const caracteresRestantes = ref(maxCaracteres);
@@ -95,13 +117,13 @@ const caracteresRestantes = ref(maxCaracteres);
 watch(
   () => secaoRoteiro.value.valor,
   (novoValor) => {
-    const textoSemTags = stripHtmlTags(novoValor); 
+    const textoSemTags = stripHtmlTags(novoValor);
     if (textoSemTags.length > maxCaracteres) {
       secaoRoteiro.value.valor = novoValor.slice(0, maxCaracteres);
     }
     caracteresRestantes.value = maxCaracteres - textoSemTags.length;
   },
-  { immediate: true }
+  {immediate: true}
 );
 
 const isFocused = ref(false);
@@ -115,8 +137,10 @@ const handleBlur = (): void => {
 };
 
 const atualizarCaracteresRestantes = (): void => {
-  caracteresRestantes.value = maxCaracteres - (secaoRoteiro.value?.valor?.length || 0);
+  caracteresRestantes.value =
+    maxCaracteres - (secaoRoteiro.value?.valor?.length || 0);
 };
+
 </script>
 
 <template>
@@ -194,8 +218,18 @@ const atualizarCaracteresRestantes = (): void => {
           :rows="row"
           :class="{'border-danger': caracteresRestantes < 1}"
           :placeholder="props.placeholder"
-          @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
-          @blur="() => { emit('blur'); handleBlur(); }"
+          @keyup="
+            () => {
+              emit('keyup');
+              atualizarCaracteresRestantes();
+            }
+          "
+          @blur="
+            () => {
+              emit('blur');
+              handleBlur();
+            }
+          "
           @focus="handleFocus"
           @click="scrollToMenuId()"
         />
@@ -208,31 +242,42 @@ const atualizarCaracteresRestantes = (): void => {
           :placeholder="props.placeholder"
           :maxlength="maxCaracteres"
           :class="{'border-danger': caracteresRestantes < 1}"
-          @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
-          @blur="() => { emit('blur'); handleBlur(); }"
+          @keyup="
+            () => {
+              emit('keyup');
+              atualizarCaracteresRestantes();
+            }
+          "
+          @blur="
+            () => {
+              emit('blur');
+              handleBlur();
+            }
+          "
           @focus="handleFocus"
           @click="scrollToMenuId()"
         />
-        <div           
-          class="d-flex justify-content-between mt-1"
-        >
-          <div 
+        <div class="d-flex justify-content-between mt-1">
+          <div
             v-if="msgEdicao"
-            class="text-danger" 
+            class="text-danger"
           >
             {{ msgEdicao }}
           </div>
           <small
             :class="{
-              'text-muted': isFocused && caracteresRestantes >= 1, 
+              'text-muted': isFocused && caracteresRestantes >= 1,
               'text-danger': caracteresRestantes < 1,
-              'text-end': true
+              'text-end': true,
             }"
             class="ms-auto"
           >
-            {{ caracteresRestantes < 1 
-              ? 'Limite máximo de ' + maxCaracteres + ' caracteres foi atingido!' 
-              : `${caracteresRestantes} caracteres restantes` 
+            {{
+              caracteresRestantes < 1
+                ? 'Limite máximo de ' +
+                  maxCaracteres +
+                  ' caracteres foi atingido!'
+                : `${caracteresRestantes} caracteres restantes`
             }}
           </small>
         </div>
@@ -261,6 +306,12 @@ const atualizarCaracteresRestantes = (): void => {
 
 .text-danger {
   color: #dc3545;
+}
+
+.textarea-container {
+  position: relative;
+  display: inline-block;
+  width: 100%;
 }
 
 </style>

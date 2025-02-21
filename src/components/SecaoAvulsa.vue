@@ -26,6 +26,7 @@ export interface secaoAvulsaEmits {
   (event: 'update:modelValue', payload: SecaoRoteiro[]): void;
   (event: 'mudancaItemProcedimental', payload: ProcedimentalUpdatedMsg): void;
   (event: 'keyup', payload: SecaoRoteiro): void;
+  (event: 'novaSecao', payload: SecaoRoteiro): void;
   (event: 'blur'): void;
   (event: 'remove', payload: {indiceSecao: number; uuid: string}): void;
 }
@@ -57,7 +58,7 @@ const adicionarSecaoAvulsa = (): void => {
     secoesAvulsas.value = [];
   }
   secoesAvulsas.value.push(novaSecao);
-  emit('keyup', novaSecao);
+  emit('novaSecao', novaSecao);
 };
 
 const removerSecaoAvulsa = (uuid: string): void => {
