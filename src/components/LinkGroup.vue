@@ -22,7 +22,9 @@ const toggleCollapse = (): void => {
 };
 
 onMounted(() => {
-  menuControlStore.setCollapseState(props.id, true); // Começa fechado
+  if(props.enabledCollapse){
+    menuControlStore.setCollapseState(props.id, true); // Começa fechado
+  }
 });
 </script>
 
