@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
-import {defineModel, nextTick} from 'vue';
+import {useMenuControlStore} from '@/stores/useMenuControlStore';
+import {defineModel, nextTick, watch} from 'vue';
 
 const visibilidade = defineModel<boolean>({required: true});
 
 const {roteiroEmEdicao, salvarRoteiro} = useRoteiroStore();
+const {setVisibilityState} = useMenuControlStore();
 
 const {enviarMensagemVisibilidade} = useVisibilidade(roteiroEmEdicao);
 
@@ -18,11 +20,18 @@ const props = defineProps<VisibilidadeElementoProps>();
 const alternarVisibilidade = async (): Promise<void> => {
   visibilidade.value = !visibilidade.value;
   await nextTick();
+  // alert(props.idSecaoRoteiro);
   if(roteiroEmEdicao.codRoteiroPresidente) {
     enviarMensagemVisibilidade(props.idSecaoRoteiro, visibilidade.value);
   }
   salvarRoteiro();
+  setVisibilityState(props.idSecaoRoteiro, visibilidade.value);
 };
+
+watch(() => visibilidade.value, (newVal) => {
+  setVisibilityState(props.idSecaoRoteiro, newVal);
+});
+
 </script>
 
 <template>

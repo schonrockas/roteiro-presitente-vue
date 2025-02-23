@@ -4,6 +4,7 @@ import {ref} from 'vue';
 export const useMenuControlStore = defineStore('menuControl', () => {
   const collapseStates = ref<Record<string, boolean>>({});
   const showEditingStates = ref<Record<string, boolean>>({});
+  const visibilityStates = ref<Record<string, boolean>>({});
 
   const toggleCollapse = (id: string): void => {
     collapseStates.value[id] = !collapseStates.value[id];
@@ -38,8 +39,16 @@ export const useMenuControlStore = defineStore('menuControl', () => {
       showEditingStates.value[id] = state;
     }
   };
-  
-  
+
+  // Métodos para gerenciar visibilidade
+  const setVisibilityState = (id: string, state: boolean): void => {
+    visibilityStates.value[id] = state;
+  };
+
+  const isVisible = (id: string): boolean => {
+    return visibilityStates.value[id] ?? false;
+  };
+
   return {
     toggleCollapse,
     isCollapsed,
@@ -47,7 +56,9 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     isShowEditingIconView,
     setShowEditingIcon,
     showEditingStates,
-    searchCollapseState
+    searchCollapseState,
+    setVisibilityState,
+    isVisible
   };
   
 });
