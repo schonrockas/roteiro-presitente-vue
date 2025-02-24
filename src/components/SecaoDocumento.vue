@@ -98,17 +98,17 @@ const scrollToElement = async (id: string): Promise<void> => {
 
   const niveis = props.id.split('@');
   
-  if (niveis.length === 2) {
-    menuControlStore.setCollapseState(niveis[1], false);
-  } else if (niveis.length > 2) {
-    menuControlStore.setCollapseState(niveis[niveis.length - 1], false);
-    menuControlStore.setCollapseState(`${niveis[niveis.length - 2]}@${niveis[niveis.length - 1]}`, false);
-  }
+  // if (niveis.length === 2) {
+  //   menuControlStore.setCollapseState(niveis[1], false);
+  // } else if (niveis.length > 2) {
+  //   menuControlStore.setCollapseState(niveis[niveis.length - 1], false);
+  //   menuControlStore.setCollapseState(`${niveis[niveis.length - 2]}@${niveis[niveis.length - 1]}`, false);
+  // }
 
   // // tem que fazer um for e começar a pegar a partir do primeiro nivel
-  // for (let i = 1; i < niveis.length; i++) {
-  //   menuControlStore.searchCollapseState(niveis[i], false);
-  // }
+   for (let i = 1; i < niveis.length; i++) {
+     menuControlStore.searchCollapseState(niveis[i], false);
+   }
 
   await nextTick();
 

@@ -40,7 +40,14 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     }
   };
 
-  // Métodos para gerenciar visibilidade
+  const updateSuccessorsVisibility = (id: string, state: boolean): void => {
+    for (const key in visibilityStates.value) {
+      if (key.includes(id)) {
+        visibilityStates.value[key] = state;
+      }
+    }
+  };
+
   const setVisibilityState = (id: string, state: boolean): void => {
     visibilityStates.value[id] = state;
   };
@@ -58,7 +65,8 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     showEditingStates,
     searchCollapseState,
     setVisibilityState,
-    isVisible
+    isVisible,
+    updateSuccessorsVisibility
   };
   
 });
