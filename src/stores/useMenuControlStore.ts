@@ -24,7 +24,7 @@ export const useMenuControlStore = defineStore('menuControl', () => {
 
   const searchCollapseState = (id: string, state: boolean): void => {
     for (const key in collapseStates.value) {
-      if (key.includes(id)) {
+      if (key === id) {
         collapseStates.value[key] = state;
       }
     }

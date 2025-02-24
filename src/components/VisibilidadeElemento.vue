@@ -37,10 +37,6 @@ onMounted(() => {
 </script>
 
 <template>
-  <input
-    :id="props.idSecaoRoteiro"
-    type="hidden"
-  >
   <font-awesome-icon
     :tabindex="0"
     :class="['icon-eye', visibilidadeStore ? 'visivel' : 'oculto']"

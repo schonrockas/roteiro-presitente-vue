@@ -80,6 +80,7 @@ const textoPadrao = (): void => {
 
 const scrollToMenuId = (): void => {
   if (props.id) {
+    openCollapseMenu(props.id);
     scrollToElement(props.id);
     showEditinMenu(props.id);
   }
@@ -87,7 +88,6 @@ const scrollToMenuId = (): void => {
 
 const menuControlStore = useMenuControlStore();
 
-//parametro aceita null
 const showEditinMenu = (id : string | null): void => {
   menuControlStore.setShowEditingIcon(id, true);
 };
@@ -96,20 +96,6 @@ const scrollToElement = async (id: string): Promise<void> => {
 
   let element = document.querySelector(`[menu-id='${id}']`);
 
-  const niveis = props.id.split('@');
-  
-  // if (niveis.length === 2) {
-  //   menuControlStore.setCollapseState(niveis[1], false);
-  // } else if (niveis.length > 2) {
-  //   menuControlStore.setCollapseState(niveis[niveis.length - 1], false);
-  //   menuControlStore.setCollapseState(`${niveis[niveis.length - 2]}@${niveis[niveis.length - 1]}`, false);
-  // }
-
-  // // tem que fazer um for e começar a pegar a partir do primeiro nivel
-   for (let i = 1; i < niveis.length; i++) {
-     menuControlStore.searchCollapseState(niveis[i], false);
-   }
-
   await nextTick();
 
   element = document.querySelector(`[menu-id='${id}']`);
@@ -117,6 +103,31 @@ const scrollToElement = async (id: string): Promise<void> => {
   if (element) {
     element.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+};
+
+const openCollapseMenu = (id: string): void => {
+
+  const niveis = id.split('@');
+  
+  let concatenated = niveis[niveis.length - 1];
+
+  menuControlStore.searchCollapseState(concatenated, false);
+
+  for (let i = niveis.length - 2; i >= 0; i--) {
+    concatenated = `${niveis[i]}@${concatenated}`;
+    menuControlStore.searchCollapseState(concatenated, false);
+  }
+
+  // if (niveis.length === 2) {
+  //   menuControlStore.setCollapseState(niveis[1], false);
+  // } else if (niveis.length > 2) {
+  //   menuControlStore.setCollapseState(niveis[niveis.length - 1], false);
+  //   menuControlStore.setCollapseState(`${niveis[niveis.length - 2]}@${niveis[niveis.length - 1]}`, false);
+  // }
+
+  //  for (let i = 1; i < niveis.length; i++) {
+  //    menuControlStore.searchCollapseState(niveis[i], false);
+  //  }
 };
 
 const stripHtmlTags = (html: string): string => {
