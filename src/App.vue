@@ -26,13 +26,13 @@ onUnmounted(() => {
         <div class="row">
           <div
             v-if="!route.meta.hideMenu"
-            class="col-2 menu-lateral"
+            class="col-md-4 col-lg-2 col-sm-4 col-xs-3 menu-lateral"
           >
             <MenuLateral />
           </div>
           <div
             id="main-container"
-            class="col-10 main-container"
+            class="col-md-8 col-lg-10 col-sm-8 col-xs-9 main-container"
           >
             <RouterView :key="$route.fullPath" />
           </div>

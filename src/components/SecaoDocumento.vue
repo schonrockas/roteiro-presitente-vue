@@ -109,25 +109,14 @@ const openCollapseMenu = (id: string): void => {
 
   const niveis = id.split('@');
   
-  let concatenated = niveis[niveis.length - 1];
+   let concatenated = niveis[niveis.length - 1];
 
-  menuControlStore.searchCollapseState(concatenated, false);
+   menuControlStore.searchCollapseState(concatenated, false);
 
-  for (let i = niveis.length - 2; i >= 0; i--) {
-    concatenated = `${niveis[i]}@${concatenated}`;
-    menuControlStore.searchCollapseState(concatenated, false);
-  }
-
-  // if (niveis.length === 2) {
-  //   menuControlStore.setCollapseState(niveis[1], false);
-  // } else if (niveis.length > 2) {
-  //   menuControlStore.setCollapseState(niveis[niveis.length - 1], false);
-  //   menuControlStore.setCollapseState(`${niveis[niveis.length - 2]}@${niveis[niveis.length - 1]}`, false);
-  // }
-
-  //  for (let i = 1; i < niveis.length; i++) {
-  //    menuControlStore.searchCollapseState(niveis[i], false);
-  //  }
+   for (let i = niveis.length - 2; i >= 0; i--) {
+     concatenated = `${niveis[i]}@${concatenated}`;
+     menuControlStore.searchCollapseState(concatenated, false);
+   }
 };
 
 const stripHtmlTags = (html: string): string => {

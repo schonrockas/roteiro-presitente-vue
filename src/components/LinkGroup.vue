@@ -30,7 +30,8 @@ onMounted(() => {
 watch(
   () => props.abrirCollapse,
   (newValue) => {
-    if (newValue !== undefined) {
+    console.log('abrirCollapse', newValue);
+    if (newValue !== undefined && props.enabledCollapse) {
       menuControlStore.setCollapseState(props.id, !newValue);
     }
   }
