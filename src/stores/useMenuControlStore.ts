@@ -5,6 +5,7 @@ export const useMenuControlStore = defineStore('menuControl', () => {
   const collapseStates = ref<Record<string, boolean>>({});
   const showEditingStates = ref<Record<string, boolean>>({});
   const visibilityStates = ref<Record<string, boolean>>({});
+  const disabledLinkMenuItemStates = ref<Record<string, boolean>>({});
 
   const toggleCollapse = (id: string): void => {
     collapseStates.value[id] = !collapseStates.value[id];
@@ -25,14 +26,6 @@ export const useMenuControlStore = defineStore('menuControl', () => {
   const searchCollapseState = (id: string, state: boolean): void => {
     for (const key in collapseStates.value) {
       if (key === id) {
-        collapseStates.value[key] = state;
-      }
-    }
-  };
-
-  const containsCollapseState = (id: string, state: boolean): void => {
-    for (const key in collapseStates.value) {
-      if (key.includes(id)) {
         collapseStates.value[key] = state;
       }
     }
@@ -64,6 +57,14 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     return visibilityStates.value[id] ?? false;
   };
 
+  const setDisabledLinkMenuItemState = (id: string, state: boolean): void => {
+    disabledLinkMenuItemStates.value[id] = state;
+  };
+
+  const isDisabledLinkMenuItem = (id: string): boolean => {
+    return disabledLinkMenuItemStates.value[id] ?? false;
+  };
+
   return {
     toggleCollapse,
     isCollapsed,
@@ -75,7 +76,8 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     setVisibilityState,
     isVisible,
     updateSuccessorsVisibility,
-    containsCollapseState
+    setDisabledLinkMenuItemState,
+    isDisabledLinkMenuItem
   };
   
 });
