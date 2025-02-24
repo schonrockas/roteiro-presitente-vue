@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import { useMenuControlStore } from '@/stores/useMenuControlStore';
 
 const props = defineProps<{
@@ -26,6 +26,16 @@ onMounted(() => {
     menuControlStore.setCollapseState(props.id, true); // Começa fechado
   }
 });
+
+watch(
+  () => props.abrirCollapse,
+  (newValue) => {
+    if (newValue !== undefined) {
+      menuControlStore.setCollapseState(props.id, !newValue);
+    }
+  }
+);
+
 </script>
 
 <template>
@@ -117,9 +127,5 @@ onMounted(() => {
 }
 .debug {
   border: 2px solid red;
-}
-
-.border-editing {
-  border: 1px solid #86b7fe;
 }
 </style>
