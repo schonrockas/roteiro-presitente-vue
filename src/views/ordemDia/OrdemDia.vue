@@ -268,8 +268,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
       },
     });
     if (confirmarAplicacao) {
-      procesando.value = true;
-      const codProposicao = proposicao.codProposicao;
+      proposicoesClicadas.value.set(proposicao.codProposicao, false);
       const {data} = await axios.post<RoteiroProposicao>(
         `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/proposicao/${proposicao.codProposicao}/tipoProposicao/${tipoProposicaoSelecionada.value}`
       );
@@ -280,18 +279,7 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
       proposicao.roteiro = modeloRoteiro;
 
       await nextTick();
-      const novaProposicao = store.roteiroEmEdicao
-        .obterProposicoesMap()
-        .get(codProposicao);
-
-      if (novaProposicao && novaProposicao.roteiro.uuid) {
-        secaoRoteiroEmApresentacao.value = novaProposicao.roteiro.uuid;
-
-        secaoRoteiroEmApresentacao.value = novaProposicao.roteiro.uuid;
-        proposicoesClicadas.value.set(novaProposicao.roteiro.uuid, true);
-        await nextTick();
-        scrollToElement(`anchor-${novaProposicao.roteiro.uuid}`, false);
-      }
+      proposicoesClicadas.value.set(proposicao.codProposicao, true);
 
       emit('atualizacaoModelo');
       msg.showSuccess('Modelo aplicado com sucesso.');
@@ -299,7 +287,6 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
   } finally {
-    procesando.value = false;
     tipoProposicaoSelecionada.value = null;
     hide();
   }
@@ -336,17 +323,17 @@ const removerProposicao = (sessao, subsessao, proposicao): void => {
     msg.showSuccess('Proposição e seção removidas com sucesso.');
   }
 };
-const {isIdSelected} = useScrollingStore();
+const {isIdSelected, setScrolledElement} = useScrollingStore();
 
 const {tipoModeloOptions} = useTipoModeloOptions();
 
 const proposicoesClicadas = computed(() => {
-  const map = new Map<string, boolean>();
+  const map = new Map<number, boolean>();
 
   store.roteiroEmEdicao.roteiro.ordemDia.forEach((sessao) => {
     sessao.subsessao.forEach((subsessao) => {
       subsessao.proposicoes.forEach((proposicao) => {
-        map.set(proposicao.roteiro.uuid, false);
+        map.set(proposicao.codProposicao, false);
       });
     });
   });
@@ -439,7 +426,12 @@ const proposicoesClicadas = computed(() => {
             @remover-proposicao="
               removerProposicao(sessao, subsessao, proposicao)
             "
-            @shown="(uuid) => proposicoesClicadas.set(uuid, true)"
+            @shown="
+              (uuid) => {
+                proposicoesClicadas.set(proposicao.codProposicao, true);
+              }
+            "
+            @hide="() => setScrolledElement('')"
           >
             <template #conteudo>
               <div class="mt-2" />
@@ -464,7 +456,7 @@ const proposicoesClicadas = computed(() => {
 
               <div
                 v-if="
-                  proposicoesClicadas.get(proposicao.roteiro.uuid) ||
+                  proposicoesClicadas.get(proposicao.codProposicao) ||
                   isIdSelected(proposicao.roteiro.uuid)
                 "
                 class="mt-2"
