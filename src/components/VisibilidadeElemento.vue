@@ -19,7 +19,7 @@ const visibilidadeStore = computed(() => storeMenuControl.isVisible(props.idSeca
 const props = defineProps<VisibilidadeElementoProps>();
 
 const alternarVisibilidade = async (): Promise<void> => {
-  // visibilidade.value = !visibilidade.value;
+   visibilidade.value = !visibilidade.value;
   await nextTick();
   if(roteiroEmEdicao.codRoteiroPresidente) {
     enviarMensagemVisibilidade(props.idSecaoRoteiro, visibilidade.value);
@@ -33,10 +33,13 @@ onMounted(() => {
   storeMenuControl.setVisibilityState(props.idSecaoRoteiro, visibilidade.value);
 });
 
-watch(() => visibilidadeStore, (newValue) => {
-  visibilidade.value = newValue.value;
-});
-
+// propagar a visibilidade para o componente pai
+watch(
+  () => visibilidadeStore.value,
+  (newValue) => {
+    visibilidade.value = newValue;
+  }
+);
 </script>
 
 <template>
