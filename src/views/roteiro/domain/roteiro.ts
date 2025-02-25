@@ -358,9 +358,6 @@ export default class RoteiroPresidente {
               }
             );
 
-            proposicaoExistente.procedimentais =
-              proposicaoExterna.procedimentais;
-
             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
 
             proposicoesMap.delete(proposicaoExterna.codProposicao);
