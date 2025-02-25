@@ -580,7 +580,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                       v-if="
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -592,9 +592,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                           TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
                         proposicao.roteiro.oradores[
@@ -642,7 +640,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                       v-if="
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.RETIRADA_PAUTA
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -654,9 +652,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                           TipoProcedimental.RETIRADA_PAUTA
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
                         proposicao.roteiro.oradores[
@@ -704,7 +700,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                       v-if="
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -716,9 +712,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
                         proposicao.roteiro.oradores[
@@ -767,7 +761,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                       v-if="
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ADIAMENTO_DISCUSSAO
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -779,9 +773,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                           TipoProcedimental.ADIAMENTO_DISCUSSAO
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
                         proposicao.roteiro.oradores[
@@ -828,7 +820,6 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                     <Oradores
                       v-show="proposicao.roteiro.discussao.isVisivel"
                       class="mt-2"
-                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :oradores="
                         proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]
                       "
@@ -857,7 +848,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental
                             .VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -871,9 +862,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                             .VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
                         proposicao.roteiro.oradores[
@@ -922,7 +911,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                       v-if="
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ENCERRAMENTO_DISCUSSAO
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -934,9 +923,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                           TipoProcedimental.ENCERRAMENTO_DISCUSSAO
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :cod-proposicao="proposicao.codProposicao"
                       :tipo-lista-orador="
@@ -977,7 +964,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                       v-if="
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -989,9 +976,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
                         proposicao.roteiro.oradores[
@@ -1030,7 +1015,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                       v-if="
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ADIAMENTO_VOTACAO
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -1042,9 +1027,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                           TipoProcedimental.ADIAMENTO_VOTACAO
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
                         proposicao.roteiro.oradores[
@@ -1082,7 +1065,6 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                     <Oradores
                       v-show="proposicao.roteiro.encaminhamento.isVisivel"
                       class="mt-2"
-                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :oradores="
                         proposicao.roteiro.oradores[
                           TipoListaOrador.ENCAMINHAMENTO
@@ -1112,7 +1094,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                       v-if="
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -1124,9 +1106,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                           TipoProcedimental.VOTACAO_NOMINAL
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
                         proposicao.roteiro.oradores[
@@ -1167,7 +1147,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                       v-if="
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -1179,9 +1159,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                           TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
                         proposicao.roteiro.oradores[
@@ -1220,13 +1198,12 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                   <template #procedimental-destaques>
                     <Destaques
                       v-if="
+                        store.roteiroEmEdicao.codRoteiroPresidente &&
                         proposicao.roteiro.destaquesRoteiros &&
                         proposicao.roteiro.destaquesRoteiros.length > 0
                       "
                       v-model="proposicao.roteiro.destaquesRoteiros"
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro-em-apresentacao="
                         secaoRoteiroEmApresentacao
                       "
@@ -1317,7 +1294,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                       v-if="
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.QUEBRA_INTERSTICIO
-                        ]
+                        ] && store.roteiroEmEdicao.codRoteiroPresidente
                       "
                       :id="
                         proposicao.roteiro.roteirosProcedimentais[
@@ -1329,9 +1306,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                           TipoProcedimental.QUEBRA_INTERSTICIO
                         ]
                       "
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
                         proposicao.roteiro.oradores[

@@ -83,7 +83,7 @@ const voltar = (): void => {
   router.push('/');
 };
 
-const duplicarRoteiro = async (codRoteiroPresidente: number): Promise<void> => {
+const duplicarRoteiro = async (codRoteiroPresidente: string): Promise<void> => {
   try {
     await roteiroService.duplicarRoteiro(codRoteiroPresidente);
     showSuccess('Roteiro duplicado com sucesso!');
@@ -93,11 +93,11 @@ const duplicarRoteiro = async (codRoteiroPresidente: number): Promise<void> => {
   }
 };
 
-const abrirRoteiro = async (codRoteiroPresidente: number): Promise<void> => {
+const abrirRoteiro = async (codRoteiroPresidente: string): Promise<void> => {
   router.push(`/${codRoteiroPresidente}`);
 };
 
-const excluirRoteiro = async (codRoteiroPresidente: number): Promise<void> => {
+const excluirRoteiro = async (codRoteiroPresidente: string): Promise<void> => {
   try {
     const confirmaExclusao = await confirm?.({
       props: {

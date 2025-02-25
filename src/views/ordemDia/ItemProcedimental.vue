@@ -12,7 +12,7 @@ import {useScrollingStore} from '@/stores/useScrollingStore';
 
 export interface ItemProcedimentalProps {
   uuidSecaoRoteiro?: string;
-  codRoteiro: number;
+  codRoteiro: string;
   oradores: Orador[] | undefined;
   id: string;
   codProposicao: number;

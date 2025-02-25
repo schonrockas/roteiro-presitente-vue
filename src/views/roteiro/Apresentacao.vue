@@ -29,7 +29,7 @@ import {
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
 export interface RoteiroProps {
-  codRoteiroPresidente: number;
+  codRoteiroPresidente: string;
   numberSlide?: number;
 }
 

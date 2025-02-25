@@ -11,7 +11,7 @@ import {useScrollingStore} from '@/stores/useScrollingStore';
 export interface DestaquesProps {
   uuidSecaoRoteiroEmApresentacao?: string;
   oradores?: Orador[];
-  codRoteiro: number;
+  codRoteiro: string;
   codProposicao: number;
 }
 
