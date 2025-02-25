@@ -4,26 +4,20 @@ import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import SecaoAvulsa from '@/components/SecaoAvulsa.vue';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
-
 import {
   PosSecaoAvulsaoProposicao,
   RoteiroProposicao,
 } from '@/views/ordemDia/types/Proposicao';
+import {onMounted, onUnmounted, watch} from 'vue';
 
 export interface RoteiroProposicaoFormProps {
   idSecaoEmApresentacao?: string;
-  indexSessao?: number;
-  indexSubsessao?: number;
-  indexProposicao?: number;
   enableEditTitulo?: boolean;
 }
 
-withDefaults(defineProps<RoteiroProposicaoFormProps>(), {
+const props = withDefaults(defineProps<RoteiroProposicaoFormProps>(), {
   enableEditTitulo: false,
   idSecaoEmApresentacao: '',
-  indexSessao: 0,
-  indexSubsessao: 0,
-  indexProposicao: 0,
 });
 
 const store = useRoteiroStore();
@@ -59,10 +53,48 @@ export interface RoteiroProposicaoEmit {
   (event: 'editSecaoAvulsa', payload: EditSecaoAvulsaMsg): void;
   (event: 'novaSecaoAvulsa', payload: EditSecaoAvulsaMsg): void;
   (event: 'removeSecaoAvulsa', payload: RemovSecaoAvulsaMsg): void;
+  (event: 'atualizarProcedimentais'): void;
   (event: 'blur'): void;
 }
 
 const emit = defineEmits<RoteiroProposicaoEmit>();
+
+let intervalId: ReturnType<typeof setInterval>;
+
+const updateProcedimentais = (uuidEmApresentacao): void => {
+  if (
+    uuidEmApresentacao &&
+    uuidEmApresentacao.includes(roteiroProposicao.value.uuid)
+  ) {
+    if (intervalId) {
+      clearInterval(intervalId);
+      console.log('zerou intervalId', intervalId);
+    }
+    emit('atualizarProcedimentais');
+    intervalId = setInterval(() => {
+      emit('atualizarProcedimentais');
+    }, 10000);
+    console.log('setou intervalId', intervalId);
+  } else {
+    clearInterval(intervalId);
+    console.log('zerou intervalId', intervalId);
+  }
+};
+
+watch(
+  () => props.idSecaoEmApresentacao,
+  (novoValor) => {
+    updateProcedimentais(novoValor);
+  }
+);
+
+onMounted(() => {
+  updateProcedimentais(props.idSecaoEmApresentacao);
+});
+
+onUnmounted(() => {
+  clearInterval(intervalId);
+});
 </script>
 
 <template>
@@ -336,28 +368,6 @@ const emit = defineEmits<RoteiroProposicaoEmit>();
           })
       "
     />
-
-    <!--  TODO: verificar para inclusão apenas quando for comissões.-->
-    <!--  <SecaoDocumento-->
-    <!--    v-show="store.recuperarVisibilidade(IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica'))"-->
-    <!--    :id="`proposicao-replica-${proposicao.codProposicao}`"-->
-    <!--    :ancora="`proposicao-replica-${proposicao.codProposicao}`"-->
-    <!--    titulo="Réplica do Relator"-->
-    <!--    :msg-edicao="estadoSecoesOrdemDia-->
-    <!--                                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.msgEdicao"-->
-    <!--    :em-edicao="estadoSecoesOrdemDia-->
-    <!--                    .get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))?.get('replica')?.emEdicao"-->
-    <!--    :is-apresentando="proposicaoEmApresentacao?.codProposicao === proposicao.codProposicao-->
-    <!--                                    && proposicaoEmApresentacao.campoOrdemDia === 'replica'"-->
-    <!--    v-model="roteiroProposicao.replica"-->
-    <!--    @keyup="() => emit('editando' , {nomeCampo: 'replica',valorCampo: roteiroProposicao.replica})"-->
-    <!--    @blur="emit('blur')"/>-->
-
-    <!--  <SecaoAvulsa-->
-    <!--    :estado-edicao="estadoSecoesOrdemDia.get(IndexingUtils.calcularIndexUnico(indexSessao, indexSubsessao, indexProposicao))"-->
-    <!--    @keyup="(secao) => emit('editSecaoAvulsa', {uuid: secao.uuid, titulo: secao.titulo, valor: secao.valor, tipoSecao: 'secoesReplica'})"-->
-    <!--    @remove="(indiceSecao) => emit('removeSecaoAvulsa', {indiceSecao: indiceSecao, tipoSecao: 'secoesReplica'})"-->
-    <!--    v-model="roteiroProposicao.secoesReplica" />-->
 
     <slot name="procedimental-adiamento-votacao" />
 

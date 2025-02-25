@@ -10,6 +10,8 @@ export type RoteiroProcedimental = {
   oradores: Orador[];
   isVisivel: boolean;
   titulo: string;
+  autores: string[];
+  tipo: string;
 };
 
 export enum TipoProcedimental {

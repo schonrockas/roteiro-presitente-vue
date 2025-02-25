@@ -5,16 +5,12 @@ import {defineModel, onMounted, watch} from 'vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {BTable} from 'bootstrap-vue-next';
 import Oradores from '@/views/orador/Oradores.vue';
-import {
-  Procedimental,
-  RoteiroProcedimental,
-} from '@/views/ordemDia/types/Procedimental';
+import {RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {useScrollingStore} from '@/stores/useScrollingStore';
 
 export interface ItemProcedimentalProps {
-  procedimentais: Procedimental[];
   uuidSecaoRoteiro?: string;
   codRoteiro: number;
   oradores: Orador[] | undefined;
@@ -33,19 +29,6 @@ const props = defineProps<ItemProcedimentalProps>();
 const roteiroProcedimental = defineModel<RoteiroProcedimental>({
   required: true,
 });
-
-const getUniqueProcedimentaisByAutor = (
-  procedimentais: Procedimental[]
-): Procedimental[] => {
-  const autoresSet = new Set();
-  return procedimentais.filter((procedimental) => {
-    if (!autoresSet.has(procedimental.autor)) {
-      autoresSet.add(procedimental.autor);
-      return true;
-    }
-    return false;
-  });
-};
 
 const {enviarMensagemAvancarSlide} = useHandleApresentacao(
   null,
@@ -71,8 +54,6 @@ const emitirAtualizacao = (uuidSecaoRoteiro, valor): void => {
 
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
-const fields = [{key: 'autor', label: 'Autores (selecione um)'}];
-
 const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
   const regexLocalAutor = /(do\(a\)|Autor:)\s+([^\s]+(?:\s+[^\s]+)*)/g;
 
@@ -84,10 +65,10 @@ const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
   });
 };
 
-const onRowSelected = (item): void => {
+const onRowSelected = (nomeAutor): void => {
   roteiroProcedimental.value.anuncio.valor = incluirNomeAutor(
     roteiroProcedimental.value.anuncio.valor,
-    item.autor
+    nomeAutor
   );
   emitirAtualizacao(
     roteiroProcedimental.value.anuncio.uuid,
@@ -96,7 +77,7 @@ const onRowSelected = (item): void => {
 
   roteiroProcedimental.value.encaminhamento.valor = incluirNomeAutor(
     roteiroProcedimental.value.encaminhamento.valor,
-    item.autor
+    nomeAutor
   );
   emitirAtualizacao(
     roteiroProcedimental.value.encaminhamento.uuid,
@@ -104,7 +85,7 @@ const onRowSelected = (item): void => {
   );
   roteiroProcedimental.value.votacao.valor = incluirNomeAutor(
     roteiroProcedimental.value.votacao.valor,
-    item.autor
+    nomeAutor
   );
   emitirAtualizacao(
     roteiroProcedimental.value.votacao.uuid,
@@ -113,17 +94,20 @@ const onRowSelected = (item): void => {
 };
 
 watch(
-  () => props.procedimentais,
+  () => roteiroProcedimental.value.autores,
   (novoValor) => {
     if (novoValor.length === 1) {
-      onRowSelected(props.procedimentais[0]);
+      onRowSelected(roteiroProcedimental.value.autores[0]);
     }
   }
 );
 
 onMounted(() => {
-  if (props.procedimentais.length === 1) {
-    const nomeAutor = props.procedimentais[0].autor;
+  if (
+    roteiroProcedimental.value.autores &&
+    roteiroProcedimental.value.autores.length === 1
+  ) {
+    const nomeAutor = roteiroProcedimental.value.autores[0];
     roteiroProcedimental.value.encaminhamento.valor = incluirNomeAutor(
       roteiroProcedimental.value.encaminhamento.valor,
       nomeAutor
@@ -147,9 +131,9 @@ const {isIdSelected} = useScrollingStore();
     :is-rascunho="false"
     :abrir-collapse="
       uuidSecaoRoteiro?.includes(roteiroProcedimental.uuid) ||
-        isIdSelected(roteiroProcedimental.uuid)
+      isIdSelected(roteiroProcedimental.uuid)
     "
-    :label="`Requerimento de ${procedimentais[0].tipo}`"
+    :label="`Requerimento de ${roteiroProcedimental.tipo}`"
   >
     <template #conteudo>
       <div class="collapse-content">
@@ -186,12 +170,12 @@ const {isIdSelected} = useScrollingStore();
 
         <BTable
           v-show="
-            procedimentais.length > 1 &&
-              roteiroProcedimental.encaminhamento.isVisivel
+            roteiroProcedimental.autores &&
+            roteiroProcedimental.autores.length > 1 &&
+            roteiroProcedimental.encaminhamento.isVisivel
           "
           ref="selectableTable"
-          :fields="fields"
-          :items="getUniqueProcedimentaisByAutor(procedimentais)"
+          :items="roteiroProcedimental.autores"
           selectable
           select-mode="single"
           responsive="sm"

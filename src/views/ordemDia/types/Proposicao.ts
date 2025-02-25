@@ -1,6 +1,5 @@
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {
-  Procedimental,
   RoteiroProcedimental,
   TipoProcedimental,
 } from '@/views/ordemDia/types/Procedimental';
@@ -85,5 +84,4 @@ export type Proposicao = {
   subTitulo: string;
   tituloFormatado: string;
   roteiro: RoteiroProposicao;
-  procedimentais?: Record<TipoProcedimental, Procedimental[]>;
 };
