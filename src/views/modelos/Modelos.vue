@@ -59,54 +59,68 @@ const salvarModelo = async (): Promise<void> => {
   }
 };
 
+const currentYear = new Date().getFullYear();
+
 const placeholdersInfo = ref([
   {
     placeholder: '${numeroProposicao}',
     description: 'Será substituído pelo Número da proposição',
+    examples: '123 \n 456 \n 789',
   },
   {
     placeholder: '${anoProposicao}',
     description: 'Será substituído pelo Ano da proposição',
+    examples: `${currentYear}\n ${currentYear - 1}\n ${currentYear - 2}`
   },
   {
     placeholder: '${turno}',
     description: 'Será substituído pelo Turno da proposição',
+    examples: `TURNO ÚNICO \n1º TURNO\n 2º TURNO`
   },
   {
     placeholder: '${fase}',
     description: 'Será substituído pelo Fase da subsessão',
+    examples: 'DISCUSSÃO \n '
   },
   {
     placeholder: '${regimeTramitacao}',
     description: 'Será substituído pelo Regime da Tramitação da sessão',
+    examples: `TURNO ÚNICO \nURGÊNCIA (ART. 155, RICD) \n URGÊNCIA (ART. 151, I "J", RICD)`
   },
   {
     placeholder: '${ementa}',
     description: 'Será substituído pela Ementa da proposição',
+    examples: `REQUERIMENTO DE URGÊNCIA ART. 155 - PL 1/${currentYear} \n\n INSTITUI O DIA NACIONAL DAS DEFENSORAS E DEFENSORES DE DIREITOS HUMANOS. \n\n TIPIFICA O CRIME TENTADO DE INVASÃO DE DOMICÍLIO COM FINS DE SUBTRAÇÃO NA MODALIDADE DE TENTATIVA DE ROUBO.`
   },
   {
     placeholder: '${nomeProposicaoResumido}',
     description: 'Será substituído pelo nome resumido da proposição',
+    examples: `MPV 1/${currentYear} \n REQ 2/${currentYear - 1} \n PL 3/${currentYear - 1}`
   },
   {
     placeholder: '${nomeProposicaoExtenso}',
     description: 'Será substituído pelo nome por extenso da proposição',
+    examples: `REQUERIMENTO DE URGÊNCIA (ART. 155 DO RICD) Nº 1/${currentYear} \n\n PROJETO DE LEI Nº 2/${currentYear - 1} \n\n PROJETO DE LEI COMPLEMENTAR Nº 3/${currentYear - 2}`
   },
   {
     placeholder: '${tipoProposicao}',
     description: 'Será substituído pelo tipo da proposição',
+    examples: 'PROJETO DE LEI \n\n REQUERIMENTO DE URGÊNCIA \n\n  PROJETO DE DECRETO LEGISLATIVO DE ACORDOS'
   },
   {
     placeholder: '${nomeAutor}',
     description: 'Será substituído pelo Nome do autor',
+    examples: 'FULANO DE TAL \n CICLANO DE TAL \n BELTRANO DE TAL'
   },
   {
     placeholder: '${prefixoAutor}',
     description: 'Será substituído pelo Prefixo do autor',
+    examples: 'DO SR. \n DA SRA. \n DE'
   },
   {
     placeholder: '${relator}',
     description: 'Será substituído pelo nome - partido do Relator.',
+    examples: 'AUTOR (SP - UNIÃO) \n AUTOR (CE - PT ) \n AUTOR (MA - PP )'
   },
 ]);
 
@@ -343,7 +357,26 @@ onUnmounted(() => {
               {key: 'placeholder', label: 'Placeholder'},
               {key: 'description', label: 'Descrição'},
             ]"
-          />
+          >
+            <template #cell(placeholder)="data">
+              <span>
+                {{ data.value }}
+                <font-awesome-icon
+                  :id="'tooltip-icon-' + data.index"
+                  :icon="['fas', 'circle-question']"
+                  class="ml-2"
+                />
+                <BTooltip
+                  :target="'tooltip-icon-' + data.index"
+                  placement="right"
+                >
+                <span v-for="(line, index) in data.item.examples.split('\n')" :key="index">
+                {{ line }}<br />
+              </span>
+                </BTooltip>
+              </span>
+            </template>
+          </BTable>
         </div>
       </div>
       <RoteiroProposicaoForm
