@@ -55,7 +55,7 @@ const {secaoRoteiroEmApresentacao} = useHandleApresentacao(
             </RouterLink>
           </li>
           <li class="mt-3 text-center">
-            <hr />
+            <hr>
           </li>
 
           <li v-if="store.roteiroEmEdicao.codOrgao">

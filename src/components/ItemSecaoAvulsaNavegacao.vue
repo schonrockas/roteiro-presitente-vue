@@ -3,6 +3,10 @@ import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import OptionsItemMenu from './OptionsItemMenu.vue';
+import { useMenuControlStore } from '@/stores/useMenuControlStore';
+
+
+const menuControlStore = useMenuControlStore();
 
 export interface ItemSecaoAvulsaNavegacaoProps {
   secoesAvulsas: SecaoRoteiro[];
@@ -27,7 +31,7 @@ const emit = defineEmits(['apresentarSecao']);
         class="nav-item sub-title flex-container"
       >
         <div
-          :class="{'screen-sharing-div': secao.uuid == codSecaoEmApresentacao}"
+          :class="[secao.uuid == codSecaoEmApresentacao ? 'screen-sharing-div' : menuControlStore.showEditingStates[secao.uuid] ?? false ? 'border-editing' : '']"
           class="secao-avulsa-container d-flex justify-content-between align-items-center"
         >
           <div>

@@ -901,6 +901,11 @@ const setCodOgaoComissaoTemp = (): void => {
                   );
                 }
               "
+              @atualizou-procedimentais="
+                () => {
+                  salvar(false, () => enviarMensagemAtualizarSlides());
+                }
+              "
             >
               <template #pre-ordem-dia>
                 <SecaoDocumento

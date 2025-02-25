@@ -4,6 +4,7 @@ import {ref} from 'vue';
 export const useMenuControlStore = defineStore('menuControl', () => {
   const collapseStates = ref<Record<string, boolean>>({});
   const showEditingStates = ref<Record<string, boolean>>({});
+  const visibilityStates = ref<Record<string, boolean>>({});
 
   const toggleCollapse = (id: string): void => {
     collapseStates.value[id] = !collapseStates.value[id];
@@ -23,6 +24,14 @@ export const useMenuControlStore = defineStore('menuControl', () => {
 
   const searchCollapseState = (id: string, state: boolean): void => {
     for (const key in collapseStates.value) {
+      if (key === id) {
+        collapseStates.value[key] = state;
+      }
+    }
+  };
+
+  const containsCollapseState = (id: string, state: boolean): void => {
+    for (const key in collapseStates.value) {
       if (key.includes(id)) {
         collapseStates.value[key] = state;
       }
@@ -38,8 +47,23 @@ export const useMenuControlStore = defineStore('menuControl', () => {
       showEditingStates.value[id] = state;
     }
   };
-  
-  
+
+  const updateSuccessorsVisibility = (id: string, state: boolean): void => {
+    for (const key in visibilityStates.value) {
+      if (key.includes(id)) {
+        visibilityStates.value[key] = state;
+      }
+    }
+  };
+
+  const setVisibilityState = (id: string, state: boolean): void => {
+    visibilityStates.value[id] = state;
+  };
+
+  const isVisible = (id: string): boolean => {
+    return visibilityStates.value[id] ?? false;
+  };
+
   return {
     toggleCollapse,
     isCollapsed,
@@ -47,7 +71,11 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     isShowEditingIconView,
     setShowEditingIcon,
     showEditingStates,
-    searchCollapseState
+    searchCollapseState,
+    setVisibilityState,
+    isVisible,
+    updateSuccessorsVisibility,
+    containsCollapseState
   };
   
 });

@@ -303,3 +303,6 @@ body {
     z-index: 9999 !important; /* Valor alto para garantir sobreposição */
   }
 
+  .border-editing {
+    border: 3px solid #86b7fe !important;
+  }
