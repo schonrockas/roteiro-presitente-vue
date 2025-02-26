@@ -30,7 +30,6 @@ onMounted(() => {
 watch(
   () => props.abrirCollapse,
   (newValue) => {
-    console.log('abrirCollapse', newValue);
     if (newValue !== undefined && props.enabledCollapse) {
       menuControlStore.setCollapseState(props.id, !newValue);
     }
@@ -95,7 +94,7 @@ watch(
   background-color: #f8f9fa;
   border: 1px solid #dee2e6;
   border-radius: 5px;
-  cursor: pointer;
+  /* cursor: pointer; */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   transition:
     transform 0.3s ease,

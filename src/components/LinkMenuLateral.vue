@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
   disabled: false,
 });
 
-const isDisabled = computed(() => !menuControlStore.isVisible(props.ancora));
+const isDisabled = computed(() => !menuControlStore.isVisible(props.ancora.replace('anchor-', '')));
 
 const emit = defineEmits(['keyup', 'blur', 'click']);
 

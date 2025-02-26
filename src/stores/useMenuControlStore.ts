@@ -49,6 +49,23 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     }
   };
 
+  const updateAntecessorVisibility = (id: string, state: boolean): void => {
+    
+    if(!state) return; // so habilita o pai se for enabled
+
+    const niveis = id.split('@');
+
+    if(niveis.length > 1){
+      let concatenated = niveis[niveis.length - 1];
+      visibilityStates.value[concatenated] = state;
+      for (let i = niveis.length - 2; i >= 0; i--) {
+        concatenated = `${niveis[i]}@${concatenated}`;
+        visibilityStates.value[concatenated] = state;
+      }
+    }
+
+  }
+
   const setVisibilityState = (id: string, state: boolean): void => {
     visibilityStates.value[id] = state;
   };
@@ -77,7 +94,8 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     isVisible,
     updateSuccessorsVisibility,
     setDisabledLinkMenuItemState,
-    isDisabledLinkMenuItem
+    isDisabledLinkMenuItem,
+    updateAntecessorVisibility
   };
   
 });
