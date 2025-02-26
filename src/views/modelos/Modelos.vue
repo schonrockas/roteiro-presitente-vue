@@ -212,13 +212,20 @@ onUnmounted(() => {
   $reset();
 });
 
+
+const copiado = ref<string | null>(null);
+
 const copiarTexto = (texto: string): void => {
   navigator.clipboard.writeText(texto).then(() => {
-    msg.showSuccess('Texto copiado para a área de transferência!');
+    copiado.value = texto;
+    setTimeout(() => {
+      copiado.value = null;
+    }, 3000);
   }).catch(() => {
     msg.showError('Erro ao copiar texto.');
   });
 };
+
 </script>
 
 <template>
@@ -375,27 +382,34 @@ const copiarTexto = (texto: string): void => {
                   custom-class="custom-tooltip"
                 >
                   <div class="tooltip-content">
-                    <span v-for="(line, index) in data.item.examples.split('\n')" :key="index">
+                    <span 
+                      v-for="(line, index) in data.item.examples.split('\n')" 
+                      :key="index"
+                    >
                       {{ line }}<br/>
                     </span>
                   </div>
                 </BTooltip>
                 <div class="placeholder-container">
-                  <font-awesome-icon
-                    :id="'tooltip-icon-' + data.index"
-                    :icon="['fas', 'circle-question']"
-                    class="tooltip-icon"
-                  />
-                  <div>                    
-                    <span class="placeholder-text">{{ data.value }}</span>  
+                  <div class="tooltip-icon-container">
                     <button
-                      class="copy-button"
-                      @click="copiarTexto(data.value)"
-                    >
-                      <CopyIcon :size="20" />
-                    </button>                  
+                    class="copy-button"
+                    @click="copiarTexto(data.value)"
+                  >
+                    <CopyIcon :size="20" />
+                  </button>
+                    <span class="placeholder-text">{{ data.value }}</span>
                   </div>
+                  <font-awesome-icon
+                      :id="'tooltip-icon-' + data.index"
+                      :icon="['fas', 'circle-question']"
+                      class="tooltip-icon"
+                    />
+                  
                 </div>
+                <small v-if="copiado === data.value" class="text-success mt-1">
+                  Copiado para a área de transferência!
+                </small>
               </div>
             </template>
           </BTable>
@@ -543,27 +557,23 @@ const copiarTexto = (texto: string): void => {
 .placeholder-container {
   display: flex;
   align-items: center;
-  gap: 5px; /* Espaço entre o ícone e o texto */
+  justify-content: space-between; /* Distribui o espaço entre os elementos */
+  width: 100%; /* Garante que o container ocupe toda a largura disponível */
 }
 
 .tooltip-wrapper {
   display: flex;
-  flex-direction: column; /* Faz o tooltip ficar acima */
-  align-items: flex-start; /* Mantém alinhado à esquerda */
+  flex-direction: column;
+  align-items: flex-start;
   position: relative;
 }
 
-.placeholder-container {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px; /* Espaço entre tooltip e texto */
-}
+
 
 .tooltip-icon-container {
   display: flex;
-  justify-content: flex-start;
-  width: 100%;
+  align-items: center;
+  gap: 5px;
 }
 
 .tooltip-icon {
@@ -593,15 +603,19 @@ const copiarTexto = (texto: string): void => {
 .copy-button {
   background: none;
   border: none;
-  position: relative;
   cursor: pointer;
   font-size: 16px;
   color: #007bff;
-  padding-left: 0%;
+  padding: 0;
+  margin-left: auto;
 }
 
 .copy-button:hover {
   color: #0056b3;
 }
-
+small.text-success {
+  display: block;
+  font-size: 12px;
+  text-align: right; 
+}
 </style>
