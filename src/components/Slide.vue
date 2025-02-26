@@ -204,7 +204,6 @@ const camposOradores: Exclude<TableFieldRaw<Orador>, string>[] = [
 }
 
 .slideshow {
-  max-height: 400px;
   overflow-y: auto;
   border: 1px solid #ddd;
   border-radius: 8px;
