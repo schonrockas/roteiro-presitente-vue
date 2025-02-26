@@ -3,6 +3,7 @@ import {computed, onUnmounted, ref, watch} from 'vue';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useCustomToast} from '@/utils/messageToast';
+import CopyIcon from 'vue-material-design-icons/ContentCopy.vue';
 import TiposModelosSelect from '@/views/modelos/TiposModelosSelect.vue';
 import {
   BButton,
@@ -210,6 +211,14 @@ watch(
 onUnmounted(() => {
   $reset();
 });
+
+const copiarTexto = (texto: string): void => {
+  navigator.clipboard.writeText(texto).then(() => {
+    msg.showSuccess('Texto copiado para a área de transferência!');
+  }).catch(() => {
+    msg.showError('Erro ao copiar texto.');
+  });
+};
 </script>
 
 <template>
@@ -359,22 +368,35 @@ onUnmounted(() => {
             ]"
           >
             <template #cell(placeholder)="data">
-              <span>
-                {{ data.value }}
-                <font-awesome-icon
-                  :id="'tooltip-icon-' + data.index"
-                  :icon="['fas', 'circle-question']"
-                  class="ml-2"
-                />
+              <div class="tooltip-wrapper">
                 <BTooltip
                   :target="'tooltip-icon-' + data.index"
-                  placement="right"
+                  placement="top"
+                  custom-class="custom-tooltip"
                 >
-                <span v-for="(line, index) in data.item.examples.split('\n')" :key="index">
-                {{ line }}<br />
-              </span>
+                  <div class="tooltip-content">
+                    <span v-for="(line, index) in data.item.examples.split('\n')" :key="index">
+                      {{ line }}<br/>
+                    </span>
+                  </div>
                 </BTooltip>
-              </span>
+                <div class="placeholder-container">
+                  <font-awesome-icon
+                    :id="'tooltip-icon-' + data.index"
+                    :icon="['fas', 'circle-question']"
+                    class="tooltip-icon"
+                  />
+                  <div>                    
+                    <span class="placeholder-text">{{ data.value }}</span>  
+                    <button
+                      class="copy-button"
+                      @click="copiarTexto(data.value)"
+                    >
+                      <CopyIcon :size="20" />
+                    </button>                  
+                  </div>
+                </div>
+              </div>
             </template>
           </BTable>
         </div>
@@ -511,4 +533,75 @@ onUnmounted(() => {
   margin-left: 5px;
   padding-bottom: 100px;
 }
+.tooltip-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* Alinha à esquerda */
+  position: relative;
+}
+
+.placeholder-container {
+  display: flex;
+  align-items: center;
+  gap: 5px; /* Espaço entre o ícone e o texto */
+}
+
+.tooltip-wrapper {
+  display: flex;
+  flex-direction: column; /* Faz o tooltip ficar acima */
+  align-items: flex-start; /* Mantém alinhado à esquerda */
+  position: relative;
+}
+
+.placeholder-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px; /* Espaço entre tooltip e texto */
+}
+
+.tooltip-icon-container {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.tooltip-icon {
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.custom-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 0; 
+  transform: translateY(-4px); 
+  white-space: pre-line;
+  background: #fff;
+  color: #333;
+  padding: 6px 10px;
+  border-radius: 5px;
+  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.2);
+  max-width: 250px;
+  text-align: left;
+}
+
+.tooltip-content {
+  display: block;
+}
+
+.copy-button {
+  background: none;
+  border: none;
+  position: relative;
+  cursor: pointer;
+  font-size: 16px;
+  color: #007bff;
+  padding-left: 0%;
+}
+
+.copy-button:hover {
+  color: #0056b3;
+}
+
 </style>

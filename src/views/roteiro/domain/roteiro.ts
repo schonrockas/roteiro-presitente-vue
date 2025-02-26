@@ -110,6 +110,7 @@ export type Roteiro = {
   version: number;
   abertura: SecaoRoteiro;
   apelido: SecaoRoteiro;
+  ordemTrabalho: SecaoRoteiro;
   atas: SecaoRoteiro;
   inversaoPauta: SecaoRoteiro;
   encerramento: SecaoRoteiro;
@@ -136,6 +137,12 @@ export const roteiroPadrao: Roteiro = {
   abertura: {
     valor: '',
     titulo: 'Abertura',
+    isVisivel: true,
+    uuid: uuidv4(),
+  },
+  ordemTrabalho: {
+    valor: '',
+    titulo: 'Alteração da Ordem dos Trabalhos',
     isVisivel: true,
     uuid: uuidv4(),
   },
@@ -579,6 +586,7 @@ export default class RoteiroPresidente {
 
     addSecaoSeVisivel(roteiro.abertura);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ABERTURA);
+    addSecaoSeVisivel(roteiro.ordemTrabalho);
     addSecaoSeVisivel(roteiro.atas);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ATAS);
     addSecaoSeVisivel(roteiro.inversaoPauta);

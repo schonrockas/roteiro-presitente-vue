@@ -60,6 +60,22 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
   />
 
   <ItemMenuNavegacao
+    v-if="roteiro.ordemTrabalho"
+    :id="roteiro.ordemTrabalho.uuid"
+    v-model="roteiro.ordemTrabalho.isVisivel"
+    titulo="Alteração da Ordem dos Trabalhos "
+    :ancora="roteiro.ordemTrabalho.uuid"
+    :enable-collapse="false"
+    :is-apresentando="roteiro.ordemTrabalho.uuid === secaoRoteiroEmApresentacao"
+    @apresentar-secao="
+      () =>
+        enviarMensagemAvancarSlide({
+          uuidSecaoRoteiro: roteiro.ordemTrabalho.uuid,
+        })
+    "
+  />
+
+  <ItemMenuNavegacao
     :id="roteiro.atas.uuid"
     v-model="roteiro.atas.isVisivel"
     titulo="Atas"
