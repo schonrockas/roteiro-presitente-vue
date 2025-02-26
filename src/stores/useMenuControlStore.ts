@@ -71,7 +71,7 @@ export const useMenuControlStore = defineStore('menuControl', () => {
   };
 
   const isVisible = (id: string): boolean => {
-    return visibilityStates.value[id] ?? false;
+    return visibilityStates.value[id] ?? true;
   };
 
   const setDisabledLinkMenuItemState = (id: string, state: boolean): void => {
