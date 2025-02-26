@@ -54,7 +54,7 @@ const {salvarRoteiro} = store;
 const sessionId = ref('');
 
 export interface RoteiroProps {
-  codRoteiroPresidente?: number;
+  codRoteiroPresidente?: string;
 }
 
 const props = defineProps<RoteiroProps>();
@@ -899,6 +899,11 @@ const setCodOgaoComissaoTemp = (): void => {
                   salvar(false, () =>
                     enviarAtualizacaoSecaoAvulsaOrdemDia(payload)
                   );
+                }
+              "
+              @atualizou-procedimentais="
+                () => {
+                  salvar(false, () => enviarMensagemAtualizarSlides());
                 }
               "
             >

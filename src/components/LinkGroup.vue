@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue';
-import { useMenuControlStore } from '@/stores/useMenuControlStore';
+import {computed, onMounted, watch} from 'vue';
+import {useMenuControlStore} from '@/stores/useMenuControlStore';
 
 const props = defineProps<{
   enabledCollapse: boolean;
@@ -22,7 +22,7 @@ const toggleCollapse = (): void => {
 };
 
 onMounted(() => {
-  if(props.enabledCollapse){
+  if (props.enabledCollapse) {
     menuControlStore.setCollapseState(props.id, true); // Começa fechado
   }
 });
@@ -35,7 +35,6 @@ watch(
     }
   }
 );
-
 </script>
 
 <template>
@@ -44,7 +43,7 @@ watch(
     :class="[
       isApresentando ? 'screen-sharing-div' : 'collapse-header',
       'container-menu',
-      isShowBorderEditing ? 'border-editing' : ''
+      isShowBorderEditing ? 'border-editing' : '',
     ]"
   >
     <div>
@@ -58,7 +57,7 @@ watch(
       <button
         v-show="enabledCollapse"
         class="btn btn-link toggle-button button-colapse"
-        :class="{'collapsed': isCollapsed, 'expanded': !isCollapsed}"
+        :class="{collapsed: isCollapsed, expanded: !isCollapsed}"
         @click="toggleCollapse"
       >
         <span v-if="!isCollapsed">
@@ -68,12 +67,12 @@ watch(
           <font-awesome-icon icon="fas fa-chevron-down" />
         </span>
       </button>
-    </slot>    
+    </slot>
     <slot name="buttons" />
   </div>
-  <div 
+  <div
     v-show="!isCollapsed"
-    :class="[isApresentando ? 'screen-sharing-div': 'collapse-text']"
+    :class="[isApresentando ? 'screen-sharing-div' : 'collapse-text']"
   >
     <slot />
   </div>

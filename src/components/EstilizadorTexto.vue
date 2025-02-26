@@ -93,7 +93,7 @@ onMounted(async () => {
       }
     },
     onBlur: (): void => {
-      emit('blur'); // Emitir o evento blur para o componente pai
+      emit('blur');
     }
   });
   document.addEventListener('click', closeColorPickers);

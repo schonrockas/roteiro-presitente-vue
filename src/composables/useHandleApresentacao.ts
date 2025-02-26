@@ -33,7 +33,7 @@ export type AtualizarSlidesMessage = {
 
 export function useHandleApresentacao(
   roteiro?: Roteiro | null,
-  codRoteiroPresidente?: number
+  codRoteiroPresidente?: string
 ): {
   topicoApresentacao: ComputedRef<string>;
   topicoAvancarSlide: ComputedRef<string>;

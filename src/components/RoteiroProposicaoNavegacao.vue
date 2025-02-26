@@ -57,6 +57,11 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
     />
 
     <ItemProcedimentaisNavegacao
+      v-if="
+        roteiroProposicao.roteirosProcedimentais[
+          TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
+        ]
+      "
       v-model="
         roteiroProposicao.roteirosProcedimentais[
           TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
@@ -69,6 +74,11 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
     />
 
     <ItemProcedimentaisNavegacao
+      v-if="
+        roteiroProposicao.roteirosProcedimentais[
+          TipoProcedimental.RETIRADA_PAUTA
+        ]
+      "
       v-model="
         roteiroProposicao.roteirosProcedimentais[
           TipoProcedimental.RETIRADA_PAUTA
@@ -120,6 +130,11 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
     />
 
     <ItemProcedimentaisNavegacao
+      v-if="
+        roteiroProposicao.roteirosProcedimentais[
+          TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
+        ]
+      "
       v-model="
         roteiroProposicao.roteirosProcedimentais[
           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
@@ -132,6 +147,11 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
     />
 
     <ItemProcedimentaisNavegacao
+      v-if="
+        roteiroProposicao.roteirosProcedimentais[
+          TipoProcedimental.ADIAMENTO_DISCUSSAO
+        ]
+      "
       v-model="
         roteiroProposicao.roteirosProcedimentais[
           TipoProcedimental.ADIAMENTO_DISCUSSAO
@@ -225,6 +245,11 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
     />
 
     <ItemProcedimentaisNavegacao
+      v-if="
+        roteiroProposicao.roteirosProcedimentais[
+          TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
+        ]
+      "
       v-model="
         roteiroProposicao.roteirosProcedimentais[
           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
@@ -237,6 +262,11 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
     />
 
     <ItemProcedimentaisNavegacao
+      v-if="
+        roteiroProposicao.roteirosProcedimentais[
+          TipoProcedimental.ADIAMENTO_VOTACAO
+        ]
+      "
       v-model="
         roteiroProposicao.roteirosProcedimentais[
           TipoProcedimental.ADIAMENTO_VOTACAO
@@ -273,6 +303,11 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
     />
 
     <ItemProcedimentaisNavegacao
+      v-if="
+        roteiroProposicao.roteirosProcedimentais[
+          TipoProcedimental.VOTACAO_NOMINAL
+        ]
+      "
       v-model="
         roteiroProposicao.roteirosProcedimentais[
           TipoProcedimental.VOTACAO_NOMINAL

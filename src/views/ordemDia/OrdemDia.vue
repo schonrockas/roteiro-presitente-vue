@@ -31,6 +31,7 @@ import {useScrollingStore} from '@/stores/useScrollingStore';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
 import {useScrollToElement} from '@/composables/useScrollToElement';
+
 const store = useRoteiroStore();
 
 const msg = useCustomToast();
@@ -52,6 +53,7 @@ const emit = defineEmits([
   'atualizarOradores',
   'novaSecaoAvulsa',
   'atualizacaoModelo',
+  'atualizouProcedimentais',
 ]);
 
 const procesando = ref(false);
@@ -339,6 +341,28 @@ const proposicoesClicadas = computed(() => {
   });
   return map;
 });
+
+const processandoProcedimentais = ref(new Map<number, boolean>());
+
+const buscarProcedimentais = (proposicao: Proposicao): void => {
+  processandoProcedimentais.value.set(proposicao.codProposicao, true);
+  axios
+    .put<RoteiroProposicao>(`/v1/procedimentais/proposicao`, proposicao)
+    .then(({data}) => {
+      console.log('atualizar procedimentais', data);
+      if (data) {
+        proposicao.roteiro.roteirosProcedimentais = data.roteirosProcedimentais;
+        proposicao.roteiro.destaquesRoteiros = data.destaquesRoteiros;
+        emit('atualizouProcedimentais');
+      }
+    })
+    .catch((error) => {
+      console.log(error);
+    })
+    .finally(() => {
+      processandoProcedimentais.value.set(proposicao.codProposicao, false);
+    });
+};
 </script>
 
 <template>
@@ -427,7 +451,7 @@ const proposicoesClicadas = computed(() => {
               removerProposicao(sessao, subsessao, proposicao)
             "
             @shown="
-              (uuid) => {
+              () => {
                 proposicoesClicadas.set(proposicao.codProposicao, true);
               }
             "
@@ -435,7 +459,10 @@ const proposicoesClicadas = computed(() => {
           >
             <template #conteudo>
               <div class="mt-2" />
-              <div class="d-flex justify-content-start mt-4">
+              <div
+                v-if="store.roteiroEmEdicao?.codRoteiroPresidente"
+                class="d-flex justify-content-between mt-4"
+              >
                 <button
                   class="btn btn-outline-primary btn-sm d-flex align-items-center position-relative"
                   title="Aplicar Modelo"
@@ -451,6 +478,29 @@ const proposicoesClicadas = computed(() => {
                     class="ms-2"
                     @change="() => aplicarModeloRoteiro(proposicao)"
                   />
+                </button>
+                <button
+                  class="btn btn-primary btn-sm d-flex align-items-center position-relative ms-2 btn-procedimentais"
+                  title="Procedimentais"
+                  :disabled="
+                    processandoProcedimentais.get(proposicao.codProposicao)
+                  "
+                  @click="buscarProcedimentais(proposicao)"
+                >
+                  <BSpinner
+                    v-if="
+                      processandoProcedimentais.get(proposicao.codProposicao)
+                    "
+                    variant="light"
+                    size="sm"
+                  />
+                  <div v-else>
+                    <font-awesome-icon
+                      icon="fa-solid fa-arrows-rotate"
+                      class="me-2"
+                    />
+                    <span>Procedimentais</span>
+                  </div>
                 </button>
               </div>
 
@@ -468,9 +518,6 @@ const proposicoesClicadas = computed(() => {
                       indexProposicao
                     ].roteiro
                   "
-                  :index-proposicao="indexProposicao"
-                  :index-subsessao="indexSubsessao"
-                  :index-sessao="indexSessao"
                   :id-secao-em-apresentacao="secaoRoteiroEmApresentacao"
                   @editando="
                     (editProposicao: EditProposicaoMsg) =>
@@ -524,12 +571,14 @@ const proposicoesClicadas = computed(() => {
                       })
                   "
                   @blur="emit('blur')"
+                  @atualizar-procedimentais="
+                    () => buscarProcedimentais(proposicao)
+                  "
                 >
                   <template #procedimental-retirada-pauta>
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
                         ]
                       "
@@ -544,12 +593,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -596,8 +640,7 @@ const proposicoesClicadas = computed(() => {
 
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.RETIRADA_PAUTA
                         ]
                       "
@@ -612,12 +655,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental.RETIRADA_PAUTA
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -664,8 +702,7 @@ const proposicoesClicadas = computed(() => {
                   <template #procedimental-adiamento-discussao>
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
                         ]
                       "
@@ -680,12 +717,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -733,8 +765,7 @@ const proposicoesClicadas = computed(() => {
 
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ADIAMENTO_DISCUSSAO
                         ]
                       "
@@ -749,12 +780,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental.ADIAMENTO_DISCUSSAO
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -802,7 +828,6 @@ const proposicoesClicadas = computed(() => {
                     <Oradores
                       v-show="proposicao.roteiro.discussao.isVisivel"
                       class="mt-2"
-                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :oradores="
                         proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]
                       "
@@ -828,8 +853,7 @@ const proposicoesClicadas = computed(() => {
                   <template #procedimental-encerramento-discussao>
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental
                             .VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
                         ]
@@ -847,13 +871,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental
-                            .VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -901,8 +919,7 @@ const proposicoesClicadas = computed(() => {
 
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ENCERRAMENTO_DISCUSSAO
                         ]
                       "
@@ -917,12 +934,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental.ENCERRAMENTO_DISCUSSAO
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :cod-proposicao="proposicao.codProposicao"
@@ -962,8 +974,7 @@ const proposicoesClicadas = computed(() => {
                   <template #procedimental-adiamento-votacao>
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
                         ]
                       "
@@ -978,12 +989,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -1021,8 +1027,7 @@ const proposicoesClicadas = computed(() => {
 
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ADIAMENTO_VOTACAO
                         ]
                       "
@@ -1037,12 +1042,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental.ADIAMENTO_VOTACAO
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -1081,7 +1081,6 @@ const proposicoesClicadas = computed(() => {
                     <Oradores
                       v-show="proposicao.roteiro.encaminhamento.isVisivel"
                       class="mt-2"
-                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :oradores="
                         proposicao.roteiro.oradores[
                           TipoListaOrador.ENCAMINHAMENTO
@@ -1109,8 +1108,7 @@ const proposicoesClicadas = computed(() => {
                   <template #procedimental-votacao-nominal>
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL
                         ]
                       "
@@ -1125,12 +1123,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental.VOTACAO_NOMINAL
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -1170,8 +1163,7 @@ const proposicoesClicadas = computed(() => {
                   <template #procedimental-votacao-nominal-destaques>
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE
                         ]
                       "
@@ -1186,12 +1178,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -1231,13 +1218,12 @@ const proposicoesClicadas = computed(() => {
                   <template #procedimental-destaques>
                     <Destaques
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[TipoProcedimental.DESTAQUE]
+                        store.roteiroEmEdicao.codRoteiroPresidente &&
+                        proposicao.roteiro.destaquesRoteiros &&
+                        proposicao.roteiro.destaquesRoteiros.length > 0
                       "
                       v-model="proposicao.roteiro.destaquesRoteiros"
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro-em-apresentacao="
                         secaoRoteiroEmApresentacao
                       "
@@ -1277,8 +1263,8 @@ const proposicoesClicadas = computed(() => {
                     />
                     <SecaoAvulsa
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[TipoProcedimental.DESTAQUE]
+                        proposicao.roteiro.destaquesRoteiros &&
+                        proposicao.roteiro.destaquesRoteiros.length > 0
                       "
                       v-model="
                         proposicao.roteiro.secoesAvulsas[
@@ -1326,8 +1312,7 @@ const proposicoesClicadas = computed(() => {
                   <template #procedimental-quebra-intersticio>
                     <ItemProcedimental
                       v-if="
-                        proposicao.procedimentais &&
-                        proposicao.procedimentais[
+                        proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.QUEBRA_INTERSTICIO
                         ]
                       "
@@ -1342,12 +1327,7 @@ const proposicoesClicadas = computed(() => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
-                      :procedimentais="
-                        proposicao.procedimentais[
-                          TipoProcedimental.QUEBRA_INTERSTICIO
-                        ]
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -1420,5 +1400,9 @@ const proposicoesClicadas = computed(() => {
 .btn-outline-primary:hover {
   background-color: #007bff;
   color: #fff;
+}
+.btn-procedimentais {
+  border-radius: 15px;
+  box-shadow: 0px 3px 6px 0px rgba(19, 81, 180, 0.16);
 }
 </style>

@@ -194,7 +194,7 @@ export const roteiroPadrao: Roteiro = {
 };
 
 export default class RoteiroPresidente {
-  codRoteiroPresidente: number | null;
+  codRoteiroPresidente: string | null;
   codOrgao: number | null;
   reuniaoSelecionada: SelectOption | null;
   roteiro: Roteiro;
@@ -203,7 +203,7 @@ export default class RoteiroPresidente {
   readonly sessaoRascunho = 'Rascunho';
 
   constructor(
-    codRoteiro: number | null,
+    codRoteiro: string | null,
     codOrgao: number | null,
     reuniaoSelecionada: SelectOption | null,
     comissaoSelecionada: SelectOption | null,
@@ -357,9 +357,6 @@ export default class RoteiroPresidente {
                 );
               }
             );
-
-            proposicaoExistente.procedimentais =
-              proposicaoExterna.procedimentais;
 
             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
 

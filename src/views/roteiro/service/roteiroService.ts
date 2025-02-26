@@ -25,7 +25,7 @@ export default {
     });
   },
 
-  async duplicarRoteiro(codRoteiroPresidente: number): Promise<boolean> {
+  async duplicarRoteiro(codRoteiroPresidente: string): Promise<boolean> {
     return new Promise((resolve, reject) => {
       axios
         .post<boolean>(`/v1/roteiros/${codRoteiroPresidente}/duplicar`)
@@ -38,7 +38,7 @@ export default {
     });
   },
 
-  excluirRoteiro(codRoteiroPresidente: number): Promise<void> {
+  excluirRoteiro(codRoteiroPresidente: string): Promise<void> {
     return new Promise((resolve, reject) => {
       axios
         .delete(`/v1/roteiros/${codRoteiroPresidente}`)
