@@ -1,5 +1,5 @@
 export type RoteiroItemGrid = {
-  codRoteiroPresidente: number;
+  codRoteiroPresidente: string;
   codigoReuniao: number;
   codigoOrgao: number;
   apelido: string;

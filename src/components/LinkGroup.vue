@@ -17,6 +17,9 @@ const isShowBorderEditing = computed(() => {
   return menuControlStore.showEditingStates[props.id] ?? false;
 });
 
+const isEyeDisabled = computed(() => !menuControlStore.isVisible(props.id));
+
+
 const toggleCollapse = (): void => {
   menuControlStore.toggleCollapse(props.id);
 };
@@ -44,6 +47,7 @@ watch(
       isApresentando ? 'screen-sharing-div' : 'collapse-header',
       'container-menu',
       isShowBorderEditing ? 'border-editing' : '',
+      !isEyeDisabled ? 'efeito-pulse' : '',
     ]"
   >
     <div>
@@ -93,7 +97,7 @@ watch(
   background-color: #f8f9fa;
   border: 1px solid #dee2e6;
   border-radius: 5px;
-  cursor: pointer;
+  /* cursor: pointer; */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   transition:
     transform 0.3s ease,
@@ -116,11 +120,13 @@ watch(
   font-size: 1.2em;
   cursor: pointer;
 }
+
 .collapse-content {
   padding-left: 20px; /* Indentação para o conteúdo colapsado */
   margin-top: 10px;
 }
-.collapse-header:hover {
+
+.efeito-pulse:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }

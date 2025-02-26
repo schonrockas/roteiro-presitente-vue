@@ -2,28 +2,36 @@
 import 'animate.css';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import {useScrollingStore} from '@/stores/useScrollingStore';
-import {nextTick} from 'vue';
+import {computed, nextTick} from 'vue';
+import {useMenuControlStore} from '@/stores/useMenuControlStore';
 
 const {scrollToElement} = useScrollToElement();
+
+const menuControlStore = useMenuControlStore();
 
 export interface LinkMenuLateralProps {
   titulo?: string;
   placeholder?: string;
   ancora: string;
   isApresentando?: boolean;
+  disabled?: boolean;
 }
 
 const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
   placeholder: `Abrir Link`,
   isApresentando: false,
   titulo: '',
+  disabled: false,
 });
+
+const isEyeDisabled = computed(() => !menuControlStore.isVisible(props.ancora.replace('anchor-', '')));
 
 const emit = defineEmits(['keyup', 'blur', 'click']);
 
 const {setScrolledElement, $reset} = useScrollingStore();
 
 const handleClick = async (): Promise<void> => {
+  if (isEyeDisabled.value) return;
   $reset();
   setScrolledElement(props.ancora);
   await nextTick();
@@ -34,7 +42,7 @@ const handleClick = async (): Promise<void> => {
 
 <template>
   <a
-    :class="['btn btn-link', props.isApresentando ? 'apresentando' : '']"
+    :class="['btn btn-link', props.isApresentando ? 'apresentando' : '', isEyeDisabled ? 'disabled' : '']"
     :menu-id="props.ancora"
     @click.prevent="handleClick"
   >
@@ -73,5 +81,13 @@ const handleClick = async (): Promise<void> => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.disabled {
+  pointer-events: none;
+  opacity: 0.6;
+  cursor: not-allowed;
+  color: #aaa;
+  text-decoration: line-through;
 }
 </style>

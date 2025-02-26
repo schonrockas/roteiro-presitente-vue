@@ -5,6 +5,7 @@ export const useMenuControlStore = defineStore('menuControl', () => {
   const collapseStates = ref<Record<string, boolean>>({});
   const showEditingStates = ref<Record<string, boolean>>({});
   const visibilityStates = ref<Record<string, boolean>>({});
+  const disabledLinkMenuItemStates = ref<Record<string, boolean>>({});
 
   const toggleCollapse = (id: string): void => {
     collapseStates.value[id] = !collapseStates.value[id];
@@ -29,14 +30,6 @@ export const useMenuControlStore = defineStore('menuControl', () => {
       }
     }
   };
-
-  const containsCollapseState = (id: string, state: boolean): void => {
-    for (const key in collapseStates.value) {
-      if (key.includes(id)) {
-        collapseStates.value[key] = state;
-      }
-    }
-  };
   
   const setShowEditingIcon = (id : string | null, state: boolean): void => {
     //zera a lista de showEditingStates para evitar que mais de um item seja exibido ao mesmo tempo
@@ -56,12 +49,37 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     }
   };
 
+  const updateAntecessorVisibility = (id: string, state: boolean): void => {
+    
+    if(!state) return; // so habilita o pai se for enabled
+
+    const niveis = id.split('@');
+
+    if(niveis.length > 1){
+      let concatenated = niveis[niveis.length - 1];
+      visibilityStates.value[concatenated] = state;
+      for (let i = niveis.length - 2; i >= 0; i--) {
+        concatenated = `${niveis[i]}@${concatenated}`;
+        visibilityStates.value[concatenated] = state;
+      }
+    }
+
+  }
+
   const setVisibilityState = (id: string, state: boolean): void => {
     visibilityStates.value[id] = state;
   };
 
   const isVisible = (id: string): boolean => {
     return visibilityStates.value[id] ?? false;
+  };
+
+  const setDisabledLinkMenuItemState = (id: string, state: boolean): void => {
+    disabledLinkMenuItemStates.value[id] = state;
+  };
+
+  const isDisabledLinkMenuItem = (id: string): boolean => {
+    return disabledLinkMenuItemStates.value[id] ?? false;
   };
 
   return {
@@ -75,7 +93,9 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     setVisibilityState,
     isVisible,
     updateSuccessorsVisibility,
-    containsCollapseState
+    setDisabledLinkMenuItemState,
+    isDisabledLinkMenuItem,
+    updateAntecessorVisibility
   };
   
 });

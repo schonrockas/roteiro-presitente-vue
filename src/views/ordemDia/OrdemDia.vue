@@ -342,7 +342,10 @@ const proposicoesClicadas = computed(() => {
   return map;
 });
 
+const processandoProcedimentais = ref(new Map<number, boolean>());
+
 const buscarProcedimentais = (proposicao: Proposicao): void => {
+  processandoProcedimentais.value.set(proposicao.codProposicao, true);
   axios
     .put<RoteiroProposicao>(`/v1/procedimentais/proposicao`, proposicao)
     .then(({data}) => {
@@ -355,6 +358,9 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
     })
     .catch((error) => {
       console.log(error);
+    })
+    .finally(() => {
+      processandoProcedimentais.value.set(proposicao.codProposicao, false);
     });
 };
 </script>
@@ -455,7 +461,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
               <div class="mt-2" />
               <div
                 v-if="store.roteiroEmEdicao?.codRoteiroPresidente"
-                class="d-flex justify-content-start mt-4"
+                class="d-flex justify-content-between mt-4"
               >
                 <button
                   class="btn btn-outline-primary btn-sm d-flex align-items-center position-relative"
@@ -472,6 +478,29 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                     class="ms-2"
                     @change="() => aplicarModeloRoteiro(proposicao)"
                   />
+                </button>
+                <button
+                  class="btn btn-primary btn-sm d-flex align-items-center position-relative ms-2 btn-procedimentais"
+                  title="Procedimentais"
+                  :disabled="
+                    processandoProcedimentais.get(proposicao.codProposicao)
+                  "
+                  @click="buscarProcedimentais(proposicao)"
+                >
+                  <BSpinner
+                    v-if="
+                      processandoProcedimentais.get(proposicao.codProposicao)
+                    "
+                    variant="light"
+                    size="sm"
+                  />
+                  <div v-else>
+                    <font-awesome-icon
+                      icon="fa-solid fa-arrows-rotate"
+                      class="me-2"
+                    />
+                    <span>Procedimentais</span>
+                  </div>
                 </button>
               </div>
 
@@ -564,7 +593,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -626,7 +655,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -688,7 +717,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -751,7 +780,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -799,7 +828,6 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                     <Oradores
                       v-show="proposicao.roteiro.discussao.isVisivel"
                       class="mt-2"
-                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :oradores="
                         proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO]
                       "
@@ -843,7 +871,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -906,7 +934,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :cod-proposicao="proposicao.codProposicao"
@@ -961,7 +989,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -1014,7 +1042,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -1053,7 +1081,6 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                     <Oradores
                       v-show="proposicao.roteiro.encaminhamento.isVisivel"
                       class="mt-2"
-                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :oradores="
                         proposicao.roteiro.oradores[
                           TipoListaOrador.ENCAMINHAMENTO
@@ -1096,7 +1123,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -1151,7 +1178,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -1191,13 +1218,12 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                   <template #procedimental-destaques>
                     <Destaques
                       v-if="
+                        store.roteiroEmEdicao.codRoteiroPresidente &&
                         proposicao.roteiro.destaquesRoteiros &&
                         proposicao.roteiro.destaquesRoteiros.length > 0
                       "
                       v-model="proposicao.roteiro.destaquesRoteiros"
-                      :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
-                      "
+                      :cod-roteiro="store.roteiroEmEdicao.codRoteiroPresidente"
                       :uuid-secao-roteiro-em-apresentacao="
                         secaoRoteiroEmApresentacao
                       "
@@ -1301,7 +1327,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                         ]
                       "
                       :cod-roteiro="
-                        store.roteiroEmEdicao.codRoteiroPresidente || 1
+                        store.roteiroEmEdicao.codRoteiroPresidente || undefined
                       "
                       :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
                       :oradores="
@@ -1374,5 +1400,9 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
 .btn-outline-primary:hover {
   background-color: #007bff;
   color: #fff;
+}
+.btn-procedimentais {
+  border-radius: 15px;
+  box-shadow: 0px 3px 6px 0px rgba(19, 81, 180, 0.16);
 }
 </style>

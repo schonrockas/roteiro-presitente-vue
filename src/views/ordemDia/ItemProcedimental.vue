@@ -12,7 +12,7 @@ import {useScrollingStore} from '@/stores/useScrollingStore';
 
 export interface ItemProcedimentalProps {
   uuidSecaoRoteiro?: string;
-  codRoteiro: number;
+  codRoteiro?: string;
   oradores: Orador[] | undefined;
   id: string;
   codProposicao: number;
@@ -216,7 +216,6 @@ const {isIdSelected} = useScrollingStore();
 
         <Oradores
           class="mt-2"
-          :cod-roteiro="codRoteiro"
           :oradores="oradores"
           :is-apresentando="
             uuidSecaoRoteiro === roteiroProcedimental.encaminhamento.uuid

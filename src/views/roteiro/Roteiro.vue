@@ -55,7 +55,7 @@ const {salvarRoteiro} = store;
 const sessionId = ref('');
 
 export interface RoteiroProps {
-  codRoteiroPresidente?: number;
+  codRoteiroPresidente?: string;
 }
 
 const props = defineProps<RoteiroProps>();
