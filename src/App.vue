@@ -16,13 +16,21 @@ onUnmounted(() => route.meta.layout || null);
       <div>
         <Header />
       </div>
-      <div class="app-container">
-        <aside v-if="!route.meta.hideMenu" class="menu-lateral">
-          <MenuLateral />
-        </aside>
-        <main class="main-container">
-          <RouterView :key="$route.fullPath" />
-        </main>
+      <div class="container-fluid">
+        <div class="row">
+          <div
+            v-if="!route.meta.hideMenu"
+            class="menu-lateral"
+          >
+            <MenuLateral />
+          </div>
+          <div
+            id="main-container"
+            class="main-container"
+          >
+            <RouterView :key="$route.fullPath" />
+          </div>
+        </div>
       </div>
       <BToastOrchestrator />
       <BModalOrchestrator />
@@ -76,7 +84,7 @@ onUnmounted(() => route.meta.layout || null);
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -85,7 +93,7 @@ onUnmounted(() => route.meta.layout || null);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(180, 180, 180, 0.6);
+  background: #a0aa9c;
   border-radius: 10px;
   transition: background 0.3s ease;
 }
