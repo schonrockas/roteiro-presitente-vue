@@ -51,7 +51,7 @@ router.beforeEach(async (to, from, next) => {
   if (to.matched.some((record) => record.meta.requiresAuth)) {
     const user = await AuthService.getUser();
     if (!user) {
-      return AuthService.signIn();
+      AuthService.signIn();
     }
   }
 
