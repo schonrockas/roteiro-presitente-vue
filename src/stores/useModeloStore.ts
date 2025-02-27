@@ -4,10 +4,15 @@ import {
   RoteiroProposicaoInicial,
 } from '@/views/ordemDia/types/Proposicao';
 import {reactive} from 'vue';
+import {Roteiro, roteiroPadrao} from '@/views/roteiro/domain/roteiro';
 
 export const useModeloStore = defineStore('modelo', () => {
   const roteiroProposicao = reactive<RoteiroProposicao>({
     ...RoteiroProposicaoInicial,
+  });
+
+  const roteiroPresidente = reactive<Roteiro>({
+    ...roteiroPadrao,
   });
 
   function $reset(): void {
@@ -15,6 +20,7 @@ export const useModeloStore = defineStore('modelo', () => {
   }
 
   return {
+    roteiroPresidente,
     roteiroProposicao,
     $reset,
   };
