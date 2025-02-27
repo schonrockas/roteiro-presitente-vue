@@ -94,7 +94,7 @@ const onRowSelected = (nomeAutor): void => {
 };
 
 watch(
-  () => roteiroProcedimental.value.autores,
+  () => roteiroProcedimental.value?.autores,
   (novoValor) => {
     if (novoValor.length === 1) {
       onRowSelected(roteiroProcedimental.value.autores[0]);

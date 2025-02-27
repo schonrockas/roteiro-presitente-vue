@@ -15,7 +15,6 @@ import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
-import {v4 as uuidv4} from 'uuid';
 import {
   MotivoCancelamento,
   TextoCancelamento,
@@ -48,7 +47,9 @@ import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
 import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
-
+import ItemProcedimental from '../ordemDia/ItemProcedimental.vue';
+import { TipoProcedimental } from '../ordemDia/types/Procedimental';
+import { TipoListaOrador } from '../orador/types/Orador';
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
 const {salvarRoteiro} = store;
@@ -152,40 +153,19 @@ const salvar = (showMessage: boolean, resolve?: () => void): void => {
     });
 };
 
-
-
-const loadOrdemTrabalho = async (codReuniao: string): Promise<void> => {
-  processandoMenuLateral.value = true;
-
-  try {
-    const { data } = await axios.get<string | null>(`/v1/reunioes/procedimental/${codReuniao}`);
-
-    if (data) {
-      if (!roteiroEmEdicao.roteiro.ordemTrabalho) {
-        roteiroEmEdicao.roteiro.ordemTrabalho = {
-          titulo: 'Alteração da ordem dos trabalhos',
-          isVisivel: true,
-          uuid: uuidv4(),
-          valor: 'REQUERIMENTO DE ALTERAÇÃO DA ORDEM DOS TRABALHO DO(A) ' + data,
-        };
-      } else {
-        roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel = true;
-        roteiroEmEdicao.roteiro.ordemTrabalho.valor = data; 
-      }
-    } else {
-      if (roteiroEmEdicao.roteiro.ordemTrabalho) {
-        roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel = false;
-        roteiroEmEdicao.roteiro.ordemTrabalho.valor = '';
-      }
-    }
-  } catch (error) {
-    msg.showError(tratarErroPadrao(error));
-  } finally {
-    processandoMenuLateral.value = false;
-  }
-};
-
-
+const loadOrdemTrabalho = async (codReuniao: string): Promise<number> => {
+    return new Promise((resolve, reject) => {
+      axios
+        .post<number>(`/v1/reunioes/procedimental/${codReuniao}`, roteiroEmEdicao)
+        .then(({data}) => {
+          resolve(data);
+          Object.assign(roteiroEmEdicao, data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  };
 
 const loadInversaoPauta = (codReuniao: string): void => {
   roteiroEmEdicao.roteiro.inversaoPauta.valor =
@@ -596,9 +576,10 @@ const setCodOgaoComissaoTemp = (): void => {
                 }
               "
             />
-
+                       
+            
             <SecaoDocumento
-              v-if="roteiroEmEdicao.roteiro.ordemTrabalho && roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel"
+              v-if="roteiroEmEdicao.roteiro.ordemTrabalho && roteiroEmEdicao.roteiro.ordemTrabalho.valor"
               v-show="roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel"
               :id="roteiroEmEdicao.roteiro.ordemTrabalho?.uuid"
               key="ordemTrabalho"

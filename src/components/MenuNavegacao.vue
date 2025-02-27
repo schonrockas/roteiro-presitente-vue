@@ -60,7 +60,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
   />
 
   <ItemMenuNavegacao
-    v-if="roteiro.ordemTrabalho"
+    v-if="roteiro.ordemTrabalho && roteiro.ordemTrabalho.valor"
     :id="roteiro.ordemTrabalho.uuid"
     v-model="roteiro.ordemTrabalho.isVisivel"
     titulo="Alteração da Ordem dos Trabalhos "

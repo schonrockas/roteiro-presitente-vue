@@ -27,6 +27,7 @@ export enum TipoProcedimental {
   DESTAQUE = 'DESTAQUE',
   VOTACAO_NOMINAL_DESTAQUE = 'VOTAÇÃO NOMINAL DE DESTAQUE',
   QUEBRA_INTERSTICIO = 'REQUERIMENTO DE QUEBRA INTERSTÍCIO - PEC',
+  ALTERACAO_ORDEM_TRABALHO = "ALTERAÇÃO DA ORDEM DOS TRABALHOS",
 }
 
 export const tipoProcedimentalToTipoListaOrador: Record<
@@ -51,6 +52,7 @@ export const tipoProcedimentalToTipoListaOrador: Record<
   [TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE]:
     TipoListaOrador.VOTACAO_NOMINAL_DESTAQUE,
   [TipoProcedimental.QUEBRA_INTERSTICIO]: TipoListaOrador.QUEBRA_INTERSTICIO,
+  [TipoProcedimental.ALTERACAO_ORDEM_TRABALHO]: TipoListaOrador.ALTERACAO_ORDEM_TRABALHO,
 };
 
 export type Procedimental = {

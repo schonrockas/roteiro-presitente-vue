@@ -110,6 +110,7 @@ export type Roteiro = {
   version: number;
   abertura: SecaoRoteiro;
   apelido: SecaoRoteiro;
+  ordemTrabalhoVotacaoNominal: RoteiroProcedimental;
   ordemTrabalho: SecaoRoteiro;
   atas: SecaoRoteiro;
   inversaoPauta: SecaoRoteiro;

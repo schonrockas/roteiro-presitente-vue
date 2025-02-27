@@ -393,19 +393,18 @@ const copiarTexto = (texto: string): void => {
                 <div class="placeholder-container">
                   <div class="tooltip-icon-container">
                     <button
-                    class="copy-button"
-                    @click="copiarTexto(data.value)"
-                  >
-                    <CopyIcon :size="20" />
-                  </button>
+                      class="copy-button"
+                      @click="copiarTexto(data.value)"
+                    >
+                      <CopyIcon :size="20" />
+                    </button>
                     <span class="placeholder-text">{{ data.value }}</span>
                   </div>
                   <font-awesome-icon
-                      :id="'tooltip-icon-' + data.index"
-                      :icon="['fas', 'circle-question']"
-                      class="tooltip-icon"
-                    />
-                  
+                    :id="'tooltip-icon-' + data.index"
+                    :icon="['fas', 'circle-question']"
+                    class="tooltip-icon"
+                  />                  
                 </div>
                 <small v-if="copiado === data.value" class="text-success mt-1">
                   Copiado para a área de transferência!
