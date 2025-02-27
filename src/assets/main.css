@@ -103,22 +103,12 @@
 }
 
 .menu-lateral {
-    border-right: 1px solid lightgray;
-    position: relative;
-    display: flex;
-    flex-direction: column;
     max-height: calc(100vh - 150px);/* Reduza a margem superior */
-    overflow-y: auto;
-}        
-.menu-content {
-    background-color: white;
-    padding: 15px;
 }
 .menu-items {
     max-height: calc(100vh - 160px); /* Subtrai a altura da barra de navegação do viewport */
-    overflow-y: auto; /* Adicione rolagem apenas à área de conteúdo do menu */
-    padding-bottom: 75px;
 }
+
 .input {
     font-size: 1.5rem;
     font-family: Arial, sans-serif;
