@@ -4,9 +4,10 @@ import {useModeloStore} from '@/stores/useModeloStore';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {storeToRefs} from 'pinia';
 import ProposicaoModelo from './ProposicaoModelo.vue';
+import RoteiroPresidenteModelo from './RoteiroPresidenteModelo.vue';
 
 const {usuarioLogado} = storeToRefs(useUsuarioStore());
-const {roteiroProposicao} = storeToRefs(useModeloStore());
+const {roteiroProposicao, roteiroPresidente} = storeToRefs(useModeloStore());
 const {$reset} = useModeloStore();
 
 const TIPOS_MODELO = {
@@ -78,6 +79,11 @@ onUnmounted(() => {
       @reset-modelo="$reset"
     />
     <!-- </div> -->
+
+    <RoteiroPresidenteModelo
+      v-if="tipoModeloSelecionado === TIPOS_MODELO.ROTEIRO_PRESIDENTE.value"
+      v-model="roteiroPresidente"
+    />
 
     <div class="floating-bar">
       <button

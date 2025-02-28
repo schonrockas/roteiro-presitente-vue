@@ -6,11 +6,10 @@ import {useModeloStore} from '@/stores/useModeloStore';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 
 const store = useRoteiroStore();
-const {roteiroProposicao} = useModeloStore();
+const {roteiroProposicao, roteiroPresidente} = useModeloStore();
 
-const {secaoRoteiroEmApresentacao} = useHandleApresentacao(
-  store.roteiroEmEdicao
-);
+const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
+  useHandleApresentacao(store.roteiroEmEdicao);
 </script>
 
 <template>
@@ -55,12 +54,20 @@ const {secaoRoteiroEmApresentacao} = useHandleApresentacao(
             </RouterLink>
           </li>
           <li class="mt-3 text-center">
-            <hr>
+            <hr />
           </li>
 
           <li v-if="store.roteiroEmEdicao.codOrgao">
             <MenuNevagacao
-              :roteiro-presidente="store.roteiroEmEdicao"
+              v-model="store.roteiroEmEdicao.roteiro"
+              :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
+              @apresentar-secao="enviarMensagemAvancarSlide"
+            />
+          </li>
+
+          <li v-if="!roteiroProposicao.isVisivel && roteiroPresidente">
+            <MenuNevagacao
+              v-model="roteiroPresidente"
               :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
             />
           </li>

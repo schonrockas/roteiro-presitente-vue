@@ -36,6 +36,8 @@ import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
 import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
+import SeletorComissao from './components/SeletorComissao.vue';
+import SeletorReuniao from './components/SeletorReuniao.vue';
 
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
@@ -438,7 +440,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
         </div>
         <div v-show="!processandoObterRoteiro">
           <RoteiroForm
-            v-model="roteiroEmEdicao"
+            v-model="roteiroEmEdicao.roteiro"
             :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
             :is-edicao="isEdicao"
             @atualizar-reuniao="atualizarReuniao"
@@ -474,6 +476,19 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                 )
             "
           >
+            <template #seletor-comissao>
+              <SeletorComissao
+                v-model="roteiroEmEdicao.codOrgao"
+                :usuario-logado="usuarioLogado"
+              />
+            </template>
+            <template #seletor-reuniao>
+              <SeletorReuniao
+                v-model="roteiroEmEdicao.reuniaoSelecionada"
+                :cod-orgao="roteiroEmEdicao.codOrgao"
+                @atualizar-reuniao="atualizarReuniao"
+              />
+            </template>
             <template #ordem-dia>
               <OrdemDia
                 ref="ordemDia"
