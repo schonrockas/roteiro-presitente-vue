@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref} from 'vue';
-import {Placeholder} from './domain/ProposicaoPlaceholders';
+import {Placeholder} from '../domain/ProposicaoPlaceholders';
 import CopyIcon from 'vue-material-design-icons/ContentCopy.vue';
 import {BTable, BTooltip} from 'bootstrap-vue-next';
 
@@ -12,7 +12,7 @@ const props = defineProps<PlaceholderProps>();
 
 const copiado = ref<string | null>(null);
 
-const emit = defineEmits('error');
+const emit = defineEmits(['error']);
 
 const copiarTexto = (texto: string): void => {
   navigator.clipboard

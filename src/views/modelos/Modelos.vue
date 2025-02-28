@@ -14,7 +14,8 @@ const TIPOS_MODELO = {
   PROPOSICAO: {value: 'PROPOSICAO', text: 'Proposição'},
 } as const;
 
-type TipoModeloType = (typeof TIPOS_MODELO)[keyof typeof TIPOS_MODELO]['value'];
+export type TipoModeloType =
+  (typeof TIPOS_MODELO)[keyof typeof TIPOS_MODELO]['value'];
 
 const tipoModeloSelecionado = ref<TipoModeloType | null>(null);
 
@@ -74,6 +75,7 @@ onUnmounted(() => {
       v-if="tipoModeloSelecionado === TIPOS_MODELO.PROPOSICAO.value"
       ref="proposicaoModeloForm"
       v-model="roteiroProposicao"
+      @reset-modelo="$reset"
     />
     <!-- </div> -->
 
