@@ -139,26 +139,21 @@ const formatarMotivoCancelamento = (): void => {
 
     <ItemProcedimental
     v-if="
-        roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal &&
-        roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal.anuncio
+        roteiro.ordemTrabalhoVotacaoNominal &&
+        roteiro.ordemTrabalhoVotacaoNominal.anuncio
       "
-      :id="roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal.uuid "
-      v-model="roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal"
-      :cod-roteiro="roteiroEmEdicao.codRoteiroPresidente || undefined"
+      :id="roteiro.ordemTrabalhoVotacaoNominal.uuid "
+      v-model="roteiro.ordemTrabalhoVotacaoNominal"
       :uuid-secao-roteiro="props.secaoRoteiroEmApresentacao"
       :tipo-lista-orador="TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA"
     />
 
     <SecaoDocumento
       v-if="
-        roteiroEmEdicao.roteiro.ordemTrabalho &&
-        roteiroEmEdicao.roteiro.ordemTrabalho.valor
+        roteiro.ordemTrabalho &&
+        roteiro.ordemTrabalho.valor
       "
-      v-show="roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel"
-      :id="roteiroEmEdicao.roteiro.ordemTrabalho?.uuid"
-      v-if="roteiro.ordemTrabalho && roteiro.ordemTrabalho.isVisivel"
-      v-show="roteiro.ordemTrabalho.isVisivel"
-      :id="roteiro.ordemTrabalho?.uuid"
+      
       key="ordemTrabalho"
       v-model="roteiro.ordemTrabalho"
       :ancora="roteiro.ordemTrabalho?.uuid"
