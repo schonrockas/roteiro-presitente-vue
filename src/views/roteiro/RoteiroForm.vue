@@ -6,6 +6,8 @@ import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea
 import {PosSecaoAvulsaoRoteiro} from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
+import ItemProcedimental from '../ordemDia/ItemProcedimental.vue';
+import { TipoListaOrador } from '../orador/types/Orador';
 
 export interface RoteiroFormProps {
   secaoRoteiroEmApresentacao: string | undefined;
@@ -193,11 +195,26 @@ const formatarMotivoCancelamento = (): void => {
         }
       "
     />
+    
+    <ItemProcedimental
+    v-if="
+        roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal &&
+        roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal.anuncio
+      "
+      :id="roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal.uuid "
+      v-model="roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal"
+      :cod-roteiro="roteiroEmEdicao.codRoteiroPresidente || undefined"
+      :uuid-secao-roteiro="props.secaoRoteiroEmApresentacao"
+      :tipo-lista-orador="TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA"
+    />
+
+
+
 
     <SecaoDocumento
       v-if="
         roteiroEmEdicao.roteiro.ordemTrabalho &&
-        roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel
+        roteiroEmEdicao.roteiro.ordemTrabalho.valor
       "
       v-show="roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel"
       :id="roteiroEmEdicao.roteiro.ordemTrabalho?.uuid"

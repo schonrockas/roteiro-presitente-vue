@@ -12,7 +12,6 @@ import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
-import {v4 as uuidv4} from 'uuid';
 import {TextoInversaoPauta} from '@/core/textoPadraoEnum';
 import {CategoriaOrgao, Sessao} from '@/views/roteiro/domain/roteiro';
 import axios, {isUnauthorized, tratarErroPadrao} from '@/plugins/axios';
@@ -23,6 +22,7 @@ import {useCustomToast} from '@/utils/messageToast';
 import OrdemDia from '@/views/ordemDia/OrdemDia.vue';
 import {
   computed,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -36,9 +36,6 @@ import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
 import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
-import ItemProcedimental from '../ordemDia/ItemProcedimental.vue';
-import { TipoProcedimental } from '../ordemDia/types/Procedimental';
-import { TipoListaOrador } from '../orador/types/Orador';
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
 const {salvarRoteiro} = store;
@@ -94,6 +91,7 @@ const atualizarReuniao = async (): Promise<void> => {
       .finally(() => (processandoOrdemDia.value = false));
     if (roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
       loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+      await nextTick();
       loadOrdemTrabalho(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
     }
   } catch (error) {
