@@ -1,18 +1,16 @@
 <script setup lang="ts">
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
-import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
-import {computed, nextTick, watch} from 'vue';
+import {nextTick, watch} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import LinkGroup from '@/components/LinkGroup.vue';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
-import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
+import {Roteiro} from '@/views/roteiro/domain/roteiro';
 
 export interface MenuNavegacaoProps {
   secaoRoteiroEmApresentacao?: string;
-  roteiroPresidente: RoteiroPresidente;
 }
 
 const props = defineProps<MenuNavegacaoProps>();
@@ -29,12 +27,14 @@ watch(
   }
 );
 
+const roteiro = defineModel<Roteiro>({required: true});
 
-const {enviarMensagemAvancarSlide} = useHandleApresentacao(
-  props.roteiroPresidente
-);
-
-const roteiro = computed(() => props.roteiroPresidente.roteiro);
+const emit = defineEmits<{
+  (
+    event: 'apresentar-secao',
+    payload: {uuidSecaoRoteiro: string | undefined}
+  ): void;
+}>();
 </script>
 
 <template>
@@ -46,8 +46,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :enable-collapse="false"
     :is-apresentando="roteiro.abertura.uuid === secaoRoteiroEmApresentacao"
     @apresentar-secao="
-      () =>
-        enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.abertura.uuid})
+      () => emit('apresentar-secao', {uuidSecaoRoteiro: roteiro.abertura.uuid})
     "
   />
 
@@ -55,7 +54,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :secoes-avulsas="roteiro.secoesAvulsas.SECOES_ABERTURA"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="
-      (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
+      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
     "
   />
 
@@ -69,7 +68,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :is-apresentando="roteiro.ordemTrabalho.uuid === secaoRoteiroEmApresentacao"
     @apresentar-secao="
       () =>
-        enviarMensagemAvancarSlide({
+        emit('apresentar-secao', {
           uuidSecaoRoteiro: roteiro.ordemTrabalho.uuid,
         })
     "
@@ -83,7 +82,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :enable-collapse="false"
     :is-apresentando="roteiro.atas.uuid === secaoRoteiroEmApresentacao"
     @apresentar-secao="
-      () => enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.atas.uuid})
+      () => emit('apresentar-secao', {uuidSecaoRoteiro: roteiro.atas.uuid})
     "
   />
 
@@ -91,7 +90,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :secoes-avulsas="roteiro.secoesAvulsas.SECOES_ATAS"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="
-      (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
+      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
     "
   />
 
@@ -105,7 +104,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :is-apresentando="roteiro.inversaoPauta.uuid === secaoRoteiroEmApresentacao"
     @apresentar-secao="
       () =>
-        enviarMensagemAvancarSlide({
+        emit('apresentar-secao', {
           uuidSecaoRoteiro: roteiro.inversaoPauta.uuid,
         })
     "
@@ -115,7 +114,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :secoes-avulsas="roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="
-      (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
+      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
     "
   />
 
@@ -129,7 +128,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :is-apresentando="roteiro.expediente.uuid === secaoRoteiroEmApresentacao"
     @apresentar-secao="
       () =>
-        enviarMensagemAvancarSlide({uuidSecaoRoteiro: roteiro.expediente?.uuid})
+        emit('apresentar-secao', {uuidSecaoRoteiro: roteiro.expediente?.uuid})
     "
   />
 
@@ -145,7 +144,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     "
     @apresentar-secao="
       () =>
-        enviarMensagemAvancarSlide({
+        emit('apresentar-secao', {
           uuidSecaoRoteiro: roteiro.linkExpediente?.uuid,
         })
     "
@@ -155,7 +154,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :secoes-avulsas="roteiro.secoesAvulsas.SECOES_EXPEDIENTE"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="
-      (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
+      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
     "
   />
 
@@ -171,7 +170,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     "
     @apresentar-secao="
       () =>
-        enviarMensagemAvancarSlide({
+        emit('apresentar-secao', {
           uuidSecaoRoteiro: roteiro.brevesComunicacoes?.uuid,
         })
     "
@@ -189,11 +188,11 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     "
     @apresentar-secao="
       () =>
-        enviarMensagemAvancarSlide({
+        emit('apresentar-secao', {
           uuidSecaoRoteiro: roteiro.introducaoOrdemDia?.uuid,
         })
     "
-  /> 
+  />
 
   <div v-if="roteiro.ordemDia.length > 0">
     <div
@@ -233,7 +232,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
                 v-model="proposicao.roteiro"
                 :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
                 @apresentar-secao-roteiro="
-                  (payload) => enviarMensagemAvancarSlide(payload)
+                  (payload) => emit('apresentar-secao', payload)
                 "
               />
             </LinkGroup>
@@ -252,7 +251,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :is-apresentando="roteiro.encerramento.uuid === secaoRoteiroEmApresentacao"
     @apresentar-secao="
       () =>
-        enviarMensagemAvancarSlide({
+        emit('apresentar-secao', {
           uuidSecaoRoteiro: roteiro.encerramento.uuid,
         })
     "
@@ -262,7 +261,7 @@ const roteiro = computed(() => props.roteiroPresidente.roteiro);
     :secoes-avulsas="roteiro.secoesAvulsas.SECOES_ENCERRAMENTO"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="
-      (uuid) => enviarMensagemAvancarSlide({uuidSecaoRoteiro: uuid})
+      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
     "
   />
 </template>

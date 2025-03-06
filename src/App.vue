@@ -50,41 +50,30 @@ onUnmounted(() => route.meta.layout || null);
 .menu-lateral {
   width: 100%;
   max-width: 380px;
-  flex: 1;
-  background-color: #f8f9fa;
-  padding: 1rem;
-  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-}
-
-.main-container {
-  flex: 3;
-  padding: 1rem;
-  overflow: auto;
-}
-/* Layout */
-.app-container {
-  display: flex;
-  min-height: 100vh;
-}
-
-.menu-lateral {
-  width: 100%;
-  max-width: 380px;
+  height: calc(100vh - 134px); /* Ajuste a altura */
+  max-height: calc(100vh - 134px); /* Reduza a margem superior */
   flex: 1;
   background-color: #f8f9fa;
   padding: 1rem;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
   overflow-y: auto;
+  margin-bottom: 50px; /* Adicione uma margem inferior */
 }
 
 .main-container {
   flex: 3;
   padding: 1rem;
   overflow-y: auto;
+}
+
+.menu-content {
+  background-color: white;
+  padding: 15px;
 }
 
 ::-webkit-scrollbar {
-  width: 7px;
+  width: 7px; /* Largura da barra de rolagem vertical */
+  height: 3px !important; /* Altura da barra de rolagem horizontal */
 }
 
 ::-webkit-scrollbar-track {

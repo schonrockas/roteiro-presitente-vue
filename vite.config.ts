@@ -1,5 +1,4 @@
 import {defineConfig, loadEnv} from 'vite';
-
 import vue from '@vitejs/plugin-vue';
 import vueDevTools from 'vite-plugin-vue-devtools';
 import {fileURLToPath} from 'node:url';
@@ -34,7 +33,7 @@ export default defineConfig(({mode}) => {
       port: 8000,
     },
     test: {
-      globals: true,
+      global: true,
     },
     esbuild: {
       supported: {

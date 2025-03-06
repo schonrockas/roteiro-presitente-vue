@@ -441,20 +441,20 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  align-items: center;
   height: 100vh;
   position: relative;
+  margin-top: 20px;
 }
 
 .slideshow {
-  width: 1000px;
-  min-height: 500px;
-  height: auto;
+  width: 90%;
+  height: 80%;
   margin: 0 40px;
   border: 1px solid #ccc;
   padding: 20px;
   background-color: #fff;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
 }
 
 .nav-buttons {
@@ -521,5 +521,30 @@ onUnmounted(() => {
 .nav-button.prev.fullscreen,
 .nav-button.next.fullscreen {
   color: white; /* Cor quando estiver em fullscreen */
+}
+
+@media (max-width: 768px) {
+  .slideshow-container {
+    margin-top: 10px;
+  }
+
+  .slideshow {
+    width: 100%;
+    height: 80%;
+    margin: 0 20px;
+    padding: 10px;
+  }
+
+  .nav-button {
+    font-size: 1.5em;
+  }
+
+  .fullscreen-button {
+    font-size: 1.2em;
+  }
+
+  .page-indicator {
+    font-size: 1em;
+  }
 }
 </style>

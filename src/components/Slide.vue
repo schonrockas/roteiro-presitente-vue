@@ -132,6 +132,8 @@ const camposOradores: Exclude<TableFieldRaw<Orador>, string>[] = [
   padding: 20px;
   text-align: left;
   word-wrap: break-word;
+  width: 90%;
+  margin: 20px auto 0;
 }
 
 .slide-content {
@@ -143,7 +145,6 @@ const camposOradores: Exclude<TableFieldRaw<Orador>, string>[] = [
 }
 
 .oradores-table {
-  width: 100%;
   font-size: 0.9em;
   border-collapse: collapse;
   margin-top: 20px;
@@ -189,22 +190,7 @@ const camposOradores: Exclude<TableFieldRaw<Orador>, string>[] = [
   background-color: #ffe6e6; /* Vermelho pastel */
 }
 
-.orador-info {
-  font-size: 1em;
-  color: #333;
-  line-height: 1.5;
-}
-
-.orador-info.a-favor {
-  background-color: #e6ffe6; /* Verde pastel */
-}
-
-.orador-info.contra {
-  background-color: #ffe6e6; /* Vermelho pastel */
-}
-
 .slideshow {
-  max-height: 400px;
   overflow-y: auto;
   border: 1px solid #ddd;
   border-radius: 8px;
@@ -320,5 +306,23 @@ const camposOradores: Exclude<TableFieldRaw<Orador>, string>[] = [
 
 .oradores-table-container::-webkit-scrollbar-thumb:hover {
   background-color: #cbd3d8; /* Cor da barra de rolagem ao passar o mouse */
+}
+
+@media (max-width: 768px) {
+  .slide {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+  }
+
+  .slide-content {
+    font-size: 1em;
+    margin-left: 10px;
+  }
+
+  .oradores-table th,
+  .oradores-table td {
+    padding: 8px;
+  }
 }
 </style>
