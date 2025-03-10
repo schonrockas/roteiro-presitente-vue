@@ -5,8 +5,8 @@ import {TextoVotacao} from '@/core/textoPadraoEnum';
 import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import EstilizadorTexto from '@/components/EstilizadorTexto.vue';
-import { nextTick } from "vue";
-import { useMenuControlStore } from "@/stores/useMenuControlStore";
+import {nextTick} from 'vue';
+import {useMenuControlStore} from '@/stores/useMenuControlStore';
 
 export interface SecaoDocumentoProps {
   id: string;
@@ -36,7 +36,13 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
   estiloEditavel: true,
 });
 
-const emit = defineEmits(['keyup', 'blur', 'apresentarSecao', 'removerSecao', 'click-outside']);
+const emit = defineEmits([
+  'keyup',
+  'blur',
+  'apresentarSecao',
+  'removerSecao',
+  'click-outside',
+]);
 
 const secaoRoteiro = defineModel<SecaoRoteiro>({
   required: true,
@@ -88,12 +94,11 @@ const scrollToMenuId = (): void => {
 
 const menuControlStore = useMenuControlStore();
 
-const showEditinMenu = (id : string | null): void => {
+const showEditinMenu = (id: string | null): void => {
   menuControlStore.setShowEditingIcon(id, true);
 };
 
 const scrollToElement = async (id: string): Promise<void> => {
-
   let element = document.querySelector(`[menu-id='${id}']`);
 
   await nextTick();
@@ -101,22 +106,21 @@ const scrollToElement = async (id: string): Promise<void> => {
   element = document.querySelector(`[menu-id='${id}']`);
 
   if (element) {
-    element.scrollIntoView({ behavior: "smooth", block: "start" });
+    element.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 };
 
 const openCollapseMenu = (id: string): void => {
-
   const niveis = id.split('@');
-  
-   let concatenated = niveis[niveis.length - 1];
 
-   menuControlStore.searchCollapseState(concatenated, false);
+  let concatenated = niveis[niveis.length - 1];
 
-   for (let i = niveis.length - 2; i >= 0; i--) {
-     concatenated = `${niveis[i]}@${concatenated}`;
-     menuControlStore.searchCollapseState(concatenated, false);
-   }
+  menuControlStore.searchCollapseState(concatenated, false);
+
+  for (let i = niveis.length - 2; i >= 0; i--) {
+    concatenated = `${niveis[i]}@${concatenated}`;
+    menuControlStore.searchCollapseState(concatenated, false);
+  }
 };
 
 const stripHtmlTags = (html: string): string => {
@@ -139,7 +143,6 @@ watch(
 
 const isFocused = ref(false);
 
-
 const handleFocus = (): void => {
   isFocused.value = true;
 };
@@ -155,7 +158,6 @@ const atualizarCaracteresRestantes = (): void => {
 };
 
 const textAreaRef = ref(null);
-
 </script>
 
 <template>
@@ -226,7 +228,7 @@ const textAreaRef = ref(null);
         class="mb-0"
       >
         <EstilizadorTexto
-          v-if="estiloEditavel"
+          v-if="estiloEditavel && !esconderTextArea"
           :id="props.id"
           ref="textAreaRef"
           v-model="secaoRoteiro.valor"
@@ -234,7 +236,12 @@ const textAreaRef = ref(null);
           :rows="row"
           :class="{'border-danger': caracteresRestantes < 1}"
           :placeholder="props.placeholder"
-          @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
+          @keyup="
+            () => {
+              emit('keyup');
+              atualizarCaracteresRestantes();
+            }
+          "
           @blur="
             () => {
               emit('blur');
@@ -255,7 +262,12 @@ const textAreaRef = ref(null);
           :placeholder="props.placeholder"
           :maxlength="maxCaracteres"
           :class="{'border-danger': caracteresRestantes < 1}"
-          @keyup="() => { emit('keyup'); atualizarCaracteresRestantes(); }"
+          @keyup="
+            () => {
+              emit('keyup');
+              atualizarCaracteresRestantes();
+            }
+          "
           @blur="
             () => {
               emit('blur');
@@ -322,5 +334,4 @@ const textAreaRef = ref(null);
   display: inline-block;
   width: 100%;
 }
-
 </style>
