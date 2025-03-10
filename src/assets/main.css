@@ -296,3 +296,15 @@ body {
   .border-editing {
     border: 3px solid #86b7fe !important;
   }
+
+  .tableWrapper td {
+    border: 2px solid #e9ecef;
+    border-right: 2px solid #e9ecef;
+    text-align: center;
+  }
+
+  .slide-content td {
+    border: 2px solid #e9ecef;
+    border-right: 2px solid #e9ecef;
+    text-align: center;
+  }
