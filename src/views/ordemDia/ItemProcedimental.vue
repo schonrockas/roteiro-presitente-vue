@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
-import {defineModel, onMounted, watch} from 'vue';
+import {defineModel, onMounted, ref, watch} from 'vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {BTable} from 'bootstrap-vue-next';
 import Oradores from '@/views/orador/Oradores.vue';
@@ -65,7 +65,32 @@ const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
   });
 };
 
-const onRowSelected = (nomeAutor): void => {
+const incluirTodos = ref(false);
+const selectableTable = ref<InstanceType<typeof BTable> | null>(null);
+const bloquearSelecaoManual = ref(false);
+
+const incluirTodosAutores = ():void => {
+  
+  if (incluirTodos.value && roteiroProcedimental.value.autores) {
+    bloquearSelecaoManual.value = true;
+    const todosAutores = roteiroProcedimental.value.autores.join(', ');
+    onRowSelected(todosAutores, true);
+    
+    
+  } else {
+    bloquearSelecaoManual.value = false; 
+    
+    if (roteiroProcedimental.value.autores.length > 0) {
+      selectableTable.value.selectAllRows();
+      onRowSelected("do(a)", true);
+    }
+  }
+};
+
+const onRowSelected = (nomeAutor: string, manterCheckbox = false): void => {
+  if (!manterCheckbox) {
+    incluirTodos.value = false;
+  }
   roteiroProcedimental.value.anuncio.valor = incluirNomeAutor(
     roteiroProcedimental.value.anuncio.valor,
     nomeAutor
@@ -167,21 +192,27 @@ const {isIdSelected} = useScrollingStore();
           "
           @blur="emit('blur')"
         />
-
-        <BTable
-          v-show="
-            roteiroProcedimental.autores &&
-            roteiroProcedimental.autores.length > 1 &&
-            roteiroProcedimental.encaminhamento.isVisivel
-          "
-          ref="selectableTable"
-          :items="roteiroProcedimental.autores"
-          selectable
-          select-mode="single"
-          responsive="sm"
-          @row-unselected="onRowSelected"
-        />
-
+        <div>    
+          <label>
+            <label>
+              <input type="checkbox" v-model="incluirTodos" @change="incluirTodosAutores" />
+              Incluir todos os autores
+            </label>
+          </label>
+          <BTable
+            v-show="
+              roteiroProcedimental.autores &&
+              roteiroProcedimental.autores.length > 1 &&
+              roteiroProcedimental.encaminhamento.isVisivel
+            "
+            ref="selectableTable"
+            :items="roteiroProcedimental.autores"
+            :selectable="!bloquearSelecaoManual"
+            select-mode="single"
+            responsive="sm"
+            @row-unselected="onRowSelected"
+          />
+      </div>   
         <SecaoDocumento
           v-show="roteiroProcedimental.encaminhamento.isVisivel"
           :id="roteiroProcedimental.encaminhamento.uuid"
