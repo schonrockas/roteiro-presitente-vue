@@ -1,19 +1,48 @@
 <script setup lang="ts">
-import {useRoteiroStore} from '@/stores/useRoteiroStore';
-import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import { ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
 import MenuNevagacao from '@/components/MenuNavegacao.vue';
-import {useModeloStore} from '@/stores/useModeloStore';
+import { useModeloStore } from '@/stores/useModeloStore';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
+import FullScreenLoader from '@/components/FullScreenLoader.vue';
 
 const store = useRoteiroStore();
-const {roteiroProposicao, roteiroPresidente} = useModeloStore();
+const { roteiroProposicao, roteiroPresidente } = useModeloStore();
 
-const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
-  useHandleApresentacao(store.roteiroEmEdicao);
+const { secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide } = useHandleApresentacao(store.roteiroEmEdicao);
+
+const fullScreenLoaderRef = ref();
+const router = useRouter();
+
+const handleNovoRoteiro = (): void => {
+  fullScreenLoaderRef.value.showLoader();
+  setTimeout(() => {
+    fullScreenLoaderRef.value.hideLoader();
+  }, 1000);
+};
+
+const handleRoteirosSalvos = (): void => {
+  fullScreenLoaderRef.value.showLoader();
+  if (router.currentRoute.value.path === '/roteiros') {
+    setTimeout(() => {
+      fullScreenLoaderRef.value.hideLoader();
+    }, 1000);
+  }
+};
+
+watch(
+  () => router.currentRoute.value,
+  () => {
+    fullScreenLoaderRef.value.hideLoader();
+  }
+);
 </script>
 
 <template>
   <div class="alc-layout">
+    <FullScreenLoader ref="fullScreenLoaderRef" />
     <div class="alc-layout__content">
       <div class="nav-scrollable-container">
         <ul class="nav flex-column">
@@ -24,7 +53,10 @@ const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
           </li>
           <li class="mt-3 text-center" />
           <li class="nav-item sub-title">
-            <RouterLink to="/">
+            <RouterLink
+              to="/"
+              @click="handleNovoRoteiro"
+            >
               <button
                 id="botao-novo-roteiro"
                 class="btn btn-link"
@@ -34,7 +66,10 @@ const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
             </RouterLink>
           </li>
           <li class="nav-item sub-title">
-            <RouterLink to="/roteiros">
+            <RouterLink
+              to="/roteiros"
+              @click="handleRoteirosSalvos"
+            >
               <button
                 id="botao-roteiros-salvos"
                 class="btn btn-link"
@@ -54,7 +89,7 @@ const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
             </RouterLink>
           </li>
           <li class="mt-3 text-center">
-            <hr />
+            <hr>
           </li>
 
           <li v-if="store.roteiroEmEdicao.codOrgao">
