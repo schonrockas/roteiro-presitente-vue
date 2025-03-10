@@ -8,6 +8,10 @@ import Highlight from '@tiptap/extension-highlight';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
 import FontSize from 'tiptap-extension-font-size';
+import Table from '@tiptap/extension-table';
+import TableRow from '@tiptap/extension-table-row';
+import TableCell from '@tiptap/extension-table-cell';
+import TableHeader from '@tiptap/extension-table-header';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { faFont, faFillDrip, faListOl, faListUl, faAlignRight, faAlignLeft, faAlignCenter, faAlignJustify, faEraser, faTextHeight } from '@fortawesome/free-solid-svg-icons';
 import { BTooltip} from 'bootstrap-vue-next';
@@ -80,7 +84,13 @@ onMounted(async () => {
       Color.configure({ types: ['textStyle'] }),
       Highlight.configure({ multicolor: true }),
       TextStyle.configure(),
-      TextAlign.configure({ types: ['heading', 'paragraph'] })
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Table.configure({
+        resizable: true,
+      }),
+      TableRow,
+      TableCell,
+      TableHeader,
     ],
     content: valor.value || '<p><br></p>'.repeat(props.rows),
     onUpdate: (): void => {
@@ -168,6 +178,12 @@ const startResizing = (event: MouseEvent): void => {
 
   document.addEventListener("mousemove", onMouseMove);
   document.addEventListener("mouseup", onMouseUp);
+};
+
+const addTable = (): void => {
+  if (editor.value) {
+    editor.value.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+  }
 };
 
 </script>
@@ -329,6 +345,12 @@ const startResizing = (event: MouseEvent): void => {
         </BTooltip>
         <FontAwesomeIcon :icon="faEraser" />
       </button>   
+      <button @click="addTable">
+        <BTooltip text="Adicionar Tabela">
+          <b>Adicionar Tabela</b>
+        </BTooltip>
+        <FontAwesomeIcon icon="table" />
+      </button>
     </div>
 
     <EditorContent 
@@ -511,4 +533,58 @@ const startResizing = (event: MouseEvent): void => {
   color: #646363 !important;
   fill: #646363 !important;
 }
+
+ table {
+    border-collapse: collapse;
+    margin: 0;
+    overflow: hidden;
+    table-layout: fixed;
+    width: 100%;
+    border-width: 1px;
+    td,
+    th {
+      border: 1px solid #555 !important;
+      border-width: 1px;
+      box-sizing: border-box;
+      min-width: 1em;
+      padding: 6px 8px;
+      position: relative;
+      vertical-align: center;
+      text-align: center !important;
+      > * {
+        margin-bottom: 0;
+      }
+    }
+
+    th {
+      background-color: var(--gray-1);
+      font-weight: bold;
+      text-align: left;
+      border-width: 1px;
+    }
+
+    .selectedCell:after {
+      background: var(--gray-2);
+      content: "";
+      left: 0; right: 0; top: 0; bottom: 0;
+      pointer-events: none;
+      position: absolute;
+      z-index: 2;
+    }
+
+    .column-resize-handle {
+      background-color: var(--purple);
+      bottom: -2px;
+      pointer-events: none;
+      position: absolute;
+      right: -2px;
+      top: 0;
+      width: 4px;
+    }
+  }
+  thead, tbody, tfoot, tr, td, th {
+    border-color: inherit;
+    border-style: solid;
+    border-width: 1px !important;
+  }
 </style>

@@ -4,7 +4,7 @@ import MenuRoteiro from '@/components/MenuRoteiro.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import RoteiroForm from './RoteiroForm.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
-import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
+import {useHandleApresentacao}from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
 import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
 import {useProcedimentalWs} from '@/composables/useProcedimentalWs';
@@ -93,9 +93,9 @@ const atualizarReuniao = async (): Promise<void> => {
       .catch((error) => msg.showError(tratarErroPadrao(error)))
       .finally(() => (processandoOrdemDia.value = false));
     if (roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
-      loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
       await nextTick();
-      loadOrdemTrabalho(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+      await loadOrdemTrabalho(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+      loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
     }
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
@@ -140,28 +140,47 @@ const loadOrdemTrabalho = async (codReuniao: string): Promise<number> => {
         })
         .catch((error) => {
           reject(error);
+        })
+        .finally(() => {
         });
     });
   };
 
 const loadInversaoPauta = (codReuniao: string): void => {
-  roteiroEmEdicao.roteiro.inversaoPauta.valor =
-    'NENHUMA INVERSÃO DE PAUTA FOI ENCONTRADA';
-
+  
   processandoMenuLateral.value = true;
   axios
     .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
     .then(({data}) => {
       if (data.length > 0) {
-        const formattedData = data
-          .map(
-            (item) =>
-              `• DO DEP. ${item.nomeAutor}, PARA O ${item.item} ; PROPOSIÇÃO: ${item.proposicao};\n`
-          )
-          .join('');
+        const formattedData = `
+          <table border="1" style="width: 100%">
+            <thead>
+              <tr>
+                <td><b>Autor</b></td>
+                <td><b>Item</b></td>
+                <td><b>Proposição</b></td>
+              </tr>
+            </thead>
+            <tbody>
+              ${data
+                .map(
+                  (item) => `
+                  <tr>
+                    <td>${item.nomeAutor}</td>
+                    <td>${item.item}</td>
+                    <td>${item.proposicao}</td>
+                  </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+          <br />`;
 
         roteiroEmEdicao.roteiro.inversaoPauta.valor =
           TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
+
+          console.log(roteiroEmEdicao.roteiro.inversaoPauta.valor);
       }
     })
     .catch((error) => {
