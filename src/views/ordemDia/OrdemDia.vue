@@ -349,7 +349,6 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
   axios
     .put<RoteiroProposicao>(`/v1/procedimentais/proposicao`, proposicao)
     .then(({data}) => {
-      console.log('atualizar procedimentais', data);
       if (data) {
         proposicao.roteiro.roteirosProcedimentais = data.roteirosProcedimentais;
         proposicao.roteiro.destaquesRoteiros = data.destaquesRoteiros;

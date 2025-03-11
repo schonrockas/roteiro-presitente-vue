@@ -10,14 +10,13 @@ import RoteiroProposicaoForm from '@/views/ordemDia/RoteiroProposicaoForm.vue';
 import TipoModeloManager from './components/TipoProposicaoManager.vue';
 import PlaceholdersInfo from './components/PlaceholdersInfo.vue';
 import CustomProcedimentais from './components/CustomProcedimentais.vue';
-import {useModeloApi} from './composables/UseModeloApi';
+import {useProposicaoModeloApi} from './composables/UseProposicaoModeloApi';
 
 const roteiroProposicao = defineModel<RoteiroProposicao>({required: true});
 
 const {usuarioLogado} = storeToRefs(useUsuarioStore());
 
 const tipoProposicaoSelecionada = ref<SelectOption | null>(null);
-const processando = ref(false);
 
 export interface ProposicaoModeloEmits {
   (event: 'resetModelo', payload: void): void;
@@ -25,10 +24,9 @@ export interface ProposicaoModeloEmits {
 
 const emit = defineEmits<ProposicaoModeloEmits>();
 
-const {obterModeloRoteiro, salvarModelo} = useModeloApi(
+const {obterModeloRoteiro, salvarModelo, processando} = useProposicaoModeloApi(
   roteiroProposicao,
-  tipoProposicaoSelecionada,
-  processando
+  tipoProposicaoSelecionada
 );
 
 const handleResetModelo = (): void => {

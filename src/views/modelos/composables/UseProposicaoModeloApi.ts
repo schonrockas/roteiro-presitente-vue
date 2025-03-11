@@ -4,19 +4,21 @@ import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
 import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 import {storeToRefs} from 'pinia';
-import {Ref, watch} from 'vue';
+import {ref, Ref, watch} from 'vue';
 
-export const useModeloApi = (
+export const useProposicaoModeloApi = (
   roteiroProposicao: Ref<RoteiroProposicao>,
-  tipoProposicaoSelecionada: Ref<SelectOption | null>,
-  processando: Ref<boolean>
+  tipoProposicaoSelecionada: Ref<SelectOption | null>
 ): {
+  processando: Ref<boolean>;
   obterModeloRoteiro: () => Promise<void>;
   salvarModelo: () => Promise<void>;
 } => {
   const msg = useCustomToast();
 
   const {usuarioLogado} = storeToRefs(useUsuarioStore());
+
+  const processando = ref(false);
 
   const obterModeloRoteiro = async (): Promise<void> => {
     if (!tipoProposicaoSelecionada.value) return;
@@ -64,6 +66,7 @@ export const useModeloApi = (
   );
 
   return {
+    processando,
     obterModeloRoteiro,
     salvarModelo,
   };

@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
-import { useHandleApresentacao } from '@/composables/useHandleApresentacao';
+import {ref, watch} from 'vue';
+import {useRouter} from 'vue-router';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import MenuNevagacao from '@/components/MenuNavegacao.vue';
-import { useModeloStore } from '@/stores/useModeloStore';
+import {useModeloStore} from '@/stores/useModeloStore';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import FullScreenLoader from '@/components/FullScreenLoader.vue';
+import {storeToRefs} from 'pinia';
 
 const store = useRoteiroStore();
-const { roteiroProposicao, roteiroPresidente } = useModeloStore();
+const {roteiroProposicao, roteiroPresidente} = storeToRefs(useModeloStore());
 
-const { secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide } = useHandleApresentacao(store.roteiroEmEdicao);
+const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
+  useHandleApresentacao(store.roteiroEmEdicao);
 
 const fullScreenLoaderRef = ref();
 const router = useRouter();
@@ -89,7 +91,7 @@ watch(
             </RouterLink>
           </li>
           <li class="mt-3 text-center">
-            <hr>
+            <hr />
           </li>
 
           <li v-if="store.roteiroEmEdicao.codOrgao">

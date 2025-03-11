@@ -68,16 +68,13 @@ const updateProcedimentais = (uuidEmApresentacao): void => {
   ) {
     if (intervalId) {
       clearInterval(intervalId);
-      console.log('zerou intervalId', intervalId);
     }
     emit('atualizarProcedimentais');
     intervalId = setInterval(() => {
       emit('atualizarProcedimentais');
     }, 10000);
-    console.log('setou intervalId', intervalId);
   } else {
     clearInterval(intervalId);
-    console.log('zerou intervalId', intervalId);
   }
 };
 

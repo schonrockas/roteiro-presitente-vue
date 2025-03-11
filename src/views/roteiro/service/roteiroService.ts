@@ -1,5 +1,6 @@
 import axios from '@/plugins/axios';
 import {RoteiroItemGrid} from '../types';
+import RoteiroPresidente from '../domain/roteiro';
 
 export default {
   async getRoteirosSalvos(
@@ -44,6 +45,19 @@ export default {
         .delete(`/v1/roteiros/${codRoteiroPresidente}`)
         .then(() => {
           resolve();
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  },
+
+  obterRoteiroOrgao(codOrgao: number): Promise<RoteiroPresidente> {
+    return new Promise((resolve, reject) => {
+      axios
+        .get<RoteiroPresidente>(`/v1/roteiros/orgao/${codOrgao}`)
+        .then(({data}) => {
+          resolve(data);
         })
         .catch((error) => {
           reject(error);

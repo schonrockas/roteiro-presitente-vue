@@ -4,7 +4,7 @@ import MenuRoteiro from '@/components/MenuRoteiro.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import RoteiroForm from './RoteiroForm.vue';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
-import {useHandleApresentacao}from '@/composables/useHandleApresentacao';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 import {useOradorWs} from '@/composables/useOradorWs';
 import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
 import {useProcedimentalWs} from '@/composables/useProcedimentalWs';
@@ -38,6 +38,7 @@ import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
 import SeletorComissao from './components/SeletorComissao.vue';
 import SeletorReuniao from './components/SeletorReuniao.vue';
+import roteiroService from './service/roteiroService';
 
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
@@ -131,23 +132,22 @@ const salvar = (showMessage: boolean, resolve?: () => void): void => {
 };
 
 const loadOrdemTrabalho = async (codReuniao: string): Promise<number> => {
-    return new Promise((resolve, reject) => {
-      axios
-        .post<number>(`/v1/reunioes/procedimental/${codReuniao}`, roteiroEmEdicao)
-        .then(({data}) => {
-          resolve(data);
-          Object.assign(roteiroEmEdicao, data);
-        })
-        .catch((error) => {
-          reject(error);
-        })
-        .finally(() => {
-        });
-    });
-  };
+  return new Promise((resolve, reject) => {
+    axios
+      .post<number>(`/v1/reunioes/procedimental/${codReuniao}`, roteiroEmEdicao)
+      .then(({data}) => {
+        resolve(data);
+
+        Object.assign(roteiroEmEdicao, data);
+      })
+      .catch((error) => {
+        reject(error);
+      })
+      .finally(() => {});
+  });
+};
 
 const loadInversaoPauta = (codReuniao: string): void => {
-  
   processandoMenuLateral.value = true;
   axios
     .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
@@ -179,8 +179,6 @@ const loadInversaoPauta = (codReuniao: string): void => {
 
         roteiroEmEdicao.roteiro.inversaoPauta.valor =
           TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
-
-          console.log(roteiroEmEdicao.roteiro.inversaoPauta.valor);
       }
     })
     .catch((error) => {
@@ -412,10 +410,11 @@ watch(
   }
 );
 const obterRoteiroOrgao = async (): Promise<void> => {
+  if (!usuarioLogado) return;
   try {
     processandoObterRoteiro.value = true;
-    const {data} = await axios.get(
-      `/v1/roteiros/orgao/${usuarioLogado?.getPerfilAtivo()}`
+    const data = await roteiroService.obterRoteiroOrgao(
+      usuarioLogado.getPerfilAtivo()
     );
     store.$reset();
     Object.assign(roteiroEmEdicao, data);
@@ -476,6 +475,19 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                 )
             "
           >
+            <template #secao-apelido>
+              <InputEditavel
+                v-model="roteiroEmEdicao.roteiro.apelido.valor"
+                class="mb-2 mt-4"
+                @keyup="
+                  () =>
+                    enviarAtualizacaoCampo(
+                      roteiroEmEdicao.roteiro.apelido.uuid,
+                      roteiroEmEdicao.roteiro.apelido.valor
+                    )
+                "
+              />
+            </template>
             <template #seletor-comissao>
               <SeletorComissao
                 v-model="roteiroEmEdicao.codOrgao"
