@@ -21,9 +21,11 @@ export type TipoModeloType =
 const tipoModeloSelecionado = ref<TipoModeloType | null>(null);
 
 const proposicaoModeloForm = useTemplateRef('proposicaoModeloForm');
+const roteiroModeloForm = useTemplateRef('roteiroModeloForm');
 
 const salvarModelo = (): void => {
   if (proposicaoModeloForm.value) proposicaoModeloForm.value?.salvarModelo();
+  else if (roteiroModeloForm.value) roteiroModeloForm.value?.salvarModelo();
 };
 
 watch(tipoModeloSelecionado, (novoValor, oldValor) => {
@@ -82,6 +84,7 @@ onUnmounted(() => {
 
     <RoteiroPresidenteModelo
       v-if="tipoModeloSelecionado === TIPOS_MODELO.ROTEIRO_PRESIDENTE.value"
+      ref="roteiroModeloForm"
       v-model="roteiroPresidente"
     />
 

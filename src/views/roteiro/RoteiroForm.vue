@@ -11,9 +11,12 @@ import { onMounted } from 'vue';
 export interface RoteiroFormProps {
   secaoRoteiroEmApresentacao: string | undefined;
   isEdicao: boolean;
+  tituloEditavel?: boolean;
 }
 
-const props = defineProps<RoteiroFormProps>();
+const props = withDefaults(defineProps<RoteiroFormProps>(), {
+  tituloEditavel: false,
+});
 
 const roteiro = defineModel<Roteiro>({required: true});
 
@@ -71,17 +74,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <InputEditavel
-    v-model="roteiro.apelido.valor"
-    class="mb-2 mt-4"
-    @keyup="
-      () =>
-        emit('enviarAtualizacaoCampo', {
-          uuid: roteiro.apelido.uuid,
-          valor: roteiro.apelido.valor,
-        })
-    "
-  />
+  <slot name="secao-apelido" />
 
   <slot name="seletor-comissao" />
 
@@ -98,6 +91,7 @@ onMounted(() => {
       :is-apresentando="roteiro.abertura.uuid === secaoRoteiroEmApresentacao"
       :em-edicao="estadoSecoesRoteiro.get(roteiro.abertura.uuid)?.emEdicao"
       :msg-edicao="estadoSecoesRoteiro.get(roteiro.abertura.uuid)?.msgEdicao"
+      :titulo-editavel="tituloEditavel"
       @keyup="
         () =>
           emit('enviarAtualizacaoCampo', {
@@ -145,22 +139,18 @@ onMounted(() => {
     />
 
     <ItemProcedimental
-    v-if="
+      v-if="
         roteiro.ordemTrabalhoVotacaoNominal &&
         roteiro.ordemTrabalhoVotacaoNominal.anuncio
       "
-      :id="roteiro.ordemTrabalhoVotacaoNominal.uuid "
+      :id="roteiro.ordemTrabalhoVotacaoNominal.uuid"
       v-model="roteiro.ordemTrabalhoVotacaoNominal"
       :uuid-secao-roteiro="props.secaoRoteiroEmApresentacao"
       :tipo-lista-orador="TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA"
     />
 
     <SecaoDocumento
-      v-if="
-        roteiro.ordemTrabalho &&
-        roteiro.ordemTrabalho.valor
-      "
-      
+      v-if="roteiro.ordemTrabalho && roteiro.ordemTrabalho.valor"
       key="ordemTrabalho"
       v-model="roteiro.ordemTrabalho"
       :ancora="roteiro.ordemTrabalho?.uuid"
@@ -173,6 +163,7 @@ onMounted(() => {
       :msg-edicao="
         estadoSecoesRoteiro.get(roteiro.ordemTrabalho?.uuid)?.msgEdicao
       "
+      :titulo-editavel="tituloEditavel"
       @keyup="
         () =>
           emit('enviarAtualizacaoCampo', {
@@ -198,6 +189,7 @@ onMounted(() => {
       :is-apresentando="roteiro.atas.uuid === secaoRoteiroEmApresentacao"
       :em-edicao="estadoSecoesRoteiro.get(roteiro.atas.uuid)?.emEdicao"
       :msg-edicao="estadoSecoesRoteiro.get(roteiro.atas.uuid)?.msgEdicao"
+      :titulo-editavel="tituloEditavel"
       @keyup="
         () =>
           emit('enviarAtualizacaoCampo', {
@@ -257,6 +249,7 @@ onMounted(() => {
       :msg-edicao="
         estadoSecoesRoteiro.get(roteiro.inversaoPauta.uuid)?.msgEdicao
       "
+      :titulo-editavel="tituloEditavel"
       @keyup="
         () =>
           emit('enviarAtualizacaoCampo', {
@@ -316,6 +309,7 @@ onMounted(() => {
       :is-apresentando="roteiro.expediente.uuid === secaoRoteiroEmApresentacao"
       :em-edicao="estadoSecoesRoteiro.get(roteiro.expediente.uuid)?.emEdicao"
       :msg-edicao="estadoSecoesRoteiro.get(roteiro.expediente.uuid)?.msgEdicao"
+      :titulo-editavel="tituloEditavel"
       @keyup="
         () =>
           roteiro.expediente
@@ -346,6 +340,7 @@ onMounted(() => {
       :is-apresentando="roteiro.expediente?.uuid === secaoRoteiroEmApresentacao"
       :row="1"
       :esconder-text-area="true"
+      :titulo-editavel="tituloEditavel"
     >
       <template #conteudoSecao>
         <InputLink
@@ -396,6 +391,7 @@ onMounted(() => {
       :msg-edicao="
         estadoSecoesRoteiro.get(roteiro.brevesComunicacoes.uuid)?.msgEdicao
       "
+      :titulo-editavel="tituloEditavel"
       @keyup="
         () =>
           roteiro.brevesComunicacoes
@@ -537,6 +533,7 @@ onMounted(() => {
         :msg-edicao="
           estadoSecoesRoteiro.get(roteiro.encerramento.uuid)?.msgEdicao
         "
+        :titulo-editavel="tituloEditavel"
         @blur="() => emit('enviarTerminoEdicaoCampo')"
         @keyup="
           () =>
@@ -586,5 +583,3 @@ onMounted(() => {
     />
   </div>
 </template>
-
-<style scoped></style>

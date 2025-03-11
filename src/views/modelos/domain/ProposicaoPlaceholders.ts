@@ -68,4 +68,15 @@ export const proposicaoPlaceholders = [
     description: 'Será substituído pelo nome - partido do Relator.',
     examples: 'AUTOR (SP - UNIÃO) \n AUTOR (CE - PT ) \n AUTOR (MA - PP )',
   },
+  {
+    placeholder: '${prefixoRelator}',
+    description: 'Será substituído pelo prefixo do Relator.',
+    examples: 'DO SR \n DA SRA',
+  },
+  {
+    placeholder: '${despachoInicial}',
+    description: 'Será substituído pelo despacho inicial da proposição.',
+    examples:
+      'Ao Plenário, para leitura do ofício de encaminhamento. Publique-se.',
+  },
 ];
