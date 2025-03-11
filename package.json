@@ -100,7 +100,7 @@
     "unplugin-vue-components": "^0.27.2",
     "vite": "^5.3.1",
     "vite-plugin-eslint": "^1.8.1",
-    "vite-plugin-vue-devtools": "^7.3.1",
+    "vite-plugin-vue-devtools": "^7.7.2",
     "vitest": "^2.0.5",
     "vue-tsc": "^2.0.21"
   },
