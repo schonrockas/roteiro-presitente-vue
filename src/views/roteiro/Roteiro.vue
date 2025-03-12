@@ -50,6 +50,8 @@ export interface RoteiroProps {
   codRoteiroPresidente?: string;
 }
 
+const storeMenuControl = useMenuControlStore();
+
 const props = defineProps<RoteiroProps>();
 const reuniaoSelecionada = ref<SelectOption>();
 
@@ -148,9 +150,6 @@ const loadOrdemTrabalho = async (codReuniao: string): Promise<number> => {
   });
 };
 
-const storeMenuControl = useMenuControlStore();
-storeMenuControl.setVisibilityState(roteiroEmEdicao.roteiro.inversaoPauta.uuid, true);
-
 
 const loadInversaoPauta = (codReuniao: string): void => {
   processandoMenuLateral.value = true;
@@ -158,8 +157,7 @@ const loadInversaoPauta = (codReuniao: string): void => {
     .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
     .then(({data}) => {
       if (data.length > 0) {
-        const formattedData = `
-          <table border="1" style="width: 100%">
+        const formattedData = `<table border="1" style="width: 100%" class="table-autores-inversao-pauta">
             <thead>
               <tr>
                 <td><b>Autor</b></td>
@@ -179,11 +177,11 @@ const loadInversaoPauta = (codReuniao: string): void => {
                 )
                 .join('')}
             </tbody>
-          </table>
-          <br />`;
-          alert(roteiroEmEdicao.roteiro.inversaoPauta.uuid);
-
+          </table>`;
+        storeMenuControl.setVisibilityState(roteiroEmEdicao.roteiro.inversaoPauta.uuid, true);
         roteiroEmEdicao.roteiro.inversaoPauta.valor = TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
+      } else {
+        storeMenuControl.setVisibilityState(roteiroEmEdicao.roteiro.inversaoPauta.uuid, false);
       }
     })
     .catch((error) => {
