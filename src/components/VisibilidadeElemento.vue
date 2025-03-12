@@ -25,6 +25,7 @@ const alternarVisibilidade = async (): Promise<void> => {
     enviarMensagemVisibilidade(props.idSecaoRoteiro, visibilidade.value);
   }
   salvarRoteiro();
+  console.log(props.idSecaoRoteiro);
   storeMenuControl.setVisibilityState(props.idSecaoRoteiro, visibilidade.value);
   storeMenuControl.updateSuccessorsVisibility(props.idSecaoRoteiro, visibilidade.value);
   storeMenuControl.updateAntecessorVisibility(props.idSecaoRoteiro, visibilidade.value);

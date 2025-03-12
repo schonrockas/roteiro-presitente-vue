@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
-import {nextTick, watch} from 'vue';
+import {nextTick, onMounted, watch} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import LinkGroup from '@/components/LinkGroup.vue';
@@ -36,6 +36,11 @@ const emit = defineEmits<{
     payload: {uuidSecaoRoteiro: string | undefined}
   ): void;
 }>();
+
+onMounted(() => {
+  // alert(roteiro.value.inversaoPauta.uuid);
+});
+
 </script>
 
 <template>

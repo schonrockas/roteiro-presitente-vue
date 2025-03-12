@@ -40,6 +40,7 @@ import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
 import SeletorComissao from './components/SeletorComissao.vue';
 import SeletorReuniao from './components/SeletorReuniao.vue';
+import { useMenuControlStore } from '@/stores/useMenuControlStore';
 import roteiroService from './service/roteiroService';
 
 const store = useRoteiroStore();
@@ -50,6 +51,8 @@ const sessionId = ref('');
 export interface RoteiroProps {
   codRoteiroPresidente?: string;
 }
+
+const storeMenuControl = useMenuControlStore();
 
 const props = defineProps<RoteiroProps>();
 const reuniaoSelecionada = ref<SelectOption>();
@@ -151,14 +154,14 @@ const loadOrdemTrabalho = async (codReuniao: string, uuid: string): Promise<void
   });
 };
 
+
 const loadInversaoPauta = (codReuniao: string): void => {
   processandoMenuLateral.value = true;
   axios
     .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
     .then(({data}) => {
       if (data.length > 0) {
-        const formattedData = `
-          <table border="1" style="width: 100%">
+        const formattedData = `<table border="1" style="width: 100%" class="table-autores-inversao-pauta">
             <thead>
               <tr>
                 <td><b>Autor</b></td>
@@ -178,11 +181,11 @@ const loadInversaoPauta = (codReuniao: string): void => {
                 )
                 .join('')}
             </tbody>
-          </table>
-          <br />`;
-
-        roteiroEmEdicao.roteiro.inversaoPauta.valor =
-          TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
+          </table>`;
+        storeMenuControl.setVisibilityState(roteiroEmEdicao.roteiro.inversaoPauta.uuid, true);
+        roteiroEmEdicao.roteiro.inversaoPauta.valor = TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
+      } else {
+        storeMenuControl.setVisibilityState(roteiroEmEdicao.roteiro.inversaoPauta.uuid, false);
       }
     })
     .catch((error) => {

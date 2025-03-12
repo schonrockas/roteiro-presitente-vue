@@ -308,3 +308,11 @@ body {
     border-right: 2px solid #e9ecef;
     text-align: center;
   }
+
+  .table-autores-inversao-pauta{
+    border: 2px solid #e9ecef;
+    border-right: 2px solid #e9ecef;
+    text-align: center;
+    margin-top: 20px;
+    margin-bottom: 10px;
+  }
