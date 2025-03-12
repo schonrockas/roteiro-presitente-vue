@@ -1,66 +1,115 @@
 <script setup lang="ts">
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
-import {computed, nextTick, ref, watch} from 'vue';
-import {useScrollToElement} from '@/composables/useScrollToElement';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import LinkGroup from '@/components/LinkGroup.vue';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import {Roteiro} from '@/views/roteiro/domain/roteiro';
+import { Proposicao } from '@/views/ordemDia/types/Proposicao';
+import { nextTick, ref, watch, computed } from 'vue';
+import { useScrollToElement } from '@/composables/useScrollToElement';
 
 export interface MenuNavegacaoProps {
   secaoRoteiroEmApresentacao?: string;
 }
 
 const props = defineProps<MenuNavegacaoProps>();
-
-const {scrollToElement} = useScrollToElement();
-
-watch(
-  () => props.secaoRoteiroEmApresentacao,
-  async (novoValor) => {
-    if (novoValor) {
-      await nextTick();
-      scrollToElement(`item-${novoValor}`, false);
-    }
-  }
-);
-
-const roteiro = defineModel<Roteiro>({required: true});
+const roteiro = defineModel<Roteiro>({ required: true });
 
 const emit = defineEmits<{
   (
     event: 'apresentar-secao',
-    payload: {uuidSecaoRoteiro: string | undefined}
+    payload: { uuidSecaoRoteiro: string | undefined }
   ): void;
 }>();
 
+const { scrollToElement } = useScrollToElement();
 const filtroTexto = ref('');
+const selectedProposicao = ref<Proposicao | null>(null);
 
-const sessoesFiltradas = computed(() => {
+const proposicoesFiltradas = computed(() => {
   const texto = filtroTexto.value.toLowerCase();
-  return roteiro.value.ordemDia.filter(sessao =>
-    sessao.titulo.toLowerCase().includes(texto) ||
-    sessao.subsessao.some(subsessao =>
-      subsessao.titulo.toLowerCase().includes(texto) ||
-      subsessao.proposicoes.some(proposicao =>
+  if (!texto) return [];
+  return roteiro.value.ordemDia.flatMap(sessao =>
+    sessao.subsessao.flatMap(subsessao =>
+      subsessao.proposicoes.filter(proposicao =>
         proposicao.tituloFormatado.toLowerCase().includes(texto)
       )
     )
   );
 });
 
+/**
+ * Handles the selection of a given proposition.
+ * 
+ * @param {Proposicao} proposicao - The proposition to be handled upon selection.
+ * @returns {Promise<void>} A promise that resolves when the selection handling is complete.
+ */
+async function handleSelect(proposicao: Proposicao): Promise<void> {
+  filtroTexto.value = proposicao.tituloFormatado;
+  selectedProposicao.value = proposicao;
+  await nextTick();
+  console.log(proposicao.roteiro.uuid);
+  scrollToElement(`item-${proposicao.roteiro.uuid}`, false);
+  filtroTexto.value = '';
+}
+
+/**
+ * Clears the text filter.
+ *
+ * @returns {void}
+ */
+function clearFiltroTexto() : void {
+  filtroTexto.value = '';
+  selectedProposicao.value = null;
+}
+
+watch(
+  () => props.secaoRoteiroEmApresentacao,
+  async novoValor => {
+    if (novoValor) {
+      await nextTick();
+      scrollToElement(`item-${novoValor}`, false);
+    }
+  }
+);
 </script>
 
 <template>
-  <input
-    type="text"
-    v-model="filtroTexto"
-    placeholder="Filtrar itens de menu"
-    class="form-control mb-3"
-  />
-  
+  <div class="relative mb-4">
+    <div class="flex items-center">
+      <input
+        type="text"
+        v-model="filtroTexto"
+        placeholder="Filtrar itens de menu"
+        class="form-control flex-grow"
+      />
+      <button
+        v-if="filtroTexto"
+        @click="clearFiltroTexto"
+        class="ml-2 text-gray-500 hover:text-gray-700"
+      >
+        &#x2715;
+      </button>
+    </div>
+
+    <div
+      v-if="proposicoesFiltradas.length"
+      class="absolute bg-white border rounded w-full max-h-48 overflow-auto shadow-md z-10"
+    >
+      <div
+        v-for="proposicao in proposicoesFiltradas"
+        :key="proposicao.roteiro.uuid"
+        class="cursor-pointer p-2 hover:bg-gray-100 border-b"
+        :class="{ 'bg-gray-200': proposicao === selectedProposicao }"
+        @click="handleSelect(proposicao)"
+      >
+        {{ proposicao.tituloFormatado }}
+      </div>
+    </div>
+  </div>
+
   <ItemMenuNavegacao
     :id="roteiro.abertura.uuid"
     v-model="roteiro.abertura.isVisivel"
@@ -217,9 +266,9 @@ const sessoesFiltradas = computed(() => {
     "
   />
 
-  <div v-if="sessoesFiltradas.length > 0">
+  <div v-if="roteiro.ordemDia.length > 0">
     <div
-      v-for="(sessao, indexSessao) in sessoesFiltradas"
+      v-for="(sessao, indexSessao) in roteiro.ordemDia"
       :key="indexSessao"
     >
       <div
@@ -308,5 +357,35 @@ const sessoesFiltradas = computed(() => {
   to {
     visibility: hidden;
   }
+}
+
+.relative {
+  position: relative;
+}
+
+.absolute {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+
+.border-b {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.bg-gray-200 {
+  background-color: #e5e7eb;
+}
+
+.text-gray-500 {
+  color: #6b7280;
+}
+
+.text-gray-700 {
+  color: #374151;
+}
+
+.hover\:text-gray-700:hover {
+  color: #374151;
 }
 </style>
