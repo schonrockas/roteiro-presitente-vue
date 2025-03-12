@@ -21,11 +21,9 @@ export enum TextoVotacao {
 }
 
 export enum TextoInversaoPauta {
-  flesha = '=>',
-  padrao = `${TextoInversaoPauta.flesha} ENCONTRAM-SE SOBRE A MESA OS SEGUINTES REQUERIMENTOS DE INVERSÃO DE PAUTA:
-    \n{inversaoPauta}
-    \n${TextoInversaoPauta.flesha} SUBMETO À VOTAÇÃO, EM BLOCO, DOS REQUERIMENTOS DE INVERSÃO APRESENTADOS.
-    \n${TextoInversaoPauta.flesha} AQUELES QUE OS APROVAM PERMANEÇAM COMO SE ENCONTRAM ...
-    \n${TextoInversaoPauta.flesha} APROVADAS AS INVERSÕES DE PAUTA.
-    `,
+  padrao = '=> ENCONTRAM-SE SOBRE A MESA OS SEGUINTES REQUERIMENTOS DE INVERSÃO DE PAUTA:<br />'
+    + '{inversaoPauta}<br />'
+    + '=> SUBMETO À VOTAÇÃO, EM BLOCO, DOS REQUERIMENTOS DE INVERSÃO APRESENTADOS.<br />'
+    + '=> AQUELES QUE OS APROVAM PERMANEÇAM COMO SE ENCONTRAM ...<br />'
+    + '=> APROVADAS AS INVERSÕES DE PAUTA.<br />'
 }

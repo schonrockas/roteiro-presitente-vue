@@ -7,7 +7,7 @@ import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import {Roteiro} from '@/views/roteiro/domain/roteiro';
 import { Proposicao } from '@/views/ordemDia/types/Proposicao';
-import { nextTick, ref, watch, computed } from 'vue';
+import { nextTick, ref, watch, computed, onMounted } from 'vue';
 import { useScrollToElement } from '@/composables/useScrollToElement';
 
 export interface MenuNavegacaoProps {
@@ -74,6 +74,12 @@ watch(
     }
   }
 );
+
+
+onMounted(() => {
+  // alert(roteiro.value.inversaoPauta.uuid);
+});
+
 </script>
 
 <template>

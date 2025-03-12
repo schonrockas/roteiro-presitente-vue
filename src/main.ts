@@ -42,6 +42,7 @@ import {
   faUpRightFromSquare,
   faPencilAlt,
   faArrowsRotate,
+  faTable
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
@@ -82,7 +83,8 @@ library.add(
   faCirclePlay,
   faFileAlt,
   faPencilAlt,
-  faArrowsRotate
+  faArrowsRotate,
+  faTable
 );
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);

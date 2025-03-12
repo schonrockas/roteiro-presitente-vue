@@ -5,7 +5,8 @@ import {PosSecaoAvulsaoRoteiro} from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
 import ItemProcedimental from '../ordemDia/ItemProcedimental.vue';
-import {TipoListaOrador} from '../orador/types/Orador';
+import { TipoListaOrador } from '../orador/types/Orador';
+import { onMounted } from 'vue';
 
 export interface RoteiroFormProps {
   secaoRoteiroEmApresentacao: string | undefined;
@@ -64,6 +65,12 @@ const formatarMotivoCancelamento = (): void => {
     });
   }
 };
+
+
+onMounted(() => {
+  console.log("aprox", roteiro.value.inversaoPauta.uuid);
+});
+
 </script>
 
 <template>
