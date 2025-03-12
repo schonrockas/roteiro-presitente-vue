@@ -7,7 +7,7 @@ import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import {Roteiro} from '@/views/roteiro/domain/roteiro';
 import { Proposicao } from '@/views/ordemDia/types/Proposicao';
-import { nextTick, ref, watch, computed, onMounted } from 'vue';
+import { nextTick, ref, watch, computed } from 'vue';
 import { useScrollToElement } from '@/composables/useScrollToElement';
 
 export interface MenuNavegacaoProps {
@@ -18,19 +18,23 @@ const props = defineProps<MenuNavegacaoProps>();
 const roteiro = defineModel<Roteiro>({ required: true });
 
 const emit = defineEmits<{
-  (
-    event: 'apresentar-secao',
-    payload: { uuidSecaoRoteiro: string | undefined }
-  ): void;
+  (event: 'apresentar-secao', payload: { uuidSecaoRoteiro: string | undefined }): void;
 }>();
 
 const { scrollToElement } = useScrollToElement();
 const filtroTexto = ref('');
+const showList = ref(false);
 const selectedProposicao = ref<Proposicao | null>(null);
+
+watch(filtroTexto, (novoTexto) => {
+  showList.value = !!novoTexto;
+});
 
 const proposicoesFiltradas = computed(() => {
   const texto = filtroTexto.value.toLowerCase();
-  if (!texto) return [];
+  if (!texto) {
+    return [];
+  }
   return roteiro.value.ordemDia.flatMap(sessao =>
     sessao.subsessao.flatMap(subsessao =>
       subsessao.proposicoes.filter(proposicao =>
@@ -40,27 +44,25 @@ const proposicoesFiltradas = computed(() => {
   );
 });
 
-/**
- * Handles the selection of a given proposition.
- * 
- * @param {Proposicao} proposicao - The proposition to be handled upon selection.
- * @returns {Promise<void>} A promise that resolves when the selection handling is complete.
- */
 async function handleSelect(proposicao: Proposicao): Promise<void> {
   filtroTexto.value = proposicao.tituloFormatado;
   selectedProposicao.value = proposicao;
-  await nextTick();
-  console.log(proposicao.roteiro.uuid);
-  scrollToElement(`item-${proposicao.roteiro.uuid}`, false);
-  filtroTexto.value = '';
+  showList.value = false;
+  await nextTick(); // Adicione esta linha
+  showList.value = false; // Adicione esta linha
+  scrollToElementMenu(proposicao.roteiro.uuid);
 }
 
-/**
- * Clears the text filter.
- *
- * @returns {void}
- */
-function clearFiltroTexto() : void {
+const scrollToElementMenu = async (id: string): Promise<void> => {
+  await nextTick();
+  let element = document.querySelector(`[menu-id='anchor-${id}']`);
+  console.log(element)
+   if (element) {
+     element.scrollIntoView({behavior: 'smooth', block: 'start'});
+   }
+};
+
+function clearFiltroTexto(): void {
   filtroTexto.value = '';
   selectedProposicao.value = null;
 }
@@ -74,45 +76,42 @@ watch(
     }
   }
 );
-
-
-onMounted(() => {
-  // alert(roteiro.value.inversaoPauta.uuid);
-});
-
 </script>
 
 <template>
   <div class="relative mb-4">
-    <div class="flex items-center">
+    <div class="relative">
       <input
-        type="text"
+        id="texto-filtro"
         v-model="filtroTexto"
-        placeholder="Filtrar itens de menu"
-        class="form-control flex-grow"
-      />
+        type="text"
+        placeholder="Filtrar itens da Pauta"
+        class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
+      >
+
       <button
         v-if="filtroTexto"
+        class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700"
         @click="clearFiltroTexto"
-        class="ml-2 text-gray-500 hover:text-gray-700"
       >
         &#x2715;
       </button>
     </div>
-
-    <div
-      v-if="proposicoesFiltradas.length"
-      class="absolute bg-white border rounded w-full max-h-48 overflow-auto shadow-md z-10"
-    >
-      <div
-        v-for="proposicao in proposicoesFiltradas"
-        :key="proposicao.roteiro.uuid"
-        class="cursor-pointer p-2 hover:bg-gray-100 border-b"
-        :class="{ 'bg-gray-200': proposicao === selectedProposicao }"
-        @click="handleSelect(proposicao)"
+    <div class="container-list-proposicoes">
+      <ul
+        v-if="showList && proposicoesFiltradas.length > 0"
+        class="absolute bg-white border rounded w-full max-h-52 overflow-auto shadow-md z-10 mt-1"
       >
-        {{ proposicao.tituloFormatado }}
-      </div>
+        <li
+          v-for="proposicao in proposicoesFiltradas"
+          :key="proposicao.roteiro.uuid"
+          class="cursor-pointer px-4 py-2 hover:bg-gray-100"
+          :class="{ 'bg-gray-200': proposicao === selectedProposicao }"
+          @click="handleSelect(proposicao)"
+        >
+          {{ proposicao.tituloFormatado }}
+        </li>
+      </ul>
     </div>
   </div>
 
@@ -365,22 +364,94 @@ onMounted(() => {
   }
 }
 
+.container-list-proposicoes ul {
+  list-style-type: none; /* Remove os marcadores */
+  padding-left: 0; /* Remove padding padrão à esquerda (opcional) */
+  margin-left: 0; /* Remove margem padrão à esquerda (opcional) */
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.container-list-proposicoes li {
+  border-bottom: 1px solid #e5e7eb;
+  cursor: pointer;
+}
+
 .relative {
   position: relative;
 }
 
 .absolute {
   position: absolute;
-  top: 100%;
-  left: 0;
 }
 
-.border-b {
-  border-bottom: 1px solid #e5e7eb;
+.border {
+  border: 1px solid #ccc;
+}
+
+.rounded {
+  border-radius: 0.375rem;
+}
+
+.shadow-sm {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.shadow-md {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.max-h-52 {
+  max-height: 13rem;
+}
+
+.hover\:bg-gray-100:hover {
+  background-color: #f9fafb;
 }
 
 .bg-gray-200 {
   background-color: #e5e7eb;
+}
+
+.flex {
+  display: flex;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.inset-y-0 {
+  top: 0;
+  bottom: 0;
+}
+
+.right-0 {
+  right: 0;
+}
+
+.pl-3 {
+  padding-left: 0.75rem;
+}
+
+.pr-3 {
+  padding-right: 0.75rem;
+}
+
+.pr-10 {
+  padding-right: 2.5rem;
+}
+
+.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.mt-1 {
+  margin-top: 0.25rem;
+}
+
+.z-10 {
+  z-index: 10;
 }
 
 .text-gray-500 {
@@ -393,5 +464,21 @@ onMounted(() => {
 
 .hover\:text-gray-700:hover {
   color: #374151;
+}
+
+.right-2 {
+  right: 0.5rem;
+}
+
+.top-1\/2 {
+  top: 50%;
+}
+
+.transform {
+  transform: translateY(-50%);
+}
+
+.-translate-y-1\/2 {
+  transform: translateY(-50%);
 }
 </style>

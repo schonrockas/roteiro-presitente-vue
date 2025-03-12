@@ -99,11 +99,9 @@ const showEditinMenu = (id: string | null): void => {
 };
 
 const scrollToElement = async (id: string): Promise<void> => {
-  let element = document.querySelector(`[menu-id='${id}']`);
-
   await nextTick();
 
-  element = document.querySelector(`[menu-id='${id}']`);
+  let element = document.querySelector(`[menu-id='${id}']`);
 
   if (element) {
     element.scrollIntoView({behavior: 'smooth', block: 'start'});

@@ -12,8 +12,7 @@ import {storeToRefs} from 'pinia';
 const store = useRoteiroStore();
 const {roteiroProposicao, roteiroPresidente} = storeToRefs(useModeloStore());
 
-const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
-  useHandleApresentacao(store.roteiroEmEdicao);
+const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} = useHandleApresentacao(store.roteiroEmEdicao);
 
 const fullScreenLoaderRef = ref();
 const router = useRouter();
@@ -40,6 +39,7 @@ watch(
     fullScreenLoaderRef.value.hideLoader();
   }
 );
+
 </script>
 
 <template>
