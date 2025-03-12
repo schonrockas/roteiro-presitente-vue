@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
-import {nextTick, watch} from 'vue';
+import {computed, nextTick, ref, watch} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import LinkGroup from '@/components/LinkGroup.vue';
@@ -35,9 +35,32 @@ const emit = defineEmits<{
     payload: {uuidSecaoRoteiro: string | undefined}
   ): void;
 }>();
+
+const filtroTexto = ref('');
+
+const sessoesFiltradas = computed(() => {
+  const texto = filtroTexto.value.toLowerCase();
+  return roteiro.value.ordemDia.filter(sessao =>
+    sessao.titulo.toLowerCase().includes(texto) ||
+    sessao.subsessao.some(subsessao =>
+      subsessao.titulo.toLowerCase().includes(texto) ||
+      subsessao.proposicoes.some(proposicao =>
+        proposicao.tituloFormatado.toLowerCase().includes(texto)
+      )
+    )
+  );
+});
+
 </script>
 
 <template>
+  <input
+    type="text"
+    v-model="filtroTexto"
+    placeholder="Filtrar itens de menu"
+    class="form-control mb-3"
+  />
+  
   <ItemMenuNavegacao
     :id="roteiro.abertura.uuid"
     v-model="roteiro.abertura.isVisivel"
@@ -194,9 +217,9 @@ const emit = defineEmits<{
     "
   />
 
-  <div v-if="roteiro.ordemDia.length > 0">
+  <div v-if="sessoesFiltradas.length > 0">
     <div
-      v-for="(sessao, indexSessao) in roteiro.ordemDia"
+      v-for="(sessao, indexSessao) in sessoesFiltradas"
       :key="indexSessao"
     >
       <div
