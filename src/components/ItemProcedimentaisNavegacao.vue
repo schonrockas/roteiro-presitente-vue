@@ -10,10 +10,13 @@ import OptionsItemMenu from './OptionsItemMenu.vue';
 export interface ItemProcedimentaisNavegacaoProps {
   uuidSecaoEmApresentacao?: string;
   enableCollapse: boolean;
+  enableCss?: boolean;
   titulo: string;
 }
 
-const props = defineProps<ItemProcedimentaisNavegacaoProps>();
+const props = withDefaults(defineProps<ItemProcedimentaisNavegacaoProps>(), {
+  enableCss: true,
+});
 
 export interface ProcedimentalNavegacaoEmits {
   (event: 'apresentarSecao', payload: {uuid: string}): void;
@@ -36,7 +39,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
   <div v-if="roteiroProcedimental">
     <div
       :id="`item-${roteiroProcedimental.uuid}`"
-      class="nav-item sub-title flex-container item-procedimental"
+      :class="props.enableCss ? 'nav-item sub-title flex-container item-procedimental' : ''"
     >
       <LinkGroup
         :id="`${roteiroProcedimental.uuid}`"

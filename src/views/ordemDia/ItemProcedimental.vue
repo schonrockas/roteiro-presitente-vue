@@ -69,16 +69,20 @@ const incluirTodos = ref(false);
 const selectableTable = ref<InstanceType<typeof BTable> | null>(null);
 const bloquearSelecaoManual = ref(false);
 
-const incluirTodosAutores = ():void => {
-  
+const incluirTodosAutores = (): void => {
   if (incluirTodos.value && roteiroProcedimental.value.autores) {
     bloquearSelecaoManual.value = true;
-    const todosAutores = roteiroProcedimental.value.autores.join(', ');
-    onRowSelected(todosAutores, true);
     
+    const todosAutores = roteiroProcedimental.value.autores
+      .map(autor => `<li>${autor}</li>`)
+      .join('');
+      
+    const listaAutores = `<ul>${todosAutores}</ul>`;
+    
+    onRowSelected(listaAutores, true);
     
   } else {
-    bloquearSelecaoManual.value = false; 
+    bloquearSelecaoManual.value = false;
     
     if (roteiroProcedimental.value.autores.length > 0) {
       selectableTable.value.selectAllRows();
@@ -194,7 +198,9 @@ const {isIdSelected} = useScrollingStore();
         />
         <div>    
           <label>
-            <label>
+            <label v-if="
+              roteiroProcedimental.autores &&
+              roteiroProcedimental.autores.length > 1">
               <input type="checkbox" v-model="incluirTodos" @change="incluirTodosAutores" />
               Incluir todos os autores
             </label>

@@ -110,8 +110,8 @@ export type Roteiro = {
   version: number;
   abertura: SecaoRoteiro;
   apelido: SecaoRoteiro;
-  ordemTrabalhoVotacaoNominal: RoteiroProcedimental;
-  ordemTrabalho: SecaoRoteiro;
+  ordemTrabalhoVotacaoNominal?: RoteiroProcedimental;
+  ordemTrabalho?: SecaoRoteiro;
   atas: SecaoRoteiro;
   inversaoPauta: SecaoRoteiro;
   encerramento: SecaoRoteiro;
@@ -125,10 +125,12 @@ export type Roteiro = {
     | Record<string, never>;
   tipoCancelamento: string;
   motivoCancelamento?: string;
+  uuid: string;
 };
 
 export const roteiroPadrao: Roteiro = {
   version: 1.0,
+  uuid: "",
   apelido: {
     valor: 'Apelido (substituir)',
     titulo: 'Apelido',
@@ -200,6 +202,11 @@ export const roteiroPadrao: Roteiro = {
   tipoCancelamento: '',
   motivoCancelamento: '',
 };
+
+export interface OrdemTrabalhoDTO {
+  ordemTrabalho?: SecaoRoteiro;
+  ordemTrabalhoNominal?: RoteiroProcedimental;
+}
 
 export default class RoteiroPresidente {
   codRoteiroPresidente: string | null;
@@ -572,7 +579,7 @@ export default class RoteiroPresidente {
     };
 
     const addSecoesProcedimentais = (
-      roteiroProcedimental: RoteiroProcedimental
+      roteiroProcedimental: RoteiroProcedimental | undefined
     ): void => {
       if (roteiroProcedimental) {
         addSecaoSeVisivel(roteiroProcedimental.anuncio);
@@ -584,6 +591,7 @@ export default class RoteiroPresidente {
 
     addSecaoSeVisivel(roteiro.abertura);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ABERTURA);
+    addSecoesProcedimentais(roteiro.ordemTrabalhoVotacaoNominal);
     addSecaoSeVisivel(roteiro.ordemTrabalho);
     addSecaoSeVisivel(roteiro.atas);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ATAS);

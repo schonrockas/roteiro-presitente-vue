@@ -4,8 +4,6 @@ import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea
 import {PosSecaoAvulsaoRoteiro} from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
-import ItemProcedimental from '../ordemDia/ItemProcedimental.vue';
-import {TipoListaOrador} from '../orador/types/Orador';
 
 export interface RoteiroFormProps {
   secaoRoteiroEmApresentacao: string | undefined;
@@ -131,47 +129,7 @@ const formatarMotivoCancelamento = (): void => {
       "
     />
 
-    <ItemProcedimental
-      v-if="
-        roteiro.ordemTrabalhoVotacaoNominal &&
-        roteiro.ordemTrabalhoVotacaoNominal.anuncio
-      "
-      :id="roteiro.ordemTrabalhoVotacaoNominal.uuid"
-      v-model="roteiro.ordemTrabalhoVotacaoNominal"
-      :uuid-secao-roteiro="props.secaoRoteiroEmApresentacao"
-      :tipo-lista-orador="TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA"
-    />
-
-    <SecaoDocumento
-      v-if="roteiro.ordemTrabalho && roteiro.ordemTrabalho.valor"
-      key="ordemTrabalho"
-      v-model="roteiro.ordemTrabalho"
-      :ancora="roteiro.ordemTrabalho?.uuid"
-      :is-apresentando="
-        roteiro.ordemTrabalho?.uuid === secaoRoteiroEmApresentacao
-      "
-      :em-edicao="
-        estadoSecoesRoteiro.get(roteiro.ordemTrabalho?.uuid)?.emEdicao
-      "
-      :msg-edicao="
-        estadoSecoesRoteiro.get(roteiro.ordemTrabalho?.uuid)?.msgEdicao
-      "
-      :titulo-editavel="tituloEditavel"
-      @keyup="
-        () =>
-          emit('enviarAtualizacaoCampo', {
-            uuid: roteiro.ordemTrabalho?.uuid,
-            valor: roteiro.ordemTrabalho?.valor,
-          })
-      "
-      @apresentar-secao="
-        () =>
-          emit('enviarMensagemAvancarSlide', {
-            uuidSecaoRoteiro: roteiro.ordemTrabalho?.uuid,
-          })
-      "
-      @blur="() => emit('enviarTerminoEdicaoCampo')"
-    />
+    <slot name="ordem-trabalho" />
 
     <SecaoDocumento
       v-show="roteiro.atas.isVisivel"
