@@ -13,13 +13,20 @@ import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
 import {TextoInversaoPauta} from '@/core/textoPadraoEnum';
-import {CategoriaOrgao, Reuniao, Sessao} from '@/views/roteiro/domain/roteiro';
+import {
+  CategoriaOrgao,
+  Reuniao,
+  OrdemTrabalhoDTO,
+  Sessao,
+} from '@/views/roteiro/domain/roteiro';
 import axios, {isUnauthorized, tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/ArquivoService';
 import WebSocketService from '@/services/WebsocketService';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useCustomToast} from '@/utils/messageToast';
 import OrdemDia from '@/views/ordemDia/OrdemDia.vue';
+import {TipoListaOrador} from '../orador/types/Orador';
+import ItemProcedimental from '../ordemDia/ItemProcedimental.vue';
 import {
   computed,
   nextTick,
@@ -106,7 +113,10 @@ const atualizarReuniao = async (): Promise<void> => {
 
     if (roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
       await nextTick();
-      await loadOrdemTrabalho(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+      await loadOrdemTrabalho(
+        roteiroEmEdicao.reuniaoSelecionada?.value ?? '',
+        roteiroEmEdicao.roteiro.uuid ?? ''
+      );
       loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
     }
   } catch (error) {
@@ -142,19 +152,27 @@ const salvar = (showMessage: boolean, resolve?: () => void): void => {
     });
 };
 
-const loadOrdemTrabalho = async (codReuniao: string): Promise<number> => {
+const loadOrdemTrabalho = async (
+  codReuniao: string,
+  uuid: string
+): Promise<void> => {
   return new Promise((resolve, reject) => {
     axios
-      .post<number>(`/v1/reunioes/procedimental/${codReuniao}`, roteiroEmEdicao)
+      .post<OrdemTrabalhoDTO>(
+        `/v1/reunioes/ordemTrabalho/${codReuniao}/roteiro/${uuid}`
+      )
       .then(({data}) => {
-        resolve(data);
-
-        Object.assign(roteiroEmEdicao, data);
+        if (data) {
+          roteiroEmEdicao.roteiro.ordemTrabalho = data.ordemTrabalho;
+          roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal =
+            data.ordemTrabalhoNominal;
+        }
+        resolve();
       })
       .catch((error) => {
+        console.error('Erro ao carregar ordem de trabalho:', error);
         reject(error);
-      })
-      .finally(() => {});
+      });
   });
 };
 
@@ -518,6 +536,81 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                 @atualizar-reuniao="atualizarReuniao"
               />
             </template>
+
+            <template #ordem-trabalho>
+              <ItemProcedimental
+                v-if="
+                  roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal &&
+                  roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal.anuncio
+                "
+                :id="roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal.uuid"
+                v-model="roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal"
+                :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
+                :tipo-lista-orador="
+                  TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA
+                "
+                :cod-roteiro="
+                  store.roteiroEmEdicao.codRoteiroPresidente || undefined
+                "
+                @apresentar-secao="
+                  () =>
+                    enviarMensagemAvancarSlide({
+                      uuidSecaoRoteiro:
+                        roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal
+                          ?.uuid,
+                    })
+                "
+                @blur="() => enviarTerminoEdicaoCampo"
+                @mudancaItemProcedimental="
+                  (payload) =>
+                    enviarAtualizacaoCampo(
+                      payload.uuidSecaoRoteiro,
+                      payload.valor
+                    )
+                "
+              />
+
+              <SecaoDocumento
+                v-if="
+                  roteiroEmEdicao.roteiro.ordemTrabalho &&
+                  roteiroEmEdicao.roteiro.ordemTrabalho.valor
+                "
+                :id="roteiroEmEdicao.roteiro.ordemTrabalho.uuid"
+                v-show="roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel"
+                v-model="roteiroEmEdicao.roteiro.ordemTrabalho"
+                :ancora="roteiroEmEdicao.roteiro.ordemTrabalho?.uuid"
+                :is-apresentando="
+                  roteiroEmEdicao.roteiro.ordemTrabalho?.uuid ===
+                  secaoRoteiroEmApresentacao
+                "
+                :em-edicao="
+                  estadoSecoesRoteiro.get(
+                    roteiroEmEdicao.roteiro.ordemTrabalho?.uuid
+                  )?.emEdicao
+                "
+                :msg-edicao="
+                  estadoSecoesRoteiro.get(
+                    roteiroEmEdicao.roteiro.ordemTrabalho?.uuid
+                  )?.msgEdicao
+                "
+                @keyup="
+                  () =>
+                    enviarAtualizacaoCampo(
+                      roteiroEmEdicao.roteiro.ordemTrabalho?.uuid,
+                      roteiroEmEdicao.roteiro.ordemTrabalho?.valor
+                    )
+                "
+                @apresentar-secao="
+                  () =>
+                    enviarMensagemAvancarSlide({
+                      uuidSecaoRoteiro:
+                        store.roteiroEmEdicao.roteiro.ordemTrabalho?.uuid,
+                    })
+                "
+                @blur="() => enviarTerminoEdicaoCampo"
+              />
+            </template>
+
             <template #ordem-dia>
               <OrdemDia
                 ref="ordemDia"

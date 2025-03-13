@@ -8,6 +8,7 @@ import LinkGroup from '@/components/LinkGroup.vue';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import {Roteiro} from '@/views/roteiro/domain/roteiro';
+import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
 
 export interface MenuNavegacaoProps {
   secaoRoteiroEmApresentacao?: string;
@@ -63,6 +64,19 @@ onMounted(() => {
     "
   />
 
+  <div class="item-menu">
+  <ItemProcedimentaisNavegacao
+      
+      v-if="roteiro.ordemTrabalhoVotacaoNominal && roteiro.ordemTrabalhoVotacaoNominal.anuncio"
+      v-model=" roteiro.ordemTrabalhoVotacaoNominal"
+      :enable-collapse="true"
+      :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+      :titulo="`Requerimento de VOTAÇÃO NOMINAL ALTERAÇÃO DE ORDEM DOS TRABALHOS`"
+      :enableCss="false"
+      @apresentar-secao="(payload) => emit('apresentar-secao', {uuidSecaoRoteiro: payload.uuid})"
+
+    />
+</div>
   <ItemMenuNavegacao
     v-if="roteiro.ordemTrabalho && roteiro.ordemTrabalho.valor"
     :id="roteiro.ordemTrabalho.uuid"
@@ -74,7 +88,7 @@ onMounted(() => {
     @apresentar-secao="
       () =>
         emit('apresentar-secao', {
-          uuidSecaoRoteiro: roteiro.ordemTrabalho.uuid,
+          uuidSecaoRoteiro: roteiro.ordemTrabalho?.uuid,
         })
     "
   />
@@ -291,4 +305,6 @@ onMounted(() => {
     visibility: hidden;
   }
 }
+
+
 </style>
