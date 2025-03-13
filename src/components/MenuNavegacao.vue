@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
-import {nextTick, onMounted, watch} from 'vue';
+import {nextTick, watch} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import LinkGroup from '@/components/LinkGroup.vue';
@@ -36,11 +36,6 @@ const emit = defineEmits<{
     payload: {uuidSecaoRoteiro: string | undefined}
   ): void;
 }>();
-
-onMounted(() => {
-  // alert(roteiro.value.inversaoPauta.uuid);
-});
-
 </script>
 
 <template>
@@ -65,18 +60,21 @@ onMounted(() => {
   />
 
   <div class="item-menu">
-  <ItemProcedimentaisNavegacao
-      
-      v-if="roteiro.ordemTrabalhoVotacaoNominal && roteiro.ordemTrabalhoVotacaoNominal.anuncio"
-      v-model=" roteiro.ordemTrabalhoVotacaoNominal"
+    <ItemProcedimentaisNavegacao
+      v-if="
+        roteiro.ordemTrabalhoVotacaoNominal &&
+        roteiro.ordemTrabalhoVotacaoNominal.anuncio
+      "
+      v-model="roteiro.ordemTrabalhoVotacaoNominal"
       :enable-collapse="true"
       :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
       :titulo="`Requerimento de VOTAÇÃO NOMINAL ALTERAÇÃO DE ORDEM DOS TRABALHOS`"
       :enableCss="false"
-      @apresentar-secao="(payload) => emit('apresentar-secao', {uuidSecaoRoteiro: payload.uuid})"
-
+      @apresentar-secao="
+        (payload) => emit('apresentar-secao', {uuidSecaoRoteiro: payload.uuid})
+      "
     />
-</div>
+  </div>
   <ItemMenuNavegacao
     v-if="roteiro.ordemTrabalho && roteiro.ordemTrabalho.valor"
     :id="roteiro.ordemTrabalho.uuid"
@@ -305,6 +303,4 @@ onMounted(() => {
     visibility: hidden;
   }
 }
-
-
 </style>

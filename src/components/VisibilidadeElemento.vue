@@ -14,21 +14,28 @@ const {enviarMensagemVisibilidade} = useVisibilidade(roteiroEmEdicao);
 export interface VisibilidadeElementoProps {
   idSecaoRoteiro: string;
 }
-const visibilidadeStore = computed(() => storeMenuControl.isVisible(props.idSecaoRoteiro));
+const visibilidadeStore = computed(() =>
+  storeMenuControl.isVisible(props.idSecaoRoteiro)
+);
 
 const props = defineProps<VisibilidadeElementoProps>();
 
 const alternarVisibilidade = async (): Promise<void> => {
-   visibilidade.value = !visibilidade.value;
+  visibilidade.value = !visibilidade.value;
   await nextTick();
-  if(roteiroEmEdicao.codRoteiroPresidente) {
+  if (roteiroEmEdicao.codRoteiroPresidente) {
     enviarMensagemVisibilidade(props.idSecaoRoteiro, visibilidade.value);
   }
   salvarRoteiro();
-  console.log(props.idSecaoRoteiro);
   storeMenuControl.setVisibilityState(props.idSecaoRoteiro, visibilidade.value);
-  storeMenuControl.updateSuccessorsVisibility(props.idSecaoRoteiro, visibilidade.value);
-  storeMenuControl.updateAntecessorVisibility(props.idSecaoRoteiro, visibilidade.value);
+  storeMenuControl.updateSuccessorsVisibility(
+    props.idSecaoRoteiro,
+    visibilidade.value
+  );
+  storeMenuControl.updateAntecessorVisibility(
+    props.idSecaoRoteiro,
+    visibilidade.value
+  );
 };
 
 onMounted(() => {
