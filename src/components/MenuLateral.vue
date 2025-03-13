@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref, watch} from 'vue';
+import {ref, watch, onMounted, onUnmounted} from 'vue';
 import {useRouter} from 'vue-router';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
@@ -32,6 +32,29 @@ const handleRoteirosSalvos = (): void => {
     }, 1000);
   }
 };
+
+const handleScroll = () : void => {
+  const container = document.querySelector('.nav-scrollable-container');
+  alert('');
+  if (container) {
+    const event = new Event('scroll');
+    container.dispatchEvent(event);
+  }
+};
+
+onMounted(() => {
+  const container = document.querySelector('.alc-layout');
+  if (container) {
+    container.addEventListener('scroll', handleScroll);
+  }
+});
+
+onUnmounted(() => {
+  const container = document.querySelector('.nav-scrollable-container');
+  if (container) {
+    container.removeEventListener('scroll', handleScroll);
+  }
+});
 
 watch(
   () => router.currentRoute.value,

@@ -25,10 +25,20 @@ const { scrollToElement } = useScrollToElement();
 const filtroTexto = ref('');
 const showList = ref(false);
 const selectedProposicao = ref<Proposicao | null>(null);
+const isFixed = ref(false);
+
+const handleScroll = () :void => {
+  const container = document.querySelector('.nav-scrollable-container');
+  if (container) {
+    isFixed.value = container.scrollTop > 0;
+  }
+};
 
 watch(filtroTexto, (novoTexto) => {
   showList.value = !!novoTexto;
 });
+
+watch(() => filtroTexto.value, handleScroll);
 
 const proposicoesFiltradas = computed(() => {
   const texto = filtroTexto.value.toLowerCase();
@@ -79,7 +89,7 @@ watch(
 </script>
 
 <template>
-  <div class="relative mb-4">
+  <div class="relative mb-4" :class="{ 'fixed-filter': isFixed }">
     <div class="relative">
       <input
         id="texto-filtro"
@@ -480,5 +490,15 @@ watch(
 
 .-translate-y-1\/2 {
   transform: translateY(-50%);
+}
+
+.fixed-filter {
+  position: fixed;
+  top: 0;
+  width: calc(100% - 2rem); /* Ajuste conforme necessário */
+  z-index: 1000;
+  background-color: white;
+  padding: 1rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 </style>
