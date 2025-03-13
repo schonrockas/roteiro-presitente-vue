@@ -13,7 +13,7 @@ import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
 import {TextoInversaoPauta} from '@/core/textoPadraoEnum';
-import {CategoriaOrgao, Sessao} from '@/views/roteiro/domain/roteiro';
+import {CategoriaOrgao, Reuniao, Sessao} from '@/views/roteiro/domain/roteiro';
 import axios, {isUnauthorized, tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/ArquivoService';
 import WebSocketService from '@/services/WebsocketService';
@@ -38,7 +38,7 @@ import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
 import SeletorComissao from './components/SeletorComissao.vue';
 import SeletorReuniao from './components/SeletorReuniao.vue';
-import { useMenuControlStore } from '@/stores/useMenuControlStore';
+import {useMenuControlStore} from '@/stores/useMenuControlStore';
 import roteiroService from './service/roteiroService';
 
 const store = useRoteiroStore();
@@ -96,6 +96,14 @@ const atualizarReuniao = async (): Promise<void> => {
       })
       .catch((error) => msg.showError(tratarErroPadrao(error)))
       .finally(() => (processandoOrdemDia.value = false));
+
+    axios
+      .get<Reuniao>(`/v1/reunioes/${roteiroEmEdicao.reuniaoSelecionada?.value}`)
+      .then(({data}) => {
+        roteiroEmEdicao.substituirPlaceholders(data);
+      })
+      .catch((error) => msg.showError(tratarErroPadrao(error)));
+
     if (roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
       await nextTick();
       await loadOrdemTrabalho(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
@@ -150,7 +158,6 @@ const loadOrdemTrabalho = async (codReuniao: string): Promise<number> => {
   });
 };
 
-
 const loadInversaoPauta = (codReuniao: string): void => {
   processandoMenuLateral.value = true;
   axios
@@ -178,10 +185,17 @@ const loadInversaoPauta = (codReuniao: string): void => {
                 .join('')}
             </tbody>
           </table>`;
-        storeMenuControl.setVisibilityState(roteiroEmEdicao.roteiro.inversaoPauta.uuid, true);
-        roteiroEmEdicao.roteiro.inversaoPauta.valor = TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
+        storeMenuControl.setVisibilityState(
+          roteiroEmEdicao.roteiro.inversaoPauta.uuid,
+          true
+        );
+        roteiroEmEdicao.roteiro.inversaoPauta.valor =
+          TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
       } else {
-        storeMenuControl.setVisibilityState(roteiroEmEdicao.roteiro.inversaoPauta.uuid, false);
+        storeMenuControl.setVisibilityState(
+          roteiroEmEdicao.roteiro.inversaoPauta.uuid,
+          false
+        );
       }
     })
     .catch((error) => {

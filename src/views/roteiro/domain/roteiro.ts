@@ -7,6 +7,7 @@ import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {v4 as uuidv4} from 'uuid';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
+import {RoteiroPresidentePlaceholders} from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
 
 export class Orgao {
   id: number | undefined;
@@ -222,6 +223,74 @@ export default class RoteiroPresidente {
     this.reuniaoSelecionada = reuniaoSelecionada;
     this.roteiro = roteiro;
     this.comissaoSelecionada = comissaoSelecionada;
+  }
+
+  substituirPlaceholders(reuniao: Reuniao): void {
+    if (!this.roteiro) return;
+
+    const processarSecao = (secao: SecaoRoteiro | undefined): void => {
+      if (!secao || !secao.valor) return;
+
+      let valor = secao.valor;
+
+      // Substituir placeholders
+      RoteiroPresidentePlaceholders.forEach((placeholder) => {
+        switch (placeholder.placeholder) {
+          case '${numeroReuniao}':
+            valor = valor.replace(
+              new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
+              String(reuniao.numero)
+            );
+            break;
+          case '${tituloReuniao}':
+            valor = valor.replace(
+              new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
+              reuniao.titulo
+            );
+            break;
+          case '${dataReuniao}':
+            valor = valor.replace(
+              new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
+              reuniao.tituloDataToString
+            );
+            break;
+          case '${nomeComissao}':
+            if (this.comissaoSelecionada?.label) {
+              valor = valor.replace(
+                new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
+                this.comissaoSelecionada.label
+              );
+            }
+            break;
+        }
+      });
+
+      secao.valor = valor;
+    };
+
+    // Função para escapar caracteres especiais em expressões regulares
+    function escapeRegExp(string: string): string {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& significa a string inteira encontrada
+    }
+
+    // Processar seções principais
+    processarSecao(this.roteiro.abertura);
+    processarSecao(this.roteiro.apelido);
+    processarSecao(this.roteiro.atas);
+    processarSecao(this.roteiro.brevesComunicacoes);
+    processarSecao(this.roteiro.encerramento);
+    processarSecao(this.roteiro.expediente);
+    processarSecao(this.roteiro.introducaoOrdemDia);
+    processarSecao(this.roteiro.inversaoPauta);
+    processarSecao(this.roteiro.linkExpediente);
+    processarSecao(this.roteiro.ordemTrabalho);
+
+    // Processar seções avulsas
+    if (this.roteiro.secoesAvulsas) {
+      Object.values(this.roteiro.secoesAvulsas).forEach((secoes) => {
+        secoes.forEach((secao) => processarSecao(secao));
+      });
+    }
   }
 
   adicionarProposicaoRascunho(proposicao: Proposicao): void {

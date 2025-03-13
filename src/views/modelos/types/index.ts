@@ -18,3 +18,9 @@ export function getTipoProposicaoKeyByValue(value: string): string {
   }
   return '';
 }
+
+export type Placeholder = {
+  placeholder: string;
+  description: string;
+  examples: string;
+};

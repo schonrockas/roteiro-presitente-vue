@@ -1,11 +1,5 @@
 const currentYear = new Date().getFullYear();
 
-export type Placeholder = {
-  placeholder: string;
-  description: string;
-  examples: string;
-};
-
 export const proposicaoPlaceholders = [
   {
     placeholder: '${numeroProposicao}',
