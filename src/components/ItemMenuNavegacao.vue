@@ -40,6 +40,7 @@ const isVisivel = defineModel<boolean>({required: true});
       <LinkMenuLateral
         :titulo="titulo"
         :ancora="ancora"
+        :disabled="!isVisivel"
         :is-apresentando="isApresentando"
       />
       <template #toggle-button>

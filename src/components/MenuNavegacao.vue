@@ -76,7 +76,7 @@ const emit = defineEmits<{
     />
   </div>
   <ItemMenuNavegacao
-    v-if="roteiro.ordemTrabalho && roteiro.ordemTrabalho.valor"
+    v-if="roteiro.ordemTrabalho"
     :id="roteiro.ordemTrabalho.uuid"
     v-model="roteiro.ordemTrabalho.isVisivel"
     :titulo="roteiro.ordemTrabalho.titulo"
@@ -146,24 +146,6 @@ const emit = defineEmits<{
     @apresentar-secao="
       () =>
         emit('apresentar-secao', {uuidSecaoRoteiro: roteiro.expediente?.uuid})
-    "
-  />
-
-  <ItemMenuNavegacao
-    v-if="roteiro.linkExpediente"
-    :id="roteiro.linkExpediente.uuid"
-    v-model="roteiro.linkExpediente.isVisivel"
-    :titulo="roteiro.linkExpediente.titulo"
-    :ancora="roteiro.linkExpediente.uuid"
-    :enable-collapse="false"
-    :is-apresentando="
-      roteiro.linkExpediente.uuid === secaoRoteiroEmApresentacao
-    "
-    @apresentar-secao="
-      () =>
-        emit('apresentar-secao', {
-          uuidSecaoRoteiro: roteiro.linkExpediente?.uuid,
-        })
     "
   />
 

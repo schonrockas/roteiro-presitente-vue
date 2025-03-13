@@ -24,14 +24,16 @@ const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
   disabled: false,
 });
 
-const isEyeDisabled = computed(() => !menuControlStore.isVisible(props.ancora.replace('anchor-', '')));
+const isEyeDisabled = computed(
+  () => !menuControlStore.isVisible(props.ancora.replace('anchor-', ''))
+);
 
 const emit = defineEmits(['keyup', 'blur', 'click']);
 
 const {setScrolledElement, $reset} = useScrollingStore();
 
 const handleClick = async (): Promise<void> => {
-  if (isEyeDisabled.value) return;
+  if (isEyeDisabled.value && props.disabled) return;
   $reset();
   setScrolledElement(props.ancora);
   await nextTick();
@@ -42,7 +44,11 @@ const handleClick = async (): Promise<void> => {
 
 <template>
   <a
-    :class="['btn btn-link', props.isApresentando ? 'apresentando' : '', isEyeDisabled ? 'disabled' : '']"
+    :class="[
+      'btn btn-link',
+      props.isApresentando ? 'apresentando' : '',
+      isEyeDisabled || disabled ? 'disabled' : '',
+    ]"
     :menu-id="props.ancora"
     @click.prevent="handleClick"
   >

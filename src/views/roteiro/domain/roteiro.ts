@@ -112,12 +112,11 @@ export type Roteiro = {
   abertura: SecaoRoteiro;
   apelido: SecaoRoteiro;
   ordemTrabalhoVotacaoNominal?: RoteiroProcedimental;
-  ordemTrabalho?: SecaoRoteiro;
+  ordemTrabalho: SecaoRoteiro;
   atas: SecaoRoteiro;
   inversaoPauta: SecaoRoteiro;
   encerramento: SecaoRoteiro;
   expediente?: SecaoRoteiro;
-  linkExpediente?: SecaoRoteiro;
   brevesComunicacoes?: SecaoRoteiro;
   introducaoOrdemDia?: SecaoRoteiro;
   ordemDia: Sessao[];
@@ -131,7 +130,7 @@ export type Roteiro = {
 
 export const roteiroPadrao: Roteiro = {
   version: 1.0,
-  uuid: "",
+  uuid: '',
   apelido: {
     valor: 'Apelido (substituir)',
     titulo: 'Apelido',
@@ -186,12 +185,6 @@ export const roteiroPadrao: Roteiro = {
     isVisivel: true,
     uuid: uuidv4(),
   },
-  linkExpediente: {
-    valor: '',
-    titulo: 'Link Expediente',
-    isVisivel: true,
-    uuid: uuidv4(),
-  },
   ordemDia: [],
   secoesAvulsas: {
     SECOES_ABERTURA: [],
@@ -205,7 +198,7 @@ export const roteiroPadrao: Roteiro = {
 };
 
 export interface OrdemTrabalhoDTO {
-  ordemTrabalho?: SecaoRoteiro;
+  autoresOrdemTrabalho: string[];
   ordemTrabalhoNominal?: RoteiroProcedimental;
 }
 
@@ -261,14 +254,6 @@ export default class RoteiroPresidente {
               reuniao.tituloDataToString
             );
             break;
-          case '${nomeComissao}':
-            if (this.comissaoSelecionada?.label) {
-              valor = valor.replace(
-                new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
-                this.comissaoSelecionada.label
-              );
-            }
-            break;
         }
       });
 
@@ -289,7 +274,6 @@ export default class RoteiroPresidente {
     processarSecao(this.roteiro.expediente);
     processarSecao(this.roteiro.introducaoOrdemDia);
     processarSecao(this.roteiro.inversaoPauta);
-    processarSecao(this.roteiro.linkExpediente);
     processarSecao(this.roteiro.ordemTrabalho);
 
     // Processar seções avulsas
@@ -565,7 +549,6 @@ export default class RoteiroPresidente {
     };
 
     updateVisibility(this.roteiro?.abertura);
-    updateVisibility(this.roteiro?.linkExpediente);
     updateVisibility(this.roteiro?.atas);
     updateVisibility(this.roteiro?.expediente);
     updateVisibility(this.roteiro?.brevesComunicacoes);
@@ -667,13 +650,6 @@ export default class RoteiroPresidente {
     addSecaoSeVisivel(roteiro.inversaoPauta);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
-    if (
-      roteiro.expediente &&
-      roteiro.linkExpediente &&
-      roteiro.linkExpediente.valor
-    ) {
-      roteiro.expediente.valor += `<br> <br> <a href=https://${roteiro.linkExpediente.valor}>Link Expediente</a>`;
-    }
     addSecaoSeVisivel(roteiro.expediente);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_EXPEDIENTE);
     addSecaoSeVisivel(roteiro.introducaoOrdemDia);

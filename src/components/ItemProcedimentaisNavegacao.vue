@@ -16,6 +16,7 @@ export interface ItemProcedimentaisNavegacaoProps {
 
 const props = withDefaults(defineProps<ItemProcedimentaisNavegacaoProps>(), {
   enableCss: true,
+  uuidSecaoEmApresentacao: '',
 });
 
 export interface ProcedimentalNavegacaoEmits {
@@ -39,7 +40,11 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
   <div v-if="roteiroProcedimental">
     <div
       :id="`item-${roteiroProcedimental.uuid}`"
-      :class="props.enableCss ? 'nav-item sub-title flex-container item-procedimental' : ''"
+      :class="
+        props.enableCss
+          ? 'nav-item sub-title flex-container item-procedimental'
+          : ''
+      "
     >
       <LinkGroup
         :id="`${roteiroProcedimental.uuid}`"
@@ -97,7 +102,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
             v-model="roteiroProcedimental.encaminhamento.isVisivel"
             :is-apresentando="
               uuidSecaoEmApresentacao ===
-                roteiroProcedimental.encaminhamento.uuid
+              roteiroProcedimental.encaminhamento.uuid
             "
             :enable-collapse="false"
             titulo="Encaminhamento"
@@ -115,7 +120,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
             v-model="roteiroProcedimental.orientacaoBancada.isVisivel"
             :is-apresentando="
               uuidSecaoEmApresentacao ===
-                roteiroProcedimental.orientacaoBancada.uuid
+              roteiroProcedimental.orientacaoBancada.uuid
             "
             :enable-collapse="false"
             titulo="Orientação de Bancada"

@@ -12,13 +12,7 @@ import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
 import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
 import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
 import {useVisibilidade} from '@/composables/useVisibilidadeWs';
-import {TextoInversaoPauta} from '@/core/textoPadraoEnum';
-import {
-  CategoriaOrgao,
-  Reuniao,
-  OrdemTrabalhoDTO,
-  Sessao,
-} from '@/views/roteiro/domain/roteiro';
+import {CategoriaOrgao, Reuniao, Sessao} from '@/views/roteiro/domain/roteiro';
 import axios, {isUnauthorized, tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/ArquivoService';
 import WebSocketService from '@/services/WebsocketService';
@@ -45,8 +39,9 @@ import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
 import SeletorComissao from './components/SeletorComissao.vue';
 import SeletorReuniao from './components/SeletorReuniao.vue';
-import {useMenuControlStore} from '@/stores/useMenuControlStore';
 import roteiroService from './service/roteiroService';
+import ProcedimentalService from '../ordemDia/services/ProcedimentalService';
+import {RoteiroPlaceholder} from '../modelos/domain/RoteiroPresidentePlaceholders';
 
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
@@ -56,8 +51,6 @@ const sessionId = ref('');
 export interface RoteiroProps {
   codRoteiroPresidente?: string;
 }
-
-const storeMenuControl = useMenuControlStore();
 
 const props = defineProps<RoteiroProps>();
 const reuniaoSelecionada = ref<SelectOption>();
@@ -70,6 +63,8 @@ const router = useRouter();
 const processandoMenuLateral = ref(false);
 const processandoObterRoteiro = ref(false);
 const processandoOrdemDia = ref(false);
+const processandoInversaoPauta = ref(false);
+const processandoInversaoOrdemTrabalho = ref(false);
 
 const isEdicao = computed(() => {
   return !!route.params.codRoteiroPresidente;
@@ -89,6 +84,58 @@ const obterRoteiroParaEdicao = (): void => {
       msg.showError(tratarErroPadrao(error));
     })
     .finally(() => (processandoObterRoteiro.value = false));
+};
+
+const obterProcedimentaisComissoes = (): void => {
+  processandoInversaoPauta.value = true;
+  processandoInversaoOrdemTrabalho.value = true;
+
+  ProcedimentalService.loadOrdemTrabalho(
+    roteiroEmEdicao.reuniaoSelecionada?.value ?? '',
+    roteiroEmEdicao.roteiro.uuid ?? ''
+  )
+    .then((ordemTrabalhoDTO) => {
+      if (ordemTrabalhoDTO.autoresOrdemTrabalho.length > 0) {
+        roteiroEmEdicao.roteiro.ordemTrabalho.valor =
+          roteiroEmEdicao.roteiro.ordemTrabalho.valor.replace(
+            RoteiroPlaceholder.autorOrdemTrabalho,
+            ordemTrabalhoDTO.autoresOrdemTrabalho.join(', ')
+          );
+        roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel = true;
+        roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal =
+          ordemTrabalhoDTO.ordemTrabalhoNominal;
+      } else {
+        roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel = false;
+      }
+    })
+    .catch((error) => {
+      msg.showError(error);
+    })
+    .finally(() => {
+      processandoInversaoOrdemTrabalho.value = false;
+    });
+
+  ProcedimentalService.loadInversaoPauta(
+    roteiroEmEdicao.reuniaoSelecionada?.value ?? ''
+  )
+    .then((inversaoPautaTable) => {
+      if (inversaoPautaTable) {
+        roteiroEmEdicao.roteiro.inversaoPauta.valor =
+          roteiroEmEdicao.roteiro.inversaoPauta.valor.replace(
+            RoteiroPlaceholder.inversaoPauta,
+            inversaoPautaTable
+          );
+        roteiroEmEdicao.roteiro.inversaoPauta.isVisivel = true;
+      } else {
+        roteiroEmEdicao.roteiro.inversaoPauta.isVisivel = false;
+      }
+    })
+    .catch((error) => {
+      msg.showError(error);
+    })
+    .finally(() => {
+      processandoInversaoPauta.value = false;
+    });
 };
 
 const atualizarReuniao = async (): Promise<void> => {
@@ -113,11 +160,7 @@ const atualizarReuniao = async (): Promise<void> => {
 
     if (roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
       await nextTick();
-      await loadOrdemTrabalho(
-        roteiroEmEdicao.reuniaoSelecionada?.value ?? '',
-        roteiroEmEdicao.roteiro.uuid ?? ''
-      );
-      loadInversaoPauta(roteiroEmEdicao.reuniaoSelecionada?.value ?? '');
+      obterProcedimentaisComissoes();
     }
   } catch (error) {
     msg.showError(tratarErroPadrao(error));
@@ -143,78 +186,6 @@ const salvar = (showMessage: boolean, resolve?: () => void): void => {
         msg.showSuccess('Roteiro salvo com sucesso');
       }
       resolve?.();
-    })
-    .catch((error) => {
-      msg.showError(tratarErroPadrao(error));
-    })
-    .finally(() => {
-      processandoMenuLateral.value = false;
-    });
-};
-
-const loadOrdemTrabalho = async (
-  codReuniao: string,
-  uuid: string
-): Promise<void> => {
-  return new Promise((resolve, reject) => {
-    axios
-      .post<OrdemTrabalhoDTO>(
-        `/v1/reunioes/ordemTrabalho/${codReuniao}/roteiro/${uuid}`
-      )
-      .then(({data}) => {
-        if (data) {
-          roteiroEmEdicao.roteiro.ordemTrabalho = data.ordemTrabalho;
-          roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal =
-            data.ordemTrabalhoNominal;
-        }
-        resolve();
-      })
-      .catch((error) => {
-        console.error('Erro ao carregar ordem de trabalho:', error);
-        reject(error);
-      });
-  });
-};
-
-const loadInversaoPauta = (codReuniao: string): void => {
-  processandoMenuLateral.value = true;
-  axios
-    .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
-    .then(({data}) => {
-      if (data.length > 0) {
-        const formattedData = `<table border="1" style="width: 100%" class="table-autores-inversao-pauta">
-            <thead>
-              <tr>
-                <td><b>Autor</b></td>
-                <td><b>Item</b></td>
-                <td><b>Proposição</b></td>
-              </tr>
-            </thead>
-            <tbody>
-              ${data
-                .map(
-                  (item) => `
-                  <tr>
-                    <td>${item.nomeAutor}</td>
-                    <td>${item.item}</td>
-                    <td>${item.proposicao}</td>
-                  </tr>`
-                )
-                .join('')}
-            </tbody>
-          </table>`;
-        storeMenuControl.setVisibilityState(
-          roteiroEmEdicao.roteiro.inversaoPauta.uuid,
-          true
-        );
-        roteiroEmEdicao.roteiro.inversaoPauta.valor =
-          TextoInversaoPauta.padrao.replace('{inversaoPauta}', formattedData);
-      } else {
-        storeMenuControl.setVisibilityState(
-          roteiroEmEdicao.roteiro.inversaoPauta.uuid,
-          false
-        );
-      }
     })
     .catch((error) => {
       msg.showError(tratarErroPadrao(error));
@@ -477,6 +448,10 @@ const obterRoteiroOrgao = async (): Promise<void> => {
             v-model="roteiroEmEdicao.roteiro"
             :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
             :is-edicao="isEdicao"
+            :processando-inversao-pauta="processandoInversaoPauta"
+            :processando-inversao-ordem-trabalho="
+              processandoInversaoOrdemTrabalho
+            "
             @atualizar-reuniao="atualizarReuniao"
             @enviar-atualizacao-campo="
               (payload) => enviarAtualizacaoCampo(payload.uuid, payload.valor)
@@ -539,10 +514,7 @@ const obterRoteiroOrgao = async (): Promise<void> => {
 
             <template #ordem-trabalho>
               <ItemProcedimental
-                v-if="
-                  roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal &&
-                  roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal.anuncio
-                "
+                v-if="roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal"
                 :id="roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal.uuid"
                 v-model="roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal"
                 :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
@@ -561,53 +533,13 @@ const obterRoteiroOrgao = async (): Promise<void> => {
                     })
                 "
                 @blur="() => enviarTerminoEdicaoCampo"
-                @mudancaItemProcedimental="
+                @mudanca-item-procedimental="
                   (payload) =>
                     enviarAtualizacaoCampo(
                       payload.uuidSecaoRoteiro,
                       payload.valor
                     )
                 "
-              />
-
-              <SecaoDocumento
-                v-if="
-                  roteiroEmEdicao.roteiro.ordemTrabalho &&
-                  roteiroEmEdicao.roteiro.ordemTrabalho.valor
-                "
-                :id="roteiroEmEdicao.roteiro.ordemTrabalho.uuid"
-                v-show="roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel"
-                v-model="roteiroEmEdicao.roteiro.ordemTrabalho"
-                :ancora="roteiroEmEdicao.roteiro.ordemTrabalho?.uuid"
-                :is-apresentando="
-                  roteiroEmEdicao.roteiro.ordemTrabalho?.uuid ===
-                  secaoRoteiroEmApresentacao
-                "
-                :em-edicao="
-                  estadoSecoesRoteiro.get(
-                    roteiroEmEdicao.roteiro.ordemTrabalho?.uuid
-                  )?.emEdicao
-                "
-                :msg-edicao="
-                  estadoSecoesRoteiro.get(
-                    roteiroEmEdicao.roteiro.ordemTrabalho?.uuid
-                  )?.msgEdicao
-                "
-                @keyup="
-                  () =>
-                    enviarAtualizacaoCampo(
-                      roteiroEmEdicao.roteiro.ordemTrabalho?.uuid,
-                      roteiroEmEdicao.roteiro.ordemTrabalho?.valor
-                    )
-                "
-                @apresentar-secao="
-                  () =>
-                    enviarMensagemAvancarSlide({
-                      uuidSecaoRoteiro:
-                        store.roteiroEmEdicao.roteiro.ordemTrabalho?.uuid,
-                    })
-                "
-                @blur="() => enviarTerminoEdicaoCampo"
               />
             </template>
 

@@ -9,10 +9,14 @@ export interface RoteiroFormProps {
   secaoRoteiroEmApresentacao: string | undefined;
   isEdicao: boolean;
   tituloEditavel?: boolean;
+  processandoInversaoPauta?: boolean;
+  processandoInversaoOrdemTrabalho?: boolean;
 }
 
 const props = withDefaults(defineProps<RoteiroFormProps>(), {
   tituloEditavel: false,
+  processandoInversaoPauta: false,
+  processandoInversaoOrdemTrabalho: false,
 });
 
 const roteiro = defineModel<Roteiro>({required: true});
@@ -132,6 +136,38 @@ const formatarMotivoCancelamento = (): void => {
     <slot name="ordem-trabalho" />
 
     <SecaoDocumento
+      v-if="roteiro.ordemTrabalho"
+      v-show="roteiro.ordemTrabalho.isVisivel"
+      :id="roteiro.ordemTrabalho.uuid"
+      v-model="roteiro.ordemTrabalho"
+      :ancora="roteiro.ordemTrabalho?.uuid"
+      :is-apresentando="
+        roteiro.ordemTrabalho?.uuid === secaoRoteiroEmApresentacao
+      "
+      :em-edicao="
+        estadoSecoesRoteiro.get(roteiro.ordemTrabalho?.uuid)?.emEdicao
+      "
+      :msg-edicao="
+        estadoSecoesRoteiro.get(roteiro.ordemTrabalho?.uuid)?.msgEdicao
+      "
+      :is-loading="processandoInversaoOrdemTrabalho"
+      @keyup="
+        () =>
+          emit('enviarAtualizacaoCampo', {
+            uuid: roteiro.ordemTrabalho?.uuid,
+            valor: roteiro.ordemTrabalho?.valor,
+          })
+      "
+      @apresentar-secao="
+        () =>
+          emit('enviarMensagemAvancarSlide', {
+            uuidSecaoRoteiro: roteiro.ordemTrabalho?.uuid,
+          })
+      "
+      @blur="() => emit('enviarTerminoEdicaoCampo')"
+    />
+
+    <SecaoDocumento
       v-show="roteiro.atas.isVisivel"
       :id="roteiro.atas.uuid"
       key="atas"
@@ -201,6 +237,7 @@ const formatarMotivoCancelamento = (): void => {
         estadoSecoesRoteiro.get(roteiro.inversaoPauta.uuid)?.msgEdicao
       "
       :titulo-editavel="tituloEditavel"
+      :is-loading="processandoInversaoPauta"
       @keyup="
         () =>
           emit('enviarAtualizacaoCampo', {
@@ -282,51 +319,6 @@ const formatarMotivoCancelamento = (): void => {
     />
 
     <SecaoDocumento
-      v-if="roteiro.linkExpediente"
-      v-show="roteiro.linkExpediente.isVisivel"
-      :id="roteiro.linkExpediente.uuid"
-      key="linkExpediente"
-      v-model="roteiro.linkExpediente"
-      :ancora="roteiro.linkExpediente.uuid"
-      :is-apresentando="roteiro.expediente?.uuid === secaoRoteiroEmApresentacao"
-      :row="1"
-      :esconder-text-area="true"
-      :titulo-editavel="tituloEditavel"
-    >
-      <template #conteudoSecao>
-        <InputLink
-          v-if="roteiro.linkExpediente"
-          v-model="roteiro.linkExpediente.valor"
-          label="Link Expediente"
-          :em-edicao="
-            estadoSecoesRoteiro.get(roteiro.linkExpediente.uuid)?.emEdicao
-          "
-          :msg-edicao="
-            estadoSecoesRoteiro.get(roteiro.linkExpediente.uuid)?.msgEdicao
-          "
-          @blur="() => emit('enviarTerminoEdicaoCampo')"
-          @apresentar-secao="
-            () =>
-              roteiro.linkExpediente
-                ? emit('enviarMensagemAvancarSlide', {
-                    uuidSecaoRoteiro: roteiro.linkExpediente.uuid,
-                  })
-                : null
-          "
-          @keyup="
-            () =>
-              roteiro.linkExpediente
-                ? emit('enviarAtualizacaoCampo', {
-                    uuid: roteiro.linkExpediente.uuid,
-                    valor: roteiro.linkExpediente.valor,
-                  })
-                : null
-          "
-        />
-      </template>
-    </SecaoDocumento>
-
-    <SecaoDocumento
       v-if="roteiro.brevesComunicacoes"
       v-show="roteiro.brevesComunicacoes.isVisivel"
       :id="roteiro.brevesComunicacoes.uuid"
@@ -364,7 +356,7 @@ const formatarMotivoCancelamento = (): void => {
     />
 
     <SecaoAvulsa
-      :key="roteiro.linkExpediente?.uuid ?? roteiro.brevesComunicacoes?.uuid"
+      :key="roteiro.expediente?.uuid ?? roteiro.brevesComunicacoes?.uuid"
       v-model="roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE]"
       @blur="() => emit('enviarTerminoEdicaoCampo')"
       @keyup="

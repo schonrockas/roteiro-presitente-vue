@@ -54,8 +54,11 @@ watch(
 <template>
   <font-awesome-icon
     :tabindex="0"
-    :class="['icon-eye', visibilidadeStore ? 'visivel' : 'oculto']"
-    :icon="['fa', visibilidadeStore ? 'eye' : 'eye-slash']"
+    :class="[
+      'icon-eye',
+      visibilidadeStore && visibilidade ? 'visivel' : 'oculto',
+    ]"
+    :icon="['fa', visibilidadeStore && visibilidade ? 'eye' : 'eye-slash']"
     alt="Controle de visão"
     title="Mostrar/Esconder Componente"
     @click="alternarVisibilidade"
