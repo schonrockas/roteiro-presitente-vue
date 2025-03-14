@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {onBeforeUnmount, onMounted} from 'vue';
-import RoteiroForm from '@/views/roteiro/RoteiroForm.vue';
+import RoteiroForm from '@/views/roteiro/components/RoteiroForm.vue';
 import {storeToRefs} from 'pinia';
 import {useModeloStore} from '@/stores/useModeloStore';
 import {useRoteiroModeloApi} from './composables/UseRoteiroModeloApi';

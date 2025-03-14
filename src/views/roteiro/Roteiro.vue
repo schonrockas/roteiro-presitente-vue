@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import MenuRoteiro from '@/components/MenuRoteiro.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
-import RoteiroForm from './RoteiroForm.vue';
+import RoteiroForm from './components/RoteiroForm.vue';
 import arquivoService from '@/services/ArquivoService';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import OrdemDia from '@/views/ordemDia/OrdemDia.vue';

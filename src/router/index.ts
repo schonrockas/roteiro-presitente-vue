@@ -1,6 +1,7 @@
 import {createRouter, createWebHistory} from 'vue-router';
 import roteiroRoutes from '@/views/roteiro/router';
 import modelosRoutes from '@/views/modelos/router';
+import ApresentacaoRoutes from '@/views/apresentacao/router';
 import AuthService from '@/auth/AuthService';
 import UsuarioService from '@/models/usuario/services/UsuarioService';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
@@ -13,6 +14,7 @@ const router = createRouter({
   routes: [
     ...roteiroRoutes,
     ...modelosRoutes,
+    ...ApresentacaoRoutes,
     {
       path: '/forbidden',
       name: 'forbidden',

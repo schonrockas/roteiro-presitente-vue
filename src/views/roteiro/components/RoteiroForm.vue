@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {Roteiro, TipoEncerramento} from './domain/roteiro';
+import {Roteiro, TipoEncerramento} from '../domain/roteiro';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {PosSecaoAvulsaoRoteiro} from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
