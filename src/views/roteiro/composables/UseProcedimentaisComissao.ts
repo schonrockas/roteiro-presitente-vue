@@ -13,9 +13,6 @@ export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
   const processandoInversaoPauta = ref(false);
   const processandoInversaoOrdemTrabalho = ref(false);
 
-  /**
-   * Loads procedimentals for commissions
-   */
   const obterProcedimentaisComissoes = async (): Promise<void> => {
     processandoInversaoPauta.value = true;
     processandoInversaoOrdemTrabalho.value = true;
