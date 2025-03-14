@@ -29,9 +29,8 @@ import {Perfil} from '@/models/usuario/negocio/Usuario';
 import SeletorComissao from './components/SeletorComissao.vue';
 import SeletorReuniao from './components/SeletorReuniao.vue';
 import roteiroService from './service/roteiroService';
-import ProcedimentalService from '../ordemDia/services/ProcedimentalService';
-import {RoteiroPlaceholder} from '../modelos/domain/RoteiroPresidentePlaceholders';
 import {useRoteiroWebSocket} from './composables/UseRoteiroWebSocket';
+import {useProcedimentaisComissao} from './composables/UseProcedimentaisComissao';
 
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
@@ -54,8 +53,6 @@ const {usuarioLogado} = useUsuarioStore();
 const processandoMenuLateral = ref(false);
 const processandoObterRoteiro = ref(false);
 const processandoOrdemDia = ref(false);
-const processandoInversaoPauta = ref(false);
-const processandoInversaoOrdemTrabalho = ref(false);
 
 const isEdicao = computed(() => {
   return !!route.params.codRoteiroPresidente;
@@ -77,57 +74,11 @@ const obterRoteiroParaEdicao = (): void => {
     .finally(() => (processandoObterRoteiro.value = false));
 };
 
-const obterProcedimentaisComissoes = (): void => {
-  processandoInversaoPauta.value = true;
-  processandoInversaoOrdemTrabalho.value = true;
-
-  ProcedimentalService.loadOrdemTrabalho(
-    roteiroEmEdicao.reuniaoSelecionada?.value ?? '',
-    roteiroEmEdicao.roteiro.uuid ?? ''
-  )
-    .then((ordemTrabalhoDTO) => {
-      if (ordemTrabalhoDTO.autoresOrdemTrabalho.length > 0) {
-        roteiroEmEdicao.roteiro.ordemTrabalho.valor =
-          roteiroEmEdicao.roteiro.ordemTrabalho.valor.replace(
-            RoteiroPlaceholder.autorOrdemTrabalho,
-            ordemTrabalhoDTO.autoresOrdemTrabalho.join(', ')
-          );
-        roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel = true;
-        roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal =
-          ordemTrabalhoDTO.ordemTrabalhoNominal;
-      } else {
-        roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel = false;
-      }
-    })
-    .catch((error) => {
-      msg.showError(error);
-    })
-    .finally(() => {
-      processandoInversaoOrdemTrabalho.value = false;
-    });
-
-  ProcedimentalService.loadInversaoPauta(
-    roteiroEmEdicao.reuniaoSelecionada?.value ?? ''
-  )
-    .then((inversaoPautaTable) => {
-      if (inversaoPautaTable) {
-        roteiroEmEdicao.roteiro.inversaoPauta.valor =
-          roteiroEmEdicao.roteiro.inversaoPauta.valor.replace(
-            RoteiroPlaceholder.inversaoPauta,
-            inversaoPautaTable
-          );
-        roteiroEmEdicao.roteiro.inversaoPauta.isVisivel = true;
-      } else {
-        roteiroEmEdicao.roteiro.inversaoPauta.isVisivel = false;
-      }
-    })
-    .catch((error) => {
-      msg.showError(error);
-    })
-    .finally(() => {
-      processandoInversaoPauta.value = false;
-    });
-};
+const {
+  processandoInversaoPauta,
+  processandoInversaoOrdemTrabalho,
+  obterProcedimentaisComissoes,
+} = useProcedimentaisComissao(roteiroEmEdicao);
 
 const atualizarReuniao = async (): Promise<void> => {
   try {
