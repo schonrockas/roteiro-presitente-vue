@@ -31,6 +31,21 @@ export type AtualizarSlidesMessage = {
   slides: string;
 };
 
+export type EnviarApresentandoMessageType = (
+  conteudoSlide: SecaoRoteiro
+) => void;
+export type HandleMensagemApresentacaoType = (
+  message: ApresentacaoMessage
+) => void;
+export type SetProposicaoEmApresentacaoType = (
+  uuidSecaoRoteiro: string
+) => void;
+export type EnviarMensagemAvancarSlideType = (param: AvancarSlideParam) => void;
+export type ResetCamposApresentacaoType = () => void;
+export type EnviarMensagemProximoSlideType = (indiceSlide: number) => void;
+export type EnviarMensagemAckType = () => void;
+export type EnviarMensagemAtualizarSlidesType = () => void;
+
 export function useHandleApresentacao(
   roteiro?: Roteiro | null,
   codRoteiroPresidente?: string
@@ -42,14 +57,14 @@ export function useHandleApresentacao(
   topicoAtualizarSlides: ComputedRef<string>;
   isApresentando: ComputedRef<boolean>;
   secaoRoteiroEmApresentacao: typeof secaoRoteiroEmApresentacao;
-  enviarApresentandoMessage: (conteudoSlide: SecaoRoteiro) => void;
-  handleMensagemApresentacao: (message: ApresentacaoMessage) => void;
-  setProposicaoEmApresentacao: (uuidSecaoRoteiro: string) => void;
-  enviarMensagemAvancarSlide: (param: AvancarSlideParam) => void;
-  $resetCamposApresentacao: () => void;
-  enviarMensagemProximoSlide: (indiceSlide: number) => void;
-  enviarMensagemAck: () => void;
-  enviarMensagemAtualizarSlides: () => void;
+  enviarApresentandoMessage: EnviarApresentandoMessageType;
+  handleMensagemApresentacao: HandleMensagemApresentacaoType;
+  setProposicaoEmApresentacao: SetProposicaoEmApresentacaoType;
+  enviarMensagemAvancarSlide: EnviarMensagemAvancarSlideType;
+  $resetCamposApresentacao: ResetCamposApresentacaoType;
+  enviarMensagemProximoSlide: EnviarMensagemProximoSlideType;
+  enviarMensagemAck: EnviarMensagemAckType;
+  enviarMensagemAtualizarSlides: EnviarMensagemAtualizarSlidesType;
 } {
   const topicoApresentacao = computed(
     () =>

@@ -24,23 +24,35 @@ export type SecaoAvulsaExclusaoMessage = {
   tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro;
 };
 
+export type EnviarAtualizacaoSecaoAvulsaType = (
+  secaoAvulsa: SecaoRoteiro,
+  tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro
+) => void;
+
+export type EnviarExclusaoSecaoAvulsaType = (
+  indexSecao: number,
+  uuid: string,
+  tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro
+) => void;
+
+export type HandleMensagemSecaoAvulsaType = (
+  message: SecaoAvulsaMessage
+) => void;
+
+export type HandleExclusaoSecaoAvulsaType = (
+  message: SecaoAvulsaExclusaoMessage
+) => void;
+
 export function useSecaoAvulsaWs(
   roteiro: Roteiro,
   sessionId: Ref<string>
 ): {
   topicoSecaoAvulsa: Ref<string>;
   topicoSecaoAvulsaExcluir: Ref<string>;
-  enviarAtualizacaoSecaoAvulsa: (
-    secaoAvulsa: SecaoRoteiro,
-    tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro
-  ) => void;
-  enviarExclusaoSecaoAvulsa: (
-    indexSecao: number,
-    uuid: string,
-    tipoSecaoAvulsa: PosSecaoAvulsaoRoteiro
-  ) => void;
-  handleMensagemSecaoAvulsa: (message: SecaoAvulsaMessage) => void;
-  handleExclusaoSecaoAvulsa: (message: SecaoAvulsaExclusaoMessage) => void;
+  enviarAtualizacaoSecaoAvulsa: EnviarAtualizacaoSecaoAvulsaType;
+  enviarExclusaoSecaoAvulsa: EnviarExclusaoSecaoAvulsaType;
+  handleMensagemSecaoAvulsa: HandleMensagemSecaoAvulsaType;
+  handleExclusaoSecaoAvulsa: HandleExclusaoSecaoAvulsaType;
 } {
   const topicoSecaoAvulsa = computed(
     () =>

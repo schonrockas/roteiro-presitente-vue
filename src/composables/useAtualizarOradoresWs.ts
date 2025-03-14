@@ -13,6 +13,14 @@ export type OradorMessage = {
   indexProposicao: number;
 };
 
+export type EnviarMensagemAtualizarOradoresType = (
+  message: OradorMessage
+) => void;
+
+export type HandleMessagemAtualizarOradoresType = (
+  message: OradorMessage
+) => void;
+
 export function decodeOradores(base64String: string): Orador[] {
   try {
     const binaryString = atob(base64String);
@@ -22,7 +30,7 @@ export function decodeOradores(base64String: string): Orador[] {
       byteArray[i] = binaryString.charCodeAt(i);
     }
 
-    const decompressedData = pako.inflate(byteArray, { to: 'string' });
+    const decompressedData = pako.inflate(byteArray, {to: 'string'});
     return JSON.parse(decompressedData) as Orador[];
   } catch (error) {
     console.error('Erro ao decodificar os oradores:', error);
@@ -35,8 +43,8 @@ export function useAtualizarOradoresWs(
   sessionId: Ref<string>
 ): {
   topicoAtualizarOradores: Ref<string>;
-  enviarMensagemAtualizarOradores: (message: OradorMessage) => void;
-  handleMessagemAtualizarOradores: (message: OradorMessage) => void;
+  enviarMensagemAtualizarOradores: EnviarMensagemAtualizarOradoresType;
+  handleMessagemAtualizarOradores: HandleMessagemAtualizarOradoresType;
 } {
   const topicoAtualizarOradores = computed(
     () => `roteiroPresidente/${roteiro.codRoteiroPresidente}/oradores/atualizar`

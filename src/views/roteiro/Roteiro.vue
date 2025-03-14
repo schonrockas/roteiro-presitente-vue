@@ -3,19 +3,9 @@ import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import MenuRoteiro from '@/components/MenuRoteiro.vue';
 import SecaoDocumento from '@/components/SecaoDocumento.vue';
 import RoteiroForm from './RoteiroForm.vue';
-import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
-import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
-import {useOradorWs} from '@/composables/useOradorWs';
-import {useOrdemDiaWs} from '@/composables/useOrdemDiaWs';
-import {useProcedimentalWs} from '@/composables/useProcedimentalWs';
-import {useRoteiroEdicaoWs} from '@/composables/useRoteiroEdicaoWs';
-import {useSecaoAvulsaOrdemDiaWs} from '@/composables/useSecaoAvulsaOrdemDiaWs';
-import {useSecaoAvulsaWs} from '@/composables/useSecaoAvulsaWs';
-import {useVisibilidade} from '@/composables/useVisibilidadeWs';
 import {CategoriaOrgao, Reuniao, Sessao} from '@/views/roteiro/domain/roteiro';
 import axios, {isUnauthorized, tratarErroPadrao} from '@/plugins/axios';
 import arquivoService from '@/services/ArquivoService';
-import WebSocketService from '@/services/WebsocketService';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import {useCustomToast} from '@/utils/messageToast';
 import OrdemDia from '@/views/ordemDia/OrdemDia.vue';
@@ -34,7 +24,6 @@ import {useRoute, useRouter} from 'vue-router';
 import VisualizadorPDF from '../pdf/VisualizadorPDF.vue';
 import AlertBanner from '@/components/AlertBanner.vue';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
-import {useAtualizarOradoresWs} from '@/composables/useAtualizarOradoresWs';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {Perfil} from '@/models/usuario/negocio/Usuario';
 import SeletorComissao from './components/SeletorComissao.vue';
@@ -42,11 +31,11 @@ import SeletorReuniao from './components/SeletorReuniao.vue';
 import roteiroService from './service/roteiroService';
 import ProcedimentalService from '../ordemDia/services/ProcedimentalService';
 import {RoteiroPlaceholder} from '../modelos/domain/RoteiroPresidentePlaceholders';
+import {useRoteiroWebSocket} from './composables/UseRoteiroWebSocket';
 
 const store = useRoteiroStore();
 const {roteiroEmEdicao} = store;
 const {salvarRoteiro} = store;
-const sessionId = ref('');
 
 export interface RoteiroProps {
   codRoteiroPresidente?: string;
@@ -58,6 +47,8 @@ const reuniaoSelecionada = ref<SelectOption>();
 const msg = useCustomToast();
 const route = useRoute();
 const router = useRouter();
+
+const {usuarioLogado} = useUsuarioStore();
 
 // Cadastro | Edição
 const processandoMenuLateral = ref(false);
@@ -199,76 +190,21 @@ const salvar = (showMessage: boolean, resolve?: () => void): void => {
 
 const {
   estadoSecoesRoteiro,
-  contador,
-  emEdicao,
-  resetarEstadoSecoesRoteiro,
-  setarSessionId,
-} = useEstadoEdicaoSimultanea();
-
-const {usuarioLogado} = useUsuarioStore();
-
-const {enviarAtualizacaoCampo, handleMensagemRoteiro, topicoRoteiroCampo} =
-  useRoteiroEdicaoWs(roteiroEmEdicao, sessionId);
-
-const {
-  enviarAtualizacaoSecaoAvulsa,
-  handleMensagemSecaoAvulsa,
-  topicoSecaoAvulsaExcluir,
-  handleExclusaoSecaoAvulsa,
-  enviarExclusaoSecaoAvulsa,
-  topicoSecaoAvulsa,
-} = useSecaoAvulsaWs(roteiroEmEdicao, sessionId);
-
-const {handleMensagemOrdemDia, enviarAtualizacaoOrdemDia, topicoOrdemDia} =
-  useOrdemDiaWs(roteiroEmEdicao, sessionId);
-
-const {
-  enviarAtualizacaoSecaoAvulsaOrdemDia,
-  handleMensagemOrdemDiaSecaoAvulsa,
-  topicoSecaoAvulsaOrdemDia,
-  topicoExclusaoSecaoAvulsaOrdemDia,
-  handleExcluirSecaoOrdemDia,
-  enviarExclusaoSecaoAvulsaOrdemDia,
-} = useSecaoAvulsaOrdemDiaWs(roteiroEmEdicao, sessionId);
-
-const {
-  enviarAtualizacaoProcedimental,
-  handleMensagemProcedimental,
-  topicoProcedimental,
-} = useProcedimentalWs(roteiroEmEdicao, sessionId);
-
-const {
   isApresentando,
   secaoRoteiroEmApresentacao,
+  enviarAtualizacaoCampo,
+  enviarAtualizacaoSecaoAvulsa,
+  enviarExclusaoSecaoAvulsa,
+  enviarAtualizacaoOrdemDia,
+  enviarAtualizacaoSecaoAvulsaOrdemDia,
+  enviarExclusaoSecaoAvulsaOrdemDia,
+  enviarAtualizacaoProcedimental,
   enviarMensagemAvancarSlide,
-  handleMensagemApresentacao,
-  topicoApresentacao,
-  $resetCamposApresentacao,
-  enviarMensagemAck,
   enviarMensagemAtualizarSlides,
-} = useHandleApresentacao(roteiroEmEdicao);
-
-const {handleMessagemOrador, topicoOrador} = useOradorWs(
-  roteiroEmEdicao,
-  sessionId
-);
-
-const {
-  topicoAtualizarOradores,
   enviarMensagemAtualizarOradores,
-  handleMessagemAtualizarOradores,
-} = useAtualizarOradoresWs(roteiroEmEdicao, sessionId);
-
-const {topicoVisibilidade, handleMensagemVisibilidade} =
-  useVisibilidade(roteiroEmEdicao);
-
-watch(contador, (novoValor) => {
-  if (emEdicao.value && novoValor >= 5) {
-    contador.value = 0;
-    emEdicao.value = false;
-    resetarEstadoSecoesRoteiro();
-  }
-});
+  setupWebSocketConnection,
+  cleanupWebSocket,
+} = useRoteiroWebSocket(roteiroEmEdicao, isEdicao);
 
 //----- FIM lógica websocket. ------
 const enviarTerminoEdicaoCampo = (): void => {
@@ -307,7 +243,6 @@ const atualizarOradores = async (): Promise<void> => {
     processandoOrdemDia.value = false;
   }
 };
-let intervalId;
 let pingIntervalId: ReturnType<typeof setInterval>;
 
 //Mounted | Unmounted
@@ -316,61 +251,7 @@ onMounted(async () => {
     obterRoteiroParaEdicao();
     roteiroEmEdicao.codRoteiroPresidente = props.codRoteiroPresidente || null;
     if (roteiroEmEdicao.codRoteiroPresidente) {
-      WebSocketService.connect()
-        .then((id) => {
-          sessionId.value = id;
-          setarSessionId(sessionId.value);
-          WebSocketService.subscribe(
-            topicoRoteiroCampo.value,
-            handleMensagemRoteiro
-          );
-          WebSocketService.subscribe(
-            topicoOrdemDia.value,
-            handleMensagemOrdemDia
-          );
-          WebSocketService.subscribe(
-            topicoSecaoAvulsa.value,
-            handleMensagemSecaoAvulsa
-          );
-          WebSocketService.subscribe(
-            topicoSecaoAvulsaOrdemDia.value,
-            handleMensagemOrdemDiaSecaoAvulsa
-          );
-          WebSocketService.subscribe(
-            topicoProcedimental.value,
-            handleMensagemProcedimental
-          );
-          WebSocketService.subscribe(
-            topicoApresentacao.value,
-            handleMensagemApresentacao
-          );
-          WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
-          WebSocketService.subscribe(
-            topicoSecaoAvulsaExcluir.value,
-            handleExclusaoSecaoAvulsa
-          );
-          WebSocketService.subscribe(
-            topicoExclusaoSecaoAvulsaOrdemDia.value,
-            handleExcluirSecaoOrdemDia
-          );
-          WebSocketService.subscribe(
-            topicoVisibilidade.value,
-            handleMensagemVisibilidade
-          );
-          WebSocketService.subscribe(
-            topicoAtualizarOradores.value,
-            handleMessagemAtualizarOradores
-          );
-          enviarMensagemAck();
-        })
-        .catch(() => {
-          msg.showError('Erro ao tentar estabelecer conexão via websocket.');
-        });
-      intervalId = setInterval(() => {
-        if (emEdicao.value) {
-          contador.value += 1;
-        }
-      }, 1000);
+      setupWebSocketConnection();
     }
   } else {
     obterRoteiroOrgao();
@@ -381,11 +262,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   store.$reset();
-  $resetCamposApresentacao();
-  WebSocketService.disconnect();
-  if (intervalId) {
-    clearInterval(intervalId);
-  }
+  cleanupWebSocket();
   if (pingIntervalId) {
     clearInterval(pingIntervalId);
   }
