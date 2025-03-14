@@ -1,0 +1,37 @@
+import {ref, onBeforeUnmount, onMounted, Ref} from 'vue';
+import axios, {isUnauthorized} from '@/plugins/axios';
+
+export function useServiceStatus(): {
+  isServiceDown: Ref<boolean>;
+} {
+  const isServiceDown = ref(false);
+  let pingIntervalId: ReturnType<typeof setInterval>;
+
+  const checkServiceStatus = async (): Promise<void> => {
+    axios
+      .get('/api/ping')
+      .then(() => {
+        isServiceDown.value = false;
+      })
+      .catch((error) => {
+        if (!isUnauthorized(error)) {
+          isServiceDown.value = true;
+        }
+      });
+  };
+
+  onMounted(() => {
+    checkServiceStatus();
+    pingIntervalId = setInterval(checkServiceStatus, 10000);
+  });
+
+  onBeforeUnmount(() => {
+    if (pingIntervalId) {
+      clearInterval(pingIntervalId);
+    }
+  });
+
+  return {
+    isServiceDown,
+  };
+}
