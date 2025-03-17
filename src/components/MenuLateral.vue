@@ -117,7 +117,7 @@ watch(
             <hr />
           </li>
 
-          <li v-if="store.roteiroEmEdicao.codOrgao">
+          <li class="scroll-here" v-if="store.roteiroEmEdicao.codOrgao">
             <MenuNevagacao
               v-model="store.roteiroEmEdicao.roteiro"
               :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"

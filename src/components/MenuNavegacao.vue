@@ -7,8 +7,10 @@ import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import {Roteiro} from '@/views/roteiro/domain/roteiro';
 import { Proposicao } from '@/views/ordemDia/types/Proposicao';
-import { nextTick, ref, watch, computed } from 'vue';
+import { nextTick, ref, watch, computed, onMounted, onUnmounted } from 'vue';
 import { useScrollToElement } from '@/composables/useScrollToElement';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import { faTrash } from '@fortawesome/free-solid-svg-icons';
 
 export interface MenuNavegacaoProps {
   secaoRoteiroEmApresentacao?: string;
@@ -25,20 +27,35 @@ const { scrollToElement } = useScrollToElement();
 const filtroTexto = ref('');
 const showList = ref(false);
 const selectedProposicao = ref<Proposicao | null>(null);
-const isFixed = ref(false);
+const isFixed = ref(false); // já existe no seu código
 
-const handleScroll = () :void => {
-  const container = document.querySelector('.nav-scrollable-container');
-  if (container) {
-    isFixed.value = container.scrollTop > 0;
+let observer: IntersectionObserver | null = null;
+
+onMounted(async () => {
+  await nextTick();
+  const target = document.querySelector('.scroll-here');
+  console.log('Target .scroll-here:', target); // debug
+  if (target) {
+    observer = new IntersectionObserver(([entry]) => {
+  isFixed.value = !entry.isIntersecting;
+  console.log('isFixed:', isFixed.value);
+}, { root: null, threshold: 0 });
+    observer.observe(target);
   }
-};
+});
+
+
+onUnmounted(() => {
+  if (observer) {
+    observer.disconnect();
+  }
+});
+
 
 watch(filtroTexto, (novoTexto) => {
   showList.value = !!novoTexto;
 });
 
-watch(() => filtroTexto.value, handleScroll);
 
 const proposicoesFiltradas = computed(() => {
   const texto = filtroTexto.value.toLowerCase();
@@ -58,8 +75,8 @@ async function handleSelect(proposicao: Proposicao): Promise<void> {
   filtroTexto.value = proposicao.tituloFormatado;
   selectedProposicao.value = proposicao;
   showList.value = false;
-  await nextTick(); // Adicione esta linha
-  showList.value = false; // Adicione esta linha
+  await nextTick();
+  showList.value = false;
   scrollToElementMenu(proposicao.roteiro.uuid);
 }
 
@@ -90,10 +107,11 @@ watch(
 
 <template>
   <div class="relative mb-4" :class="{ 'fixed-filter': isFixed }">
-    <div class="relative">
+   <div class="relative">
       <input
         id="texto-filtro"
         v-model="filtroTexto"
+        v-if="roteiro.ordemDia.length > 0"
         type="text"
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
@@ -101,10 +119,10 @@ watch(
 
       <button
         v-if="filtroTexto"
-        class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700"
+        class="absolute inset-y-0 right-0 flex items-center text-gray-500 hover:text-gray-700"
         @click="clearFiltroTexto"
       >
-        &#x2715;
+        <FontAwesomeIcon :icon="faTrash" />
       </button>
     </div>
     <div class="container-list-proposicoes">
@@ -375,9 +393,9 @@ watch(
 }
 
 .container-list-proposicoes ul {
-  list-style-type: none; /* Remove os marcadores */
-  padding-left: 0; /* Remove padding padrão à esquerda (opcional) */
-  margin-left: 0; /* Remove margem padrão à esquerda (opcional) */
+  list-style-type: none;
+  padding-left: 0;
+  margin-left: 0;
   border-bottom: 1px solid #e5e7eb;
 }
 
@@ -387,7 +405,10 @@ watch(
 }
 
 .relative {
-  position: relative;
+  position: sticky;
+  top: 0px;
+  z-index: 1000;
+  background-color: white;
 }
 
 .absolute {
@@ -494,11 +515,13 @@ watch(
 
 .fixed-filter {
   position: fixed;
-  top: 0;
-  width: calc(100% - 2rem); /* Ajuste conforme necessário */
+  top: 80px; /* ajuste conforme necessário para evitar sobreposição */
+  left: 16px; /* ajuste se necessário */
+  right: 16px; /* garante padding lateral igual */
   z-index: 1000;
   background-color: white;
   padding: 1rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
+
 </style>
