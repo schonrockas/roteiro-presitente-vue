@@ -28,7 +28,7 @@ const { scrollToElement } = useScrollToElement();
 const filtroTexto = ref('');
 const showList = ref(false);
 const selectedProposicao = ref<Proposicao | null>(null);
-const isFixed = ref(false); // já existe no seu código
+const isFixed = ref(false);
 
 let observer: IntersectionObserver | null = null;
 
