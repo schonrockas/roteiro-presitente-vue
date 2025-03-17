@@ -18,13 +18,19 @@ export type OrdemDoDiaMessage = {
   nomeUsuarioEditor: string;
 };
 
+export type EnviarAtualizacaoOrdemDiaType = (
+  msgOrdemDia: OrdemDoDiaMessage
+) => void;
+
+export type HandleMensagemOrdemDiaType = (message: OrdemDoDiaMessage) => void;
+
 export function useOrdemDiaWs(
   roteiro: Roteiro,
   sessionId: Ref<string>
 ): {
   topicoOrdemDia: Ref<string>;
-  enviarAtualizacaoOrdemDia: (msgOrdemDia: OrdemDoDiaMessage) => void;
-  handleMensagemOrdemDia: (message: OrdemDoDiaMessage) => void;
+  enviarAtualizacaoOrdemDia: EnviarAtualizacaoOrdemDiaType;
+  handleMensagemOrdemDia: HandleMensagemOrdemDiaType;
 } {
   const topicoOrdemDia = computed(
     () =>

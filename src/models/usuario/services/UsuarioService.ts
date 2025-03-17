@@ -1,4 +1,4 @@
-import AuthService from '@/auth/AuthService';
+// import AuthService from '@/auth/AuthService';
 import {Usuario} from '../negocio/Usuario';
 import ComissoesService from './ComissoesService';
 import pldClient from '@/plugins/pldClient';
@@ -67,7 +67,7 @@ export default {
       );
     } catch (error) {
       console.error(error);
-      AuthService.signIn();
+      // AuthService.signIn();
       throw new Error('Erro ao tentar construir usuário logado');
     }
   },

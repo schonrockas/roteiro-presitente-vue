@@ -19,11 +19,3 @@ export enum TextoVotacao {
   Simbolica = 'EM VOTAÇÃO. \n\n' +
     'AQUELES QUE FOREM PELA APROVAÇÃO PERMANEÇAM COMO SE ACHAM.',
 }
-
-export enum TextoInversaoPauta {
-  padrao = '=> ENCONTRAM-SE SOBRE A MESA OS SEGUINTES REQUERIMENTOS DE INVERSÃO DE PAUTA:<br />'
-    + '{inversaoPauta}<br />'
-    + '=> SUBMETO À VOTAÇÃO, EM BLOCO, DOS REQUERIMENTOS DE INVERSÃO APRESENTADOS.<br />'
-    + '=> AQUELES QUE OS APROVAM PERMANEÇAM COMO SE ENCONTRAM ...<br />'
-    + '=> APROVADAS AS INVERSÕES DE PAUTA.<br />'
-}

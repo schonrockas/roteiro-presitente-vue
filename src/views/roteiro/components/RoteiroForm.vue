@@ -1,21 +1,22 @@
 <script setup lang="ts">
-import {Roteiro, TipoEncerramento} from './domain/roteiro';
+import {Roteiro, TipoEncerramento} from '../domain/roteiro';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {PosSecaoAvulsaoRoteiro} from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
-import ItemProcedimental from '../ordemDia/ItemProcedimental.vue';
-import { TipoListaOrador } from '../orador/types/Orador';
-import { onMounted } from 'vue';
 
 export interface RoteiroFormProps {
   secaoRoteiroEmApresentacao: string | undefined;
   isEdicao: boolean;
   tituloEditavel?: boolean;
+  processandoInversaoPauta?: boolean;
+  processandoInversaoOrdemTrabalho?: boolean;
 }
 
 const props = withDefaults(defineProps<RoteiroFormProps>(), {
   tituloEditavel: false,
+  processandoInversaoPauta: false,
+  processandoInversaoOrdemTrabalho: false,
 });
 
 const roteiro = defineModel<Roteiro>({required: true});
@@ -65,12 +66,6 @@ const formatarMotivoCancelamento = (): void => {
     });
   }
 };
-
-
-onMounted(() => {
-  console.log("aprox", roteiro.value.inversaoPauta.uuid);
-});
-
 </script>
 
 <template>
@@ -138,20 +133,12 @@ onMounted(() => {
       "
     />
 
-    <ItemProcedimental
-      v-if="
-        roteiro.ordemTrabalhoVotacaoNominal &&
-        roteiro.ordemTrabalhoVotacaoNominal.anuncio
-      "
-      :id="roteiro.ordemTrabalhoVotacaoNominal.uuid"
-      v-model="roteiro.ordemTrabalhoVotacaoNominal"
-      :uuid-secao-roteiro="props.secaoRoteiroEmApresentacao"
-      :tipo-lista-orador="TipoListaOrador.VOTACAO_NOMINAL_RETIRADA_PAUTA"
-    />
+    <slot name="ordem-trabalho" />
 
     <SecaoDocumento
-      v-if="roteiro.ordemTrabalho && roteiro.ordemTrabalho.valor"
-      key="ordemTrabalho"
+      v-if="roteiro.ordemTrabalho"
+      v-show="roteiro.ordemTrabalho.isVisivel"
+      :id="roteiro.ordemTrabalho.uuid"
       v-model="roteiro.ordemTrabalho"
       :ancora="roteiro.ordemTrabalho?.uuid"
       :is-apresentando="
@@ -163,7 +150,7 @@ onMounted(() => {
       :msg-edicao="
         estadoSecoesRoteiro.get(roteiro.ordemTrabalho?.uuid)?.msgEdicao
       "
-      :titulo-editavel="tituloEditavel"
+      :is-loading="processandoInversaoOrdemTrabalho"
       @keyup="
         () =>
           emit('enviarAtualizacaoCampo', {
@@ -250,6 +237,7 @@ onMounted(() => {
         estadoSecoesRoteiro.get(roteiro.inversaoPauta.uuid)?.msgEdicao
       "
       :titulo-editavel="tituloEditavel"
+      :is-loading="processandoInversaoPauta"
       @keyup="
         () =>
           emit('enviarAtualizacaoCampo', {
@@ -331,51 +319,6 @@ onMounted(() => {
     />
 
     <SecaoDocumento
-      v-if="roteiro.linkExpediente"
-      v-show="roteiro.linkExpediente.isVisivel"
-      :id="roteiro.linkExpediente.uuid"
-      key="linkExpediente"
-      v-model="roteiro.linkExpediente"
-      :ancora="roteiro.linkExpediente.uuid"
-      :is-apresentando="roteiro.expediente?.uuid === secaoRoteiroEmApresentacao"
-      :row="1"
-      :esconder-text-area="true"
-      :titulo-editavel="tituloEditavel"
-    >
-      <template #conteudoSecao>
-        <InputLink
-          v-if="roteiro.linkExpediente"
-          v-model="roteiro.linkExpediente.valor"
-          label="Link Expediente"
-          :em-edicao="
-            estadoSecoesRoteiro.get(roteiro.linkExpediente.uuid)?.emEdicao
-          "
-          :msg-edicao="
-            estadoSecoesRoteiro.get(roteiro.linkExpediente.uuid)?.msgEdicao
-          "
-          @blur="() => emit('enviarTerminoEdicaoCampo')"
-          @apresentar-secao="
-            () =>
-              roteiro.linkExpediente
-                ? emit('enviarMensagemAvancarSlide', {
-                    uuidSecaoRoteiro: roteiro.linkExpediente.uuid,
-                  })
-                : null
-          "
-          @keyup="
-            () =>
-              roteiro.linkExpediente
-                ? emit('enviarAtualizacaoCampo', {
-                    uuid: roteiro.linkExpediente.uuid,
-                    valor: roteiro.linkExpediente.valor,
-                  })
-                : null
-          "
-        />
-      </template>
-    </SecaoDocumento>
-
-    <SecaoDocumento
       v-if="roteiro.brevesComunicacoes"
       v-show="roteiro.brevesComunicacoes.isVisivel"
       :id="roteiro.brevesComunicacoes.uuid"
@@ -413,7 +356,7 @@ onMounted(() => {
     />
 
     <SecaoAvulsa
-      :key="roteiro.linkExpediente?.uuid ?? roteiro.brevesComunicacoes?.uuid"
+      :key="roteiro.expediente?.uuid ?? roteiro.brevesComunicacoes?.uuid"
       v-model="roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE]"
       @blur="() => emit('enviarTerminoEdicaoCampo')"
       @keyup="

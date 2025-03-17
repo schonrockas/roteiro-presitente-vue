@@ -30,20 +30,32 @@ export type SecaoAvulsaExclusaoMessage = {
 const {emEdicao, contador, adicionarMensagemEdicaoOrdemDia} =
   useEstadoEdicaoSimultanea();
 
+export type EnviarAtualizacaoSecaoAvulsaOrdemDiaType = (
+  msgSecaoAvulsaOrdemDia: SecaoAvulsaMessage
+) => void;
+
+export type EnviarExclusaoSecaoAvulsaOrdemDiaType = (
+  message: SecaoAvulsaExclusaoMessage
+) => void;
+
+export type HandleMensagemOrdemDiaSecaoAvulsaType = (
+  message: SecaoAvulsaMessage
+) => void;
+
+export type HandleExcluirSecaoOrdemDiaType = (
+  message: SecaoAvulsaExclusaoMessage
+) => void;
+
 export function useSecaoAvulsaOrdemDiaWs(
   roteiro: Roteiro,
   sessionId: Ref<string>
 ): {
   topicoSecaoAvulsaOrdemDia: Ref<string>;
   topicoExclusaoSecaoAvulsaOrdemDia: Ref<string>;
-  enviarAtualizacaoSecaoAvulsaOrdemDia: (
-    msgSecaoAvulsaOrdemDia: SecaoAvulsaMessage
-  ) => void;
-  enviarExclusaoSecaoAvulsaOrdemDia: (
-    message: SecaoAvulsaExclusaoMessage
-  ) => void;
-  handleMensagemOrdemDiaSecaoAvulsa: (message: SecaoAvulsaMessage) => void;
-  handleExcluirSecaoOrdemDia: (message: SecaoAvulsaExclusaoMessage) => void;
+  enviarAtualizacaoSecaoAvulsaOrdemDia: EnviarAtualizacaoSecaoAvulsaOrdemDiaType;
+  enviarExclusaoSecaoAvulsaOrdemDia: EnviarExclusaoSecaoAvulsaOrdemDiaType;
+  handleMensagemOrdemDiaSecaoAvulsa: HandleMensagemOrdemDiaSecaoAvulsaType;
+  handleExcluirSecaoOrdemDia: HandleExcluirSecaoOrdemDiaType;
 } {
   const topicoSecaoAvulsaOrdemDia = computed(
     () =>

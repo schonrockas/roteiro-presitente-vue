@@ -14,16 +14,20 @@ export type CampoRoteiroMessage = {
   nomeUsuarioEditor: string;
 };
 
+export type EnviarAtualizacaoCampoType = (
+  idCampo: string | undefined,
+  valorCampo: string | undefined
+) => void;
+
+export type HandleMensagemRoteiroType = (message: CampoRoteiroMessage) => void;
+
 export function useRoteiroEdicaoWs(
   roteiro: Roteiro,
   sessionId: Ref<string>
 ): {
   topicoRoteiroCampo: Ref<string>;
-  enviarAtualizacaoCampo: (
-    idCampo: string | undefined,
-    valorCampo: string | undefined
-  ) => void;
-  handleMensagemRoteiro: (message: CampoRoteiroMessage) => void;
+  enviarAtualizacaoCampo: EnviarAtualizacaoCampoType;
+  handleMensagemRoteiro: HandleMensagemRoteiroType;
 } {
   const topicoRoteiroCampo = computed(
     () => `roteiroPresidente/${roteiro?.codRoteiroPresidente}/atualizar`

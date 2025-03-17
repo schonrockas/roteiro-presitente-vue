@@ -13,8 +13,9 @@ import TableRow from '@tiptap/extension-table-row';
 import TableCell from '@tiptap/extension-table-cell';
 import TableHeader from '@tiptap/extension-table-header';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
-import { faFont, faFillDrip, faListOl, faListUl, faAlignRight, faAlignLeft, faAlignCenter, faAlignJustify, faEraser, faTextHeight } from '@fortawesome/free-solid-svg-icons';
+import { faFont, faFillDrip, faListOl, faListUl, faAlignRight, faAlignLeft, faAlignCenter, faAlignJustify, faEraser, faTextHeight, faArrowUp, faArrowDown, faTable } from '@fortawesome/free-solid-svg-icons';
 import { BTooltip} from 'bootstrap-vue-next';
+import Link from '@tiptap/extension-link';
 
 export interface EstilizadorTextoProps {
   id: string;
@@ -91,6 +92,7 @@ onMounted(async () => {
       TableRow,
       TableCell,
       TableHeader,
+      Link.configure({ openOnClick: true }),
     ],
     content: valor.value || '<p><br></p>'.repeat(props.rows),
     onUpdate: (): void => {
@@ -112,6 +114,24 @@ onMounted(async () => {
   if (valor.value) {
     editor.value?.commands.setContent(valor.value, false);
   }
+  editor.value?.on('selectionUpdate', () => {
+  if (!editor.value) return;
+
+  const { state } = editor.value;
+  const { from, to } = state.selection;
+  let foundFontSize = "16";
+
+  state.doc.nodesBetween(from, to, node => {
+    node.marks.forEach(mark => {
+      if (mark.type.name === 'textStyle' && mark.attrs.fontSize) {
+        foundFontSize = mark.attrs.fontSize.replace('px', '');
+      }
+    });
+  });
+
+  selectedFontSize.value = foundFontSize;
+});
+
 });
 
 watch(valor, (newValue) => {
@@ -186,6 +206,25 @@ const addTable = (): void => {
   }
 };
 
+const addLink = (): void => {
+  if (!editor.value) return;
+  const url = prompt('Digite a URL:', 'https://');
+  if (url) {
+    editor.value.chain().focus().extendMarkRange('link').setMark('link', { href: url }).run();
+  }
+};
+
+const transformText = (type: 'uppercase' | 'lowercase'): void => {
+  if (!editor.value) return;
+
+  const { state } = editor.value;
+  const { from, to } = state.selection;
+  const text = state.doc.textBetween(from, to, '\n');
+
+  let transformedText = type === 'uppercase' ? text.toUpperCase() : text.toLowerCase();
+
+  editor.value.chain().focus().insertContentAt({ from, to }, transformedText).run();
+};
 </script>
 
 <template>
@@ -335,7 +374,34 @@ const addTable = (): void => {
           <b>Justificar texto</b>
         </BTooltip>
         <FontAwesomeIcon :icon="faAlignJustify" />
-      </button>   
+      </button>  
+      <button @click="addTable">
+        <BTooltip text="Adicionar Tabela">
+          <b>Adicionar Tabela</b>
+        </BTooltip>
+        <FontAwesomeIcon :icon="faTable" />
+      </button>
+      <button 
+        @click="addLink"
+      >
+        <BTooltip text="Adicionar Link">
+          <b>Adicionar Link</b>
+        </BTooltip>
+        <FontAwesomeIcon icon="link" />
+      </button> 
+      <button @click="transformText('uppercase')">
+        <BTooltip text="Converter para Maiúsculas">
+          <b>Maiúsculas</b>
+        </BTooltip>
+        <FontAwesomeIcon :icon="faArrowUp" />
+      </button>
+
+      <button @click="transformText('lowercase')">
+        <BTooltip text="Converter para Minúsculas">
+          <b>Minúsculas</b>
+        </BTooltip>
+        <FontAwesomeIcon :icon="faArrowDown" />
+      </button>
       <button 
         PFRYGZ="'Remover formatação'" 
         @click="clearFormatting"
@@ -345,12 +411,7 @@ const addTable = (): void => {
         </BTooltip>
         <FontAwesomeIcon :icon="faEraser" />
       </button>   
-      <button @click="addTable">
-        <BTooltip text="Adicionar Tabela">
-          <b>Adicionar Tabela</b>
-        </BTooltip>
-        <FontAwesomeIcon icon="table" />
-      </button>
+     
     </div>
 
     <EditorContent 

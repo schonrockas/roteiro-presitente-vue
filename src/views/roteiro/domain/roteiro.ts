@@ -7,6 +7,7 @@ import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {v4 as uuidv4} from 'uuid';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
+import {RoteiroPresidentePlaceholders} from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
 
 export class Orgao {
   id: number | undefined;
@@ -110,13 +111,12 @@ export type Roteiro = {
   version: number;
   abertura: SecaoRoteiro;
   apelido: SecaoRoteiro;
-  ordemTrabalhoVotacaoNominal: RoteiroProcedimental;
+  ordemTrabalhoVotacaoNominal?: RoteiroProcedimental;
   ordemTrabalho: SecaoRoteiro;
   atas: SecaoRoteiro;
   inversaoPauta: SecaoRoteiro;
   encerramento: SecaoRoteiro;
   expediente?: SecaoRoteiro;
-  linkExpediente?: SecaoRoteiro;
   brevesComunicacoes?: SecaoRoteiro;
   introducaoOrdemDia?: SecaoRoteiro;
   ordemDia: Sessao[];
@@ -125,10 +125,12 @@ export type Roteiro = {
     | Record<string, never>;
   tipoCancelamento: string;
   motivoCancelamento?: string;
+  uuid: string;
 };
 
 export const roteiroPadrao: Roteiro = {
   version: 1.0,
+  uuid: '',
   apelido: {
     valor: 'Apelido (substituir)',
     titulo: 'Apelido',
@@ -183,12 +185,6 @@ export const roteiroPadrao: Roteiro = {
     isVisivel: true,
     uuid: uuidv4(),
   },
-  linkExpediente: {
-    valor: '',
-    titulo: 'Link Expediente',
-    isVisivel: true,
-    uuid: uuidv4(),
-  },
   ordemDia: [],
   secoesAvulsas: {
     SECOES_ABERTURA: [],
@@ -200,6 +196,11 @@ export const roteiroPadrao: Roteiro = {
   tipoCancelamento: '',
   motivoCancelamento: '',
 };
+
+export interface OrdemTrabalhoDTO {
+  autoresOrdemTrabalho: string[];
+  ordemTrabalhoNominal?: RoteiroProcedimental;
+}
 
 export default class RoteiroPresidente {
   codRoteiroPresidente: string | null;
@@ -222,6 +223,65 @@ export default class RoteiroPresidente {
     this.reuniaoSelecionada = reuniaoSelecionada;
     this.roteiro = roteiro;
     this.comissaoSelecionada = comissaoSelecionada;
+  }
+
+  substituirPlaceholders(reuniao: Reuniao): void {
+    if (!this.roteiro) return;
+
+    const processarSecao = (secao: SecaoRoteiro | undefined): void => {
+      if (!secao || !secao.valor) return;
+
+      let valor = secao.valor;
+
+      // Substituir placeholders
+      RoteiroPresidentePlaceholders.forEach((placeholder) => {
+        switch (placeholder.placeholder) {
+          case '${numeroReuniao}':
+            valor = valor.replace(
+              new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
+              String(reuniao.numero)
+            );
+            break;
+          case '${tituloReuniao}':
+            valor = valor.replace(
+              new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
+              reuniao.titulo
+            );
+            break;
+          case '${dataReuniao}':
+            valor = valor.replace(
+              new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
+              reuniao.tituloDataToString
+            );
+            break;
+        }
+      });
+
+      secao.valor = valor;
+    };
+
+    // Função para escapar caracteres especiais em expressões regulares
+    function escapeRegExp(string: string): string {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& significa a string inteira encontrada
+    }
+
+    // Processar seções principais
+    processarSecao(this.roteiro.abertura);
+    processarSecao(this.roteiro.apelido);
+    processarSecao(this.roteiro.atas);
+    processarSecao(this.roteiro.brevesComunicacoes);
+    processarSecao(this.roteiro.encerramento);
+    processarSecao(this.roteiro.expediente);
+    processarSecao(this.roteiro.introducaoOrdemDia);
+    processarSecao(this.roteiro.inversaoPauta);
+    processarSecao(this.roteiro.ordemTrabalho);
+
+    // Processar seções avulsas
+    if (this.roteiro.secoesAvulsas) {
+      Object.values(this.roteiro.secoesAvulsas).forEach((secoes) => {
+        secoes.forEach((secao) => processarSecao(secao));
+      });
+    }
   }
 
   adicionarProposicaoRascunho(proposicao: Proposicao): void {
@@ -489,7 +549,6 @@ export default class RoteiroPresidente {
     };
 
     updateVisibility(this.roteiro?.abertura);
-    updateVisibility(this.roteiro?.linkExpediente);
     updateVisibility(this.roteiro?.atas);
     updateVisibility(this.roteiro?.expediente);
     updateVisibility(this.roteiro?.brevesComunicacoes);
@@ -572,7 +631,7 @@ export default class RoteiroPresidente {
     };
 
     const addSecoesProcedimentais = (
-      roteiroProcedimental: RoteiroProcedimental
+      roteiroProcedimental: RoteiroProcedimental | undefined
     ): void => {
       if (roteiroProcedimental) {
         addSecaoSeVisivel(roteiroProcedimental.anuncio);
@@ -584,19 +643,13 @@ export default class RoteiroPresidente {
 
     addSecaoSeVisivel(roteiro.abertura);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ABERTURA);
+    addSecoesProcedimentais(roteiro.ordemTrabalhoVotacaoNominal);
     addSecaoSeVisivel(roteiro.ordemTrabalho);
     addSecaoSeVisivel(roteiro.atas);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ATAS);
     addSecaoSeVisivel(roteiro.inversaoPauta);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
-    if (
-      roteiro.expediente &&
-      roteiro.linkExpediente &&
-      roteiro.linkExpediente.valor
-    ) {
-      roteiro.expediente.valor += `<br> <br> <a href=https://${roteiro.linkExpediente.valor}>Link Expediente</a>`;
-    }
     addSecaoSeVisivel(roteiro.expediente);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_EXPEDIENTE);
     addSecaoSeVisivel(roteiro.introducaoOrdemDia);

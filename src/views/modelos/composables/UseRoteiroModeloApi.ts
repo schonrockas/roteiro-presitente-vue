@@ -20,11 +20,18 @@ export const useRoteiroModeloApi = (
   const processando = ref(false);
 
   const obterModeloRoteiro = async (): Promise<void> => {
-    const roteiroForm = await roteiroService.obterRoteiroOrgao(
-      usuarioLogado.value?.getPerfilAtivo() || CategoriaOrgao.Plenario
-    );
+    try {
+      processando.value = true;
+      const roteiroForm = await roteiroService.obterRoteiroOrgao(
+        usuarioLogado.value?.getPerfilAtivo() || CategoriaOrgao.Plenario
+      );
 
-    roteiroModelo.value = roteiroForm.roteiro;
+      roteiroModelo.value = roteiroForm.roteiro;
+    } catch (e) {
+      msg.showError(tratarErroPadrao(e));
+    } finally {
+      processando.value = false;
+    }
   };
 
   const salvarModelo = async (): Promise<void> => {

@@ -23,17 +23,21 @@ export type AtualizacaoProcedimentalMessage = {
   nomeUsuarioEditor: string;
 };
 
+export type EnviarAtualizacaoProcedimentalType = (
+  message: AtualizacaoProcedimentalMessage
+) => void;
+
+export type HandleMensagemProcedimentalType = (
+  message: AtualizacaoProcedimentalMessage
+) => void;
+
 export function useProcedimentalWs(
   roteiro: Roteiro,
   sessionId: Ref<string>
 ): {
   topicoProcedimental: Ref<string>;
-  enviarAtualizacaoProcedimental: (
-    message: AtualizacaoProcedimentalMessage
-  ) => void;
-  handleMensagemProcedimental: (
-    message: AtualizacaoProcedimentalMessage
-  ) => void;
+  enviarAtualizacaoProcedimental: EnviarAtualizacaoProcedimentalType;
+  handleMensagemProcedimental: HandleMensagemProcedimentalType;
 } {
   const topicoProcedimental = computed(
     () =>

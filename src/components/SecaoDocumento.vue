@@ -21,6 +21,7 @@ export interface SecaoDocumentoProps {
   isAvulsa?: boolean;
   tituloEditavel?: boolean;
   estiloEditavel?: boolean;
+  isLoading?: boolean;
 }
 
 const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
@@ -34,6 +35,7 @@ const props = withDefaults(defineProps<SecaoDocumentoProps>(), {
   tituloEditavel: false,
   msgEdicao: '',
   estiloEditavel: true,
+  isLoading: false,
 });
 
 const emit = defineEmits([
@@ -172,6 +174,7 @@ const textAreaRef = ref(null);
           :disabled="!props.tituloEditavel"
           @keyup="emit('keyup')"
         />
+
         <div class="icon-apresentacao">
           <JumpToSlideIcon
             :is-apresentando="props.isApresentando"
@@ -220,7 +223,22 @@ const textAreaRef = ref(null);
         :icon="['fa', 'desktop']"
         class="screen-sharing-icon efeito-pulse"
       />
+
+      <!-- Loading Spinner -->
+      <div
+        v-if="props.isLoading"
+        class="text-center my-3"
+      >
+        <BSpinner
+          label="Carregando..."
+          type="border"
+          variant="success"
+        />
+      </div>
+
+      <!-- Content area - only show if not loading -->
       <BFormGroup
+        v-if="!props.isLoading"
         :label-for="props.id"
         :state="!emEdicao"
         class="mb-0"
@@ -331,5 +349,10 @@ const textAreaRef = ref(null);
   position: relative;
   display: inline-block;
   width: 100%;
+}
+
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
 }
 </style>

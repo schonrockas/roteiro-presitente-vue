@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {onBeforeUnmount, onMounted} from 'vue';
-import RoteiroForm from '@/views/roteiro/RoteiroForm.vue';
+import RoteiroForm from '@/views/roteiro/components/RoteiroForm.vue';
 import {storeToRefs} from 'pinia';
 import {useModeloStore} from '@/stores/useModeloStore';
 import {useRoteiroModeloApi} from './composables/UseRoteiroModeloApi';
+import PlaceholdersInfo from './components/PlaceholdersInfo.vue';
+import {RoteiroPresidentePlaceholders} from './domain/RoteiroPresidentePlaceholders';
 
 const {roteiroPresidente} = storeToRefs(useModeloStore());
 
@@ -36,13 +38,19 @@ onBeforeUnmount(() => {
         variant="success"
       />
     </div>
-    <RoteiroForm
-      v-if="roteiroPresidente && !processando"
-      v-model="roteiroPresidente"
-      :secao-roteiro-em-apresentacao="''"
-      :is-edicao="false"
-      :titulo-editavel="true"
-    />
+    <div
+      v-else
+      class="mt-4"
+    >
+      <PlaceholdersInfo :placeholders="RoteiroPresidentePlaceholders" />
+      <RoteiroForm
+        v-if="roteiroPresidente"
+        v-model="roteiroPresidente"
+        :secao-roteiro-em-apresentacao="''"
+        :is-edicao="false"
+        :titulo-editavel="true"
+      />
+    </div>
   </div>
 </template>
 

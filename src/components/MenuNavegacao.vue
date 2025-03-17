@@ -11,6 +11,7 @@ import { nextTick, ref, watch, computed, onMounted, onUnmounted } from 'vue';
 import { useScrollToElement } from '@/composables/useScrollToElement';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { faTrash } from '@fortawesome/free-solid-svg-icons';
+import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
 
 export interface MenuNavegacaoProps {
   secaoRoteiroEmApresentacao?: string;
@@ -103,15 +104,19 @@ watch(
     }
   }
 );
+
 </script>
 
 <template>
-  <div class="relative mb-4" :class="{ 'fixed-filter': isFixed }">
-   <div class="relative">
+  <div
+    class="relative mb-4"
+    :class="{ 'fixed-filter': isFixed }"
+  >
+    <div class="relative">
       <input
+        v-if="roteiro.ordemDia.length > 0"
         id="texto-filtro"
         v-model="filtroTexto"
-        v-if="roteiro.ordemDia.length > 0"
         type="text"
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
@@ -163,8 +168,24 @@ watch(
     "
   />
 
+  <div class="item-menu">
+    <ItemProcedimentaisNavegacao
+      v-if="
+        roteiro.ordemTrabalhoVotacaoNominal &&
+          roteiro.ordemTrabalhoVotacaoNominal.anuncio
+      "
+      v-model="roteiro.ordemTrabalhoVotacaoNominal"
+      :enable-collapse="true"
+      :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+      :titulo="`Requerimento de VOTAÇÃO NOMINAL ALTERAÇÃO DE ORDEM DOS TRABALHOS`"
+      :enable-css="false"
+      @apresentar-secao="
+        (payload) => emit('apresentar-secao', {uuidSecaoRoteiro: payload.uuid})
+      "
+    />
+  </div>
   <ItemMenuNavegacao
-    v-if="roteiro.ordemTrabalho && roteiro.ordemTrabalho.valor"
+    v-if="roteiro.ordemTrabalho"
     :id="roteiro.ordemTrabalho.uuid"
     v-model="roteiro.ordemTrabalho.isVisivel"
     :titulo="roteiro.ordemTrabalho.titulo"
@@ -174,7 +195,7 @@ watch(
     @apresentar-secao="
       () =>
         emit('apresentar-secao', {
-          uuidSecaoRoteiro: roteiro.ordemTrabalho.uuid,
+          uuidSecaoRoteiro: roteiro.ordemTrabalho?.uuid,
         })
     "
   />
@@ -234,24 +255,6 @@ watch(
     @apresentar-secao="
       () =>
         emit('apresentar-secao', {uuidSecaoRoteiro: roteiro.expediente?.uuid})
-    "
-  />
-
-  <ItemMenuNavegacao
-    v-if="roteiro.linkExpediente"
-    :id="roteiro.linkExpediente.uuid"
-    v-model="roteiro.linkExpediente.isVisivel"
-    :titulo="roteiro.linkExpediente.titulo"
-    :ancora="roteiro.linkExpediente.uuid"
-    :enable-collapse="false"
-    :is-apresentando="
-      roteiro.linkExpediente.uuid === secaoRoteiroEmApresentacao
-    "
-    @apresentar-secao="
-      () =>
-        emit('apresentar-secao', {
-          uuidSecaoRoteiro: roteiro.linkExpediente?.uuid,
-        })
     "
   />
 
