@@ -201,10 +201,13 @@ watch(
             <template #seletor-comissao>
               <SeletorComissao
                 v-if="usuarioLogado?.getPerfilAtivo()"
-                :perfil-ativo="usuarioLogado?.getPerfilAtivo()"
                 v-model="store.roteiroEmEdicao.comissaoSelecionada"
+                :perfil-ativo="usuarioLogado?.getPerfilAtivo()"
                 @comissao-selecionada="
-                  (comissao) => (store.roteiroEmEdicao.codOrgao = comissao)
+                  () =>
+                    (store.roteiroEmEdicao.codOrgao = Number(
+                      store.roteiroEmEdicao.comissaoSelecionada?.value
+                    ))
                 "
               />
             </template>

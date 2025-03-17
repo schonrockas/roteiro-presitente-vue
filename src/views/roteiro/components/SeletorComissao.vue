@@ -14,9 +14,7 @@ const emit = defineEmits(['comissaoSelecionada']);
 const opcaoSelecionada = defineModel<SelectOption | null>({required: true});
 
 function onComissaoTemporariaSelecionada(): void {
-  if (opcaoSelecionada.value) {
-    emit('comissaoSelecionada', Number(opcaoSelecionada.value.value));
-  }
+  emit('comissaoSelecionada');
 }
 </script>
 <template>
