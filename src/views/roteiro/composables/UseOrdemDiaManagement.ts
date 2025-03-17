@@ -41,6 +41,7 @@ export function useOrdemDiaManagement(
         })
         .catch((error) => msg.showError(tratarErroPadrao(error)));
     } catch (error) {
+      console.error(error);
       msg.showError(tratarErroPadrao(error));
     }
   };
@@ -57,6 +58,7 @@ export function useOrdemDiaManagement(
       roteiroEmEdicao.mergeOrdemDia(data);
       enviarMensagemAtualizarSlides();
     } catch (error) {
+      console.error(error);
       msg.showError(tratarErroPadrao(error));
     } finally {
       processandoMenuLateral.value = false;

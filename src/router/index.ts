@@ -5,6 +5,7 @@ import ApresentacaoRoutes from '@/views/apresentacao/router';
 import AuthService from '@/auth/AuthService';
 import UsuarioService from '@/models/usuario/services/UsuarioService';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
+import {isUnauthorized} from '@/plugins/axios';
 
 const Forbidden = (): Promise<typeof import('@/auth/Forbidden.vue')> =>
   import('@/auth/Forbidden.vue');
@@ -29,15 +30,16 @@ router.beforeEach(async (to, from, next) => {
     try {
       const oidcUser = await AuthService.handleRedirectCallback();
       const usuario = await UsuarioService.criarUsuario(oidcUser);
-      if (usuario.getPerfis().length === 0) {
-        return next({name: 'forbidden'});
-      }
+
       const usuarioStore = useUsuarioStore();
       usuarioStore.setUsuario(usuario);
       return next('/');
     } catch (error) {
+      if (isUnauthorized(error)) {
+        return next('/forbidden');
+      }
       console.error(error);
-      return next('/');
+      return next('/error');
     }
   }
 

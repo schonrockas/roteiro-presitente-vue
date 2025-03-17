@@ -4,10 +4,7 @@ import axios from '@/plugins/axios';
 import {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
-import RoteiroPresidente, {
-  CategoriaOrgao,
-} from '@/views/roteiro/domain/roteiro';
-import {Perfil} from '@/models/usuario/negocio/Usuario';
+import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import roteiroService from '../service/roteiroService';
 
@@ -50,14 +47,6 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
   };
 
   const salvar = (showMessage: boolean, resolve?: () => void): void => {
-    if (
-      usuarioLogado?.getPerfilAtivo() !== Perfil.PLENARIO.id &&
-      (roteiroEmEdicao.codOrgao === CategoriaOrgao.Comissao ||
-        roteiroEmEdicao.codOrgao === CategoriaOrgao.ComissaoTemporaria)
-    ) {
-      msg.showError('Você deve selecionar uma comissão antes de salvar!');
-      return;
-    }
     processandoMenuLateral.value = true;
     salvarRoteiro()
       .then((data) => {

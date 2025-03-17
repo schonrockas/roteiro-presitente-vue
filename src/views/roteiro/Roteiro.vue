@@ -200,8 +200,12 @@ watch(
             </template>
             <template #seletor-comissao>
               <SeletorComissao
-                v-model="store.roteiroEmEdicao.codOrgao"
-                :usuario-logado="usuarioLogado"
+                v-if="usuarioLogado?.getPerfilAtivo()"
+                :perfil-ativo="usuarioLogado?.getPerfilAtivo()"
+                v-model="store.roteiroEmEdicao.comissaoSelecionada"
+                @comissao-selecionada="
+                  (comissao) => (store.roteiroEmEdicao.codOrgao = comissao)
+                "
               />
             </template>
             <template #seletor-reuniao>

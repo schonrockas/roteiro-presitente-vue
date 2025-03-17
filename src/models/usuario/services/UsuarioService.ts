@@ -1,7 +1,6 @@
 // import AuthService from '@/auth/AuthService';
-import {Usuario} from '../negocio/Usuario';
-import ComissoesService from './ComissoesService';
-import pldClient from '@/plugins/pldClient';
+import axios from '@/plugins/axios';
+import {Perfil, Usuario} from '../negocio/Usuario';
 import {User} from 'oidc-client-ts';
 
 export type UsuarioConfig = {
@@ -49,34 +48,20 @@ export interface DecodedToken {
 
 export default {
   async criarUsuario(oidcUser: User): Promise<Usuario> {
-    try {
-      const ponto = oidcUser.profile.preferred_username || '';
-      const perfisOrgaoResponse = await this.buscarUsuarioSileg(ponto);
-      const comissoesPermanentes =
-        await ComissoesService.obterComissoesPermanentes(
-          perfisOrgaoResponse.orgaos
-        );
+    const ponto = oidcUser.profile.preferred_username || '';
+    const perfilUsuario = await this.obterPerfilUsuario(ponto);
 
-      return Usuario.criarUsuario(
-        ponto,
-        oidcUser.profile.name || '',
-        oidcUser.profile.email || '',
-        perfisOrgaoResponse.orgaos,
-        comissoesPermanentes,
-        perfisOrgaoResponse.perfis
-      );
-    } catch (error) {
-      console.error(error);
-      // AuthService.signIn();
-      throw new Error('Erro ao tentar construir usuário logado');
-    }
+    return new Usuario(
+      ponto,
+      oidcUser.profile.name || '',
+      oidcUser.profile.email || '',
+      perfilUsuario
+    );
   },
-  buscarUsuarioSileg(ponto: string): Promise<OrgaisPerfisResponse> {
+  obterPerfilUsuario(ponto: string): Promise<Perfil> {
     return new Promise((resolve, reject) => {
-      pldClient
-        .get<OrgaisPerfisResponse>(
-          `/servico-sileg/usuarios/${ponto}/orgaos-e-perfis`
-        )
+      axios
+        .get<Perfil>(`/v1/public/perfil/${ponto}`)
         .then(({data}) => {
           resolve(data);
         })

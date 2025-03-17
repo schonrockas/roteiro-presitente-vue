@@ -1,16 +1,18 @@
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
-import {CategoriaOrgao} from '@/views/roteiro/domain/roteiro';
 
-export const Perfil = {
-  PLENARIO: {id: CategoriaOrgao.Plenario, nome: 'Plenário'},
-  COMISSAO: {id: CategoriaOrgao.Comissao, nome: 'Comissão'},
-  COMISSAO_TEMPORARIA: {
-    id: CategoriaOrgao.ComissaoTemporaria,
-    nome: 'Comissão Temporária',
-  },
-} as const;
+export type OrgaoPerfil = {
+  codOrgao: number;
+  nome: string;
+  sigla: string;
+};
 
-export type Perfil = (typeof Perfil)[keyof typeof Perfil];
+export type Perfil = {
+  opcoesOrgaos: OrgaoPerfil[];
+  isPlenario;
+  isComissaoPermanente;
+  isComissaoTemporaria;
+};
+
 export interface IUsuario {
   perfilAtivo: number;
   getPonto(): string;
@@ -19,11 +21,11 @@ export interface IUsuario {
   setNome(nome: string): void;
   getEmail(): string;
   setEmail(email: string): void;
-  getComissoesPermanentes(): SelectOption[];
   nomeUsuarioFormatado(): string;
-  getPerfis(): Perfil[];
   getPerfilAtivo(): number;
+  getPerfilAtivoLabel(): string;
   setPerfilAtivo(perfil: number): void;
+  getPerfil(): Perfil;
   getOpcoesPerfis(): SelectOption[];
 }
 
@@ -31,53 +33,17 @@ export class Usuario implements IUsuario {
   private ponto: string;
   private nome: string;
   private email: string;
-  private comissoesPermanentes: SelectOption[];
   public perfilAtivo: number;
-  private perfis: Perfil[];
+  private perfil: Perfil;
 
   static readonly COD_MESA_PLEN = 4;
 
-  constructor(
-    ponto: string,
-    nome: string,
-    email: string,
-    comissoesPermanentes: SelectOption[],
-    perfis: Perfil[]
-  ) {
+  constructor(ponto: string, nome: string, email: string, perfil: Perfil) {
     this.ponto = ponto;
     this.nome = nome;
     this.email = email;
-    this.perfis = perfis;
-    this.perfilAtivo = perfis[0].id;
-    this.comissoesPermanentes = comissoesPermanentes;
-  }
-
-  static criarUsuario(
-    ponto: string,
-    nome: string,
-    email: string,
-    codOrgaos: number[],
-    comissoes: SelectOption[],
-    perfisSileg: string[]
-  ): Usuario {
-    const perfis: Perfil[] = [];
-
-    if (
-      codOrgaos.includes(Usuario.COD_MESA_PLEN) ||
-      codOrgaos.includes(CategoriaOrgao.Plenario)
-    ) {
-      perfis.push(Perfil.PLENARIO);
-    }
-
-    if (comissoes.length > 0) {
-      perfis.push(Perfil.COMISSAO);
-    }
-
-    if (perfisSileg.includes('DECOM-CCT')) {
-      perfis.push(Perfil.COMISSAO_TEMPORARIA);
-    }
-
-    return new Usuario(ponto, nome, email, comissoes, perfis);
+    this.perfil = perfil;
+    this.perfilAtivo = perfil.opcoesOrgaos[0].codOrgao;
   }
 
   getPonto(): string {
@@ -104,10 +70,6 @@ export class Usuario implements IUsuario {
     this.email = email;
   }
 
-  getComissoesPermanentes(): SelectOption[] {
-    return this.comissoesPermanentes;
-  }
-
   nomeUsuarioFormatado(): string {
     return `${this.getNome()} ( ${this.getPonto()} )`;
   }
@@ -118,7 +80,9 @@ export class Usuario implements IUsuario {
 
   getPerfilAtivoLabel(): string {
     return (
-      this.perfis.find((perfil) => perfil.id === this.perfilAtivo)?.nome || ''
+      this.perfil.opcoesOrgaos.find(
+        (orgao) => orgao.codOrgao == this.getPerfilAtivo()
+      )?.nome || ''
     );
   }
 
@@ -126,14 +90,14 @@ export class Usuario implements IUsuario {
     this.perfilAtivo = perfil;
   }
 
-  getPerfis(): Perfil[] {
-    return this.perfis;
+  getPerfil(): Perfil {
+    return this.perfil;
   }
 
   getOpcoesPerfis(): SelectOption[] {
-    return this.perfis.map((perfil) => ({
-      value: perfil.id,
-      text: perfil.nome,
+    return this.perfil.opcoesOrgaos.map((perfil) => ({
+      value: perfil.codOrgao.toString(),
+      text: perfil.sigla,
     }));
   }
 }
