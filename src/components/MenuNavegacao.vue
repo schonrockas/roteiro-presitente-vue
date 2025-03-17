@@ -35,11 +35,9 @@ let observer: IntersectionObserver | null = null;
 onMounted(async () => {
   await nextTick();
   const target = document.querySelector('.scroll-here');
-  console.log('Target .scroll-here:', target); // debug
   if (target) {
     observer = new IntersectionObserver(([entry]) => {
   isFixed.value = !entry.isIntersecting;
-  console.log('isFixed:', isFixed.value);
 }, { root: null, threshold: 0 });
     observer.observe(target);
   }
@@ -84,7 +82,6 @@ async function handleSelect(proposicao: Proposicao): Promise<void> {
 const scrollToElementMenu = async (id: string): Promise<void> => {
   await nextTick();
   let element = document.querySelector(`[menu-id='anchor-${id}']`);
-  console.log(element)
    if (element) {
      element.scrollIntoView({behavior: 'smooth', block: 'start'});
    }
