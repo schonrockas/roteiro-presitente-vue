@@ -35,12 +35,13 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to, from, next) => {
+  const usuarioStore = useUsuarioStore();
+
   if (to.path === '/callback') {
     try {
       const oidcUser = await AuthService.handleRedirectCallback();
       const usuario = await UsuarioService.criarUsuario(oidcUser);
 
-      const usuarioStore = useUsuarioStore();
       usuarioStore.setUsuario(usuario);
       return next('/');
     } catch (error) {
@@ -53,12 +54,8 @@ router.beforeEach(async (to, from, next) => {
   }
 
   if (to.path === '/logout') {
-    const response = await AuthService.handleRedirectLogout();
-    if (response && response.error) {
-      console.error(response.error);
-      return next('/error');
-    }
-    await AuthService.signOut();
+    await AuthService.handleRedirectLogout();
+    usuarioStore.logout();
     return next('/');
   }
 
