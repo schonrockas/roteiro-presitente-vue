@@ -46,7 +46,9 @@ export function tratarErroPadrao(error): string {
 export function isUnauthorized(error): boolean {
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<ErrorResponse>;
-    return axiosError.response?.status === 401;
+    return (
+      axiosError.response?.status === 401 || axiosError.response?.status === 403
+    );
   }
   return false;
 }

@@ -42,13 +42,10 @@ import {
   faUpRightFromSquare,
   faPencilAlt,
   faArrowsRotate,
-  faTable
+  faTable,
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
-import AuthService from './auth/AuthService';
-import UsuarioService from './models/usuario/services/UsuarioService';
-import {useUsuarioStore} from './models/usuario/services/UseUsuarioStore';
 
 const app = createApp(App);
 
@@ -93,12 +90,5 @@ app.component('QuillEditor', QuillEditor);
 app.use(createBootstrap());
 app.use(createPinia());
 app.use(router);
-
-const store = useUsuarioStore();
-const user = await AuthService.getUser();
-if (user) {
-  const usuario = await UsuarioService.criarUsuario(user);
-  store.setUsuario(usuario);
-}
 
 app.mount('#app');
