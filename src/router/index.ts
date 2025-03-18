@@ -54,8 +54,9 @@ router.beforeEach(async (to, from, next) => {
 
   if (to.path === '/logout') {
     const response = await AuthService.handleRedirectLogout();
-    if (response && !response.error) {
-      return next('/');
+    if (response && response.error) {
+      console.error(response.error);
+      return next('/error');
     }
     await AuthService.signOut();
     return next('/');
