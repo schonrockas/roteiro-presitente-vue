@@ -6,11 +6,11 @@ import LinkGroup from '@/components/LinkGroup.vue';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import {Roteiro} from '@/views/roteiro/domain/roteiro';
-import { Proposicao } from '@/views/ordemDia/types/Proposicao';
-import { nextTick, ref, watch, computed, onMounted, onUnmounted } from 'vue';
-import { useScrollToElement } from '@/composables/useScrollToElement';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
-import { faTrash } from '@fortawesome/free-solid-svg-icons';
+import {Proposicao} from '@/views/ordemDia/types/Proposicao';
+import {nextTick, ref, watch, computed, onMounted, onUnmounted} from 'vue';
+import {useScrollToElement} from '@/composables/useScrollToElement';
+import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
+import {faTrash} from '@fortawesome/free-solid-svg-icons';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
 
 export interface MenuNavegacaoProps {
@@ -18,13 +18,16 @@ export interface MenuNavegacaoProps {
 }
 
 const props = defineProps<MenuNavegacaoProps>();
-const roteiro = defineModel<Roteiro>({ required: true });
+const roteiro = defineModel<Roteiro>({required: true});
 
 const emit = defineEmits<{
-  (event: 'apresentar-secao', payload: { uuidSecaoRoteiro: string | undefined }): void;
+  (
+    event: 'apresentar-secao',
+    payload: {uuidSecaoRoteiro: string | undefined}
+  ): void;
 }>();
 
-const { scrollToElement } = useScrollToElement();
+const {scrollToElement} = useScrollToElement();
 const filtroTexto = ref('');
 const showList = ref(false);
 const selectedProposicao = ref<Proposicao | null>(null);
@@ -36,13 +39,15 @@ onMounted(async () => {
   await nextTick();
   const target = document.querySelector('.scroll-here');
   if (target) {
-    observer = new IntersectionObserver(([entry]) => {
-  isFixed.value = !entry.isIntersecting;
-}, { root: null, threshold: 0 });
+    observer = new IntersectionObserver(
+      ([entry]) => {
+        isFixed.value = !entry.isIntersecting;
+      },
+      {root: null, threshold: 0}
+    );
     observer.observe(target);
   }
 });
-
 
 onUnmounted(() => {
   if (observer) {
@@ -50,20 +55,18 @@ onUnmounted(() => {
   }
 });
 
-
 watch(filtroTexto, (novoTexto) => {
   showList.value = !!novoTexto;
 });
-
 
 const proposicoesFiltradas = computed(() => {
   const texto = filtroTexto.value.toLowerCase();
   if (!texto) {
     return [];
   }
-  return roteiro.value.ordemDia.flatMap(sessao =>
-    sessao.subsessao.flatMap(subsessao =>
-      subsessao.proposicoes.filter(proposicao =>
+  return roteiro.value.ordemDia.flatMap((sessao) =>
+    sessao.subsessao.flatMap((subsessao) =>
+      subsessao.proposicoes.filter((proposicao) =>
         proposicao.tituloFormatado.toLowerCase().includes(texto)
       )
     )
@@ -82,9 +85,9 @@ async function handleSelect(proposicao: Proposicao): Promise<void> {
 const scrollToElementMenu = async (id: string): Promise<void> => {
   await nextTick();
   let element = document.querySelector(`[menu-id='anchor-${id}']`);
-   if (element) {
-     element.scrollIntoView({behavior: 'smooth', block: 'start'});
-   }
+  if (element) {
+    element.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
 };
 
 function clearFiltroTexto(): void {
@@ -94,20 +97,19 @@ function clearFiltroTexto(): void {
 
 watch(
   () => props.secaoRoteiroEmApresentacao,
-  async novoValor => {
+  async (novoValor) => {
     if (novoValor) {
       await nextTick();
       scrollToElement(`item-${novoValor}`, false);
     }
   }
 );
-
 </script>
 
 <template>
   <div
     class="relative mb-4"
-    :class="{ 'fixed-filter': isFixed }"
+    :class="{'fixed-filter': isFixed}"
   >
     <div class="relative">
       <input
@@ -117,7 +119,7 @@ watch(
         type="text"
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
-      >
+      />
 
       <button
         v-if="filtroTexto"
@@ -136,7 +138,7 @@ watch(
           v-for="proposicao in proposicoesFiltradas"
           :key="proposicao.roteiro.uuid"
           class="cursor-pointer px-4 py-2 hover:bg-gray-100"
-          :class="{ 'bg-gray-200': proposicao === selectedProposicao }"
+          :class="{'bg-gray-200': proposicao === selectedProposicao}"
           @click="handleSelect(proposicao)"
         >
           {{ proposicao.tituloFormatado }}
@@ -169,7 +171,7 @@ watch(
     <ItemProcedimentaisNavegacao
       v-if="
         roteiro.ordemTrabalhoVotacaoNominal &&
-          roteiro.ordemTrabalhoVotacaoNominal.anuncio
+        roteiro.ordemTrabalhoVotacaoNominal.anuncio
       "
       v-model="roteiro.ordemTrabalhoVotacaoNominal"
       :enable-collapse="true"
@@ -255,14 +257,6 @@ watch(
     "
   />
 
-  <ItemSecaoAvulsaNavegacao
-    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_EXPEDIENTE"
-    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
-    @apresentar-secao="
-      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
-    "
-  />
-
   <ItemMenuNavegacao
     v-if="roteiro.brevesComunicacoes"
     :id="roteiro.brevesComunicacoes.uuid"
@@ -278,6 +272,14 @@ watch(
         emit('apresentar-secao', {
           uuidSecaoRoteiro: roteiro.brevesComunicacoes?.uuid,
         })
+    "
+  />
+
+  <ItemSecaoAvulsaNavegacao
+    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_EXPEDIENTE"
+    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+    @apresentar-secao="
+      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
     "
   />
 
@@ -523,5 +525,4 @@ watch(
   padding: 1rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
-
 </style>
