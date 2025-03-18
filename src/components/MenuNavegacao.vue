@@ -27,7 +27,7 @@ const emit = defineEmits<{
   ): void;
 }>();
 
-const {scrollToElement} = useScrollToElement();
+const {scrollToElement, scrollToElementV2} = useScrollToElement();
 const filtroTexto = ref('');
 const showList = ref(false);
 const selectedProposicao = ref<Proposicao | null>(null);
@@ -79,7 +79,7 @@ async function handleSelect(proposicao: Proposicao): Promise<void> {
   showList.value = false;
   await nextTick();
   showList.value = false;
-  scrollToElement(proposicao.roteiro.uuid, true, true);
+  scrollToElementV2(proposicao.roteiro.uuid, true, true);
 }
 
 function handleEnter(): void {
