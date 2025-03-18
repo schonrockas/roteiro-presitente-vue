@@ -33,9 +33,7 @@ onMounted(() => {
 });
 
 const sair = (): void => {
-  AuthService.signOut().then(() => {
-    store.logout();
-  });
+  AuthService.signOut();
 };
 </script>
 
