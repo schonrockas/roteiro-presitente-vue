@@ -4,11 +4,14 @@ import { ref, defineModel, useTemplateRef, watch } from 'vue';
 export interface InputEditavelProps {
   disabled?: boolean;
   textClass?: string;
+  //boolean para habilitar caracteres restantes
+  enabledCaracteresRestantes?: boolean;
 }
 
 const props = withDefaults(defineProps<InputEditavelProps>(), {
   disabled: false,
   textClass: '',
+  enabledCaracteresRestantes: false,
 });
 
 const isEditando = ref(false);
@@ -59,7 +62,7 @@ const toggleEdicao = (): void => {
       {{ textoEditavel }}
     </span>
     <div 
-      v-if="isEditando && !disabled" 
+      v-if="enabledCaracteresRestantes && (isEditando && !disabled)" 
       class="mt-1"
     >
       <small 

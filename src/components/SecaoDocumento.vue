@@ -265,7 +265,7 @@ const textAreaRef = ref(null);
             }
           "
           @focus="handleFocus"
-          @click="scrollToMenuId()"
+          @click="scrollToMenuId(); handleFocus()"
         />
 
         <BFormTextarea
@@ -308,6 +308,7 @@ const textAreaRef = ref(null);
               'text-end': true,
             }"
             class="ms-auto"
+            :style="{ visibility: isFocused ? 'visible' : 'hidden' }"
           >
             {{
               caracteresRestantes < 1

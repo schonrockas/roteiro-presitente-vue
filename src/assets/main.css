@@ -316,3 +316,14 @@ body {
     margin-top: 20px;
     margin-bottom: 10px;
   }
+
+  .editor-content:focus {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .ProseMirror:focus {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
