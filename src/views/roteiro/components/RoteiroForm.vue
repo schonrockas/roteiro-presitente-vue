@@ -223,6 +223,37 @@ const formatarMotivoCancelamento = (): void => {
     />
 
     <SecaoDocumento
+      v-if="roteiro.expediente"
+      v-show="roteiro.expediente.isVisivel"
+      :id="roteiro.expediente.uuid"
+      key="expediente"
+      v-model="roteiro.expediente"
+      :ancora="roteiro.expediente.uuid"
+      :is-apresentando="roteiro.expediente.uuid === secaoRoteiroEmApresentacao"
+      :em-edicao="estadoSecoesRoteiro.get(roteiro.expediente.uuid)?.emEdicao"
+      :msg-edicao="estadoSecoesRoteiro.get(roteiro.expediente.uuid)?.msgEdicao"
+      :titulo-editavel="tituloEditavel"
+      @keyup="
+        () =>
+          roteiro.expediente
+            ? emit('enviarAtualizacaoCampo', {
+                uuid: roteiro.expediente.uuid,
+                valor: roteiro.expediente.valor,
+              })
+            : null
+      "
+      @apresentar-secao="
+        () =>
+          roteiro.expediente
+            ? emit('enviarMensagemAvancarSlide', {
+                uuidSecaoRoteiro: roteiro.expediente.uuid,
+              })
+            : null
+      "
+      @blur="() => emit('enviarTerminoEdicaoCampo')"
+    />
+
+    <SecaoDocumento
       v-if="roteiro.inversaoPauta"
       v-show="roteiro.inversaoPauta.isVisivel"
       :id="roteiro.inversaoPauta.uuid"
@@ -285,37 +316,6 @@ const formatarMotivoCancelamento = (): void => {
           });
         }
       "
-    />
-
-    <SecaoDocumento
-      v-if="roteiro.expediente"
-      v-show="roteiro.expediente.isVisivel"
-      :id="roteiro.expediente.uuid"
-      key="expediente"
-      v-model="roteiro.expediente"
-      :ancora="roteiro.expediente.uuid"
-      :is-apresentando="roteiro.expediente.uuid === secaoRoteiroEmApresentacao"
-      :em-edicao="estadoSecoesRoteiro.get(roteiro.expediente.uuid)?.emEdicao"
-      :msg-edicao="estadoSecoesRoteiro.get(roteiro.expediente.uuid)?.msgEdicao"
-      :titulo-editavel="tituloEditavel"
-      @keyup="
-        () =>
-          roteiro.expediente
-            ? emit('enviarAtualizacaoCampo', {
-                uuid: roteiro.expediente.uuid,
-                valor: roteiro.expediente.valor,
-              })
-            : null
-      "
-      @apresentar-secao="
-        () =>
-          roteiro.expediente
-            ? emit('enviarMensagemAvancarSlide', {
-                uuidSecaoRoteiro: roteiro.expediente.uuid,
-              })
-            : null
-      "
-      @blur="() => emit('enviarTerminoEdicaoCampo')"
     />
 
     <SecaoDocumento
