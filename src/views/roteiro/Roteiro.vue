@@ -291,10 +291,7 @@ watch(
               >
                 <template #pre-ordem-dia>
                   <SecaoDocumento
-                    v-if="
-                      store.roteiroEmEdicao.roteiro.ordemDia.length > 0 &&
-                      store.roteiroEmEdicao.roteiro.introducaoOrdemDia
-                    "
+                    v-if="store.roteiroEmEdicao.roteiro.introducaoOrdemDia"
                     v-show="
                       store.roteiroEmEdicao.roteiro.introducaoOrdemDia.isVisivel
                     "
