@@ -141,7 +141,7 @@ watch(
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
         @keydown.enter="handleEnter"
-      >
+      />
       <button
         v-if="filtroTexto"
         class="absolute inset-y-0 right-0 flex items-center text-gray-500 hover:text-gray-700"
@@ -241,30 +241,6 @@ watch(
   />
 
   <ItemMenuNavegacao
-    v-if="roteiro.inversaoPauta"
-    :id="roteiro.inversaoPauta.uuid"
-    v-model="roteiro.inversaoPauta.isVisivel"
-    :titulo="roteiro.inversaoPauta.titulo"
-    :ancora="roteiro.inversaoPauta.uuid"
-    :enable-collapse="false"
-    :is-apresentando="roteiro.inversaoPauta.uuid === secaoRoteiroEmApresentacao"
-    @apresentar-secao="
-      () =>
-        emit('apresentar-secao', {
-          uuidSecaoRoteiro: roteiro.inversaoPauta.uuid,
-        })
-    "
-  />
-
-  <ItemSecaoAvulsaNavegacao
-    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA"
-    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
-    @apresentar-secao="
-      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
-    "
-  />
-
-  <ItemMenuNavegacao
     v-if="roteiro.expediente"
     :id="roteiro.expediente.uuid"
     v-model="roteiro.expediente.isVisivel"
@@ -298,6 +274,30 @@ watch(
 
   <ItemSecaoAvulsaNavegacao
     :secoes-avulsas="roteiro.secoesAvulsas.SECOES_EXPEDIENTE"
+    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+    @apresentar-secao="
+      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
+    "
+  />
+
+  <ItemMenuNavegacao
+    v-if="roteiro.inversaoPauta"
+    :id="roteiro.inversaoPauta.uuid"
+    v-model="roteiro.inversaoPauta.isVisivel"
+    :titulo="roteiro.inversaoPauta.titulo"
+    :ancora="roteiro.inversaoPauta.uuid"
+    :enable-collapse="false"
+    :is-apresentando="roteiro.inversaoPauta.uuid === secaoRoteiroEmApresentacao"
+    @apresentar-secao="
+      () =>
+        emit('apresentar-secao', {
+          uuidSecaoRoteiro: roteiro.inversaoPauta.uuid,
+        })
+    "
+  />
+
+  <ItemSecaoAvulsaNavegacao
+    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA"
     :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
     @apresentar-secao="
       (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})

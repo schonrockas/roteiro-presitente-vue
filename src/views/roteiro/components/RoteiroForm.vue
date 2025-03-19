@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import {Roteiro, TipoEncerramento} from '../domain/roteiro';
+import {Roteiro} from '../domain/roteiro';
 import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
 import {PosSecaoAvulsaoRoteiro} from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
-import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
 
 export interface RoteiroFormProps {
   secaoRoteiroEmApresentacao: string | undefined;
@@ -13,7 +12,7 @@ export interface RoteiroFormProps {
   processandoInversaoOrdemTrabalho?: boolean;
 }
 
-const props = withDefaults(defineProps<RoteiroFormProps>(), {
+withDefaults(defineProps<RoteiroFormProps>(), {
   tituloEditavel: false,
   processandoInversaoPauta: false,
   processandoInversaoOrdemTrabalho: false,
@@ -53,19 +52,6 @@ export interface RoteiroFormEvents {
 const emit = defineEmits<RoteiroFormEvents>();
 
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
-
-const formatarMotivoCancelamento = (): void => {
-  if (roteiro.value.motivoCancelamento && roteiro.value) {
-    roteiro.value.encerramento.valor =
-      TextoCancelamento[roteiro.value.motivoCancelamento];
-  }
-  if (props.isEdicao) {
-    emit('enviarAtualizacaoCampo', {
-      uuid: roteiro.value.encerramento.uuid,
-      valor: roteiro.value.encerramento.valor,
-    });
-  }
-};
 </script>
 
 <template>
@@ -223,71 +209,6 @@ const formatarMotivoCancelamento = (): void => {
     />
 
     <SecaoDocumento
-      v-if="roteiro.inversaoPauta"
-      v-show="roteiro.inversaoPauta.isVisivel"
-      :id="roteiro.inversaoPauta.uuid"
-      key="inversaoPauta"
-      v-model="roteiro.inversaoPauta"
-      :ancora="roteiro.inversaoPauta.uuid"
-      :is-apresentando="
-        roteiro.inversaoPauta.uuid === secaoRoteiroEmApresentacao
-      "
-      :em-edicao="estadoSecoesRoteiro.get(roteiro.inversaoPauta.uuid)?.emEdicao"
-      :msg-edicao="
-        estadoSecoesRoteiro.get(roteiro.inversaoPauta.uuid)?.msgEdicao
-      "
-      :titulo-editavel="tituloEditavel"
-      :is-loading="processandoInversaoPauta"
-      @keyup="
-        () =>
-          emit('enviarAtualizacaoCampo', {
-            uuid: roteiro.inversaoPauta?.uuid,
-            valor: roteiro.inversaoPauta?.valor,
-          })
-      "
-      @apresentar-secao="
-        () =>
-          emit('enviarMensagemAvancarSlide', {
-            uuidSecaoRoteiro: roteiro.inversaoPauta?.uuid,
-          })
-      "
-      @blur="() => emit('enviarTerminoEdicaoCampo')"
-    />
-
-    <SecaoAvulsa
-      v-if="roteiro.inversaoPauta"
-      :key="roteiro.inversaoPauta.uuid"
-      v-model="
-        roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA]
-      "
-      @blur="() => emit('enviarTerminoEdicaoCampo')"
-      @keyup="
-        (secaoAvulsa) =>
-          emit('enviarAtualizacaoSecaoAvulsa', {
-            secao: secaoAvulsa,
-            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA,
-          })
-      "
-      @nova-secao="
-        (secaoAvulsa) => {
-          emit('novaSecaoAvulsa', {
-            secao: secaoAvulsa,
-            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA,
-          });
-        }
-      "
-      @remove="
-        ({indiceSecao, uuid}) => {
-          emit('exclusaoSecaoAvulsa', {
-            indiceSecao,
-            uuid,
-            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA,
-          });
-        }
-      "
-    />
-
-    <SecaoDocumento
       v-if="roteiro.expediente"
       v-show="roteiro.expediente.isVisivel"
       :id="roteiro.expediente.uuid"
@@ -385,6 +306,71 @@ const formatarMotivoCancelamento = (): void => {
       "
     />
 
+    <SecaoDocumento
+      v-if="roteiro.inversaoPauta"
+      v-show="roteiro.inversaoPauta.isVisivel"
+      :id="roteiro.inversaoPauta.uuid"
+      key="inversaoPauta"
+      v-model="roteiro.inversaoPauta"
+      :ancora="roteiro.inversaoPauta.uuid"
+      :is-apresentando="
+        roteiro.inversaoPauta.uuid === secaoRoteiroEmApresentacao
+      "
+      :em-edicao="estadoSecoesRoteiro.get(roteiro.inversaoPauta.uuid)?.emEdicao"
+      :msg-edicao="
+        estadoSecoesRoteiro.get(roteiro.inversaoPauta.uuid)?.msgEdicao
+      "
+      :titulo-editavel="tituloEditavel"
+      :is-loading="processandoInversaoPauta"
+      @keyup="
+        () =>
+          emit('enviarAtualizacaoCampo', {
+            uuid: roteiro.inversaoPauta?.uuid,
+            valor: roteiro.inversaoPauta?.valor,
+          })
+      "
+      @apresentar-secao="
+        () =>
+          emit('enviarMensagemAvancarSlide', {
+            uuidSecaoRoteiro: roteiro.inversaoPauta?.uuid,
+          })
+      "
+      @blur="() => emit('enviarTerminoEdicaoCampo')"
+    />
+
+    <SecaoAvulsa
+      v-if="roteiro.inversaoPauta"
+      :key="roteiro.inversaoPauta.uuid"
+      v-model="
+        roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA]
+      "
+      @blur="() => emit('enviarTerminoEdicaoCampo')"
+      @keyup="
+        (secaoAvulsa) =>
+          emit('enviarAtualizacaoSecaoAvulsa', {
+            secao: secaoAvulsa,
+            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA,
+          })
+      "
+      @nova-secao="
+        (secaoAvulsa) => {
+          emit('novaSecaoAvulsa', {
+            secao: secaoAvulsa,
+            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA,
+          });
+        }
+      "
+      @remove="
+        ({indiceSecao, uuid}) => {
+          emit('exclusaoSecaoAvulsa', {
+            indiceSecao,
+            uuid,
+            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA,
+          });
+        }
+      "
+    />
+
     <slot name="ordem-dia" />
 
     <div
@@ -392,78 +378,9 @@ const formatarMotivoCancelamento = (): void => {
       id="div-secao-encerramento"
       key="encerramento"
     >
-      <div class="card mt-4">
-        <div class="card-body">
-          <h5 class="card-title">
-            Tipo de Finalização
-            <span class="text-danger">*</span>
-          </h5>
-          <div>
-            <BFormRadio
-              v-model="roteiro.tipoCancelamento"
-              name="tipoFinalizacao"
-              :value="TipoEncerramento.Encerramento"
-              @change="
-                () =>
-                  emit('enviarAtualizacaoCampo', {
-                    uuid: 'tipoCancelamento',
-                    valor: 'tipoCancelamento',
-                  })
-              "
-            >
-              Encerramento
-            </BFormRadio>
-            <BFormRadio
-              v-model="roteiro.tipoCancelamento"
-              name="tipoFinalizacao"
-              :value="TipoEncerramento.Cancelamento"
-              @change="
-                () =>
-                  emit('enviarAtualizacaoCampo', {
-                    uuid: 'tipoCancelamento',
-                    valor: 'tipoCancelamento',
-                  })
-              "
-            >
-              Cancelamento
-            </BFormRadio>
-          </div>
-        </div>
-      </div>
-
-      <div
-        v-if="roteiro.tipoCancelamento === TipoEncerramento.Cancelamento"
-        class="card mt-4"
-      >
-        <div class="card-body">
-          <h5 class="card-title">Motivo</h5>
-          <b-form-select
-            v-model="roteiro.motivoCancelamento"
-            :options="[
-              {
-                value: MotivoCancelamento.FaltaQuorum,
-                text: MotivoCancelamento.FaltaQuorum,
-              },
-              {
-                value: MotivoCancelamento.AberturaOrdemDia,
-                text: MotivoCancelamento.AberturaOrdemDia,
-              },
-              {
-                value: MotivoCancelamento.Outros,
-                text: MotivoCancelamento.Outros,
-              },
-            ]"
-            @change="formatarMotivoCancelamento"
-          />
-        </div>
-      </div>
+      <slot name="motivo-cancelamento" />
 
       <SecaoDocumento
-        v-if="
-          roteiro.tipoCancelamento &&
-          (roteiro.tipoCancelamento === TipoEncerramento.Encerramento ||
-            roteiro.motivoCancelamento)
-        "
         :id="roteiro.encerramento.uuid"
         v-model="roteiro.encerramento"
         :row="3"

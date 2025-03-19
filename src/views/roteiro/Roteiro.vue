@@ -20,6 +20,7 @@ import {useServiceStatus} from './composables/UseServiceStatus';
 import {useRoteiroManagement} from './composables/UseRoteiroManagement';
 import {useOrdemDiaManagement} from './composables/UseOrdemDiaManagement';
 import {CategoriaOrgao} from './domain/roteiro';
+import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
 
 // Props
 export interface RoteiroProps {
@@ -101,18 +102,36 @@ const atualizarReuniaoComProcedimentais = async (): Promise<void> => {
   }
 };
 
+const formatarMotivoCancelamento = (): void => {
+  if (
+    store.roteiroEmEdicao.roteiro.motivoCancelamento &&
+    store.roteiroEmEdicao.roteiro
+  ) {
+    store.roteiroEmEdicao.roteiro.encerramento.valor =
+      TextoCancelamento[store.roteiroEmEdicao.roteiro.motivoCancelamento];
+  }
+  if (isEdicao) {
+    enviarAtualizacaoCampo(
+      store.roteiroEmEdicao.roteiro.encerramento.uuid,
+      store.roteiroEmEdicao.roteiro.encerramento.valor
+    );
+  }
+};
+
 //Mounted | Unmounted
 onMounted(async () => {
   if (isEdicao.value) {
-    obterRoteiroParaEdicao();
+    await obterRoteiroParaEdicao();
     store.roteiroEmEdicao.codRoteiroPresidente =
       props.codRoteiroPresidente || null;
     if (store.roteiroEmEdicao.codRoteiroPresidente) {
       setupWebSocketConnection();
     }
   } else {
-    obterRoteiroOrgao();
+    await obterRoteiroOrgao();
   }
+  TextoCancelamento[MotivoCancelamento.Padrao] =
+    store.roteiroEmEdicao.roteiro.encerramento.valor;
 });
 
 onBeforeUnmount(() => {
@@ -186,9 +205,11 @@ watch(
             "
           >
             <template #secao-apelido>
+              <h5 class="card-title mb-3">Apelido</h5>
               <InputEditavel
+                id="apelido-input"
                 v-model="store.roteiroEmEdicao.roteiro.apelido.valor"
-                class="mb-2 mt-4"
+                class="mb-2"
                 @keyup="
                   () =>
                     enviarAtualizacaoCampo(
@@ -291,10 +312,7 @@ watch(
               >
                 <template #pre-ordem-dia>
                   <SecaoDocumento
-                    v-if="
-                      store.roteiroEmEdicao.roteiro.ordemDia.length > 0 &&
-                      store.roteiroEmEdicao.roteiro.introducaoOrdemDia
-                    "
+                    v-if="store.roteiroEmEdicao.roteiro.introducaoOrdemDia"
                     v-show="
                       store.roteiroEmEdicao.roteiro.introducaoOrdemDia.isVisivel
                     "
@@ -339,6 +357,36 @@ watch(
                   />
                 </template>
               </OrdemDia>
+            </template>
+
+            <template #motivo-cancelamento>
+              <div class="card mt-4">
+                <div class="card-body">
+                  <h5 class="card-title">Textos padrão</h5>
+                  <b-form-select
+                    v-model="store.roteiroEmEdicao.roteiro.motivoCancelamento"
+                    :options="[
+                      {
+                        value: MotivoCancelamento.Padrao,
+                        text: MotivoCancelamento.Padrao,
+                      },
+                      {
+                        value: MotivoCancelamento.FaltaQuorum,
+                        text: MotivoCancelamento.FaltaQuorum,
+                      },
+                      {
+                        value: MotivoCancelamento.AberturaOrdemDia,
+                        text: MotivoCancelamento.AberturaOrdemDia,
+                      },
+                      {
+                        value: MotivoCancelamento.Outros,
+                        text: MotivoCancelamento.Outros,
+                      },
+                    ]"
+                    @change="formatarMotivoCancelamento"
+                  />
+                </div>
+              </div>
             </template>
           </RoteiroForm>
         </div>

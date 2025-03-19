@@ -34,8 +34,8 @@ export default {
   signOut(): Promise<void> {
     return userManager.signoutRedirect();
   },
-  handleRedirectCallback(): Promise<User> {
-    return userManager.signinRedirectCallback();
+  handleRedirectCallback(): Promise<User | undefined> {
+    return userManager.signinCallback();
   },
   getUser(): Promise<User | null> {
     return userManager.getUser();
