@@ -40,10 +40,12 @@ router.beforeEach(async (to, from, next) => {
   if (to.path === '/callback') {
     try {
       const oidcUser = await AuthService.handleRedirectCallback();
-      const usuario = await UsuarioService.criarUsuario(oidcUser);
+      if (oidcUser) {
+        const usuario = await UsuarioService.criarUsuario(oidcUser);
 
-      usuarioStore.setUsuario(usuario);
-      return next('/');
+        usuarioStore.setUsuario(usuario);
+        return next('/');
+      }
     } catch (error) {
       if (isUnauthorized(error)) {
         return next('/forbidden');
