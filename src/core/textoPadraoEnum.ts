@@ -2,6 +2,7 @@ export enum MotivoCancelamento {
   FaltaQuorum = 'Falta de Quórum',
   AberturaOrdemDia = 'Abertura de Ordem do dia',
   Outros = 'Outros',
+  Padrao = 'Padrão',
 }
 
 export const TextoCancelamento = {
@@ -11,6 +12,7 @@ export const TextoCancelamento = {
     'EM VIRTUDE DA ABERTURA DA ORDEM DO DIA, INFORMO QUE A PRESENTE REUNIÃO DEIXA DE SER REALIZADA E CONVOCO: {txtTitulo} PARA {datReuniao} COM O TEMA {txtTema}.',
   [MotivoCancelamento.Outros]:
     'EM VIRTUDE DE , INFORMO QUE A PRESENTE REUNIÃO DEIXA DE SER REALIZADA E CONVOCO: {txtTitulo} PARA {datReuniao} COM O TEMA {txtTema}.',
+  [MotivoCancelamento.Padrao]: 'TESTE',
 };
 
 export enum TextoVotacao {
