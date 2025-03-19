@@ -27,7 +27,7 @@ const emit = defineEmits<{
   ): void;
 }>();
 
-const {scrollToElement} = useScrollToElement();
+const {scrollToElement, scrollToElementV2} = useScrollToElement();
 const filtroTexto = ref('');
 const showList = ref(false);
 const selectedProposicao = ref<Proposicao | null>(null);
@@ -79,16 +79,37 @@ async function handleSelect(proposicao: Proposicao): Promise<void> {
   showList.value = false;
   await nextTick();
   showList.value = false;
-  scrollToElementMenu(proposicao.roteiro.uuid);
+  scrollToElementV2(proposicao.roteiro.uuid, true, true);
 }
 
-const scrollToElementMenu = async (id: string): Promise<void> => {
-  await nextTick();
-  let element = document.querySelector(`[menu-id='anchor-${id}']`);
-  if (element) {
-    element.scrollIntoView({behavior: 'smooth', block: 'start'});
+function handleEnter(): void {
+  if (proposicoesFiltradas.value.length > 0) {
+    handleSelect(proposicoesFiltradas.value[0]); // Seleciona a primeira proposição filtrada
   }
-};
+}
+
+// const scrollToElementMenu = async (id: string): Promise<void> => {
+//   await nextTick();
+//   const element = document.querySelector(`[menu-id='anchor-${id}']`);
+//   if (element instanceof HTMLElement) {
+//     element.scrollIntoView({
+//       behavior: 'smooth',
+//       block: 'center',
+//       inline: 'nearest',
+//     });
+
+//     element.focus?.();
+
+//     const parent = element.parentElement?.parentElement;
+
+//     if (parent) {
+//       parent.classList.add('highlight-animate');
+//       setTimeout(() => {
+//         parent.classList.remove('highlight-animate');
+//       }, 1600);
+//     }
+//   }
+// };
 
 function clearFiltroTexto(): void {
   filtroTexto.value = '';
@@ -119,8 +140,8 @@ watch(
         type="text"
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
-      />
-
+        @keydown.enter="handleEnter"
+      >
       <button
         v-if="filtroTexto"
         class="absolute inset-y-0 right-0 flex items-center text-gray-500 hover:text-gray-700"
@@ -516,13 +537,34 @@ watch(
 }
 
 .fixed-filter {
-  position: fixed;
-  top: 80px; /* ajuste conforme necessário para evitar sobreposição */
-  left: 16px; /* ajuste se necessário */
-  right: 16px; /* garante padding lateral igual */
-  z-index: 1000;
-  background-color: white;
-  padding: 1rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: fixed !important;
+  top: 80px !important;
+  left: 16px !important;
+  right: 16px !important;
+  z-index: 1000 !important;
+
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(6px) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  padding: 1rem !important;
+  transition: all 0.3s ease-in-out !important;
+}
+
+#texto-filtro {
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.9); /* mantém leve opacidade */
+  border: 1px solid #d1d5db !important; /* borda cinza clara */
+  border-radius: 0.5rem !important;
+  padding: 0.5rem 2.5rem 0.5rem 0.75rem !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.2s ease-in-out !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+#texto-filtro {
+  outline: none !important;
+  /* border-color: #c3afff !important;  roxo leve no foco (ou mude pra outra cor) */
+  box-shadow: 0 0 0 2px rgba(225, 223, 231, 0.4) !important;
 }
 </style>
