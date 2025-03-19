@@ -205,9 +205,11 @@ watch(
             "
           >
             <template #secao-apelido>
+              <h5 class="card-title mb-3">Apelido</h5>
               <InputEditavel
+                id="apelido-input"
                 v-model="store.roteiroEmEdicao.roteiro.apelido.valor"
-                class="mb-2 mt-4"
+                class="mb-2"
                 @keyup="
                   () =>
                     enviarAtualizacaoCampo(
