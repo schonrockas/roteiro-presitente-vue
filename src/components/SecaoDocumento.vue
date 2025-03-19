@@ -101,13 +101,12 @@ const showEditinMenu = (id: string | null): void => {
 };
 
 const scrollToElement = async (id: string): Promise<void> => {
-  
   await nextTick();
 
   let element = document.querySelector(`[menu-id='${id}']`);
-  
+
   if (element) {
-    element.scrollIntoView({behavior: 'smooth', block: 'center', inline: 'nearest'});
+    element.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 };
 
@@ -124,8 +123,7 @@ const openCollapseMenu = (id: string): void => {
   }
 };
 
-const stripHtmlTags = (html: string | undefined): string => {
-  if (!html) return ''; // Retorna uma string vazia se o valor for undefined ou null
+const stripHtmlTags = (html: string): string => {
   return html.replace(/<[^>]*>/g, '');
 };
 
@@ -136,7 +134,7 @@ watch(
   (novoValor) => {
     const textoSemTags = stripHtmlTags(novoValor);
     if (textoSemTags.length > maxCaracteres) {
-      secaoRoteiro.value.valor = textoSemTags.slice(0, maxCaracteres); // Corrigir para truncar corretamente
+      secaoRoteiro.value.valor = novoValor.slice(0, maxCaracteres);
     }
     caracteresRestantes.value = maxCaracteres - textoSemTags.length;
   },
@@ -155,62 +153,11 @@ const handleBlur = (): void => {
 };
 
 const atualizarCaracteresRestantes = (): void => {
-  const textoSemTags = stripHtmlTags(secaoRoteiro.value?.valor || '');
-  caracteresRestantes.value = maxCaracteres - textoSemTags.length; // Garante cálculo correto
+  caracteresRestantes.value =
+    maxCaracteres - (secaoRoteiro.value?.valor?.length || 0);
 };
-
-const handleInput = (event: Event): void => {
-  const target = event.target as HTMLTextAreaElement;
-  let textoSemTags = stripHtmlTags(target.value);
-
-  if (textoSemTags.length > maxCaracteres) {
-    textoSemTags = textoSemTags.slice(0, maxCaracteres);
-    target.value = textoSemTags; // Atualiza o campo imediatamente
-  }
-
-  secaoRoteiro.value.valor = textoSemTags; // Garante sincronização
-  atualizarCaracteresRestantes();
-};
-
-const handlePaste = (event: ClipboardEvent): void => {
-  event.preventDefault(); // Impede colagem padrão (inclusive HTML)
-
-  const clipboardData = event.clipboardData;
-  const pastedText = clipboardData?.getData('text/plain') || ''; // Força texto puro
-  const textoAtual = stripHtmlTags(secaoRoteiro.value?.valor || '');
-  const textoSemTags = pastedText; // já é texto puro
-
-  const totalCaracteres = textoAtual.length + textoSemTags.length;
-
-  let textoPermitido = textoSemTags;
-
-  if (totalCaracteres > maxCaracteres) {
-    const caracteresPermitidos = maxCaracteres - textoAtual.length;
-    textoPermitido = textoSemTags.slice(0, caracteresPermitidos);
-  }
-
-  secaoRoteiro.value.valor = textoAtual + textoPermitido;
-  atualizarCaracteresRestantes();
-};
-
 
 const textAreaRef = ref(null);
-
-const handleKeydown = (event: KeyboardEvent): void => {
-  const textoSemTags = stripHtmlTags(secaoRoteiro.value?.valor || '');
-  const teclasPermitidas = [
-    'Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
-    'Control', 'Meta', 'Shift', 'Tab', 'Enter',
-  ];
-
-  if (
-    textoSemTags.length >= maxCaracteres &&
-    !teclasPermitidas.includes(event.key)
-  ) {
-    event.preventDefault(); // Impede digitação extra
-  }
-};
-
 </script>
 
 <template>
@@ -277,6 +224,7 @@ const handleKeydown = (event: KeyboardEvent): void => {
         class="screen-sharing-icon efeito-pulse"
       />
 
+      <!-- Loading Spinner -->
       <div
         v-if="props.isLoading"
         class="text-center my-3"
@@ -288,6 +236,7 @@ const handleKeydown = (event: KeyboardEvent): void => {
         />
       </div>
 
+      <!-- Content area - only show if not loading -->
       <BFormGroup
         v-if="!props.isLoading"
         :label-for="props.id"
@@ -303,12 +252,20 @@ const handleKeydown = (event: KeyboardEvent): void => {
           :rows="row"
           :class="{'border-danger': caracteresRestantes < 1}"
           :placeholder="props.placeholder"
-          @input="handleInput"
-          @paste="handlePaste"
-          @blur="handleBlur"
+          @keyup="
+            () => {
+              emit('keyup');
+              atualizarCaracteresRestantes();
+            }
+          "
+          @blur="
+            () => {
+              emit('blur');
+              handleBlur();
+            }
+          "
           @focus="handleFocus"
-          @click="scrollToMenuId(); handleFocus()"
-          @keydown="handleKeydown"
+          @click="scrollToMenuId()"
         />
 
         <BFormTextarea
@@ -321,10 +278,20 @@ const handleKeydown = (event: KeyboardEvent): void => {
           :placeholder="props.placeholder"
           :maxlength="maxCaracteres"
           :class="{'border-danger': caracteresRestantes < 1}"
-          @input="handleInput"
-          @blur="handleBlur"
+          @keyup="
+            () => {
+              emit('keyup');
+              atualizarCaracteresRestantes();
+            }
+          "
+          @blur="
+            () => {
+              emit('blur');
+              handleBlur();
+            }
+          "
           @focus="handleFocus"
-          @click="scrollToMenuId(); handleFocus()"
+          @click="scrollToMenuId()"
         />
 
         <div class="d-flex justify-content-between mt-1">
@@ -336,12 +303,11 @@ const handleKeydown = (event: KeyboardEvent): void => {
           </div>
           <small
             :class="{
-              'text-muted': caracteresRestantes >= 1,
+              'text-muted': isFocused && caracteresRestantes >= 1,
               'text-danger': caracteresRestantes < 1,
               'text-end': true,
             }"
             class="ms-auto"
-            :style="{ visibility: isFocused ? 'visible' : 'hidden' }"
           >
             {{
               caracteresRestantes < 1
