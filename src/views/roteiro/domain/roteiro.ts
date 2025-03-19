@@ -9,6 +9,7 @@ import {v4 as uuidv4} from 'uuid';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {RoteiroPresidentePlaceholders} from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
 
+//TODO [vhsn] apagar classe orgão.
 export class Orgao {
   id: number | undefined;
   idOrgaoPai: number | undefined;

@@ -8,8 +8,8 @@ import roteiroService from './service/roteiroService';
 import {tratarErroPadrao} from '@/plugins/axios';
 import {RoteiroItemGrid} from './types';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
-import {Perfil} from '@/models/usuario/negocio/Usuario';
 import {storeToRefs} from 'pinia';
+import {CategoriaOrgao} from './domain/roteiro';
 
 const dataSelecionada = ref<Date | null>(null);
 const roteiros = ref<RoteiroItemGrid[]>([]);
@@ -59,18 +59,11 @@ async function buscarDados(): Promise<void> {
       return;
     }
 
-    const codOrgaos =
-      usuarioLogado.value.getPerfilAtivo() == Perfil.PLENARIO.id
-        ? [usuarioLogado.value.getPerfilAtivo()]
-        : usuarioLogado.value
-            .getComissoesPermanentes()
-            .map((com) => Number(com.value));
-
     roteiros.value = (await roteiroService.getRoteirosSalvos(
-      codOrgaos,
+      [usuarioLogado.value.getPerfilAtivo()],
       dataParam,
       textoBuscaApelido.value,
-      usuarioLogado.value.getPerfilAtivo() == Perfil.COMISSAO_TEMPORARIA.id
+      usuarioLogado.value.getPerfilAtivo() == CategoriaOrgao.ComissaoTemporaria
     )) as RoteiroItemGrid[];
   } catch (error) {
     showError(tratarErroPadrao(error));

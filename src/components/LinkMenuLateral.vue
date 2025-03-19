@@ -37,7 +37,7 @@ const handleClick = async (): Promise<void> => {
   $reset();
   setScrolledElement(props.ancora);
   await nextTick();
-  scrollToElement(props.ancora);
+  scrollToElement(props.ancora, true);
   emit('click');
 };
 </script>

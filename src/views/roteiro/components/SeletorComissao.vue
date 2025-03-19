@@ -1,51 +1,32 @@
 <script setup lang="ts">
-import {computed} from 'vue';
 import AutocompleteAsync from '@/components/AutocompleteAsync.vue';
-import {IUsuario} from '@/models/usuario/negocio/Usuario';
-import {Perfil} from '@/models/usuario/negocio/Usuario';
+import {CategoriaOrgao} from '../domain/roteiro';
+import {SelectOption} from '../../../components/AutocompleteAsync.vue';
 
 export interface SeletorComissaoProps {
-  usuarioLogado: IUsuario;
+  perfilAtivo: number;
 }
 
-const props = defineProps<SeletorComissaoProps>();
+defineProps<SeletorComissaoProps>();
 
-const emit = defineEmits(['update:comissaoSelecionada']);
+const emit = defineEmits(['comissaoSelecionada']);
 
-const perfilAtivo = computed(() => props.usuarioLogado?.getPerfilAtivo());
+const opcaoSelecionada = defineModel<SelectOption | null>({required: true});
 
-const comissoesPermanentes = computed(
-  () => props.usuarioLogado?.getComissoesPermanentes() || []
-);
-
-const codOrgao = defineModel<number | null>({required: true});
-
-function onComissaoTemporariaSelecionada(comissao): void {
-  if (comissao.value) {
-    codOrgao.value = Number(comissao.value);
-    emit('update:comissaoSelecionada', codOrgao);
-  }
+function onComissaoTemporariaSelecionada(): void {
+  emit('comissaoSelecionada');
 }
 </script>
 <template>
   <div
-    v-if="
-      usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO.id ||
-      usuarioLogado?.getPerfilAtivo() == Perfil.COMISSAO_TEMPORARIA.id
-    "
+    v-if="perfilAtivo == CategoriaOrgao.ComissaoTemporaria"
     class="card mt-4 p-2"
   >
     <h5 class="card-title">Comissão</h5>
     <div class="card-body">
-      <BFormSelect
-        v-if="perfilAtivo === Perfil.COMISSAO.id"
-        v-model="codOrgao"
-        :options="comissoesPermanentes"
-      />
       <AutocompleteAsync
-        v-if="perfilAtivo === Perfil.COMISSAO_TEMPORARIA.id"
         id="comissoes-temporarias"
-        v-model="codOrgao"
+        v-model="opcaoSelecionada"
         api-url="/v1/orgaos/comissoes-temporarias/selectOptions"
         @selecionado="onComissaoTemporariaSelecionada"
       />

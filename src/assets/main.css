@@ -327,3 +327,26 @@ body {
     border: none !important;
     box-shadow: none !important;
   }
+
+@keyframes highlightBorder {
+    0% {
+      box-shadow: 0 0 0px 0 rgba(255, 165, 0, 0.8);
+      border-color: rgba(255, 165, 0, 0.8);
+    }
+    50% {
+      box-shadow: 0 0 10px 4px rgba(255, 165, 0, 0.8);
+      border-color: rgba(255, 165, 0, 1);
+    }
+    100% {
+      box-shadow: 0 0 0px 0 rgba(255, 165, 0, 0.8);
+      border-color: rgba(255, 165, 0, 0.8);
+    }
+  }
+  
+  .highlight-animate {
+    animation: highlightBorder 1.5s ease-out;
+    border: 2px solid rgba(255, 165, 0, 0.8); /* Laranja suave */
+    border-radius: 8px;
+  }
+
+  

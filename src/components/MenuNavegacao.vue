@@ -6,11 +6,11 @@ import LinkGroup from '@/components/LinkGroup.vue';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import {Roteiro} from '@/views/roteiro/domain/roteiro';
-import { Proposicao } from '@/views/ordemDia/types/Proposicao';
-import { nextTick, ref, watch, computed, onMounted, onUnmounted } from 'vue';
-import { useScrollToElement } from '@/composables/useScrollToElement';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
-import { faTrash } from '@fortawesome/free-solid-svg-icons';
+import {Proposicao} from '@/views/ordemDia/types/Proposicao';
+import {nextTick, ref, watch, computed, onMounted, onUnmounted} from 'vue';
+import {useScrollToElement} from '@/composables/useScrollToElement';
+import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
+import {faTrash} from '@fortawesome/free-solid-svg-icons';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
 
 export interface MenuNavegacaoProps {
@@ -18,13 +18,16 @@ export interface MenuNavegacaoProps {
 }
 
 const props = defineProps<MenuNavegacaoProps>();
-const roteiro = defineModel<Roteiro>({ required: true });
+const roteiro = defineModel<Roteiro>({required: true});
 
 const emit = defineEmits<{
-  (event: 'apresentar-secao', payload: { uuidSecaoRoteiro: string | undefined }): void;
+  (
+    event: 'apresentar-secao',
+    payload: {uuidSecaoRoteiro: string | undefined}
+  ): void;
 }>();
 
-const { scrollToElement } = useScrollToElement();
+const {scrollToElement, scrollToElementV2} = useScrollToElement();
 const filtroTexto = ref('');
 const showList = ref(false);
 const selectedProposicao = ref<Proposicao | null>(null);
@@ -36,13 +39,15 @@ onMounted(async () => {
   await nextTick();
   const target = document.querySelector('.scroll-here');
   if (target) {
-    observer = new IntersectionObserver(([entry]) => {
-  isFixed.value = !entry.isIntersecting;
-}, { root: null, threshold: 0 });
+    observer = new IntersectionObserver(
+      ([entry]) => {
+        isFixed.value = !entry.isIntersecting;
+      },
+      {root: null, threshold: 0}
+    );
     observer.observe(target);
   }
 });
-
 
 onUnmounted(() => {
   if (observer) {
@@ -50,20 +55,18 @@ onUnmounted(() => {
   }
 });
 
-
 watch(filtroTexto, (novoTexto) => {
   showList.value = !!novoTexto;
 });
-
 
 const proposicoesFiltradas = computed(() => {
   const texto = filtroTexto.value.toLowerCase();
   if (!texto) {
     return [];
   }
-  return roteiro.value.ordemDia.flatMap(sessao =>
-    sessao.subsessao.flatMap(subsessao =>
-      subsessao.proposicoes.filter(proposicao =>
+  return roteiro.value.ordemDia.flatMap((sessao) =>
+    sessao.subsessao.flatMap((subsessao) =>
+      subsessao.proposicoes.filter((proposicao) =>
         proposicao.tituloFormatado.toLowerCase().includes(texto)
       )
     )
@@ -76,16 +79,37 @@ async function handleSelect(proposicao: Proposicao): Promise<void> {
   showList.value = false;
   await nextTick();
   showList.value = false;
-  scrollToElementMenu(proposicao.roteiro.uuid);
+  scrollToElementV2(proposicao.roteiro.uuid, true, true);
 }
 
-const scrollToElementMenu = async (id: string): Promise<void> => {
-  await nextTick();
-  let element = document.querySelector(`[menu-id='anchor-${id}']`);
-   if (element) {
-     element.scrollIntoView({behavior: 'smooth', block: 'start'});
-   }
-};
+function handleEnter(): void {
+  if (proposicoesFiltradas.value.length > 0) {
+    handleSelect(proposicoesFiltradas.value[0]); // Seleciona a primeira proposição filtrada
+  }
+}
+
+// const scrollToElementMenu = async (id: string): Promise<void> => {
+//   await nextTick();
+//   const element = document.querySelector(`[menu-id='anchor-${id}']`);
+//   if (element instanceof HTMLElement) {
+//     element.scrollIntoView({
+//       behavior: 'smooth',
+//       block: 'center',
+//       inline: 'nearest',
+//     });
+
+//     element.focus?.();
+
+//     const parent = element.parentElement?.parentElement;
+
+//     if (parent) {
+//       parent.classList.add('highlight-animate');
+//       setTimeout(() => {
+//         parent.classList.remove('highlight-animate');
+//       }, 1600);
+//     }
+//   }
+// };
 
 function clearFiltroTexto(): void {
   filtroTexto.value = '';
@@ -94,20 +118,19 @@ function clearFiltroTexto(): void {
 
 watch(
   () => props.secaoRoteiroEmApresentacao,
-  async novoValor => {
+  async (novoValor) => {
     if (novoValor) {
       await nextTick();
       scrollToElement(`item-${novoValor}`, false);
     }
   }
 );
-
 </script>
 
 <template>
   <div
     class="relative mb-4"
-    :class="{ 'fixed-filter': isFixed }"
+    :class="{'fixed-filter': isFixed}"
   >
     <div class="relative">
       <input
@@ -117,8 +140,8 @@ watch(
         type="text"
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
+        @keydown.enter="handleEnter"
       >
-
       <button
         v-if="filtroTexto"
         class="absolute inset-y-0 right-0 flex items-center text-gray-500 hover:text-gray-700"
@@ -136,7 +159,7 @@ watch(
           v-for="proposicao in proposicoesFiltradas"
           :key="proposicao.roteiro.uuid"
           class="cursor-pointer px-4 py-2 hover:bg-gray-100"
-          :class="{ 'bg-gray-200': proposicao === selectedProposicao }"
+          :class="{'bg-gray-200': proposicao === selectedProposicao}"
           @click="handleSelect(proposicao)"
         >
           {{ proposicao.tituloFormatado }}
@@ -169,7 +192,7 @@ watch(
     <ItemProcedimentaisNavegacao
       v-if="
         roteiro.ordemTrabalhoVotacaoNominal &&
-          roteiro.ordemTrabalhoVotacaoNominal.anuncio
+        roteiro.ordemTrabalhoVotacaoNominal.anuncio
       "
       v-model="roteiro.ordemTrabalhoVotacaoNominal"
       :enable-collapse="true"
@@ -255,14 +278,6 @@ watch(
     "
   />
 
-  <ItemSecaoAvulsaNavegacao
-    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_EXPEDIENTE"
-    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
-    @apresentar-secao="
-      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
-    "
-  />
-
   <ItemMenuNavegacao
     v-if="roteiro.brevesComunicacoes"
     :id="roteiro.brevesComunicacoes.uuid"
@@ -278,6 +293,14 @@ watch(
         emit('apresentar-secao', {
           uuidSecaoRoteiro: roteiro.brevesComunicacoes?.uuid,
         })
+    "
+  />
+
+  <ItemSecaoAvulsaNavegacao
+    :secoes-avulsas="roteiro.secoesAvulsas.SECOES_EXPEDIENTE"
+    :cod-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+    @apresentar-secao="
+      (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
     "
   />
 
@@ -514,14 +537,34 @@ watch(
 }
 
 .fixed-filter {
-  position: fixed;
-  top: 80px; /* ajuste conforme necessário para evitar sobreposição */
-  left: 16px; /* ajuste se necessário */
-  right: 16px; /* garante padding lateral igual */
-  z-index: 1000;
-  background-color: white;
-  padding: 1rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: fixed !important;
+  top: 80px !important;
+  left: 16px !important;
+  right: 16px !important;
+  z-index: 1000 !important;
+
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(6px) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  padding: 1rem !important;
+  transition: all 0.3s ease-in-out !important;
 }
 
+#texto-filtro {
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.9); /* mantém leve opacidade */
+  border: 1px solid #d1d5db !important; /* borda cinza clara */
+  border-radius: 0.5rem !important;
+  padding: 0.5rem 2.5rem 0.5rem 0.75rem !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.2s ease-in-out !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+#texto-filtro {
+  outline: none !important;
+  /* border-color: #c3afff !important;  roxo leve no foco (ou mude pra outra cor) */
+  box-shadow: 0 0 0 2px rgba(225, 223, 231, 0.4) !important;
+}
 </style>
