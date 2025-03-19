@@ -130,8 +130,6 @@ onMounted(async () => {
   } else {
     await obterRoteiroOrgao();
   }
-  TextoCancelamento[MotivoCancelamento.Padrao] =
-    store.roteiroEmEdicao.roteiro.encerramento.valor;
 });
 
 onBeforeUnmount(() => {

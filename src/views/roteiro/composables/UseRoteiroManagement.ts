@@ -7,6 +7,7 @@ import {useRoteiroStore} from '@/stores/useRoteiroStore';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import roteiroService from '../service/roteiroService';
+import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
 
 export function useRoteiroManagement(codRoteiroPresidente?: string): {
   roteiroEmEdicao: RoteiroPresidente;
@@ -38,6 +39,8 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
       .get<RoteiroPresidente>(`/v1/roteiros/${codRoteiroPresidente}`)
       .then(({data}) => {
         Object.assign(roteiroEmEdicao, data);
+        TextoCancelamento[MotivoCancelamento.Padrao] =
+          store.roteiroEmEdicao.roteiro.encerramento.valor;
         return data.reuniaoSelecionada;
       })
       .catch((error) => {
@@ -75,6 +78,8 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
       );
       store.$reset();
       Object.assign(roteiroEmEdicao, data);
+      TextoCancelamento[MotivoCancelamento.Padrao] =
+        store.roteiroEmEdicao.roteiro.encerramento.valor;
     } catch (error) {
       msg.showError(tratarErroPadrao(error));
     } finally {
