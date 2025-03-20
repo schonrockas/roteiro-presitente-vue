@@ -27,7 +27,7 @@ const emit = defineEmits<{
   ): void;
 }>();
 
-const {scrollToElement, scrollToElementV2} = useScrollToElement();
+const {scrollToElement, scrollToElementV2, removerAllHighlightAnimation} = useScrollToElement();
 const filtroTexto = ref('');
 const showList = ref(false);
 const selectedProposicao = ref<Proposicao | null>(null);
@@ -74,6 +74,7 @@ const proposicoesFiltradas = computed(() => {
 });
 
 async function handleSelect(proposicao: Proposicao): Promise<void> {
+  removerAllHighlightAnimation();
   filtroTexto.value = proposicao.tituloFormatado;
   selectedProposicao.value = proposicao;
   showList.value = false;
@@ -141,7 +142,7 @@ watch(
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
         @keydown.enter="handleEnter"
-      />
+      >
       <button
         v-if="filtroTexto"
         class="absolute inset-y-0 right-0 flex items-center text-gray-500 hover:text-gray-700"
@@ -192,7 +193,7 @@ watch(
     <ItemProcedimentaisNavegacao
       v-if="
         roteiro.ordemTrabalhoVotacaoNominal &&
-        roteiro.ordemTrabalhoVotacaoNominal.anuncio
+          roteiro.ordemTrabalhoVotacaoNominal.anuncio
       "
       v-model="roteiro.ordemTrabalhoVotacaoNominal"
       :enable-collapse="true"

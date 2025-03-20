@@ -43,6 +43,7 @@ watch(
 <template>
   <div
     :debug-id="props.id"
+    :parent-link-id="props.id"
     :class="[
       isApresentando ? 'screen-sharing-div' : 'collapse-header',
       'container-menu',
