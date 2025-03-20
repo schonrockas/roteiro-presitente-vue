@@ -3,6 +3,7 @@ import {onUnmounted, ref, useTemplateRef, watch} from 'vue';
 import {useModeloStore} from '@/stores/useModeloStore';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {storeToRefs} from 'pinia';
+import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ProposicaoModelo from './ProposicaoModelo.vue';
 import RoteiroPresidenteModelo from './RoteiroPresidenteModelo.vue';
 
@@ -88,44 +89,21 @@ onUnmounted(() => {
       v-model="roteiroPresidente"
     />
 
-    <div class="floating-bar">
-      <button
-        class="btn btn-primary"
-        @click="salvarModelo"
-      >
-        Salvar
-      </button>
+    <div class="menu-rodape">
+      <div class="menu-grid">
+        <button
+          class="menu-button btn-success"
+          type="button"
+          @click="salvarModelo"
+        >
+          <SaveIcon :size="20" />
+          Salvar
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.button-container {
-  display: flex;
-  justify-content: left;
-  bottom: 10px;
-  width: 100%;
-}
-
-.floating-bar {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 1200px;
-  background-color: white;
-  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
-  display: flex;
-  justify-content: flex-end;
-  padding: 10px 20px;
-  z-index: 1000;
-}
-
-.button-container {
-  display: flex;
-  justify-content: left;
-  bottom: 10px;
-  width: 100%;
-}
+/* Remova os estilos relacionados ao rodapé e botões */
 </style>

@@ -1,3 +1,5 @@
+@import './styles/rodape.css';
+
 .container-fluid.container--custom {
     padding:0;
 }
@@ -107,6 +109,7 @@
 }
 .menu-items {
     max-height: calc(100vh - 160px); /* Subtrai a altura da barra de navegação do viewport */
+    padding-bottom: 100px;
 }
 
 .input {
@@ -344,9 +347,14 @@ body {
   }
   
   .highlight-animate {
-    animation: highlightBorder 1.5s ease-out;
+    animation: highlightBorder 60s ease-out;
     border: 2px solid rgba(255, 165, 0, 0.8); /* Laranja suave */
     border-radius: 8px;
+    transition: border 0.5s ease; /* Transição suave opcional */
   }
 
   
+
+  .pb-100 {
+    padding-bottom: 100px;
+  }

@@ -5,7 +5,7 @@ import {useScrollingStore} from '@/stores/useScrollingStore';
 import {computed, nextTick} from 'vue';
 import {useMenuControlStore} from '@/stores/useMenuControlStore';
 
-const {scrollToElement} = useScrollToElement();
+const {scrollToElement, removerAllHighlightAnimation} = useScrollToElement();
 
 const menuControlStore = useMenuControlStore();
 
@@ -33,6 +33,7 @@ const emit = defineEmits(['keyup', 'blur', 'click']);
 const {setScrolledElement, $reset} = useScrollingStore();
 
 const handleClick = async (): Promise<void> => {
+  removerAllHighlightAnimation();
   if (isEyeDisabled.value && props.disabled) return;
   $reset();
   setScrolledElement(props.ancora);

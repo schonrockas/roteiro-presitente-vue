@@ -1,0 +1,88 @@
+.menu-rodape {
+  position: fixed;
+  bottom: 0;
+  left: 5px;
+  right: 5px;
+  background-color: #f9f9f9;
+  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+  padding: 10px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: right;
+  z-index: 1000;
+}
+
+.menu-grid {
+  display: flex;
+  justify-content: right;
+  gap: 10px;
+  width: 100%;
+}
+
+.menu-button {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.3s ease;
+  min-width: 80px;
+}
+
+.menu-button:hover {
+  background-color: #f1f1f1;
+  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+  transform: scale(1.02);
+}
+
+.btn-primary {
+  background-color: #007bff;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background-color: #0056b3;
+}
+
+.btn-success {
+  background-color: #28a745;
+  color: #fff;
+}
+
+.btn-success:hover {
+  background-color: #218838;
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background-color: #5a6268;
+}
+
+.btn-light {
+  background-color: #f8f9fa;
+  color: #333;
+}
+
+.btn-light:hover {
+  background-color: #e2e6ea;
+}
+
+.btn-danger {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background-color: #c82333;
+}

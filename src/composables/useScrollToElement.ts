@@ -13,6 +13,8 @@ export function useScrollToElement(): {
     isAnimate?: boolean,
     useMenuIdAttr?: boolean
   ) => Promise<void>;
+  removeHighlightAnimation: (elementId: string) => void;
+  removerAllHighlightAnimation: () => void;
 } {
   const scrollToElement = async (
     elementId: string,
@@ -45,10 +47,8 @@ export function useScrollToElement(): {
 
     if (useMenuIdAttr) {
       element = document.querySelector(
-        `[menu-id='anchor-${elementId}']`
+        `[parent-link-id='${elementId}']`
       ) as HTMLElement | null;
-    } else {
-      element = document.getElementById(elementId);
     }
 
     if (element) {
@@ -61,19 +61,32 @@ export function useScrollToElement(): {
       element.focus?.();
 
       if (isAnimate) {
-        const parent = element.parentElement?.parentElement;
-        if (parent) {
-          parent.classList.add("highlight-animate");
-          setTimeout(() => {
-            parent.classList.remove("highlight-animate");
-          }, 1600);
+        if (element) {
+          element.classList.add("highlight-animate");
         }
       }
     }
   };
 
+  const removeHighlightAnimation = (elementId: string): void => {
+    const element =
+    document.querySelector(`[parent-link-id='${elementId}']`) as HTMLElement | null;
+    if (element) {
+      element.classList.remove("highlight-animate");
+    }
+  };
+
+  const removerAllHighlightAnimation = (): void => {
+    const elements = document.querySelectorAll(".highlight-animate");
+    elements.forEach((element) => {
+      element.classList.remove("highlight-animate");
+    });
+  };
+
   return {
     scrollToElement,
     scrollToElementV2,
+    removeHighlightAnimation, 
+    removerAllHighlightAnimation 
   };
 }
