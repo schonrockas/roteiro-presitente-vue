@@ -13,7 +13,7 @@ import TableRow from '@tiptap/extension-table-row';
 import TableCell from '@tiptap/extension-table-cell';
 import TableHeader from '@tiptap/extension-table-header';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
-import { faFont, faFillDrip, faListOl, faListUl, faAlignRight, faAlignLeft, faAlignCenter, faAlignJustify, faEraser, faTextHeight, faArrowUp, faArrowDown, faTable } from '@fortawesome/free-solid-svg-icons';
+import { faFont, faFillDrip, faListOl, faListUl, faAlignRight, faAlignLeft, faAlignCenter, faAlignJustify, faEraser, faTextHeight, faTable } from '@fortawesome/free-solid-svg-icons';
 import { BTooltip} from 'bootstrap-vue-next';
 import Link from '@tiptap/extension-link';
 
@@ -53,9 +53,12 @@ const closeColorPickers = (event: MouseEvent): void => {
   }
 };
 
+const selectedTextColor = ref("#000000"); 
+
 const setTextColor = (color: string): void => {
   if (editor.value) {
     editor.value.chain().focus().setColor(color).run();
+    selectedTextColor.value = color; 
     showTextColorPicker.value = false;
   }
 };
@@ -118,19 +121,31 @@ onMounted(async () => {
   if (!editor.value) return;
 
   const { state } = editor.value;
-  const { from, to } = state.selection;
-  let foundFontSize = "16";
+  const { from } = state.selection; // Posição atual do cursor
+  
+  let foundColor = "#000000"; // Cor padrão
+  let foundFontSize = "16"; // Tamanho de fonte padrão
 
-  state.doc.nodesBetween(from, to, node => {
-    node.marks.forEach(mark => {
-      if (mark.type.name === 'textStyle' && mark.attrs.fontSize) {
-        foundFontSize = mark.attrs.fontSize.replace('px', '');
-      }
+  // Se houver pelo menos um caractere antes da posição do cursor
+  if (from > 0) {
+    state.doc.nodesBetween(from - 1, from, node => {
+      node.marks.forEach(mark => {
+        if (mark.type.name === 'textStyle') {
+          if (mark.attrs.color) {
+            foundColor = mark.attrs.color;  // Obtém a cor real
+          }
+          if (mark.attrs.fontSize) {
+            foundFontSize = mark.attrs.fontSize.replace('px', ''); // Obtém o font-size real
+          }
+        }
+      });
     });
-  });
+  }
 
-  selectedFontSize.value = foundFontSize;
+  selectedTextColor.value = foundColor;  // Atualiza o ícone de cor
+  selectedFontSize.value = foundFontSize; // Atualiza o dropdown de font size
 });
+
 
 });
 
@@ -282,6 +297,7 @@ const transformText = (type: 'uppercase' | 'lowercase'): void => {
         <button 
           class="color-button" 
           @click="toggleTextColorPicker"
+          :style="{ borderBottom: `4px solid ${selectedTextColor}` }"
         >
           <BTooltip text="Cor do Texto">
             <b>Cor do texto</b>
@@ -393,14 +409,14 @@ const transformText = (type: 'uppercase' | 'lowercase'): void => {
         <BTooltip text="Converter para Maiúsculas">
           <b>Maiúsculas</b>
         </BTooltip>
-        <FontAwesomeIcon :icon="faArrowUp" />
+        <span class="text-uppercase-icon">A</span>
       </button>
 
       <button @click="transformText('lowercase')">
         <BTooltip text="Converter para Minúsculas">
           <b>Minúsculas</b>
         </BTooltip>
-        <FontAwesomeIcon :icon="faArrowDown" />
+        <span class="text-lowercase-icon">a</span>
       </button>
       <button 
         PFRYGZ="'Remover formatação'" 
@@ -487,6 +503,18 @@ const transformText = (type: 'uppercase' | 'lowercase'): void => {
 
 .editor-content::-webkit-scrollbar-thumb:hover {
   background: #555;
+}
+
+.text-uppercase-icon {
+  font-size: 18px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.text-lowercase-icon {
+  font-size: 18px;
+  font-weight: bold;
+  text-transform: lowercase;
 }
 
 .resizer {

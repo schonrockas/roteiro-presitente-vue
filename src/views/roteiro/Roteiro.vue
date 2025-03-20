@@ -130,8 +130,6 @@ onMounted(async () => {
   } else {
     await obterRoteiroOrgao();
   }
-  TextoCancelamento[MotivoCancelamento.Padrao] =
-    store.roteiroEmEdicao.roteiro.encerramento.valor;
 });
 
 onBeforeUnmount(() => {
@@ -362,7 +360,7 @@ watch(
             <template #motivo-cancelamento>
               <div class="card mt-4">
                 <div class="card-body">
-                  <h5 class="card-title">Textos padrão</h5>
+                  <h5 class="card-title">Textos Encerramento</h5>
                   <b-form-select
                     v-model="store.roteiroEmEdicao.roteiro.motivoCancelamento"
                     :options="[
