@@ -2,15 +2,17 @@ import {Ref, ref, useTemplateRef} from 'vue';
 import axios from '@/plugins/axios';
 import {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
-import {Sessao, Reuniao} from '@/views/roteiro/domain/roteiro';
+import {Reuniao} from '@/views/roteiro/domain/roteiro';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
+import {Sessao} from '@/views/ordemDia/types/Proposicao';
 
 export function useOrdemDiaManagement(
   roteiroEmEdicao: RoteiroPresidente,
   enviarMensagemAtualizarSlides: () => void
 ): {
   processandoOrdemDia: Ref<boolean>;
-  atualizarReuniao: () => Promise<void>;
+  obterOrdemDiaReuniao: () => Promise<void>;
+  obterPlaceHoldersReuniaoSelecionada: () => Promise<void>;
   atualizarOrdemDia: (processandoMenuLateral: Ref<boolean>) => Promise<void>;
   atualizarOradores: (processandoMenuLateral: Ref<boolean>) => Promise<void>;
   ordemDiaComponent: Ref<unknown>;
@@ -19,8 +21,8 @@ export function useOrdemDiaManagement(
   const processandoOrdemDia = ref(false);
   const ordemDiaComponent = useTemplateRef('ordemDia');
 
-  const atualizarReuniao = async (): Promise<void> => {
-    try {
+  const obterOrdemDiaReuniao = async (): Promise<void> => {
+    return new Promise((resolve, reject) => {
       processandoOrdemDia.value = true;
       axios
         .get<Sessao[]>(
@@ -28,22 +30,32 @@ export function useOrdemDiaManagement(
         )
         .then(({data}) => {
           roteiroEmEdicao.mergeOrdemDia(data);
+          resolve();
         })
-        .catch((error) => msg.showError(tratarErroPadrao(error)))
+        .catch((error) => {
+          msg.showError(tratarErroPadrao(error));
+          reject();
+        })
         .finally(() => (processandoOrdemDia.value = false));
+    });
+  };
 
+  const obterPlaceHoldersReuniaoSelecionada = async (): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      processandoOrdemDia.value = true;
       axios
         .get<Reuniao>(
           `/v1/reunioes/${roteiroEmEdicao.reuniaoSelecionada?.value}`
         )
         .then(({data}) => {
           roteiroEmEdicao.substituirPlaceholders(data);
+          resolve();
         })
-        .catch((error) => msg.showError(tratarErroPadrao(error)));
-    } catch (error) {
-      console.error(error);
-      msg.showError(tratarErroPadrao(error));
-    }
+        .catch((error) => {
+          msg.showError(tratarErroPadrao(error));
+          reject();
+        });
+    });
   };
 
   const atualizarOrdemDia = async (
@@ -80,7 +92,8 @@ export function useOrdemDiaManagement(
 
   return {
     processandoOrdemDia,
-    atualizarReuniao,
+    obterOrdemDiaReuniao,
+    obterPlaceHoldersReuniaoSelecionada,
     atualizarOrdemDia,
     atualizarOradores,
     ordemDiaComponent,

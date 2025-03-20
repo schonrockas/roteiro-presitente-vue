@@ -85,3 +85,14 @@ export type Proposicao = {
   tituloFormatado: string;
   roteiro: RoteiroProposicao;
 };
+
+export type Sessao = {
+  titulo: string;
+  letra: string;
+  subsessao: Subsessao[];
+};
+
+export type Subsessao = {
+  titulo: string;
+  proposicoes: Proposicao[];
+};

@@ -1,6 +1,13 @@
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {OrdemTrabalhoDTO} from '@/views/roteiro/domain/roteiro';
 
+export type InversaoPautaDTO = {
+  nomeAutor: string;
+  item: string;
+  proposicao: string;
+  indiceProposicao: number;
+};
+
 export default {
   async loadOrdemTrabalho(
     codReuniao: string,
@@ -22,36 +29,14 @@ export default {
     });
   },
 
-  async loadInversaoPauta(codReuniao: string): Promise<string | null> {
+  async loadInversaoPauta(
+    codReuniao: string
+  ): Promise<InversaoPautaDTO[] | []> {
     return new Promise((resolve, reject) => {
       axios
-        .get(`/v1/reunioes/inversaoPauta/${codReuniao}`)
+        .get<InversaoPautaDTO[]>(`/v1/reunioes/inversaoPauta/${codReuniao}`)
         .then(({data}) => {
-          if (data.length > 0) {
-            const formattedData = `<table border="1" style="width: 100%" class="table-autores-inversao-pauta">
-                <thead>
-                  <tr>
-                    <td><b>Autor</b></td>
-                    <td><b>Item</b></td>
-                    <td><b>Proposição</b></td>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${data
-                    .map(
-                      (item) => `
-                      <tr>
-                        <td>${item.nomeAutor}</td>
-                        <td>${item.item}</td>
-                        <td>${item.proposicao}</td>
-                      </tr>`
-                    )
-                    .join('')}
-                </tbody>
-              </table>`;
-            resolve(formattedData);
-          }
-          resolve(null);
+          resolve(data);
         })
         .catch((error) => {
           reject(tratarErroPadrao(error));

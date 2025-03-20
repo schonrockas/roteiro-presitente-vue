@@ -14,7 +14,7 @@ const props = defineProps<SlideProps>();
 const {roteiroEmEdicao} = useRoteiroStore();
 
 const proposicoes = computed(() => {
-  return roteiroEmEdicao.obterProposicoesMap();
+  return roteiroEmEdicao.getProposicoesIndex();
 });
 
 const roteiroProposicao = computed(() => {

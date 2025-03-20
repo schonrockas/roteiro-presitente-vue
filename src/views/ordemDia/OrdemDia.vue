@@ -20,13 +20,13 @@ import {
   PosSecaoAvulsaoProposicao,
   Proposicao,
   RoteiroProposicao,
+  Sessao,
 } from '@/views/ordemDia/types/Proposicao';
 import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import {TipoListaOrador} from '@/views/orador/types/Orador';
 import TiposModelosSelect from '@/views/modelos/components/TiposModelosSelect.vue';
 import {useCustomToast} from '@/utils/messageToast';
 import Destaques from '@/views/ordemDia/Destaques.vue';
-import {Sessao} from '../roteiro/domain/roteiro';
 import {useScrollingStore} from '@/stores/useScrollingStore';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {useTipoModeloOptions} from '@/composables/useTipoModeloOptions';
@@ -222,7 +222,7 @@ const adicionarProposicao = (): void => {
 };
 
 const atualizarOradores = (): Promise<void[]> => {
-  const proposicoes = store.roteiroEmEdicao.obterProposicoesMap();
+  const proposicoes = store.roteiroEmEdicao.getProposicoesIndex();
   const promises: Promise<void>[] = [];
   for (let proposicao of proposicoes.values()) {
     let promise = axios

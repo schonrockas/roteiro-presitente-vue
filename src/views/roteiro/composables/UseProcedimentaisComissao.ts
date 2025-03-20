@@ -47,20 +47,10 @@ export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
   };
 
   const loadInversaoPauta = async (): Promise<void> => {
-    const inversaoPautaTable = await ProcedimentalService.loadInversaoPauta(
+    const inversoesdePauta = await ProcedimentalService.loadInversaoPauta(
       roteiroEmEdicao.reuniaoSelecionada?.value ?? ''
     );
-
-    if (inversaoPautaTable) {
-      roteiroEmEdicao.roteiro.inversaoPauta.valor =
-        roteiroEmEdicao.roteiro.inversaoPauta.valor.replace(
-          RoteiroPlaceholder.inversaoPauta,
-          inversaoPautaTable
-        );
-      roteiroEmEdicao.roteiro.inversaoPauta.isVisivel = true;
-    } else {
-      roteiroEmEdicao.roteiro.inversaoPauta.isVisivel = false;
-    }
+    roteiroEmEdicao.inverterPauta(inversoesdePauta);
   };
 
   return {

@@ -72,7 +72,8 @@ const {
 
 const {
   processandoOrdemDia,
-  atualizarReuniao,
+  obterOrdemDiaReuniao,
+  obterPlaceHoldersReuniaoSelecionada,
   atualizarOrdemDia: updateOrdemDia,
   atualizarOradores: updateOradores,
 } = useOrdemDiaManagement(store.roteiroEmEdicao, enviarMensagemAtualizarSlides);
@@ -94,7 +95,11 @@ const atualizarOradores = async (): Promise<void> => {
 };
 
 const atualizarReuniaoComProcedimentais = async (): Promise<void> => {
-  await atualizarReuniao();
+  const promiseOrdemDia = obterOrdemDiaReuniao();
+  const promisePlaceholders = obterPlaceHoldersReuniaoSelecionada();
+
+  await Promise.all([promiseOrdemDia, promisePlaceholders]);
+  enviarMensagemAtualizarSlides();
 
   if (store.roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
     await nextTick();
