@@ -121,29 +121,28 @@ onMounted(async () => {
   if (!editor.value) return;
 
   const { state } = editor.value;
-  const { from } = state.selection; // Posição atual do cursor
+  const { from } = state.selection;
   
-  let foundColor = "#000000"; // Cor padrão
-  let foundFontSize = "16"; // Tamanho de fonte padrão
+  let foundColor = "#000000"; 
+  let foundFontSize = "16"; 
 
-  // Se houver pelo menos um caractere antes da posição do cursor
   if (from > 0) {
     state.doc.nodesBetween(from - 1, from, node => {
       node.marks.forEach(mark => {
         if (mark.type.name === 'textStyle') {
           if (mark.attrs.color) {
-            foundColor = mark.attrs.color;  // Obtém a cor real
+            foundColor = mark.attrs.color; 
           }
           if (mark.attrs.fontSize) {
-            foundFontSize = mark.attrs.fontSize.replace('px', ''); // Obtém o font-size real
+            foundFontSize = mark.attrs.fontSize.replace('px', '');
           }
         }
       });
     });
   }
 
-  selectedTextColor.value = foundColor;  // Atualiza o ícone de cor
-  selectedFontSize.value = foundFontSize; // Atualiza o dropdown de font size
+  selectedTextColor.value = foundColor;
+  selectedFontSize.value = foundFontSize;
 });
 
 

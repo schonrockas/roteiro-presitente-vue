@@ -5,4 +5,5 @@ export type RoteiroItemGrid = {
   apelido: string;
   dataCriacao: string;
   tipoCancelamento: string;
+  limite: number;
 };

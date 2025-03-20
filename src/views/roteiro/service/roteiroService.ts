@@ -7,12 +7,15 @@ export default {
     codOrgaos: number[],
     date: string,
     apelido: string,
-    fromComissoesTemporarias: boolean
+    fromComissoesTemporarias: boolean,
+    limite?: number | null,
   ): Promise<RoteiroItemGrid[]> {
     return new Promise((resolve, reject) => {
       axios
         .get<RoteiroItemGrid[]>(
-          `/v1/roteiros?codOrgaos=${codOrgaos}&datRoteiro=${date}&apelido=${apelido}&fromComissoesTemporarias=${fromComissoesTemporarias}`
+          `/v1/roteiros?codOrgaos=${codOrgaos}&datRoteiro=${date}&apelido=${apelido}&fromComissoesTemporarias=${fromComissoesTemporarias}${
+          limite !== null && limite !== undefined ? `&limite=${limite}` : ""
+        }`
         )
         .then(({data}) => {
           resolve(data);

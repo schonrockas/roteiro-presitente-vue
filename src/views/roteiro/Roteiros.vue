@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref, watch} from 'vue';
+import {onMounted, ref, watch} from 'vue';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import {BTable, TableFieldRaw, useModalController} from 'bootstrap-vue-next';
 import {useRouter} from 'vue-router';
@@ -108,6 +108,32 @@ const excluirRoteiro = async (codRoteiroPresidente: string): Promise<void> => {
     console.error('Erro ao excluir:', error);
   }
 };
+
+const buscarUltimosRoteiros = async (): Promise<void> => {
+  try {
+    buscandoDados.value = true;
+
+    if (!usuarioLogado.value) {
+      showError('Erro ao obter usuário logado');
+      return;
+    }
+
+    roteiros.value = await roteiroService.getRoteirosSalvos(
+      [usuarioLogado.value.getPerfilAtivo()],
+      '',
+      '',
+      usuarioLogado.value.getPerfilAtivo() === CategoriaOrgao.ComissaoTemporaria,
+      10 
+    );
+  } catch (error) {
+    showError(tratarErroPadrao(error));
+  } finally {
+    buscandoDados.value = false;
+  }
+};
+onMounted(() => {
+  buscarUltimosRoteiros();
+});
 </script>
 
 <template>
