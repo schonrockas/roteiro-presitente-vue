@@ -225,14 +225,14 @@ onMounted(() => {
         </template>
       </BTable>
     </div>
-    <div class="row mt-2">
-      <div class="col-12 d-flex justify-content-center">
-        <BButton
-          class="btn btn-primary"
+    <div class="menu-rodape">
+      <div class="menu-grid">
+        <button
+          class="menu-button btn-primary"
           @click="voltar"
         >
           Voltar
-        </BButton>
+        </button>
       </div>
     </div>
   </b-container>

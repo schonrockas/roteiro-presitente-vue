@@ -1,4 +1,4 @@
-import {Proposicao} from '@/views/ordemDia/types/Proposicao';
+import {Proposicao, Sessao} from '@/views/ordemDia/types/Proposicao';
 import {
   RoteiroProcedimental,
   TipoProcedimental,
@@ -7,7 +7,11 @@ import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {v4 as uuidv4} from 'uuid';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
-import {RoteiroPresidentePlaceholders} from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
+import {
+  RoteiroPlaceholder,
+  RoteiroPresidentePlaceholders,
+} from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
+import {InversaoPautaDTO} from '@/views/ordemDia/services/ProcedimentalService';
 
 //TODO [vhsn] apagar classe orgão.
 export class Orgao {
@@ -75,17 +79,6 @@ export enum TipoEncerramento {
   Encerramento = 'Encerramento',
   Cancelamento = 'Cancelamento',
 }
-
-export type Sessao = {
-  titulo: string;
-  letra: string;
-  subsessao: Subsessao[];
-};
-
-export type Subsessao = {
-  titulo: string;
-  proposicoes: Proposicao[];
-};
 
 export type TipoListaOradorKeys = keyof typeof TipoListaOrador;
 
@@ -209,6 +202,8 @@ export default class RoteiroPresidente {
   reuniaoSelecionada: SelectOption | null;
   roteiro: Roteiro;
   comissaoSelecionada: SelectOption | null;
+  readonly proposicoesList: Proposicao[] = [];
+  readonly proposicoesIndex: Map<number, Proposicao> = new Map();
 
   readonly sessaoRascunho = 'Rascunho';
 
@@ -223,7 +218,12 @@ export default class RoteiroPresidente {
     this.codOrgao = codOrgao;
     this.reuniaoSelecionada = reuniaoSelecionada;
     this.roteiro = roteiro;
+    this.calcProposicoesMap();
     this.comissaoSelecionada = comissaoSelecionada;
+  }
+
+  getProposicoesIndex(): Map<number, Proposicao> {
+    return this.proposicoesIndex;
   }
 
   substituirPlaceholders(reuniao: Reuniao): void {
@@ -336,16 +336,16 @@ export default class RoteiroPresidente {
     );
   }
 
-  obterProposicoesMap(): Map<number, Proposicao> {
-    const proposicoesMap = new Map<number, Proposicao>();
+  calcProposicoesMap(): Map<number, Proposicao> {
     this.roteiro?.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
         subsessao.proposicoes.forEach((proposicao) => {
-          proposicoesMap.set(proposicao.codProposicao, proposicao);
+          this.proposicoesList.push(proposicao);
+          this.proposicoesIndex.set(proposicao.codProposicao, proposicao);
         });
       });
     });
-    return proposicoesMap;
+    return this.proposicoesIndex;
   }
 
   replaceLastSegment(input: string, newSegment: string): string {
@@ -379,17 +379,16 @@ export default class RoteiroPresidente {
       return [];
     }
 
-    const proposicoesMap = this.obterProposicoesMap();
-
-    if (!proposicoesMap.size) {
+    if (!this.proposicoesIndex.size) {
       this.roteiro.ordemDia = ordemDiaExterno;
+      this.calcProposicoesMap();
       return this.roteiro.ordemDia;
     }
 
     for (const sessaoExterna of ordemDiaExterno) {
       for (const subsessao of sessaoExterna.subsessao) {
         subsessao.proposicoes.forEach((proposicaoExterna) => {
-          const proposicaoExistente = proposicoesMap.get(
+          const proposicaoExistente = this.proposicoesIndex.get(
             proposicaoExterna.codProposicao
           );
 
@@ -429,16 +428,17 @@ export default class RoteiroPresidente {
 
             proposicaoExterna.roteiro = proposicaoExistente.roteiro;
 
-            proposicoesMap.delete(proposicaoExterna.codProposicao);
+            this.proposicoesIndex.delete(proposicaoExterna.codProposicao);
           }
         });
       }
     }
 
     this.roteiro.ordemDia = ordemDiaExterno;
+    this.calcProposicoesMap();
 
-    if (proposicoesMap.size) {
-      proposicoesMap.forEach((proposicao) => {
+    if (this.proposicoesIndex.size) {
+      this.proposicoesIndex.forEach((proposicao) => {
         if (proposicao.roteiro.adicionadaManualmente) {
           this.adicionarProposicaoRascunho(proposicao);
         }
@@ -454,7 +454,7 @@ export default class RoteiroPresidente {
     jaFalou: boolean,
     chamado: boolean
   ): void {
-    const proposicoes = this.obterProposicoesMap();
+    const proposicoes = this.proposicoesIndex;
     for (const proposicao of proposicoes.values()) {
       this.atualizarOrador(
         idOrador,
@@ -743,5 +743,83 @@ export default class RoteiroPresidente {
     addSecaoSeVisivel(roteiro.encerramento);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ENCERRAMENTO);
     return secoesRoteiro;
+  }
+
+  formatarInversaoPautaInfo(inversao: InversaoPautaDTO[]): string {
+    return `<table border="1" style="width: 100%" class="table-autores-inversao-pauta">
+          <thead>
+            <tr>
+              <td><b>Autor</b></td>
+              <td><b>Item</b></td>
+              <td><b>Proposição</b></td>
+            </tr>
+          </thead>
+          <tbody>
+            ${inversao
+              .map(
+                (item) => `
+                <tr>
+                  <td>${item.nomeAutor}</td>
+                  <td>${item.item}</td>
+                  <td>${item.proposicao}</td>
+                </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>`;
+  }
+
+  removerProposicoesOrdemDia(codProposicoes: number[]): void {
+    for (let i = 0; i < this.roteiro.ordemDia.length; i++) {
+      const sessao = this.roteiro.ordemDia[i];
+
+      for (let j = 0; j < sessao.subsessao.length; j++) {
+        const subsessao = sessao.subsessao[j];
+
+        subsessao.proposicoes = subsessao.proposicoes.filter(
+          (proposicao) => !codProposicoes.includes(proposicao.codProposicao)
+        );
+      }
+
+      sessao.subsessao = sessao.subsessao.filter(
+        (subsessao) => subsessao.proposicoes.length > 0
+      );
+    }
+  }
+
+  inverterPauta(inversoes: InversaoPautaDTO[]): void {
+    if (inversoes.length === 0) {
+      this.roteiro.inversaoPauta.isVisivel = false;
+      return;
+    }
+    const inversoesHtml = this.formatarInversaoPautaInfo(inversoes);
+    this.roteiro.inversaoPauta.valor = this.roteiro.inversaoPauta.valor.replace(
+      RoteiroPlaceholder.inversaoPauta,
+      inversoesHtml
+    );
+    this.roteiro.inversaoPauta.isVisivel = true;
+
+    const sessaoInvertidos: Sessao = {
+      titulo: 'Invertidos',
+      letra: 'I',
+      subsessao: [
+        {
+          titulo: 'Invertidos',
+          proposicoes: [],
+        },
+      ],
+    };
+    const codigosPropInvertidas: number[] = [];
+
+    for (const inversao of inversoes) {
+      const proposicaoInvertida =
+        this.proposicoesList[inversao.indiceProposicao];
+      codigosPropInvertidas.push(proposicaoInvertida.codProposicao);
+      sessaoInvertidos.subsessao[0].proposicoes.push(proposicaoInvertida);
+    }
+
+    this.removerProposicoesOrdemDia(codigosPropInvertidas);
+
+    this.roteiro.ordemDia = [sessaoInvertidos, ...this.roteiro.ordemDia];
   }
 }
