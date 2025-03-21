@@ -8,6 +8,8 @@ import {useModeloStore} from '@/stores/useModeloStore';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import FullScreenLoader from '@/components/FullScreenLoader.vue';
 import {storeToRefs} from 'pinia';
+import roteiroService from '@/views/roteiro/service/roteiroService';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 const store = useRoteiroStore();
 const {roteiroProposicao, roteiroPresidente} = storeToRefs(useModeloStore());
@@ -18,12 +20,19 @@ const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
 const fullScreenLoaderRef = ref();
 const router = useRouter();
 
-const handleNovoRoteiro = (): void => {
+const {usuarioLogado} = useUsuarioStore();
+
+const handleNovoRoteiro = async (): Promise<void> => {
   fullScreenLoaderRef.value.showLoader();
   setTimeout(() => {
     fullScreenLoaderRef.value.hideLoader();
   }, 1000);
-  store.$reset();
+  if (usuarioLogado) {
+    const data = await roteiroService.obterRoteiroOrgao(
+      usuarioLogado.getPerfilAtivo()
+    );
+    Object.assign(store.roteiroEmEdicao, data);
+  }
 };
 
 const handleRoteirosSalvos = (): void => {
