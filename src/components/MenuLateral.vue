@@ -23,16 +23,17 @@ const router = useRouter();
 const {usuarioLogado} = useUsuarioStore();
 
 const handleNovoRoteiro = async (): Promise<void> => {
+  if (usuarioLogado) {
+    roteiroService
+      .obterRoteiroOrgao(usuarioLogado.getPerfilAtivo())
+      .then((data) => {
+        Object.assign(store.roteiroEmEdicao, data);
+      });
+  }
   fullScreenLoaderRef.value.showLoader();
   setTimeout(() => {
     fullScreenLoaderRef.value.hideLoader();
   }, 1000);
-  if (usuarioLogado) {
-    const data = await roteiroService.obterRoteiroOrgao(
-      usuarioLogado.getPerfilAtivo()
-    );
-    Object.assign(store.roteiroEmEdicao, data);
-  }
 };
 
 const handleRoteirosSalvos = (): void => {
