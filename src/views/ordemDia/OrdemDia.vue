@@ -443,8 +443,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
             :label="proposicao.tituloFormatado"
             :abrir-collapse="
               secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid) ||
-                isIdSelected(proposicao.roteiro.uuid) ||
-                proposicoesClicadas.get(proposicao.codProposicao)
+              isIdSelected(proposicao.roteiro.uuid)
             "
             :is-rascunho="sessao.letra === 'X'"
             @remover-proposicao="

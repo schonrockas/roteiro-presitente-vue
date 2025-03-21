@@ -93,9 +93,9 @@ watch(
         </div>
       </BCardHeader>
       <BCollapse
-        class="collapse"
         :id="id"
         v-model="visivel"
+        class="collapse"
         role="tabpanel"
         tabindex="0"
         @show="collapseAberto"

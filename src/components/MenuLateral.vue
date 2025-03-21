@@ -8,16 +8,28 @@ import {useModeloStore} from '@/stores/useModeloStore';
 import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.vue';
 import FullScreenLoader from '@/components/FullScreenLoader.vue';
 import {storeToRefs} from 'pinia';
+import roteiroService from '@/views/roteiro/service/roteiroService';
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 
 const store = useRoteiroStore();
 const {roteiroProposicao, roteiroPresidente} = storeToRefs(useModeloStore());
 
-const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} = useHandleApresentacao(store.roteiroEmEdicao);
+const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
+  useHandleApresentacao(store.roteiroEmEdicao);
 
 const fullScreenLoaderRef = ref();
 const router = useRouter();
 
-const handleNovoRoteiro = (): void => {
+const {usuarioLogado} = useUsuarioStore();
+
+const handleNovoRoteiro = async (): Promise<void> => {
+  if (usuarioLogado) {
+    roteiroService
+      .obterRoteiroOrgao(usuarioLogado.getPerfilAtivo())
+      .then((data) => {
+        Object.assign(store.roteiroEmEdicao, data);
+      });
+  }
   fullScreenLoaderRef.value.showLoader();
   setTimeout(() => {
     fullScreenLoaderRef.value.hideLoader();
@@ -33,7 +45,7 @@ const handleRoteirosSalvos = (): void => {
   }
 };
 
-const handleScroll = () : void => {
+const handleScroll = (): void => {
   const container = document.querySelector('.nav-scrollable-container');
   alert('');
   if (container) {
@@ -62,7 +74,6 @@ watch(
     fullScreenLoaderRef.value.hideLoader();
   }
 );
-
 </script>
 
 <template>
@@ -117,7 +128,10 @@ watch(
             <hr />
           </li>
 
-          <li class="scroll-here" v-if="store.roteiroEmEdicao.codOrgao">
+          <li
+            class="scroll-here"
+            v-if="store.roteiroEmEdicao.codOrgao"
+          >
             <MenuNevagacao
               v-model="store.roteiroEmEdicao.roteiro"
               :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
