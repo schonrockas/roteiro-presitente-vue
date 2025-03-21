@@ -443,8 +443,8 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
             :label="proposicao.tituloFormatado"
             :abrir-collapse="
               secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid) ||
-              isIdSelected(proposicao.roteiro.uuid) ||
-              proposicoesClicadas.get(proposicao.codProposicao)
+                isIdSelected(proposicao.roteiro.uuid) ||
+                proposicoesClicadas.get(proposicao.codProposicao)
             "
             :is-rascunho="sessao.letra === 'X'"
             @remover-proposicao="
@@ -507,7 +507,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
               <div
                 v-if="
                   proposicoesClicadas.get(proposicao.codProposicao) ||
-                  isIdSelected(proposicao.roteiro.uuid)
+                    isIdSelected(proposicao.roteiro.uuid)
                 "
                 class="mt-2"
               >

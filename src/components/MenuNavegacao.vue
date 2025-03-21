@@ -340,7 +340,7 @@ watch(
             <!-- link-group- -->
             <LinkGroup
               :id="`${proposicao.roteiro.uuid}`"
-              :enabled-collapse="true"
+              :enabled-collapse="true"              
               :abrir-collapse="
                 secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)
               "
@@ -353,7 +353,7 @@ watch(
 
                 <LinkMenuLateral
                   :titulo="`${proposicao.tituloFormatado}`"
-                  :ancora="`anchor-${proposicao.roteiro.uuid}`"
+                  :ancora="`anchor-${proposicao.roteiro.uuid}`"                      
                 />
               </template>
 

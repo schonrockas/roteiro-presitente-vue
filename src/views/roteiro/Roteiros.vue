@@ -37,12 +37,17 @@ const semParametrosSelecionados = (): boolean =>
 watch(
   () => usuarioLogado.value?.perfilAtivo,
   () => {
-    if (!semParametrosSelecionados()) buscarDados();
+    if (!semParametrosSelecionados()){
+      buscarDados();
+    } else{
+      buscarDados(10);
+    }
   }
 );
 
-async function buscarDados(): Promise<void> {
-  if (semParametrosSelecionados()) {
+async function buscarDados(limite?: number): Promise<void> {
+  console.log(limite, "Limite")  
+  if (semParametrosSelecionados() && isNaN(Number(limite))) {
     showError('Nenhum parâmetro selecionado!');
     return;
   }
@@ -63,7 +68,8 @@ async function buscarDados(): Promise<void> {
       [usuarioLogado.value.getPerfilAtivo()],
       dataParam,
       textoBuscaApelido.value,
-      usuarioLogado.value.getPerfilAtivo() == CategoriaOrgao.ComissaoTemporaria
+      usuarioLogado.value.getPerfilAtivo() == CategoriaOrgao.ComissaoTemporaria,
+      isNaN(Number(limite)) ? undefined : limite
     )) as RoteiroItemGrid[];
   } catch (error) {
     showError(tratarErroPadrao(error));
