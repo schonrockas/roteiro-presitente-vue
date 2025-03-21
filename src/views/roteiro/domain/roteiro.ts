@@ -812,6 +812,7 @@ export default class RoteiroPresidente {
     const codigosPropInvertidas: number[] = [];
 
     for (const inversao of inversoes) {
+      if (inversao.indiceProposicao == undefined) continue;
       const proposicaoInvertida =
         this.proposicoesList[inversao.indiceProposicao];
       codigosPropInvertidas.push(proposicaoInvertida.codProposicao);
@@ -820,6 +821,8 @@ export default class RoteiroPresidente {
 
     this.removerProposicoesOrdemDia(codigosPropInvertidas);
 
-    this.roteiro.ordemDia = [sessaoInvertidos, ...this.roteiro.ordemDia];
+    if (sessaoInvertidos.subsessao[0].proposicoes.length > 0) {
+      this.roteiro.ordemDia = [sessaoInvertidos, ...this.roteiro.ordemDia];
+    }
   }
 }

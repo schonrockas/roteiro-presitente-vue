@@ -12,7 +12,8 @@ import {storeToRefs} from 'pinia';
 const store = useRoteiroStore();
 const {roteiroProposicao, roteiroPresidente} = storeToRefs(useModeloStore());
 
-const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} = useHandleApresentacao(store.roteiroEmEdicao);
+const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
+  useHandleApresentacao(store.roteiroEmEdicao);
 
 const fullScreenLoaderRef = ref();
 const router = useRouter();
@@ -22,6 +23,7 @@ const handleNovoRoteiro = (): void => {
   setTimeout(() => {
     fullScreenLoaderRef.value.hideLoader();
   }, 1000);
+  store.$reset();
 };
 
 const handleRoteirosSalvos = (): void => {
@@ -33,7 +35,7 @@ const handleRoteirosSalvos = (): void => {
   }
 };
 
-const handleScroll = () : void => {
+const handleScroll = (): void => {
   const container = document.querySelector('.nav-scrollable-container');
   alert('');
   if (container) {
@@ -62,7 +64,6 @@ watch(
     fullScreenLoaderRef.value.hideLoader();
   }
 );
-
 </script>
 
 <template>
@@ -117,7 +118,10 @@ watch(
             <hr />
           </li>
 
-          <li class="scroll-here" v-if="store.roteiroEmEdicao.codOrgao">
+          <li
+            class="scroll-here"
+            v-if="store.roteiroEmEdicao.codOrgao"
+          >
             <MenuNevagacao
               v-model="store.roteiroEmEdicao.roteiro"
               :secao-roteiro-em-apresentacao="secaoRoteiroEmApresentacao"
