@@ -19,6 +19,7 @@ import {
   faArrowDown,
   faArrowLeft,
   faArrowRight,
+  faArrowUp,
   faChevronDown,
   faChevronRight,
   faChevronUp,
@@ -43,6 +44,12 @@ import {
   faPencilAlt,
   faArrowsRotate,
   faTable,
+  faLocationArrow,
+  faMapMarkerAlt,
+  faMapPin,
+  faCompass,
+  faSearchLocation,
+  faMapMarkedAlt,
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
@@ -57,6 +64,7 @@ library.add(
   faChevronDown,
   faChevronUp,
   faChevronRight,
+  faArrowUp,
   faEye,
   faEyeSlash,
   faPlus,
@@ -81,7 +89,13 @@ library.add(
   faFileAlt,
   faPencilAlt,
   faArrowsRotate,
-  faTable
+  faTable,
+  faLocationArrow,
+  faMapMarkerAlt,
+  faMapPin,
+  faCompass,
+  faSearchLocation,
+  faMapMarkedAlt
 );
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
