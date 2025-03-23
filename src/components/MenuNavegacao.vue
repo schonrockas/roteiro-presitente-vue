@@ -190,6 +190,7 @@ const scrollToApresentando = (id: string): void => {
         id="texto-filtro"
         v-model="filtroTexto"
         type="text"
+        autocomplete="off"
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
         @keydown.enter="handleEnter"
@@ -652,10 +653,9 @@ const scrollToApresentando = (id: string): void => {
 
 .floating-button-back-to {
   position: fixed;
-  bottom: 11%;
+  bottom: 12vh;
   left: 16px;
   z-index: 1000;
-  /* quero deixar um pouco transparente */
   background-color: #ffe6e6;
   color: white;
   padding: 0.5rem 1rem;

@@ -170,7 +170,7 @@ const fecharCampoCompartilhar = (): void => {
           <CopyIcon :size="20" />
         </button>
         <button
-          class="btn btn-outline-danger"
+          class="btn btn-outline-secondary"
           title="Fechar"
           @click="fecharCampoCompartilhar"
         >
