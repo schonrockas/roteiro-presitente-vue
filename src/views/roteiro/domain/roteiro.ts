@@ -792,11 +792,14 @@ export default class RoteiroPresidente {
       this.roteiro.inversaoPauta.isVisivel = false;
       return;
     }
+
     const inversoesHtml = this.formatarInversaoPautaInfo(inversoes);
+
     this.roteiro.inversaoPauta.valor = this.roteiro.inversaoPauta.valor.replace(
       RoteiroPlaceholder.inversaoPauta,
       inversoesHtml
     );
+
     this.roteiro.inversaoPauta.isVisivel = true;
 
     const sessaoInvertidos: Sessao = {
@@ -809,13 +812,19 @@ export default class RoteiroPresidente {
         },
       ],
     };
+
     const codigosPropInvertidas: number[] = [];
 
     for (const inversao of inversoes) {
       if (inversao.indiceProposicao == undefined) continue;
+
       const proposicaoInvertida =
         this.proposicoesList[inversao.indiceProposicao];
+
+      if (proposicaoInvertida == undefined) continue;
+
       codigosPropInvertidas.push(proposicaoInvertida.codProposicao);
+
       sessaoInvertidos.subsessao[0].proposicoes.push(proposicaoInvertida);
     }
 

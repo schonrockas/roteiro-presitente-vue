@@ -95,10 +95,9 @@ const atualizarOradores = async (): Promise<void> => {
 };
 
 const atualizarReuniaoComProcedimentais = async (): Promise<void> => {
-  const promiseOrdemDia = obterOrdemDiaReuniao();
-  const promisePlaceholders = obterPlaceHoldersReuniaoSelecionada();
+  obterPlaceHoldersReuniaoSelecionada();
+  await obterOrdemDiaReuniao();
 
-  await Promise.all([promiseOrdemDia, promisePlaceholders]);
   enviarMensagemAtualizarSlides();
 
   if (store.roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
