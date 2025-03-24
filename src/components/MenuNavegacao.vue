@@ -12,6 +12,7 @@ import {useScrollToElement} from '@/composables/useScrollToElement';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {faTrash} from '@fortawesome/free-solid-svg-icons';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
+import OptionsItemMenu from './OptionsItemMenu.vue';
 
 export interface MenuNavegacaoProps {
   secaoRoteiroEmApresentacao?: string;
@@ -177,6 +178,26 @@ const scrollToApresentando = (id: string): void => {
     });
   }
 };
+
+function verificaSeEstaSendoApresentado(proposicao: Proposicao, uuidAtual: string | undefined): boolean {
+  if (!uuidAtual) return false;
+
+  const uuids: string[] = [];
+
+  if (proposicao.roteiro.ementa?.uuid) {
+    uuids.push(proposicao.roteiro.ementa.uuid);
+  }
+
+  const secoesAvulsas = proposicao.roteiro.secoesAvulsas ?? {};
+  for (const lista of Object.values(secoesAvulsas)) {
+    for (const secao of lista) {
+      uuids.push(secao.uuid);
+    }
+  }
+
+  return uuids.includes(uuidAtual);
+}
+
 </script>
 
 <template>
@@ -397,16 +418,39 @@ const scrollToApresentando = (id: string): void => {
                 secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)
               "
             >
+           
               <template #link-pai>
-                <VisibilidadeElemento
-                  v-model="proposicao.roteiro.isVisivel"
-                  :id-secao-roteiro="proposicao.roteiro.uuid"
-                />
-
-                <LinkMenuLateral
-                  :titulo="`${proposicao.tituloFormatado}`"
-                  :ancora="`anchor-${proposicao.roteiro.uuid}`"                      
-                />
+                <div class="d-flex justify-content-between align-items-center w-100">
+                  <div class="mr-auto">
+                    <VisibilidadeElemento
+                      v-model="proposicao.roteiro.isVisivel"
+                      :id-secao-roteiro="proposicao.roteiro.uuid"
+                    />
+                  </div>
+                  <div class="mx-auto">
+                    <LinkMenuLateral
+                      :titulo="`${proposicao.tituloFormatado}`"
+                      :ancora="`anchor-${proposicao.roteiro.uuid}`"                      
+                    />
+                </div>
+                
+                <OptionsItemMenu
+                  :id="`${proposicao.roteiro.uuid}`"
+                  :is-apresentando="verificaSeEstaSendoApresentado(proposicao, secaoRoteiroEmApresentacao)"
+                  :is-showing-editing-menu="true"
+                  :is-showing-jump-to-slide-icon="true"
+                  @apresentar-secao="
+                    () => {
+                      const secoes = proposicao.roteiro.secoesAvulsas.SECOES_ANTES_EMENTA;
+                      const primeiraSecao = secoes && secoes.length > 0 ? secoes[0] : null;
+                      
+                      emit('apresentar-secao', {
+                        uuidSecaoRoteiro: primeiraSecao ? primeiraSecao.uuid : proposicao.roteiro.ementa.uuid
+                      });
+                    }
+                  "
+            />
+            </div>
               </template>
 
               <RoteiroProposicaoNavegacao
