@@ -11,7 +11,10 @@ import {
   RoteiroPlaceholder,
   RoteiroPresidentePlaceholders,
 } from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
-import {InversaoPautaDTO} from '@/views/ordemDia/services/ProcedimentalService';
+import {
+  InversaoPautaDTO,
+  ProposicaoInvertidaDTO,
+} from '@/views/ordemDia/services/ProcedimentalService';
 
 //TODO [vhsn] apagar classe orgão.
 export class Orgao {
@@ -787,7 +790,7 @@ export default class RoteiroPresidente {
     }
   }
 
-  inverterPauta(inversoes: InversaoPautaDTO[]): void {
+  setTextoInversaoPauta(inversoes: InversaoPautaDTO[]): void {
     if (inversoes.length === 0) {
       this.roteiro.inversaoPauta.isVisivel = false;
       return;
@@ -801,6 +804,10 @@ export default class RoteiroPresidente {
     );
 
     this.roteiro.inversaoPauta.isVisivel = true;
+  }
+
+  inverterPauta(inversoes: ProposicaoInvertidaDTO[]): void {
+    if (inversoes.length === 0) return;
 
     const sessaoInvertidos: Sessao = {
       titulo: 'Invertidos',
@@ -815,17 +822,26 @@ export default class RoteiroPresidente {
 
     const codigosPropInvertidas: number[] = [];
 
-    for (const inversao of inversoes) {
-      if (inversao.indiceProposicao == undefined) continue;
-
-      const proposicaoInvertida =
-        this.proposicoesList[inversao.indiceProposicao];
-
-      if (proposicaoInvertida == undefined) continue;
-
-      codigosPropInvertidas.push(proposicaoInvertida.codProposicao);
-
-      sessaoInvertidos.subsessao[0].proposicoes.push(proposicaoInvertida);
+    for (
+      let i = 0, j = 0;
+      i < inversoes.length && j < this.proposicoesList.length;
+      i++
+    ) {
+      const propPautaInvertida = inversoes[i];
+      if (
+        this.proposicoesList[j].codProposicao !==
+        propPautaInvertida.codProposicao
+      ) {
+        codigosPropInvertidas.push(propPautaInvertida.codProposicao);
+        const proposicaoInvertida = this.proposicoesIndex.get(
+          propPautaInvertida.codProposicao
+        );
+        if (proposicaoInvertida) {
+          sessaoInvertidos.subsessao[0].proposicoes.push(proposicaoInvertida);
+        }
+      } else {
+        j++;
+      }
     }
 
     this.removerProposicoesOrdemDia(codigosPropInvertidas);
