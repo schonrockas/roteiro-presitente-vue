@@ -61,7 +61,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
             </div>
             <div class="mx-auto">
               <LinkMenuLateral
-                :titulo="'titulo'"
+                :titulo="titulo"
                 :ancora="`anchor-${roteiroProcedimental.uuid}`"
               />
             </div>
