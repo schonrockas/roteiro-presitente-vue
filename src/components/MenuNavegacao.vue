@@ -35,19 +35,59 @@ const isFixed = ref(false);
 
 let observer: IntersectionObserver | null = null;
 
+const mostrarBotaoVoltar = ref(false);
+let observerApresentado: IntersectionObserver | null = null;
+
 onMounted(async () => {
   await nextTick();
+
+  // Observador para fixar filtro no topo
   const target = document.querySelector('.scroll-here');
   if (target) {
     observer = new IntersectionObserver(
       ([entry]) => {
         isFixed.value = !entry.isIntersecting;
       },
-      {root: null, threshold: 0}
+      { root: null, threshold: 0 }
     );
     observer.observe(target);
   }
+  // Observador para detectar se a seção apresentada saiu de foco
+  watch(
+    () => props.secaoRoteiroEmApresentacao,
+    async (novoValor) => {
+      if (observerApresentado) {
+        observerApresentado.disconnect();
+        observerApresentado = null;
+      }
+
+      if (novoValor) {
+        await nextTick();
+        const targetApresentado = document.querySelector(`[menu-id='${novoValor}']`);
+        if (targetApresentado) {
+          observerApresentado = new IntersectionObserver(
+            ([entry]) => {
+              mostrarBotaoVoltar.value = !entry.isIntersecting;
+            },
+            { root: null, threshold: 0 }
+          );
+          observerApresentado.observe(targetApresentado);
+        }
+      }
+    },
+    { immediate: true }
+  );
 });
+
+
+
+
+onUnmounted(() => {
+  if (observerApresentado) {
+    observerApresentado.disconnect();
+  }
+});
+
 
 onUnmounted(() => {
   if (observer) {
@@ -126,6 +166,17 @@ watch(
     }
   }
 );
+
+const scrollToApresentando = (id: string): void => {
+  const element = document.querySelector(`[menu-id='${id}']`);
+  if (element instanceof HTMLElement) {
+    element.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+      inline: 'nearest',
+    });
+  }
+};
 </script>
 
 <template>
@@ -139,6 +190,7 @@ watch(
         id="texto-filtro"
         v-model="filtroTexto"
         type="text"
+        autocomplete="off"
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
         @keydown.enter="handleEnter"
@@ -393,6 +445,14 @@ watch(
       (uuid) => emit('apresentar-secao', {uuidSecaoRoteiro: uuid})
     "
   />
+  <div
+    v-if="mostrarBotaoVoltar && secaoRoteiroEmApresentacao"
+    class="floating-button-back-to"
+    @click="scrollToApresentando(secaoRoteiroEmApresentacao!)"
+  >
+    <FontAwesomeIcon :icon="['fas', 'fa-location-arrow']" />
+    <span class="slide-text">Ir para item <b>(Apresentando)</b></span>
+  </div>
 </template>
 
 <style>
@@ -567,5 +627,64 @@ watch(
   outline: none !important;
   /* border-color: #c3afff !important;  roxo leve no foco (ou mude pra outra cor) */
   box-shadow: 0 0 0 2px rgba(225, 223, 231, 0.4) !important;
+}
+
+
+
+.floating-button {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 1000;
+  background-color: #4f46e5; /* Indigo */
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.floating-button:hover {
+  background-color: #4338ca;
+  transform: scale(1.05);
+}
+
+.floating-button-back-to {
+  position: fixed;
+  bottom: 12vh;
+  left: 16px;
+  z-index: 1000;
+  background-color: #ffe6e6;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 9px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  color: red !important;
+  border: 2px solid #ff4d4d !important;
+  display: flex;
+  align-items: center;
+}
+
+.floating-button-back-to:hover {
+  transform: scale(1.05);
+}
+
+.floating-button-back-to .slide-text {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.5s ease;
+  opacity: 0;
+}
+
+.floating-button-back-to:hover .slide-text {
+  max-width: 200px;
+  opacity: 1;
+  margin-left: 8px;
 }
 </style>
