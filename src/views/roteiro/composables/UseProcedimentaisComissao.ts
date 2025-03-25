@@ -50,7 +50,11 @@ export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
     const inversoesdePauta = await ProcedimentalService.loadInversaoPauta(
       roteiroEmEdicao.reuniaoSelecionada?.value ?? ''
     );
-    roteiroEmEdicao.inverterPauta(inversoesdePauta);
+    roteiroEmEdicao.setTextoInversaoPauta(inversoesdePauta);
+    const pautaInvertida = await ProcedimentalService.obterPautaInvertida(
+      roteiroEmEdicao.reuniaoSelecionada?.value ?? ''
+    );
+    roteiroEmEdicao.inverterPauta(pautaInvertida);
   };
 
   return {
