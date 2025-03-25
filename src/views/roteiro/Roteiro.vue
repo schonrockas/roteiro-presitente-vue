@@ -47,6 +47,7 @@ const router = useRouter();
 const {
   processandoInversaoPauta,
   processandoInversaoOrdemTrabalho,
+  processandoExtraPauta,
   obterProcedimentaisComissoes,
 } = useProcedimentaisComissao(store.roteiroEmEdicao);
 
@@ -243,6 +244,31 @@ watch(
             </template>
 
             <template #ordem-trabalho>
+              <div class="d-flex justify-content-center mt-2 mb-2">
+                <b-button
+                  v-if="
+                    store.roteiroEmEdicao.codOrgao !==
+                      CategoriaOrgao.Plenario &&
+                    store.roteiroEmEdicao.reuniaoSelecionada
+                  "
+                  id="updateOrdemTrabalhos"
+                  variant="outline-success"
+                  size="sm"
+                  :disabled="processandoInversaoOrdemTrabalho"
+                  @click="obterProcedimentaisComissoes"
+                >
+                  <b-spinner
+                    v-if="processandoInversaoOrdemTrabalho"
+                    small
+                    class="mr-1"
+                  />
+                  <i
+                    v-else
+                    class="fas fa-sync-alt"
+                  />
+                  Inversão da ordem dos trabalhos
+                </b-button>
+              </div>
               <ItemProcedimental
                 v-if="store.roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal"
                 :id="
@@ -275,6 +301,34 @@ watch(
                     )
                 "
               />
+            </template>
+
+            <template #inversao-pauta>
+              <div class="d-flex justify-content-center mt-2 mb-2">
+                <b-button
+                  v-if="
+                    store.roteiroEmEdicao.codOrgao !==
+                      CategoriaOrgao.Plenario &&
+                    store.roteiroEmEdicao.reuniaoSelecionada
+                  "
+                  id="updateInversaoPauta"
+                  variant="outline-success"
+                  size="sm"
+                  :disabled="processandoInversaoPauta"
+                  @click="obterProcedimentaisComissoes"
+                >
+                  <b-spinner
+                    v-if="processandoInversaoPauta"
+                    small
+                    class="mr-1"
+                  />
+                  <i
+                    v-else
+                    class="fas fa-sync-alt"
+                  />
+                  Inversão de pauta
+                </b-button>
+              </div>
             </template>
 
             <template #ordem-dia>
@@ -354,6 +408,69 @@ watch(
                           uuidSecaoRoteiro:
                             store.roteiroEmEdicao.roteiro.introducaoOrdemDia
                               ?.uuid,
+                        })
+                    "
+                  />
+                  <div class="d-flex justify-content-center mt-2">
+                    <b-button
+                      v-if="
+                        store.roteiroEmEdicao.codOrgao !==
+                          CategoriaOrgao.Plenario &&
+                        store.roteiroEmEdicao.reuniaoSelecionada
+                      "
+                      id="updateExtraPauta"
+                      variant="outline-success"
+                      size="sm"
+                      :disabled="processandoInversaoOrdemTrabalho"
+                      @click="obterProcedimentaisComissoes"
+                    >
+                      <b-spinner
+                        v-if="processandoInversaoOrdemTrabalho"
+                        small
+                        class="mr-1"
+                      />
+                      <i
+                        v-else
+                        class="fas fa-sync-alt"
+                      />
+                      Extra pauta
+                    </b-button>
+                  </div>
+                  <SecaoDocumento
+                    v-if="store.roteiroEmEdicao.roteiro.extraPauta"
+                    v-show="store.roteiroEmEdicao.roteiro.extraPauta.isVisivel"
+                    :id="store.roteiroEmEdicao.roteiro.extraPauta.uuid"
+                    key="extraPauta"
+                    v-model="store.roteiroEmEdicao.roteiro.extraPauta"
+                    :ancora="store.roteiroEmEdicao.roteiro.extraPauta.uuid"
+                    :row="3"
+                    :is-apresentando="
+                      store.roteiroEmEdicao.roteiro.extraPauta.uuid ===
+                      secaoRoteiroEmApresentacao
+                    "
+                    :em-edicao="
+                      estadoSecoesRoteiro.get(
+                        store.roteiroEmEdicao.roteiro.extraPauta.uuid
+                      )?.emEdicao
+                    "
+                    :msg-edicao="
+                      estadoSecoesRoteiro.get(
+                        store.roteiroEmEdicao.roteiro.extraPauta.uuid
+                      )?.msgEdicao
+                    "
+                    :is-loading="processandoExtraPauta"
+                    @keyup="
+                      () =>
+                        enviarAtualizacaoCampo(
+                          store.roteiroEmEdicao.roteiro.extraPauta?.uuid,
+                          store.roteiroEmEdicao.roteiro.extraPauta?.valor
+                        )
+                    "
+                    @apresentar-secao="
+                      () =>
+                        enviarMensagemAvancarSlide({
+                          uuidSecaoRoteiro:
+                            store.roteiroEmEdicao.roteiro.extraPauta?.uuid,
                         })
                     "
                   />

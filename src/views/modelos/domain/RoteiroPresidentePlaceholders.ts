@@ -7,6 +7,8 @@ export const RoteiroPlaceholder = {
   nomeComissao: '${nomeComissao}',
   inversaoPauta: '${inversaoPauta}',
   autorOrdemTrabalho: '${autoresOrdemTrabalho}',
+  descricaoRpdExtraPauta: '${descricaoRpdExtraPauta}',
+  autorExtraPauta: '${autorExtraPauta}',
 } as const;
 
 export const RoteiroPresidentePlaceholders: Placeholder[] = [
@@ -41,5 +43,16 @@ export const RoteiroPresidentePlaceholders: Placeholder[] = [
     description:
       'Será substituído pelo nome do autor e partido do autor do requerimento de inversão da ordem dos trabalhos',
     examples: 'Capitão Alberto Neto - (vice-líder) (PL/AM)',
+  },
+  {
+    placeholder: RoteiroPlaceholder.descricaoRpdExtraPauta,
+    description:
+      'Será substituído pelo texto de descrição do requerimento de inclusão de item na pauta.',
+    examples: 'Inclusão do Requerimento 110/23 - CAPADR',
+  },
+  {
+    placeholder: RoteiroPlaceholder.autorExtraPauta,
+    description: 'Será substituído pelo autor do requerimento extra pauta.',
+    examples: 'Fulano de Tal (Partido/Estado)',
   },
 ];

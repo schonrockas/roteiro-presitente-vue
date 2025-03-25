@@ -343,7 +343,7 @@ function verificaSeEstaSendoApresentado(
     @apresentar-secao="
       () =>
         emit('apresentar-secao', {
-          uuidSecaoRoteiro: roteiro.inversaoPauta.uuid,
+          uuidSecaoRoteiro: roteiro.inversaoPauta?.uuid,
         })
     "
   />
@@ -370,6 +370,22 @@ function verificaSeEstaSendoApresentado(
       () =>
         emit('apresentar-secao', {
           uuidSecaoRoteiro: roteiro.introducaoOrdemDia?.uuid,
+        })
+    "
+  />
+
+  <ItemMenuNavegacao
+    v-if="roteiro.extraPauta"
+    :id="roteiro.extraPauta.uuid"
+    v-model="roteiro.extraPauta.isVisivel"
+    :titulo="roteiro.extraPauta.titulo"
+    :ancora="roteiro.extraPauta.uuid"
+    :enable-collapse="false"
+    :is-apresentando="roteiro.extraPauta.uuid === secaoRoteiroEmApresentacao"
+    @apresentar-secao="
+      () =>
+        emit('apresentar-secao', {
+          uuidSecaoRoteiro: roteiro.extraPauta?.uuid,
         })
     "
   />

@@ -12,6 +12,7 @@ import {
   RoteiroPresidentePlaceholders,
 } from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
 import {
+  ExtraPautaDTO,
   InversaoPautaDTO,
   ProposicaoInvertidaDTO,
 } from '@/views/ordemDia/services/ProcedimentalService';
@@ -109,9 +110,10 @@ export type Roteiro = {
   abertura: SecaoRoteiro;
   apelido: SecaoRoteiro;
   ordemTrabalhoVotacaoNominal?: RoteiroProcedimental;
-  ordemTrabalho: SecaoRoteiro;
+  ordemTrabalho?: SecaoRoteiro;
   atas: SecaoRoteiro;
-  inversaoPauta: SecaoRoteiro;
+  inversaoPauta?: SecaoRoteiro;
+  extraPauta?: SecaoRoteiro;
   encerramento: SecaoRoteiro;
   expediente?: SecaoRoteiro;
   brevesComunicacoes?: SecaoRoteiro;
@@ -205,8 +207,8 @@ export default class RoteiroPresidente {
   reuniaoSelecionada: SelectOption | null;
   roteiro: Roteiro;
   comissaoSelecionada: SelectOption | null;
-  readonly proposicoesList: Proposicao[] = [];
-  readonly proposicoesIndex: Map<number, Proposicao> = new Map();
+  proposicoesList: Proposicao[] = [];
+  proposicoesIndex: Map<number, Proposicao> = new Map();
 
   readonly sessaoRascunho = 'Rascunho';
 
@@ -340,6 +342,7 @@ export default class RoteiroPresidente {
   }
 
   calcProposicoesMap(): Map<number, Proposicao> {
+    this.proposicoesList = [];
     this.roteiro?.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
         subsessao.proposicoes.forEach((proposicao) => {
@@ -791,6 +794,7 @@ export default class RoteiroPresidente {
   }
 
   setTextoInversaoPauta(inversoes: InversaoPautaDTO[]): void {
+    if (!this.roteiro.inversaoPauta) return;
     if (inversoes.length === 0) {
       this.roteiro.inversaoPauta.isVisivel = false;
       return;
@@ -846,8 +850,31 @@ export default class RoteiroPresidente {
 
     this.removerProposicoesOrdemDia(codigosPropInvertidas);
 
-    if (sessaoInvertidos.subsessao[0].proposicoes.length > 0) {
+    if (codigosPropInvertidas.length > 0) {
       this.roteiro.ordemDia = [sessaoInvertidos, ...this.roteiro.ordemDia];
+      this.calcProposicoesMap();
+    }
+  }
+
+  setExtraPauta(extraPauta: ExtraPautaDTO[]): void {
+    if (!this.roteiro.extraPauta) return;
+
+    if (extraPauta.length === 0) {
+      this.roteiro.extraPauta.isVisivel = false;
+      return;
+    }
+
+    const padraoTextoExtraPauta = this.roteiro.extraPauta.valor;
+    for (const rpdExtraPauta of extraPauta) {
+      this.roteiro.extraPauta.valor = `<li>${padraoTextoExtraPauta
+        .replace(
+          RoteiroPlaceholder.descricaoRpdExtraPauta,
+          rpdExtraPauta.descricao
+        )
+        .replace(
+          RoteiroPlaceholder.autorExtraPauta,
+          rpdExtraPauta.autor
+        )}</li>`;
     }
   }
 }
