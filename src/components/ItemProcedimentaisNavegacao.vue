@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import {RoteiroProcedimental} from '@/views/ordemDia/types/Procedimental';
-import {computed} from 'vue';
+import {computed, ref} from 'vue';
 import LinkGroup from '@/components/LinkGroup.vue';
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
@@ -34,6 +34,13 @@ const isApresentandoProcedimental = computed(() => {
 const roteiroProcedimental = defineModel<RoteiroProcedimental>({
   required: true,
 });
+
+const linkRef = ref<HTMLElement | null>(null);
+
+const handleItemClick = () : void => {
+  linkRef.value?.click();
+};
+
 </script>
 
 <template>
@@ -45,6 +52,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
           ? 'nav-item sub-title flex-container item-procedimental'
           : ''
       "
+      @click="handleItemClick"
     >
       <LinkGroup
         :id="`${roteiroProcedimental.uuid}`"
@@ -61,7 +69,8 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
             </div>
             <div class="mx-auto">
               <LinkMenuLateral
-                :titulo="titulo"
+                ref="linkRef"
+                :titulo="'titulo'"
                 :ancora="`anchor-${roteiroProcedimental.uuid}`"
               />
             </div>
@@ -102,7 +111,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
             v-model="roteiroProcedimental.encaminhamento.isVisivel"
             :is-apresentando="
               uuidSecaoEmApresentacao ===
-              roteiroProcedimental.encaminhamento.uuid
+                roteiroProcedimental.encaminhamento.uuid
             "
             :enable-collapse="false"
             titulo="Encaminhamento"
@@ -120,7 +129,7 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
             v-model="roteiroProcedimental.orientacaoBancada.isVisivel"
             :is-apresentando="
               uuidSecaoEmApresentacao ===
-              roteiroProcedimental.orientacaoBancada.uuid
+                roteiroProcedimental.orientacaoBancada.uuid
             "
             :enable-collapse="false"
             titulo="Orientação de Bancada"

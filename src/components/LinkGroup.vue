@@ -131,7 +131,4 @@ watch(
   transform: translateY(-5px);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
-.debug {
-  border: 2px solid red;
-}
 </style>

@@ -12,6 +12,7 @@ import {useScrollToElement} from '@/composables/useScrollToElement';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {faTrash} from '@fortawesome/free-solid-svg-icons';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
+import { useMenuControlStore } from '@/stores/useMenuControlStore';
 import OptionsItemMenu from './OptionsItemMenu.vue';
 
 export interface MenuNavegacaoProps {
@@ -143,10 +144,15 @@ watch(
     }
   }
 );
+const menuControlStore = useMenuControlStore();
 
-const scrollToApresentando = (id: string): void => {
+const scrollToApresentando = async (id: string): Promise<void> => {
   const element = document.querySelector(`[menu-id='${id}']`);
   if (element instanceof HTMLElement) {
+    await new Promise<void>((resolve) => {
+      menuControlStore.openCollapseMenu(id);
+      nextTick(() => resolve());
+    });
     element.scrollIntoView({
       behavior: 'smooth',
       block: 'center',
