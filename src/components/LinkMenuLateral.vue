@@ -41,19 +41,6 @@ const handleClick = async (): Promise<void> => {
   scrollToElement(props.ancora, true);
   emit('click');
 };
-const tituloCompleto = computed(() => props.titulo || props.placeholder);
-
-const tituloPrincipal = computed(() => {
-  return tituloCompleto.value.includes('(')
-    ? tituloCompleto.value.split('(')[0].trim()
-    : tituloCompleto.value.trim();
-});
-
-const detalheTexto = computed(() => {
-  return tituloCompleto.value.includes('(')
-    ? tituloCompleto.value.split('(')[1].replace(')', '').trim()
-    : '';
-});
 
 const linkElementRef = ref<HTMLElement | null>(null);
 
@@ -67,7 +54,7 @@ defineExpose({
 <template>
   <a
     ref="linkElementRef"
-    :class="[ 
+    :class="[
       'menu-link-button',
       props.isApresentando ? 'apresentando' : '',
       isEyeDisabled || disabled ? 'disabled' : '',
@@ -75,11 +62,7 @@ defineExpose({
     :menu-id="props.ancora"
     @click.prevent="handleClick"
   >
-    <span class="titulo-link">{{ tituloPrincipal }}</span>
-    <span
-      v-if="detalheTexto"
-      class="detalhe-link"
-    >{{ detalheTexto }}</span>
+    {{ props.titulo || props.placeholder }}
   </a>
 </template>
 
@@ -126,7 +109,7 @@ defineExpose({
 
 .menu-link-button {
   width: 100%;
-  padding: 12px 10px;
+  padding: 12px 16px;
   border-radius: 8px;
   cursor: pointer;
   text-align: justify;
@@ -142,23 +125,4 @@ defineExpose({
   color: #aaa;
   text-decoration: line-through;
 }
-.titulo-link {
-  font-weight: bold;
-  color: #007bff;
-  text-decoration: underline;
-  font-size: 1rem;
-  margin-bottom: 4px;
-}
-
-.detalhe-link {
-  font-size: 0.85rem;
-  color: #555;
-  display: block;
-  text-align: justify;
-  line-height: 1.4;
-  text-decoration: none;
-  margin-bottom: -8%; /* Reduzido */
-  margin-left: 11px;
-}
-
 </style>

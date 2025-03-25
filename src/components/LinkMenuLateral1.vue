@@ -2,7 +2,7 @@
 import 'animate.css';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import {useScrollingStore} from '@/stores/useScrollingStore';
-import {computed, nextTick, ref} from 'vue';
+import {computed, nextTick} from 'vue';
 import {useMenuControlStore} from '@/stores/useMenuControlStore';
 
 const {scrollToElement, removerAllHighlightAnimation} = useScrollToElement();
@@ -41,20 +41,24 @@ const handleClick = async (): Promise<void> => {
   scrollToElement(props.ancora, true);
   emit('click');
 };
+const tituloCompleto = computed(() => props.titulo || props.placeholder);
 
-const linkElementRef = ref<HTMLElement | null>(null);
+const tituloPrincipal = computed(() => {
+  return tituloCompleto.value.includes('(')
+    ? tituloCompleto.value.split('(')[0].trim()
+    : tituloCompleto.value.trim();
+});
 
-defineExpose({
-  click: () => {
-    linkElementRef.value?.click();
-  },
+const detalheTexto = computed(() => {
+  return tituloCompleto.value.includes('(')
+    ? tituloCompleto.value.split('(')[1].replace(')', '').trim()
+    : '';
 });
 </script>
 
 <template>
   <a
-    ref="linkElementRef"
-    :class="[
+    :class="[ 
       'menu-link-button',
       props.isApresentando ? 'apresentando' : '',
       isEyeDisabled || disabled ? 'disabled' : '',
@@ -62,7 +66,11 @@ defineExpose({
     :menu-id="props.ancora"
     @click.prevent="handleClick"
   >
-    {{ props.titulo || props.placeholder }}
+    <span class="titulo-link">{{ tituloPrincipal }}</span>
+    <span
+      v-if="detalheTexto"
+      class="detalhe-link"
+    >{{ detalheTexto }}</span>
   </a>
 </template>
 
@@ -125,4 +133,23 @@ defineExpose({
   color: #aaa;
   text-decoration: line-through;
 }
+.titulo-link {
+  font-weight: bold;
+  color: #007bff;
+  text-decoration: underline;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.detalhe-link {
+  font-size: 0.85rem;
+  color: #555;
+  display: block;
+  text-align: justify;
+  line-height: 1.4;
+  text-decoration: none;
+  word-break: break-word;
+  margin-bottom: -8%; /* Reduzido */
+}
+
 </style>
