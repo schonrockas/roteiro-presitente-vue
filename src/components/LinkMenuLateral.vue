@@ -55,7 +55,7 @@ defineExpose({
   <a
     ref="linkElementRef"
     :class="[
-      'menu-link-button',
+      'btn btn-link',
       props.isApresentando ? 'apresentando' : '',
       isEyeDisabled || disabled ? 'disabled' : '',
     ]"
@@ -97,25 +97,6 @@ defineExpose({
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.disabled {
-  pointer-events: none;
-  opacity: 0.6;
-  cursor: not-allowed;
-  color: #aaa;
-  text-decoration: line-through;
-}
-
-.menu-link-button {
-  width: 100%;
-  padding: 12px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  text-align: justify;
-  line-height: 1.5;
-  word-break: break-word; /* Quebra palavras longas */
-  transition: background-color 0.3s ease;
 }
 
 .disabled {
