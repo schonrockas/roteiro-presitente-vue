@@ -140,14 +140,14 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
       @keyup="
         () =>
           emit('enviarAtualizacaoCampo', {
-            uuid: roteiro.ordemTrabalho?.uuid,
-            valor: roteiro.ordemTrabalho?.valor,
+            uuid: roteiro.ordemTrabalho?.uuid ?? '',
+            valor: roteiro.ordemTrabalho?.valor ?? '',
           })
       "
       @apresentar-secao="
         () =>
           emit('enviarMensagemAvancarSlide', {
-            uuidSecaoRoteiro: roteiro.ordemTrabalho?.uuid,
+            uuidSecaoRoteiro: roteiro.ordemTrabalho?.uuid ?? '',
           })
       "
       @blur="() => emit('enviarTerminoEdicaoCampo')"
@@ -306,6 +306,8 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
       "
     />
 
+    <slot name="inversao-pauta" />
+
     <SecaoDocumento
       v-if="roteiro.inversaoPauta"
       v-show="roteiro.inversaoPauta.isVisivel"
@@ -325,14 +327,14 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
       @keyup="
         () =>
           emit('enviarAtualizacaoCampo', {
-            uuid: roteiro.inversaoPauta?.uuid,
-            valor: roteiro.inversaoPauta?.valor,
+            uuid: roteiro.inversaoPauta?.uuid ?? '',
+            valor: roteiro.inversaoPauta?.valor ?? '',
           })
       "
       @apresentar-secao="
         () =>
           emit('enviarMensagemAvancarSlide', {
-            uuidSecaoRoteiro: roteiro.inversaoPauta?.uuid,
+            uuidSecaoRoteiro: roteiro.inversaoPauta?.uuid ?? '',
           })
       "
       @blur="() => emit('enviarTerminoEdicaoCampo')"

@@ -22,6 +22,11 @@ export type ProposicaoInvertidaDTO = {
   numOrdemInversao: string;
 };
 
+export type ExtraPautaDTO = {
+  autor: string;
+  descricao: string;
+};
+
 export default {
   async loadOrdemTrabalho(
     codReuniao: string,
@@ -29,7 +34,7 @@ export default {
   ): Promise<OrdemTrabalhoDTO> {
     return new Promise((resolve, reject) => {
       axios
-        .post<OrdemTrabalhoDTO>(
+        .get<OrdemTrabalhoDTO>(
           `/v1/reunioes/ordemTrabalho/${codReuniao}/roteiro/${uuid}`
         )
         .then(({data}) => {
@@ -62,6 +67,19 @@ export default {
     return new Promise((resolve, reject) => {
       axios
         .get<ProposicaoInvertidaDTO[]>(`/v1/ordemDia/invertida/${codReuniao}`)
+        .then(({data}) => {
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(tratarErroPadrao(error));
+        });
+    });
+  },
+
+  async obterRpdExtraPauta(codReuniao: string): Promise<ExtraPautaDTO[]> {
+    return new Promise((resolve, reject) => {
+      axios
+        .get<ExtraPautaDTO[]>(`/v1/reunioes/extraPauta/${codReuniao}`)
         .then(({data}) => {
           resolve(data);
         })

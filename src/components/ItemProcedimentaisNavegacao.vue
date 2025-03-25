@@ -37,10 +37,9 @@ const roteiroProcedimental = defineModel<RoteiroProcedimental>({
 
 const linkRef = ref<HTMLElement | null>(null);
 
-const handleItemClick = () : void => {
+const handleItemClick = (): void => {
   linkRef.value?.click();
 };
-
 </script>
 
 <template>
@@ -70,7 +69,7 @@ const handleItemClick = () : void => {
             <div class="mx-auto">
               <LinkMenuLateral
                 ref="linkRef"
-                :titulo="'titulo'"
+                :titulo="titulo"
                 :ancora="`anchor-${roteiroProcedimental.uuid}`"
               />
             </div>
@@ -111,7 +110,7 @@ const handleItemClick = () : void => {
             v-model="roteiroProcedimental.encaminhamento.isVisivel"
             :is-apresentando="
               uuidSecaoEmApresentacao ===
-                roteiroProcedimental.encaminhamento.uuid
+              roteiroProcedimental.encaminhamento.uuid
             "
             :enable-collapse="false"
             titulo="Encaminhamento"
@@ -129,7 +128,7 @@ const handleItemClick = () : void => {
             v-model="roteiroProcedimental.orientacaoBancada.isVisivel"
             :is-apresentando="
               uuidSecaoEmApresentacao ===
-                roteiroProcedimental.orientacaoBancada.uuid
+              roteiroProcedimental.orientacaoBancada.uuid
             "
             :enable-collapse="false"
             titulo="Orientação de Bancada"

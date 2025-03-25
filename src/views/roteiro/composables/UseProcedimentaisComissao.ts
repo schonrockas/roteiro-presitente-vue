@@ -7,16 +7,15 @@ import ProcedimentalService from '@/views/ordemDia/services/ProcedimentalService
 export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
   processandoInversaoPauta: Ref<boolean>;
   processandoInversaoOrdemTrabalho: Ref<boolean>;
+  processandoExtraPauta: Ref<boolean>;
   obterProcedimentaisComissoes: () => Promise<void>;
 } {
   const msg = useCustomToast();
   const processandoInversaoPauta = ref(false);
   const processandoInversaoOrdemTrabalho = ref(false);
+  const processandoExtraPauta = ref(false);
 
   const obterProcedimentaisComissoes = async (): Promise<void> => {
-    processandoInversaoPauta.value = true;
-    processandoInversaoOrdemTrabalho.value = true;
-
     loadOrdemTrabalho()
       .catch((error) => msg.showError(error))
       .finally(() => (processandoInversaoOrdemTrabalho.value = false));
@@ -24,9 +23,15 @@ export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
     loadInversaoPauta()
       .catch((error) => msg.showError(error))
       .finally(() => (processandoInversaoPauta.value = false));
+
+    loadExtraPauta()
+      .catch((error) => msg.showError(error))
+      .finally(() => (processandoExtraPauta.value = false));
   };
 
   const loadOrdemTrabalho = async (): Promise<void> => {
+    if (!roteiroEmEdicao.roteiro.ordemTrabalho) return;
+    processandoInversaoOrdemTrabalho.value = true;
     const ordemTrabalhoDTO = await ProcedimentalService.loadOrdemTrabalho(
       roteiroEmEdicao.reuniaoSelecionada?.value ?? '',
       roteiroEmEdicao.roteiro.uuid ?? ''
@@ -47,6 +52,7 @@ export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
   };
 
   const loadInversaoPauta = async (): Promise<void> => {
+    processandoInversaoPauta.value = true;
     const inversoesdePauta = await ProcedimentalService.loadInversaoPauta(
       roteiroEmEdicao.reuniaoSelecionada?.value ?? ''
     );
@@ -57,9 +63,20 @@ export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
     roteiroEmEdicao.inverterPauta(pautaInvertida);
   };
 
+  const loadExtraPauta = async (): Promise<void> => {
+    processandoExtraPauta.value = true;
+
+    const extraPauta = await ProcedimentalService.obterRpdExtraPauta(
+      roteiroEmEdicao.reuniaoSelecionada?.value ?? ''
+    );
+
+    roteiroEmEdicao.setExtraPauta(extraPauta);
+  };
+
   return {
     processandoInversaoPauta,
     processandoInversaoOrdemTrabalho,
+    processandoExtraPauta,
     obterProcedimentaisComissoes,
   };
 }
