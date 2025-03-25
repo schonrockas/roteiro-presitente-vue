@@ -2,7 +2,7 @@
 import 'animate.css';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import {useScrollingStore} from '@/stores/useScrollingStore';
-import {computed, nextTick} from 'vue';
+import {computed, nextTick, ref} from 'vue';
 import {useMenuControlStore} from '@/stores/useMenuControlStore';
 
 const {scrollToElement, removerAllHighlightAnimation} = useScrollToElement();
@@ -41,10 +41,19 @@ const handleClick = async (): Promise<void> => {
   scrollToElement(props.ancora, true);
   emit('click');
 };
+
+const linkElementRef = ref<HTMLElement | null>(null);
+
+defineExpose({
+  click: () => {
+    linkElementRef.value?.click();
+  },
+});
 </script>
 
 <template>
   <a
+    ref="linkElementRef"
     :class="[
       'menu-link-button',
       props.isApresentando ? 'apresentando' : '',

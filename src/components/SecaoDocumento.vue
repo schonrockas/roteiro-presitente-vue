@@ -111,16 +111,7 @@ const scrollToElement = async (id: string): Promise<void> => {
 };
 
 const openCollapseMenu = (id: string): void => {
-  const niveis = id.split('@');
-
-  let concatenated = niveis[niveis.length - 1];
-
-  menuControlStore.searchCollapseState(concatenated, false);
-
-  for (let i = niveis.length - 2; i >= 0; i--) {
-    concatenated = `${niveis[i]}@${concatenated}`;
-    menuControlStore.searchCollapseState(concatenated, false);
-  }
+  menuControlStore.openCollapseMenu(id);
 };
 
 const stripHtmlTags = (html: string): string => {

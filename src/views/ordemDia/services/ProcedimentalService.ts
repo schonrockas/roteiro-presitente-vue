@@ -8,6 +8,20 @@ export type InversaoPautaDTO = {
   indiceProposicao: number;
 };
 
+export type ProposicaoInvertidaDTO = {
+  ordem: number;
+  proposicaoNome: string;
+  codProposicao: number;
+  situacaoItem: number;
+  codParlamentarRelator: number;
+  nomRelator: string;
+  partidoRelator: string;
+  ufRelator: string;
+  bolRelatorPresente: number;
+  proposicaoNomeCurto: string;
+  numOrdemInversao: string;
+};
+
 export default {
   async loadOrdemTrabalho(
     codReuniao: string,
@@ -35,6 +49,19 @@ export default {
     return new Promise((resolve, reject) => {
       axios
         .get<InversaoPautaDTO[]>(`/v1/reunioes/inversaoPauta/${codReuniao}`)
+        .then(({data}) => {
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(tratarErroPadrao(error));
+        });
+    });
+  },
+
+  obterPautaInvertida(codReuniao: string): Promise<ProposicaoInvertidaDTO[]> {
+    return new Promise((resolve, reject) => {
+      axios
+        .get<ProposicaoInvertidaDTO[]>(`/v1/ordemDia/invertida/${codReuniao}`)
         .then(({data}) => {
           resolve(data);
         })
