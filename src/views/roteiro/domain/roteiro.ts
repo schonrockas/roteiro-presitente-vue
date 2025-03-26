@@ -755,19 +755,21 @@ export default class RoteiroPresidente {
     return `<table border="1" style="width: 100%" class="table-autores-inversao-pauta">
           <thead>
             <tr>
-              <td><b>Autor</b></td>
+              <td><b>Ordem</b></td>
               <td><b>Item</b></td>
               <td><b>Proposição</b></td>
+              <td><b>Autor</b></td>
             </tr>
           </thead>
           <tbody>
             ${inversao
               .map(
-                (item) => `
+                (item, index) => ` <!-- Adicionado index para sequencial -->
                 <tr>
-                  <td>${item.nomeAutor}</td>
-                  <td>${item.item}</td>
-                  <td>${item.proposicao}</td>
+                <td>${index + 1}</td> <!-- Sequencial iniciado em 1 -->
+                <td>${item.item}</td>
+                <td>${item.proposicao}</td>
+                <td>${item.nomeAutor}</td>
                 </tr>`
               )
               .join('')}
