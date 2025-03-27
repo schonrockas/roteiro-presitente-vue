@@ -12,6 +12,7 @@ import {useScrollToElement} from '@/composables/useScrollToElement';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {faTrash} from '@fortawesome/free-solid-svg-icons';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
+import {useMenuControlStore} from '@/stores/useMenuControlStore';
 import OptionsItemMenu from './OptionsItemMenu.vue';
 import { SecaoRoteiro } from '@/core/secaoRoteiro';
 
@@ -29,7 +30,8 @@ const emit = defineEmits<{
   ): void;
 }>();
 
-const {scrollToElement, scrollToElementV2, removerAllHighlightAnimation} = useScrollToElement();
+const {scrollToElement, scrollToElementV2, removerAllHighlightAnimation} =
+  useScrollToElement();
 const filtroTexto = ref('');
 const showList = ref(false);
 const selectedProposicao = ref<Proposicao | null>(null);
@@ -50,7 +52,7 @@ onMounted(async () => {
       ([entry]) => {
         isFixed.value = !entry.isIntersecting;
       },
-      { root: null, threshold: 0 }
+      {root: null, threshold: 0}
     );
     observer.observe(target);
   }
@@ -65,31 +67,29 @@ onMounted(async () => {
 
       if (novoValor) {
         await nextTick();
-        const targetApresentado = document.querySelector(`[menu-id='${novoValor}']`);
+        const targetApresentado = document.querySelector(
+          `[menu-id='${novoValor}']`
+        );
         if (targetApresentado) {
           observerApresentado = new IntersectionObserver(
             ([entry]) => {
               mostrarBotaoVoltar.value = !entry.isIntersecting;
             },
-            { root: null, threshold: 0 }
+            {root: null, threshold: 0}
           );
           observerApresentado.observe(targetApresentado);
         }
       }
     },
-    { immediate: true }
+    {immediate: true}
   );
 });
-
-
-
 
 onUnmounted(() => {
   if (observerApresentado) {
     observerApresentado.disconnect();
   }
 });
-
 
 onUnmounted(() => {
   if (observer) {
@@ -131,29 +131,6 @@ function handleEnter(): void {
   }
 }
 
-// const scrollToElementMenu = async (id: string): Promise<void> => {
-//   await nextTick();
-//   const element = document.querySelector(`[menu-id='anchor-${id}']`);
-//   if (element instanceof HTMLElement) {
-//     element.scrollIntoView({
-//       behavior: 'smooth',
-//       block: 'center',
-//       inline: 'nearest',
-//     });
-
-//     element.focus?.();
-
-//     const parent = element.parentElement?.parentElement;
-
-//     if (parent) {
-//       parent.classList.add('highlight-animate');
-//       setTimeout(() => {
-//         parent.classList.remove('highlight-animate');
-//       }, 1600);
-//     }
-//   }
-// };
-
 function clearFiltroTexto(): void {
   filtroTexto.value = '';
   selectedProposicao.value = null;
@@ -168,10 +145,15 @@ watch(
     }
   }
 );
+const menuControlStore = useMenuControlStore();
 
-const scrollToApresentando = (id: string): void => {
+const scrollToApresentando = async (id: string): Promise<void> => {
   const element = document.querySelector(`[menu-id='${id}']`);
   if (element instanceof HTMLElement) {
+    await new Promise<void>((resolve) => {
+      menuControlStore.openCollapseMenu(id);
+      nextTick(() => resolve());
+    });
     element.scrollIntoView({
       behavior: 'smooth',
       block: 'center',
@@ -180,7 +162,10 @@ const scrollToApresentando = (id: string): void => {
   }
 };
 
-function verificaSeEstaSendoApresentado(proposicao: Proposicao, uuidAtual: string | undefined): boolean {
+function verificaSeEstaSendoApresentado(
+  proposicao: Proposicao,
+  uuidAtual: string | undefined
+): boolean {
   if (!uuidAtual) return false;
 
   const uuids: string[] = [];
@@ -253,7 +238,7 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
         @keydown.enter="handleEnter"
-      >
+      />
       <button
         v-if="filtroTexto"
         class="absolute inset-y-0 right-0 flex items-center text-gray-500 hover:text-gray-700"
@@ -304,7 +289,7 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
     <ItemProcedimentaisNavegacao
       v-if="
         roteiro.ordemTrabalhoVotacaoNominal &&
-          roteiro.ordemTrabalhoVotacaoNominal.anuncio
+        roteiro.ordemTrabalhoVotacaoNominal.anuncio
       "
       v-model="roteiro.ordemTrabalhoVotacaoNominal"
       :enable-collapse="true"
@@ -403,7 +388,7 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
     @apresentar-secao="
       () =>
         emit('apresentar-secao', {
-          uuidSecaoRoteiro: roteiro.inversaoPauta.uuid,
+          uuidSecaoRoteiro: roteiro.inversaoPauta?.uuid,
         })
     "
   />
@@ -434,6 +419,37 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
     "
   />
 
+  <ItemProcedimentaisNavegacao
+    v-if="
+      roteiro.extraPautaVotacaoNominal &&
+      roteiro.extraPautaVotacaoNominal.anuncio
+    "
+    v-model="roteiro.extraPautaVotacaoNominal"
+    :enable-collapse="true"
+    :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+    :titulo="`Requerimento de VOTAÇÃO NOMINAL EXTRA PAUTA`"
+    :enable-css="false"
+    @apresentar-secao="
+      (payload) => emit('apresentar-secao', {uuidSecaoRoteiro: payload.uuid})
+    "
+  />
+
+  <ItemMenuNavegacao
+    v-if="roteiro.extraPauta"
+    :id="roteiro.extraPauta.uuid"
+    v-model="roteiro.extraPauta.isVisivel"
+    :titulo="roteiro.extraPauta.titulo"
+    :ancora="roteiro.extraPauta.uuid"
+    :enable-collapse="false"
+    :is-apresentando="roteiro.extraPauta.uuid === secaoRoteiroEmApresentacao"
+    @apresentar-secao="
+      () =>
+        emit('apresentar-secao', {
+          uuidSecaoRoteiro: roteiro.extraPauta?.uuid,
+        })
+    "
+  />
+
   <div v-if="roteiro.ordemDia.length > 0">
     <div
       v-for="(sessao, indexSessao) in roteiro.ordemDia"
@@ -451,14 +467,15 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
             <!-- link-group- -->
             <LinkGroup
               :id="`${proposicao.roteiro.uuid}`"
-              :enabled-collapse="true"              
+              :enabled-collapse="true"
               :abrir-collapse="
                 secaoRoteiroEmApresentacao?.includes(proposicao.roteiro.uuid)
               "
             >
-           
               <template #link-pai>
-                <div class="d-flex justify-content-between align-items-center w-100">
+                <div
+                  class="d-flex justify-content-between align-items-center w-100"
+                >
                   <div class="mr-auto">
                     <VisibilidadeElemento
                       v-model="proposicao.roteiro.isVisivel"
@@ -468,10 +485,10 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
                   <div class="mx-auto">
                     <LinkMenuLateral
                       :titulo="`${proposicao.tituloFormatado}`"
-                      :ancora="`anchor-${proposicao.roteiro.uuid}`"                      
+                      :ancora="`anchor-${proposicao.roteiro.uuid}`"
                     />
                 </div>
-                
+
                 <OptionsItemMenu
                   :id="`${proposicao.roteiro.uuid}`"
                   :is-apresentando="verificaSeEstaSendoApresentado(proposicao, secaoRoteiroEmApresentacao)"
@@ -530,7 +547,10 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
     @click="scrollToApresentando(secaoRoteiroEmApresentacao!)"
   >
     <FontAwesomeIcon :icon="['fas', 'fa-location-arrow']" />
-    <span class="slide-text">Ir para item <b>(Apresentando)</b></span>
+    <span class="slide-text">
+      Ir para item
+      <b>(Apresentando)</b>
+    </span>
   </div>
 </template>
 
@@ -708,8 +728,6 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
   box-shadow: 0 0 0 2px rgba(225, 223, 231, 0.4) !important;
 }
 
-
-
 .floating-button {
   position: fixed;
   bottom: 16px;
@@ -722,7 +740,9 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
   cursor: pointer;
   font-size: 0.875rem;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+  transition:
+    background-color 0.3s ease,
+    transform 0.2s ease;
 }
 
 .floating-button:hover {
@@ -742,7 +762,9 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
   cursor: pointer;
   font-size: 0.875rem;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+  transition:
+    background-color 0.3s ease,
+    transform 0.2s ease;
   color: red !important;
   border: 2px solid #ff4d4d !important;
   display: flex;

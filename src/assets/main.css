@@ -353,8 +353,14 @@ body {
     transition: border 0.5s ease; /* Transição suave opcional */
   }
 
-  
-
   .pb-100 {
     padding-bottom: 100px;
+  }
+
+  .debug {
+    border: 2px solid red;
+  }
+
+  .mouse-pointer, .cursor-pointer {
+    cursor: pointer;
   }

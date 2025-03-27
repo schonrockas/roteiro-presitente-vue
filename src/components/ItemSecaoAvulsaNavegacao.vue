@@ -4,6 +4,7 @@ import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import OptionsItemMenu from './OptionsItemMenu.vue';
 import { useMenuControlStore } from '@/stores/useMenuControlStore';
+import { ref } from 'vue';
 
 
 const menuControlStore = useMenuControlStore();
@@ -18,6 +19,22 @@ withDefaults(defineProps<ItemSecaoAvulsaNavegacaoProps>(), {
 });
 
 const emit = defineEmits(['apresentarSecao']);
+
+const linkRefs = ref<Record<string, HTMLElement | null>>({});
+
+const setLinkRef = (el: HTMLElement | null, uuid: string): void => {
+  if (el) {
+    linkRefs.value[uuid] = el;
+  }
+};
+
+const handleItemClick = (uuid: string): void => {
+  const linkElement = linkRefs.value[uuid];
+  if (linkElement) {
+    (linkElement as HTMLElement).click(); // Certifique-se de que o método `click` está exposto
+  }
+};
+
 </script>
 
 <template>
@@ -28,8 +45,9 @@ const emit = defineEmits(['apresentarSecao']);
     >
       <li
         :id="`item-${secao.uuid}`"
-        class="nav-item sub-title flex-container"
-      >
+        class="nav-item sub-title flex-container cursor-pointer"
+        @click="handleItemClick(secao.uuid)"
+        >
         <div
           :class="[secao.uuid == codSecaoEmApresentacao ? 'screen-sharing-div' : menuControlStore.showEditingStates[secao.uuid] ?? false ? 'border-editing' : '']"
           class="secao-avulsa-container d-flex justify-content-between align-items-center"
@@ -40,7 +58,8 @@ const emit = defineEmits(['apresentarSecao']);
               :id-secao-roteiro="secao.uuid"
             />
             <LinkMenuLateral
-              :titulo="`${secao.titulo}`"
+            :ref="(el) => setLinkRef(el, secao.uuid)"
+            :titulo="`${secao.titulo}`"
               :ancora="`${secao.uuid}`"
               :is-apresentando="secao.uuid == codSecaoEmApresentacao"
             />

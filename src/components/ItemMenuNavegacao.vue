@@ -3,6 +3,7 @@ import LinkGroup from '@/components/LinkGroup.vue';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import OptionsItemMenu from '@/components/OptionsItemMenu.vue';
+import { ref } from 'vue';
 
 export interface ItemMenuNavegacaoProps {
   id: string;
@@ -19,12 +20,20 @@ withDefaults(defineProps<ItemMenuNavegacaoProps>(), {
 const emit = defineEmits(['apresentarSecao']);
 
 const isVisivel = defineModel<boolean>({required: true});
+
+const linkRef = ref<HTMLElement | null>(null);
+
+const handleItemClick = () : void => {
+  linkRef.value?.click();
+};
+
 </script>
 
 <template>
   <li
     :id="`item-${id}`"
-    class="nav-item sub-title flex-container"
+    class="nav-item sub-title flex-container mouse-pointer"
+    @click="handleItemClick"
   >
     <!-- link-group- -->
     <LinkGroup
@@ -38,6 +47,7 @@ const isVisivel = defineModel<boolean>({required: true});
         :id-secao-roteiro="id"
       />
       <LinkMenuLateral
+        ref="linkRef"
         :titulo="titulo"
         :ancora="ancora"
         :disabled="!isVisivel"

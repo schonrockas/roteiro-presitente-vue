@@ -11,7 +11,11 @@ import {
   RoteiroPlaceholder,
   RoteiroPresidentePlaceholders,
 } from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
-import {InversaoPautaDTO} from '@/views/ordemDia/services/ProcedimentalService';
+import {
+  ExtraPautaResponseDTO,
+  InversaoPautaDTO,
+  ProposicaoInvertidaDTO,
+} from '@/views/ordemDia/services/ProcedimentalService';
 
 //TODO [vhsn] apagar classe orgão.
 export class Orgao {
@@ -106,9 +110,11 @@ export type Roteiro = {
   abertura: SecaoRoteiro;
   apelido: SecaoRoteiro;
   ordemTrabalhoVotacaoNominal?: RoteiroProcedimental;
-  ordemTrabalho: SecaoRoteiro;
+  ordemTrabalho?: SecaoRoteiro;
   atas: SecaoRoteiro;
-  inversaoPauta: SecaoRoteiro;
+  inversaoPauta?: SecaoRoteiro;
+  extraPautaVotacaoNominal?: RoteiroProcedimental;
+  extraPauta?: SecaoRoteiro;
   encerramento: SecaoRoteiro;
   expediente?: SecaoRoteiro;
   brevesComunicacoes?: SecaoRoteiro;
@@ -202,8 +208,8 @@ export default class RoteiroPresidente {
   reuniaoSelecionada: SelectOption | null;
   roteiro: Roteiro;
   comissaoSelecionada: SelectOption | null;
-  readonly proposicoesList: Proposicao[] = [];
-  readonly proposicoesIndex: Map<number, Proposicao> = new Map();
+  proposicoesList: Proposicao[] = [];
+  proposicoesIndex: Map<number, Proposicao> = new Map();
 
   readonly sessaoRascunho = 'Rascunho';
 
@@ -337,6 +343,7 @@ export default class RoteiroPresidente {
   }
 
   calcProposicoesMap(): Map<number, Proposicao> {
+    this.proposicoesList = [];
     this.roteiro?.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
         subsessao.proposicoes.forEach((proposicao) => {
@@ -549,11 +556,34 @@ export default class RoteiroPresidente {
       }
     };
 
+    const updateVisibilityRoteiroProcedimental = (
+      roteiroProcedimental: RoteiroProcedimental | undefined | null
+    ): void => {
+      if (!roteiroProcedimental) return;
+      if (roteiroProcedimental.uuid === identificador) {
+        roteiroProcedimental.isVisivel = visivel;
+        return;
+      }
+      updateVisibility(roteiroProcedimental.anuncio);
+      updateVisibility(roteiroProcedimental.encaminhamento);
+      updateVisibility(roteiroProcedimental.orientacaoBancada);
+      updateVisibility(roteiroProcedimental.votacao);
+    };
+
     updateVisibility(this.roteiro?.abertura);
     updateVisibility(this.roteiro?.atas);
+    updateVisibility(this.roteiro?.inversaoPauta);
+    updateVisibility(this.roteiro?.ordemTrabalho);
+    updateVisibilityRoteiroProcedimental(
+      this.roteiro?.ordemTrabalhoVotacaoNominal
+    );
     updateVisibility(this.roteiro?.expediente);
     updateVisibility(this.roteiro?.brevesComunicacoes);
     updateVisibility(this.roteiro?.introducaoOrdemDia);
+    updateVisibility(this.roteiro?.extraPauta);
+    updateVisibilityRoteiroProcedimental(
+      this.roteiro?.extraPautaVotacaoNominal
+    );
     updateVisibility(this.roteiro?.encerramento);
 
     Object.values(this.roteiro.secoesAvulsas).forEach((secoes) => {
@@ -585,14 +615,7 @@ export default class RoteiroPresidente {
 
           Object.values(roteiro.roteirosProcedimentais).forEach(
             (procedimental: RoteiroProcedimental) => {
-              if (procedimental && procedimental.uuid === identificador) {
-                procedimental.isVisivel = visivel;
-                return;
-              }
-              updateVisibility(procedimental.anuncio);
-              updateVisibility(procedimental.encaminhamento);
-              updateVisibility(procedimental.orientacaoBancada);
-              updateVisibility(procedimental.votacao);
+              updateVisibilityRoteiroProcedimental(procedimental);
             }
           );
 
@@ -648,12 +671,14 @@ export default class RoteiroPresidente {
     addSecaoSeVisivel(roteiro.ordemTrabalho);
     addSecaoSeVisivel(roteiro.atas);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ATAS);
-    addSecaoSeVisivel(roteiro.inversaoPauta);
-    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
     addSecaoSeVisivel(roteiro.expediente);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_EXPEDIENTE);
+    addSecaoSeVisivel(roteiro.inversaoPauta);
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.introducaoOrdemDia);
+    addSecoesProcedimentais(roteiro.extraPautaVotacaoNominal);
+    addSecaoSeVisivel(roteiro.extraPauta);
 
     this.roteiro.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
@@ -749,19 +774,21 @@ export default class RoteiroPresidente {
     return `<table border="1" style="width: 100%" class="table-autores-inversao-pauta">
           <thead>
             <tr>
-              <td><b>Autor</b></td>
+              <td><b>Ordem</b></td>
               <td><b>Item</b></td>
               <td><b>Proposição</b></td>
+              <td><b>Autor</b></td>
             </tr>
           </thead>
           <tbody>
             ${inversao
               .map(
-                (item) => `
+                (item, index) => ` <!-- Adicionado index para sequencial -->
                 <tr>
-                  <td>${item.nomeAutor}</td>
-                  <td>${item.item}</td>
-                  <td>${item.proposicao}</td>
+                <td>${index + 1}</td> <!-- Sequencial iniciado em 1 -->
+                <td>${item.item}</td>
+                <td>${item.proposicao}</td>
+                <td>${item.nomeAutor}</td>
                 </tr>`
               )
               .join('')}
@@ -787,7 +814,8 @@ export default class RoteiroPresidente {
     }
   }
 
-  inverterPauta(inversoes: InversaoPautaDTO[]): void {
+  setTextoInversaoPauta(inversoes: InversaoPautaDTO[]): void {
+    if (!this.roteiro.inversaoPauta) return;
     if (inversoes.length === 0) {
       this.roteiro.inversaoPauta.isVisivel = false;
       return;
@@ -795,12 +823,29 @@ export default class RoteiroPresidente {
 
     const inversoesHtml = this.formatarInversaoPautaInfo(inversoes);
 
-    this.roteiro.inversaoPauta.valor = this.roteiro.inversaoPauta.valor.replace(
-      RoteiroPlaceholder.inversaoPauta,
-      inversoesHtml
-    );
+    if (
+      this.roteiro.inversaoPauta.valor.includes(
+        RoteiroPlaceholder.inversaoPauta
+      )
+    ) {
+      this.roteiro.inversaoPauta.valor =
+        this.roteiro.inversaoPauta.valor.replace(
+          RoteiroPlaceholder.inversaoPauta,
+          inversoesHtml
+        );
+    } else {
+      this.roteiro.inversaoPauta.valor =
+        this.roteiro.inversaoPauta.valor.replace(
+          /<table[^>]*>[\s\S]*?<\/table>/,
+          inversoesHtml
+        );
+    }
 
     this.roteiro.inversaoPauta.isVisivel = true;
+  }
+
+  inverterPauta(inversoes: ProposicaoInvertidaDTO[]): void {
+    if (inversoes.length === 0) return;
 
     const sessaoInvertidos: Sessao = {
       titulo: 'Invertidos',
@@ -815,23 +860,85 @@ export default class RoteiroPresidente {
 
     const codigosPropInvertidas: number[] = [];
 
-    for (const inversao of inversoes) {
-      if (inversao.indiceProposicao == undefined) continue;
-
-      const proposicaoInvertida =
-        this.proposicoesList[inversao.indiceProposicao];
-
-      if (proposicaoInvertida == undefined) continue;
-
-      codigosPropInvertidas.push(proposicaoInvertida.codProposicao);
-
-      sessaoInvertidos.subsessao[0].proposicoes.push(proposicaoInvertida);
+    for (
+      let i = 0, j = 0;
+      i < inversoes.length && j < this.proposicoesList.length;
+      i++
+    ) {
+      const propPautaInvertida = inversoes[i];
+      if (
+        this.proposicoesList[j].codProposicao !==
+        propPautaInvertida.codProposicao
+      ) {
+        codigosPropInvertidas.push(propPautaInvertida.codProposicao);
+        const proposicaoInvertida = this.proposicoesIndex.get(
+          propPautaInvertida.codProposicao
+        );
+        if (proposicaoInvertida) {
+          sessaoInvertidos.subsessao[0].proposicoes.push(proposicaoInvertida);
+        }
+      } else {
+        j++;
+      }
     }
 
     this.removerProposicoesOrdemDia(codigosPropInvertidas);
 
-    if (sessaoInvertidos.subsessao[0].proposicoes.length > 0) {
+    if (codigosPropInvertidas.length > 0) {
       this.roteiro.ordemDia = [sessaoInvertidos, ...this.roteiro.ordemDia];
+      this.calcProposicoesMap();
     }
+  }
+
+  setExtraPauta(extraPauta: ExtraPautaResponseDTO): void {
+    if (!this.roteiro.extraPauta) return;
+
+    if (extraPauta.extraPautaVotacaoNominal) {
+      this.roteiro.extraPautaVotacaoNominal =
+        extraPauta.extraPautaVotacaoNominal;
+    }
+
+    if (extraPauta.extraPautasRPD.length === 0) {
+      this.roteiro.extraPauta.isVisivel = false;
+      return;
+    }
+
+    for (const rpdExtraPauta of extraPauta.extraPautasRPD) {
+      this.roteiro.extraPauta.valor = `<li>${rpdExtraPauta.descricaoFormatada}</li>`;
+    }
+  }
+
+  setOrdemTrabalho(ordemTrabalhoDTO: OrdemTrabalhoDTO): void {
+    if (!this.roteiro.ordemTrabalho) return;
+
+    if (ordemTrabalhoDTO.autoresOrdemTrabalho.length === 0) {
+      this.roteiro.ordemTrabalho.isVisivel = false;
+      return;
+    }
+
+    if (
+      this.roteiro.ordemTrabalho.valor.includes(
+        RoteiroPlaceholder.autorOrdemTrabalho
+      )
+    ) {
+      this.roteiro.ordemTrabalho.valor =
+        this.roteiro.ordemTrabalho.valor.replace(
+          RoteiroPlaceholder.autorOrdemTrabalho,
+          `<ul id='ordemTrabalhoInfo'>${ordemTrabalhoDTO.autoresOrdemTrabalho.join(', ')}</ul>`
+        );
+    } else {
+      this.roteiro.ordemTrabalho.valor =
+        this.roteiro.ordemTrabalho.valor.replace(
+          /<ul[^>]*>[\s\S]*?<\/ul>/,
+          `<ul id='ordemTrabalhoInfo'>${ordemTrabalhoDTO.autoresOrdemTrabalho.join(
+            ', '
+          )}</ul>`
+        );
+    }
+
+    this.roteiro.ordemTrabalho.isVisivel = true;
+
+    this.roteiro.ordemTrabalhoVotacaoNominal =
+      ordemTrabalhoDTO.ordemTrabalhoNominal;
   }
 }

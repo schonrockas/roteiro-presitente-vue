@@ -82,6 +82,21 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     return disabledLinkMenuItemStates.value[id] ?? false;
   };
 
+  const openCollapseMenu = (id: string): void => {
+    const niveis = id.split('@');
+
+    if(niveis.length < 2) return;
+  
+    let concatenated = niveis[niveis.length - 1];
+  
+    searchCollapseState(concatenated, false);
+  
+    for (let i = niveis.length - 2; i >= 0; i--) {
+      concatenated = `${niveis[i]}@${concatenated}`;
+      searchCollapseState(concatenated, false);
+    }
+  };
+
   return {
     toggleCollapse,
     isCollapsed,
@@ -95,7 +110,8 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     updateSuccessorsVisibility,
     setDisabledLinkMenuItemState,
     isDisabledLinkMenuItem,
-    updateAntecessorVisibility
+    updateAntecessorVisibility,
+    openCollapseMenu
   };
   
 });
