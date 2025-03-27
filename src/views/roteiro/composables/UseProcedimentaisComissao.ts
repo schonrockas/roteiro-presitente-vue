@@ -1,7 +1,6 @@
 import {ref, Ref} from 'vue';
 import {useCustomToast} from '@/utils/messageToast';
 import RoteiroPresidente from '../domain/roteiro';
-import {RoteiroPlaceholder} from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
 import ProcedimentalService from '@/views/ordemDia/services/ProcedimentalService';
 
 export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
@@ -30,25 +29,14 @@ export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
   };
 
   const loadOrdemTrabalho = async (): Promise<void> => {
-    if (!roteiroEmEdicao.roteiro.ordemTrabalho) return;
     processandoInversaoOrdemTrabalho.value = true;
+
     const ordemTrabalhoDTO = await ProcedimentalService.loadOrdemTrabalho(
       roteiroEmEdicao.reuniaoSelecionada?.value ?? '',
       roteiroEmEdicao.roteiro.uuid ?? ''
     );
 
-    if (ordemTrabalhoDTO.autoresOrdemTrabalho.length > 0) {
-      roteiroEmEdicao.roteiro.ordemTrabalho.valor =
-        roteiroEmEdicao.roteiro.ordemTrabalho.valor.replace(
-          RoteiroPlaceholder.autorOrdemTrabalho,
-          ordemTrabalhoDTO.autoresOrdemTrabalho.join(', ')
-        );
-      roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel = true;
-      roteiroEmEdicao.roteiro.ordemTrabalhoVotacaoNominal =
-        ordemTrabalhoDTO.ordemTrabalhoNominal;
-    } else {
-      roteiroEmEdicao.roteiro.ordemTrabalho.isVisivel = false;
-    }
+    roteiroEmEdicao.setOrdemTrabalho(ordemTrabalhoDTO);
   };
 
   const loadInversaoPauta = async (): Promise<void> => {
@@ -67,7 +55,8 @@ export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
     processandoExtraPauta.value = true;
 
     const extraPauta = await ProcedimentalService.obterRpdExtraPauta(
-      roteiroEmEdicao.reuniaoSelecionada?.value ?? ''
+      roteiroEmEdicao.reuniaoSelecionada?.value ?? '',
+      roteiroEmEdicao.roteiro.uuid ?? ''
     );
 
     roteiroEmEdicao.setExtraPauta(extraPauta);

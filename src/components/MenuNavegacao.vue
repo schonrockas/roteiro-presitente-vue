@@ -12,7 +12,7 @@ import {useScrollToElement} from '@/composables/useScrollToElement';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {faTrash} from '@fortawesome/free-solid-svg-icons';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
-import { useMenuControlStore } from '@/stores/useMenuControlStore';
+import {useMenuControlStore} from '@/stores/useMenuControlStore';
 import OptionsItemMenu from './OptionsItemMenu.vue';
 
 export interface MenuNavegacaoProps {
@@ -377,6 +377,21 @@ function verificaSeEstaSendoApresentado(
         emit('apresentar-secao', {
           uuidSecaoRoteiro: roteiro.introducaoOrdemDia?.uuid,
         })
+    "
+  />
+
+  <ItemProcedimentaisNavegacao
+    v-if="
+      roteiro.extraPautaVotacaoNominal &&
+      roteiro.extraPautaVotacaoNominal.anuncio
+    "
+    v-model="roteiro.extraPautaVotacaoNominal"
+    :enable-collapse="true"
+    :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+    :titulo="`Requerimento de VOTAÇÃO NOMINAL EXTRA PAUTA`"
+    :enable-css="false"
+    @apresentar-secao="
+      (payload) => emit('apresentar-secao', {uuidSecaoRoteiro: payload.uuid})
     "
   />
 
