@@ -3,11 +3,8 @@ import 'animate.css';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import {useScrollingStore} from '@/stores/useScrollingStore';
 import {computed, nextTick, ref} from 'vue';
-import {useMenuControlStore} from '@/stores/useMenuControlStore';
 
 const {scrollToElement, removerAllHighlightAnimation} = useScrollToElement();
-
-const menuControlStore = useMenuControlStore();
 
 export interface LinkMenuLateralProps {
   titulo?: string;
@@ -25,8 +22,12 @@ const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
 });
 
 const isEyeDisabled = computed(
-  () => !menuControlStore.isVisible(props.ancora.replace('anchor-', ''))
+  () => false
 );
+
+// const isEyeDisabled = computed(
+//   () => !menuControlStore.isVisible(props.ancora.replace('anchor-', ''))
+// );
 
 const emit = defineEmits(['keyup', 'blur', 'click']);
 

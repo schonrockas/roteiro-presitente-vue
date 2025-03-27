@@ -462,7 +462,6 @@ function verificaSeEstaSendoApresentado(
                   />
                 </div>
               </template>
-
               <RoteiroProposicaoNavegacao
                 v-model="proposicao.roteiro"
                 :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"

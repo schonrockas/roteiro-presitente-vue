@@ -4,7 +4,7 @@ import {ref} from 'vue';
 export const useMenuControlStore = defineStore('menuControl', () => {
   const collapseStates = ref<Record<string, boolean>>({});
   const showEditingStates = ref<Record<string, boolean>>({});
-  const visibilityStates = ref<Record<string, boolean>>({});
+  // const visibilityStates = ref<Record<string, boolean>>({});
   const disabledLinkMenuItemStates = ref<Record<string, boolean>>({});
 
   const toggleCollapse = (id: string): void => {
@@ -41,38 +41,38 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     }
   };
 
-  const updateSuccessorsVisibility = (id: string, state: boolean): void => {
-    for (const key in visibilityStates.value) {
-      if (key.includes(id)) {
-        visibilityStates.value[key] = state;
-      }
-    }
-  };
+  // const updateSuccessorsVisibility = (id: string, state: boolean): void => {
+  //   for (const key in visibilityStates.value) {
+  //     if (key.includes(id)) {
+  //       visibilityStates.value[key] = state;
+  //     }
+  //   }
+  // };
 
-  const updateAntecessorVisibility = (id: string, state: boolean): void => {
+  // const updateAntecessorVisibility = (id: string, state: boolean): void => {
     
-    if(!state) return; // so habilita o pai se for enabled
+  //   if(!state) return; // so habilita o pai se for enabled
 
-    const niveis = id.split('@');
+  //   const niveis = id.split('@');
 
-    if(niveis.length > 1){
-      let concatenated = niveis[niveis.length - 1];
-      visibilityStates.value[concatenated] = state;
-      for (let i = niveis.length - 2; i >= 0; i--) {
-        concatenated = `${niveis[i]}@${concatenated}`;
-        visibilityStates.value[concatenated] = state;
-      }
-    }
+  //   if(niveis.length > 1){
+  //     let concatenated = niveis[niveis.length - 1];
+  //     visibilityStates.value[concatenated] = state;
+  //     for (let i = niveis.length - 2; i >= 0; i--) {
+  //       concatenated = `${niveis[i]}@${concatenated}`;
+  //       visibilityStates.value[concatenated] = state;
+  //     }
+  //   }
 
-  }
+  // }
 
-  const setVisibilityState = (id: string, state: boolean): void => {
-    visibilityStates.value[id] = state;
-  };
+  // const setVisibilityState = (id: string, state: boolean): void => {
+  //   visibilityStates.value[id] = state;
+  // };
 
-  const isVisible = (id: string): boolean => {
-    return visibilityStates.value[id] ?? true;
-  };
+  // const isVisible = (id: string): boolean => {
+  //   return visibilityStates.value[id] ?? true;
+  // };
 
   const setDisabledLinkMenuItemState = (id: string, state: boolean): void => {
     disabledLinkMenuItemStates.value[id] = state;
@@ -105,12 +105,12 @@ export const useMenuControlStore = defineStore('menuControl', () => {
     setShowEditingIcon,
     showEditingStates,
     searchCollapseState,
-    setVisibilityState,
-    isVisible,
-    updateSuccessorsVisibility,
+    // setVisibilityState,
+    // isVisible,
+    // updateSuccessorsVisibility,
     setDisabledLinkMenuItemState,
     isDisabledLinkMenuItem,
-    updateAntecessorVisibility,
+    // updateAntecessorVisibility,
     openCollapseMenu
   };
   

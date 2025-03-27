@@ -17,7 +17,8 @@ const isShowBorderEditing = computed(() => {
   return menuControlStore.showEditingStates[props.id] ?? false;
 });
 
-const isEyeDisabled = computed(() => !menuControlStore.isVisible(props.id));
+// const isEyeDisabled = computed(() => !menuControlStore.isVisible(props.id));
+const isEyeDisabled = computed(() => props.abrirCollapse ?? false);
 
 
 const toggleCollapse = (): void => {
