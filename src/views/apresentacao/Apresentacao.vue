@@ -159,6 +159,12 @@ const handleVisibilidadeApresentacao = (
 
   if (mensagem.isVisivel) {
     slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();
+    const index = slides.value.findIndex(
+      (slide) => slide.uuid === mensagem.idCampo
+    );
+    if (index !== -1 && index <= currentSlide.value) {
+      currentSlide.value++;
+    }
     enviarApresentandoMessage(slides.value[currentSlide.value]);
     return;
   }
@@ -169,7 +175,11 @@ const handleVisibilidadeApresentacao = (
       !mensagem.isVisivel
     ) {
       slides.value.splice(i, 1);
+      if (i < currentSlide.value) {
+        currentSlide.value--;
+      }
       i--;
+
       enviarApresentandoMessage(slides.value[currentSlide.value]);
     }
   }

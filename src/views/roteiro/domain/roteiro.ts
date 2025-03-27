@@ -671,11 +671,11 @@ export default class RoteiroPresidente {
     addSecaoSeVisivel(roteiro.ordemTrabalho);
     addSecaoSeVisivel(roteiro.atas);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ATAS);
-    addSecaoSeVisivel(roteiro.inversaoPauta);
-    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
     addSecaoSeVisivel(roteiro.expediente);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_EXPEDIENTE);
+    addSecaoSeVisivel(roteiro.inversaoPauta);
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.introducaoOrdemDia);
     addSecoesProcedimentais(roteiro.extraPautaVotacaoNominal);
     addSecaoSeVisivel(roteiro.extraPauta);
