@@ -73,4 +73,10 @@ export const proposicaoPlaceholders = [
     examples:
       'Ao Plenário, para leitura do ofício de encaminhamento. Publique-se.',
   },
+  {
+    placeholder: '${resultadosReuniao}',
+    description: 'Será substituído pelo resultado da reuião.',
+    examples:
+      'Aprovado o Requerimento. \n Lido o Parecer pelo Relator',
+  },
 ];

@@ -13,6 +13,7 @@ import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {faTrash} from '@fortawesome/free-solid-svg-icons';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
 import OptionsItemMenu from './OptionsItemMenu.vue';
+import { SecaoRoteiro } from '@/core/secaoRoteiro';
 
 export interface MenuNavegacaoProps {
   secaoRoteiroEmApresentacao?: string;
@@ -197,6 +198,43 @@ function verificaSeEstaSendoApresentado(proposicao: Proposicao, uuidAtual: strin
 
   return uuids.includes(uuidAtual);
 }
+
+function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
+  const { roteiro } = proposicao;
+  const secoesAvulsas = roteiro.secoesAvulsas || {};
+
+  const getFirstVisibleFromArray = (secoes?: SecaoRoteiro[]): string | null =>
+    secoes?.find(secao => secao.isVisivel)?.uuid || null;
+
+  const getVisibleSection = (secao?: SecaoRoteiro): string | null =>
+    secao?.isVisivel ? secao.uuid : null;
+
+  const ordemSecoes: (string | null)[] = [
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_ANTES_EMENTA),
+    getVisibleSection(roteiro.ementa),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_EMENTA),
+    getVisibleSection(roteiro.parecerDoRelator),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_PARECER_DO_RELATOR),
+    getVisibleSection(roteiro.discussao),
+    getVisibleSection(roteiro.encerramentoDiscussao),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_ENCERRAMENTO_DISCUSSAO),
+    getVisibleSection(roteiro.anuncioVotacao),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_ANUNCIO_VOTACAO),
+    getVisibleSection(roteiro.encaminhamento),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_ENCAMINHAMENTO),
+    getVisibleSection(roteiro.bancada),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_BANCADA),
+    getVisibleSection(roteiro.votacao),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_VOTACAO),
+    getVisibleSection(roteiro.redacaoFinal),
+  ];
+
+  return ordemSecoes.find(uuid => uuid !== null) || null;
+}
+
+
+
+
 
 </script>
 
@@ -438,18 +476,15 @@ function verificaSeEstaSendoApresentado(proposicao: Proposicao, uuidAtual: strin
                   :id="`${proposicao.roteiro.uuid}`"
                   :is-apresentando="verificaSeEstaSendoApresentado(proposicao, secaoRoteiroEmApresentacao)"
                   :is-showing-editing-menu="true"
-                  :is-showing-jump-to-slide-icon="true"
+                  :is-showing-jump-to-slide-icon="false"
                   @apresentar-secao="
-                    () => {
-                      const secoes = proposicao.roteiro.secoesAvulsas.SECOES_ANTES_EMENTA;
-                      const primeiraSecao = secoes && secoes.length > 0 ? secoes[0] : null;
-                      
-                      emit('apresentar-secao', {
-                        uuidSecaoRoteiro: primeiraSecao ? primeiraSecao.uuid : proposicao.roteiro.ementa.uuid
-                      });
-                    }
-                  "
-            />
+                  () => {
+                    const uuid = getPrimeiraSecaoVisivel(proposicao);
+                          if (uuid) {
+                            emit('apresentar-secao', { uuidSecaoRoteiro: uuid });
+                          }
+                        }"
+                />
             </div>
               </template>
 
