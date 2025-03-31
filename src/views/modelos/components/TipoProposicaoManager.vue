@@ -107,11 +107,12 @@ const updateModel = (newValue: SelectOption | null): void => {
 
 <template>
   <div class="tipo-modelo-manager">
-    <div class="row mt-4">
-      <div class="col-4">
+    <div class="row align-items-end mb-2">
+      <div class="col-md-4">
         <BFormGroup
           id="tipo-modelo-group"
           label="Tipo Proposição:"
+          class="mb-0"
         >
           <TiposModelosSelect
             :model-value="modelValue"
@@ -120,12 +121,15 @@ const updateModel = (newValue: SelectOption | null): void => {
           />
         </BFormGroup>
       </div>
-      <div class="col-4 mt-4 py-1">
+      <div class="col-auto d-flex align-items-center">
         <BButton
           id="salvarTipoBtn"
-          variant="success"
+          variant="outline-success"
+          size="md"
           :disabled="salvandoTipoModelo"
           title="Cadastrar tipo de modelo"
+          class="d-flex align-items-center justify-content-center"
+          style="min-width: 42px; height: 46px"
           @click="() => (showFormTipoModelo = !showFormTipoModelo)"
         >
           <font-awesome-icon
@@ -140,10 +144,12 @@ const updateModel = (newValue: SelectOption | null): void => {
         <BButton
           v-if="modelValue"
           id="removeTipoBtn"
-          class="ml-2"
-          variant="danger"
+          variant="outline-danger"
+          size="md"
           :disabled="salvandoTipoModelo"
           title="Deletar modelo selecionado"
+          class="d-flex align-items-center justify-content-center ms-2"
+          style="min-width: 42px; height: 46px"
           @click="deletarTipoSelecionado"
         >
           <font-awesome-icon :icon="['fas', 'trash-can']" />
@@ -152,9 +158,9 @@ const updateModel = (newValue: SelectOption | null): void => {
     </div>
     <div
       v-if="showFormTipoModelo"
-      class="row mt-2"
+      class="row mt-3"
     >
-      <div class="col-2">
+      <div class="col-md-3">
         <BFormGroup
           id="sigla-group"
           description="Sigla do tipo de modelo"
@@ -172,31 +178,68 @@ const updateModel = (newValue: SelectOption | null): void => {
           />
         </BFormGroup>
       </div>
-      <div class="col-2">
+      <div class="col-md-6">
         <BFormGroup
           id="descricao-group"
           description="Descrição do tipo (opcional)"
           label="Descrição"
           label-for="descricao"
         >
-          <BFormInput
-            id="descricao"
-            v-model="tipoModelo.descricao"
-            type="text"
-            class="form-control"
-          />
+          <div class="d-flex">
+            <BFormInput
+              id="descricao"
+              v-model="tipoModelo.descricao"
+              type="text"
+              class="form-control"
+            />
+            <BButton
+              variant="success"
+              title="Salvar tipo de modelo"
+              :disabled="salvandoTipoModelo"
+              class="ms-2 flex-shrink-0"
+              style="height: 38px"
+              @click="salvarTipoModelo"
+            >
+              <font-awesome-icon
+                :icon="['fas', 'save']"
+                class="me-1"
+              />
+              Salvar
+            </BButton>
+          </div>
         </BFormGroup>
-      </div>
-      <div class="col-2 mt-4 p-2">
-        <BButton
-          variant="success"
-          title="Salvar tipo de modelo"
-          :disabled="salvandoTipoModelo"
-          @click="salvarTipoModelo"
-        >
-          Salvar
-        </BButton>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Make sure buttons and select are the same height */
+:deep(.form-select),
+:deep(.b-form-select),
+.btn-md {
+  height: 46px;
+}
+
+/* Make the form input and save button the same height */
+.form-control,
+.btn-success {
+  height: 38px;
+}
+
+/* Add smooth transitions for button hover states */
+.btn {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Use outline buttons for a cleaner look */
+.btn-outline-success:hover,
+.btn-outline-danger:hover {
+  transform: translateY(-2px);
+}
+
+/* Ensure consistent width of the select box */
+:deep(.tipo-modelo-manager .form-select) {
+  width: 100%;
+}
+</style>

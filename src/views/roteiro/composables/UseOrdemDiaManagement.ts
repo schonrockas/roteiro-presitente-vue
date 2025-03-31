@@ -12,7 +12,7 @@ export function useOrdemDiaManagement(
 ): {
   processandoOrdemDia: Ref<boolean>;
   obterOrdemDiaReuniao: () => Promise<void>;
-  obterPlaceHoldersReuniaoSelecionada: () => Promise<void>;
+  obterPlaceHoldersReuniaoSelecionada: () => Promise<Reuniao>;
   atualizarOrdemDia: (processandoMenuLateral: Ref<boolean>) => Promise<void>;
   atualizarOradores: (processandoMenuLateral: Ref<boolean>) => Promise<void>;
   ordemDiaComponent: Ref<unknown>;
@@ -40,7 +40,7 @@ export function useOrdemDiaManagement(
     });
   };
 
-  const obterPlaceHoldersReuniaoSelecionada = async (): Promise<void> => {
+  const obterPlaceHoldersReuniaoSelecionada = async (): Promise<Reuniao> => {
     return new Promise((resolve, reject) => {
       processandoOrdemDia.value = true;
       axios
@@ -48,8 +48,7 @@ export function useOrdemDiaManagement(
           `/v1/reunioes/${roteiroEmEdicao.reuniaoSelecionada?.value}`
         )
         .then(({data}) => {
-          roteiroEmEdicao.substituirPlaceholders(data);
-          resolve();
+          resolve(data);
         })
         .catch((error) => {
           msg.showError(tratarErroPadrao(error));

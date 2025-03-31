@@ -1,3 +1,4 @@
+import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
@@ -10,8 +11,9 @@ export const useRoteiroModeloApi = (
   roteiroModelo: Ref<Roteiro | null>
 ): {
   processando: Ref<boolean>;
-  obterModeloRoteiro: () => Promise<void>;
-  salvarModelo: () => Promise<void>;
+  obterModeloRoteiro: (codTipoReuniao?: number | null) => Promise<void>;
+  salvar: (codTipoReuniao: number) => Promise<void>;
+  obterTiposReuniao: () => Promise<SelectOption[]>;
 } => {
   const msg = useCustomToast();
 
@@ -19,11 +21,14 @@ export const useRoteiroModeloApi = (
 
   const processando = ref(false);
 
-  const obterModeloRoteiro = async (): Promise<void> => {
+  const obterModeloRoteiro = async (
+    codTipoReuniao?: number | null
+  ): Promise<void> => {
     try {
       processando.value = true;
       const roteiroForm = await roteiroService.obterRoteiroOrgao(
-        usuarioLogado.value?.getPerfilAtivo() || CategoriaOrgao.Plenario
+        usuarioLogado.value?.getPerfilAtivo() || CategoriaOrgao.Plenario,
+        codTipoReuniao
       );
 
       roteiroModelo.value = roteiroForm.roteiro;
@@ -34,12 +39,17 @@ export const useRoteiroModeloApi = (
     }
   };
 
-  const salvarModelo = async (): Promise<void> => {
+  const salvar = async (codTipoReuniao: number): Promise<void> => {
     try {
       processando.value = true;
       await axios.post(
         `/v1/modelo/orgao/${usuarioLogado.value?.getPerfilAtivo()}`,
-        roteiroModelo.value
+        roteiroModelo.value,
+        {
+          params: {
+            codTipoReuniao,
+          },
+        }
       );
       msg.showSuccess('Modelo salvo com sucesso.');
     } catch (e) {
@@ -47,6 +57,21 @@ export const useRoteiroModeloApi = (
     } finally {
       processando.value = false;
     }
+  };
+
+  const obterTiposReuniao = async (): Promise<SelectOption[]> => {
+    return new Promise((resolve, reject) => {
+      axios
+        .get(
+          `/v1/reunioes/${usuarioLogado.value?.getPerfilAtivo()}/tipoReuniao/selectOptions`
+        )
+        .then(({data}) => {
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
   };
 
   watch(
@@ -59,6 +84,7 @@ export const useRoteiroModeloApi = (
   return {
     processando,
     obterModeloRoteiro,
-    salvarModelo,
+    salvar,
+    obterTiposReuniao,
   };
 };

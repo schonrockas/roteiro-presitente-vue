@@ -12,8 +12,9 @@ import {useScrollToElement} from '@/composables/useScrollToElement';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {faTrash} from '@fortawesome/free-solid-svg-icons';
 import ItemProcedimentaisNavegacao from './ItemProcedimentaisNavegacao.vue';
-import { useMenuControlStore } from '@/stores/useMenuControlStore';
+import {useMenuControlStore} from '@/stores/useMenuControlStore';
 import OptionsItemMenu from './OptionsItemMenu.vue';
+import { SecaoRoteiro } from '@/core/secaoRoteiro';
 
 export interface MenuNavegacaoProps {
   secaoRoteiroEmApresentacao?: string;
@@ -199,6 +200,44 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     visibilidadeForcada[uuid].version++; // força mudança mesmo se valor for igual
   }
 }
+
+
+function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
+  const { roteiro } = proposicao;
+  const secoesAvulsas = roteiro.secoesAvulsas || {};
+
+  const getFirstVisibleFromArray = (secoes?: SecaoRoteiro[]): string | null =>
+    secoes?.find(secao => secao.isVisivel)?.uuid || null;
+
+  const getVisibleSection = (secao?: SecaoRoteiro): string | null =>
+    secao?.isVisivel ? secao.uuid : null;
+
+  const ordemSecoes: (string | null)[] = [
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_ANTES_EMENTA),
+    getVisibleSection(roteiro.ementa),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_EMENTA),
+    getVisibleSection(roteiro.parecerDoRelator),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_PARECER_DO_RELATOR),
+    getVisibleSection(roteiro.discussao),
+    getVisibleSection(roteiro.encerramentoDiscussao),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_ENCERRAMENTO_DISCUSSAO),
+    getVisibleSection(roteiro.anuncioVotacao),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_ANUNCIO_VOTACAO),
+    getVisibleSection(roteiro.encaminhamento),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_ENCAMINHAMENTO),
+    getVisibleSection(roteiro.bancada),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_BANCADA),
+    getVisibleSection(roteiro.votacao),
+    getFirstVisibleFromArray(secoesAvulsas.SECOES_VOTACAO),
+    getVisibleSection(roteiro.redacaoFinal),
+  ];
+
+  return ordemSecoes.find(uuid => uuid !== null) || null;
+}
+
+
+
+
 
 </script>
 
@@ -398,6 +437,21 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     "
   />
 
+  <ItemProcedimentaisNavegacao
+    v-if="
+      roteiro.extraPautaVotacaoNominal &&
+      roteiro.extraPautaVotacaoNominal.anuncio
+    "
+    v-model="roteiro.extraPautaVotacaoNominal"
+    :enable-collapse="true"
+    :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+    :titulo="`Requerimento de VOTAÇÃO NOMINAL EXTRA PAUTA`"
+    :enable-css="false"
+    @apresentar-secao="
+      (payload) => emit('apresentar-secao', {uuidSecaoRoteiro: payload.uuid})
+    "
+  />
+
   <ItemMenuNavegacao
     v-if="roteiro.extraPauta"
     :id="roteiro.extraPauta.uuid"
@@ -453,34 +507,22 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
                       :ancora="`anchor-${proposicao.roteiro.uuid}`"
                       :disabled="!proposicao.roteiro.isVisivel"
                     />
-                  </div>
-
-                  <OptionsItemMenu
-                    :id="`${proposicao.roteiro.uuid}`"
-                    :is-apresentando="
-                      verificaSeEstaSendoApresentado(
-                        proposicao,
-                        secaoRoteiroEmApresentacao
-                      )
-                    "
-                    :is-showing-editing-menu="true"
-                    :is-showing-jump-to-slide-icon="true"
-                    @apresentar-secao="
-                      () => {
-                        const secoes =
-                          proposicao.roteiro.secoesAvulsas.SECOES_ANTES_EMENTA;
-                        const primeiraSecao =
-                          secoes && secoes.length > 0 ? secoes[0] : null;
-
-                        emit('apresentar-secao', {
-                          uuidSecaoRoteiro: primeiraSecao
-                            ? primeiraSecao.uuid
-                            : proposicao.roteiro.ementa.uuid,
-                        });
-                      }
-                    "
-                  />
                 </div>
+
+                <OptionsItemMenu
+                  :id="`${proposicao.roteiro.uuid}`"
+                  :is-apresentando="verificaSeEstaSendoApresentado(proposicao, secaoRoteiroEmApresentacao)"
+                  :is-showing-editing-menu="true"
+                  :is-showing-jump-to-slide-icon="false"
+                  @apresentar-secao="
+                  () => {
+                    const uuid = getPrimeiraSecaoVisivel(proposicao);
+                          if (uuid) {
+                            emit('apresentar-secao', { uuidSecaoRoteiro: uuid });
+                          }
+                        }"
+                />
+            </div>
               </template>
               <RoteiroProposicaoNavegacao
                 v-model="proposicao.roteiro"

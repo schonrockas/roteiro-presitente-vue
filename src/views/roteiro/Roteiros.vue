@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onMounted, ref, watch} from 'vue';
+import {nextTick, onMounted, ref, watch} from 'vue';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import {BTable, TableFieldRaw, useModalController} from 'bootstrap-vue-next';
 import {useRouter} from 'vue-router';
@@ -28,30 +28,37 @@ const camposTabela: Exclude<TableFieldRaw<RoteiroItemGrid>, string>[] = [
 const {confirm} = useModalController();
 const buscandoDados = ref(false);
 const textoBuscaApelido = ref<string>('');
-
+const paginaAtual = ref(1);
+const totalRoteiros = ref(0);
+const porPagina = 10;
+const ignorarWatchPagina = ref(false);
 const {usuarioLogado} = storeToRefs(useUsuarioStore());
 
-const semParametrosSelecionados = (): boolean =>
-  dataSelecionada.value === null && !textoBuscaApelido.value;
+
+watch(paginaAtual, () => {
+  if (!ignorarWatchPagina.value) {
+    const offset = (paginaAtual.value - 1) * porPagina;
+    buscarDados(offset);
+  }
+});
 
 watch(
   () => usuarioLogado.value?.perfilAtivo,
-  () => {
-    if (!semParametrosSelecionados()){
-      buscarDados();
-    } else{
-      buscarDados(10);
-    }
+  async () => {
+    ignorarWatchPagina.value = true;      
+    paginaAtual.value = 1;               
+    await nextTick();
+    buscarDados(0);
+    ignorarWatchPagina.value = false;     
   }
 );
 
-async function buscarDados(limite?: number): Promise<void> {
-  console.log(limite, "Limite")  
-  if (semParametrosSelecionados() && isNaN(Number(limite))) {
-    showError('Nenhum parâmetro selecionado!');
-    return;
-  }
+function pesquisar(): void {
+  paginaAtual.value = 1;
+  buscarDados(0);
+}
 
+async function buscarDados(offset?: number,): Promise<void> {
   try {
     buscandoDados.value = true;
 
@@ -59,18 +66,31 @@ async function buscarDados(limite?: number): Promise<void> {
       ? dataSelecionada.value.toISOString()
       : '';
 
-    if (usuarioLogado.value === null || usuarioLogado.value === undefined) {
+    const apelidoParam = textoBuscaApelido.value || '';
+    const usarFiltros = dataSelecionada.value !== null || textoBuscaApelido.value.trim() !== '';
+
+    if (!usarFiltros && offset === undefined) {
+      offset = 0; // garante que sempre haja paginação válida
+    }
+
+    if (!usuarioLogado.value) {
       showError('Erro ao obter usuário logado');
       return;
     }
 
-    roteiros.value = (await roteiroService.getRoteirosSalvos(
-      [usuarioLogado.value.getPerfilAtivo()],
-      dataParam,
-      textoBuscaApelido.value,
-      usuarioLogado.value.getPerfilAtivo() == CategoriaOrgao.ComissaoTemporaria,
-      isNaN(Number(limite)) ? undefined : limite
-    )) as RoteiroItemGrid[];
+    const response = await roteiroService.getRoteirosPaginados(
+      {
+        codOrgaos: [usuarioLogado.value.getPerfilAtivo()],
+        data: dataParam,
+        apelido: apelidoParam,
+        fromComissoesTemporarias: usuarioLogado.value.getPerfilAtivo() === CategoriaOrgao.ComissaoTemporaria,
+        limit: porPagina,
+        offset: offset ?? 0
+      }
+    );
+
+    roteiros.value = response.content;
+    totalRoteiros.value = response.totalElements;
   } catch (error) {
     showError(tratarErroPadrao(error));
   } finally {
@@ -115,30 +135,9 @@ const excluirRoteiro = async (codRoteiroPresidente: string): Promise<void> => {
   }
 };
 
-const buscarUltimosRoteiros = async (): Promise<void> => {
-  try {
-    buscandoDados.value = true;
 
-    if (!usuarioLogado.value) {
-      showError('Erro ao obter usuário logado');
-      return;
-    }
-
-    roteiros.value = await roteiroService.getRoteirosSalvos(
-      [usuarioLogado.value.getPerfilAtivo()],
-      '',
-      '',
-      usuarioLogado.value.getPerfilAtivo() === CategoriaOrgao.ComissaoTemporaria,
-      10 
-    );
-  } catch (error) {
-    showError(tratarErroPadrao(error));
-  } finally {
-    buscandoDados.value = false;
-  }
-};
 onMounted(() => {
-  buscarUltimosRoteiros();
+  buscarDados(10);
 });
 </script>
 
@@ -146,7 +145,8 @@ onMounted(() => {
   <b-container>
     <BForm
       class="mt-3 needs-validation"
-      @submit.prevent="buscarDados"
+      @submit.prevent="pesquisar"
+
     >
       <div class="row">
         <div class="col-md-3">
@@ -161,8 +161,11 @@ onMounted(() => {
           <VueDatePicker
             v-model="dataSelecionada"
             :enable-time-picker="false"
-            placeholder="Selecione a data desejada."
+            placeholder="Selecione a data desejada"
             format="dd/MM/yyyy"
+            auto-apply
+            :week-start="0"
+            locale="pt"
           />
 
           <div class="invalid-feedback">Selecione uma data.</div>
@@ -177,59 +180,82 @@ onMounted(() => {
         </div>
       </div>
     </BForm>
-    <div class="row px-2 overflow-y-auto listagem">
+    <h3 class="mt-4 mb-3">Roteiros</h3>
+    <div class="text-center text-muted mt-2">
+      Total de registros: {{ totalRoteiros }}
+    </div>
+    
+    <div class="d-flex flex-column justify-content-between px-2" style="min-height: 50vh;">
+     
       <BTable
-        :fields="camposTabela"
-        :items="roteiros"
-        class="table"
-        :busy="buscandoDados"
-        busyLoadingText="Buscando roteiros ..."
-        :showEmpty="true"
+    :fields="camposTabela"
+    :items="roteiros"
+    class="table"
+    :busy="buscandoDados"
+    busyLoadingText="Buscando roteiros ..."
+    :showEmpty="true"
+  >
+    <template #empty>
+      <div class="text-center">
+        <p class="mt-2">Nenhum roteiro encontrado.</p>
+      </div>
+    </template>
+    <template #cell(acao)="data">
+      <BButton
+        variant="link"
+        class="rounded-pill p-0 px-1 me-3"
+        @click="abrirRoteiro(data.item.codRoteiroPresidente)"
       >
-        <template #empty>
-          <div class="text-center">
-            <p class="mt-2">Nenhum roteiro encontrado.</p>
-          </div>
-        </template>
-        <template #cell(acao)="data">
-          <BButton
-            variant="link"
-            class="rounded-pill p-0 px-1 me-3"
-            @click="abrirRoteiro(data.item.codRoteiroPresidente)"
-          >
-            <font-awesome-icon
-              :icon="['fa', 'up-right-from-square']"
-              alt="Abrir roteiro"
-              title="Abrir"
-              style="color: #007bff"
-            />
-          </BButton>
-          <BButton
-            variant="link"
-            class="rounded-pill p-0 me-3"
-            @click="duplicarRoteiro(data.item.codRoteiroPresidente)"
-          >
-            <font-awesome-icon
-              :icon="['fa', 'copy']"
-              alt="Botão duplicar roteiro"
-              title="Duplicar"
-              style="color: #38945b"
-            />
-          </BButton>
-          <BButton
-            variant="link"
-            class="rounded-pill p-0"
-            @click="excluirRoteiro(data.item.codRoteiroPresidente)"
-          >
-            <font-awesome-icon
-              :icon="['fas', 'trash-can']"
-              alt="Excluir roteiro"
-              title="Excluir"
-              style="color: #dc3505"
-            />
-          </BButton>
-        </template>
-      </BTable>
+        <font-awesome-icon
+          :icon="['fa', 'up-right-from-square']"
+          alt="Abrir roteiro"
+          title="Abrir"
+          style="color: #007bff"
+        />
+      </BButton>
+      <BButton
+        variant="link"
+        class="rounded-pill p-0 me-3"
+        @click="duplicarRoteiro(data.item.codRoteiroPresidente)"
+      >
+        <font-awesome-icon
+          :icon="['fa', 'copy']"
+          alt="Botão duplicar roteiro"
+          title="Duplicar"
+          style="color: #38945b"
+        />
+      </BButton>
+      <BButton
+        variant="link"
+        class="rounded-pill p-0"
+        @click="excluirRoteiro(data.item.codRoteiroPresidente)"
+      >
+        <font-awesome-icon
+          :icon="['fas', 'trash-can']"
+          alt="Excluir roteiro"
+          title="Excluir"
+          style="color: #dc3505"
+        />
+      </BButton>
+      
+    </template>
+  </BTable>
+    
+  <div class="d-flex flex-column align-items-center mt-3 mb-2">
+  <div class="text-muted mb-2">
+    {{ ((paginaAtual - 1) * porPagina) + 1 }} 
+    a 
+    {{ Math.min(paginaAtual * porPagina, totalRoteiros) }} 
+    de {{ totalRoteiros }} registros
+  </div>
+  <b-pagination
+    v-model="paginaAtual"
+    :total-rows="totalRoteiros"
+    :per-page="porPagina"
+    size="md"
+  />
+</div>
+
     </div>
     <div class="menu-rodape">
       <div class="menu-grid">
@@ -249,8 +275,37 @@ onMounted(() => {
   border-radius: 10px;
 }
 
-.listagem {
-  min-height: 100px;
-  max-height: 400px;
+::v-deep(.pagination) {
+  gap: 6px;
 }
+
+::v-deep(.page-item) {
+  border-radius: 50%;
+  overflow: hidden;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+::v-deep(.page-link) {
+  border: none;
+  background-color: transparent;
+  color: #333;
+  font-weight: 500;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+::v-deep(.page-item.active .page-link) {
+  background-color: #e0e0e0;
+  border-radius: 50%;
+  color: #000;
+  font-weight: bold;
+}
+
+::v-deep(.page-item:hover .page-link) {
+  background-color: #f0f0f0;
+}
+
 </style>

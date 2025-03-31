@@ -24,6 +24,7 @@ userManager.events.addAccessTokenExpired(async () => {
     await userManager.signinSilent();
   } catch (error) {
     console.error('Silent sign-in failed:', error);
+    userManager.signinRedirect();
   }
 });
 

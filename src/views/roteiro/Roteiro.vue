@@ -96,9 +96,12 @@ const atualizarOradores = async (): Promise<void> => {
 };
 
 const atualizarReuniaoComProcedimentais = async (): Promise<void> => {
-  obterPlaceHoldersReuniaoSelecionada();
-  await obterOrdemDiaReuniao();
-
+  const reuniao = await obterPlaceHoldersReuniaoSelecionada();
+  const reuniaoSelecionada = store.roteiroEmEdicao.reuniaoSelecionada;
+  await obterRoteiroOrgao(reuniao.codTipoReuniao);
+  store.roteiroEmEdicao.reuniaoSelecionada = reuniaoSelecionada;
+  store.roteiroEmEdicao.substituirPlaceholders(reuniao);
+  obterOrdemDiaReuniao();
   enviarMensagemAtualizarSlides();
 
   if (store.roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
@@ -174,7 +177,6 @@ watch(
             :processando-inversao-ordem-trabalho="
               processandoInversaoOrdemTrabalho
             "
-            @atualizar-reuniao="atualizarReuniaoComProcedimentais"
             @enviar-atualizacao-campo="
               (payload) => enviarAtualizacaoCampo(payload.uuid, payload.valor)
             "
@@ -436,6 +438,41 @@ watch(
                       Extra pauta
                     </b-button>
                   </div>
+                  <ItemProcedimental
+                    v-if="
+                      store.roteiroEmEdicao.roteiro.extraPautaVotacaoNominal
+                    "
+                    :id="
+                      store.roteiroEmEdicao.roteiro.extraPautaVotacaoNominal
+                        .uuid
+                    "
+                    v-model="
+                      store.roteiroEmEdicao.roteiro.extraPautaVotacaoNominal
+                    "
+                    :uuid-secao-roteiro="secaoRoteiroEmApresentacao"
+                    :tipo-lista-orador="
+                      TipoListaOrador.VOTACAO_NOMINAL_EXTRA_PAUTA
+                    "
+                    :cod-roteiro="
+                      store.roteiroEmEdicao.codRoteiroPresidente || undefined
+                    "
+                    @apresentar-secao="
+                      () =>
+                        enviarMensagemAvancarSlide({
+                          uuidSecaoRoteiro:
+                            store.roteiroEmEdicao.roteiro
+                              .extraPautaVotacaoNominal?.uuid,
+                        })
+                    "
+                    @blur="() => enviarTerminoEdicaoCampo"
+                    @mudanca-item-procedimental="
+                      (payload) =>
+                        enviarAtualizacaoCampo(
+                          payload.uuidSecaoRoteiro,
+                          payload.valor
+                        )
+                    "
+                  />
                   <SecaoDocumento
                     v-if="store.roteiroEmEdicao.roteiro.extraPauta"
                     v-show="store.roteiroEmEdicao.roteiro.extraPauta.isVisivel"

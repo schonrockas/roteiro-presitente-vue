@@ -12,7 +12,7 @@ import {
   RoteiroPresidentePlaceholders,
 } from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
 import {
-  ExtraPautaDTO,
+  ExtraPautaResponseDTO,
   InversaoPautaDTO,
   ProposicaoInvertidaDTO,
 } from '@/views/ordemDia/services/ProcedimentalService';
@@ -48,6 +48,7 @@ export type Reuniao = {
   tema: string;
   dataReuniao: string;
   tituloDataToString: string;
+  codTipoReuniao: number;
 };
 
 export interface Autor {
@@ -113,6 +114,7 @@ export type Roteiro = {
   ordemTrabalho?: SecaoRoteiro;
   atas: SecaoRoteiro;
   inversaoPauta?: SecaoRoteiro;
+  extraPautaVotacaoNominal?: RoteiroProcedimental;
   extraPauta?: SecaoRoteiro;
   encerramento: SecaoRoteiro;
   expediente?: SecaoRoteiro;
@@ -555,11 +557,34 @@ export default class RoteiroPresidente {
       }
     };
 
+    const updateVisibilityRoteiroProcedimental = (
+      roteiroProcedimental: RoteiroProcedimental | undefined | null
+    ): void => {
+      if (!roteiroProcedimental) return;
+      if (roteiroProcedimental.uuid === identificador) {
+        roteiroProcedimental.isVisivel = visivel;
+        return;
+      }
+      updateVisibility(roteiroProcedimental.anuncio);
+      updateVisibility(roteiroProcedimental.encaminhamento);
+      updateVisibility(roteiroProcedimental.orientacaoBancada);
+      updateVisibility(roteiroProcedimental.votacao);
+    };
+
     updateVisibility(this.roteiro?.abertura);
     updateVisibility(this.roteiro?.atas);
+    updateVisibility(this.roteiro?.inversaoPauta);
+    updateVisibility(this.roteiro?.ordemTrabalho);
+    updateVisibilityRoteiroProcedimental(
+      this.roteiro?.ordemTrabalhoVotacaoNominal
+    );
     updateVisibility(this.roteiro?.expediente);
     updateVisibility(this.roteiro?.brevesComunicacoes);
     updateVisibility(this.roteiro?.introducaoOrdemDia);
+    updateVisibility(this.roteiro?.extraPauta);
+    updateVisibilityRoteiroProcedimental(
+      this.roteiro?.extraPautaVotacaoNominal
+    );
     updateVisibility(this.roteiro?.encerramento);
 
     Object.values(this.roteiro.secoesAvulsas).forEach((secoes) => {
@@ -591,14 +616,7 @@ export default class RoteiroPresidente {
 
           Object.values(roteiro.roteirosProcedimentais).forEach(
             (procedimental: RoteiroProcedimental) => {
-              if (procedimental && procedimental.uuid === identificador) {
-                procedimental.isVisivel = visivel;
-                return;
-              }
-              updateVisibility(procedimental.anuncio);
-              updateVisibility(procedimental.encaminhamento);
-              updateVisibility(procedimental.orientacaoBancada);
-              updateVisibility(procedimental.votacao);
+              updateVisibilityRoteiroProcedimental(procedimental);
             }
           );
 
@@ -654,12 +672,14 @@ export default class RoteiroPresidente {
     addSecaoSeVisivel(roteiro.ordemTrabalho);
     addSecaoSeVisivel(roteiro.atas);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ATAS);
-    addSecaoSeVisivel(roteiro.inversaoPauta);
-    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.brevesComunicacoes);
     addSecaoSeVisivel(roteiro.expediente);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_EXPEDIENTE);
+    addSecaoSeVisivel(roteiro.inversaoPauta);
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_INVERSAO_PAUTA);
     addSecaoSeVisivel(roteiro.introducaoOrdemDia);
+    addSecoesProcedimentais(roteiro.extraPautaVotacaoNominal);
+    addSecaoSeVisivel(roteiro.extraPauta);
 
     this.roteiro.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
@@ -804,10 +824,23 @@ export default class RoteiroPresidente {
 
     const inversoesHtml = this.formatarInversaoPautaInfo(inversoes);
 
-    this.roteiro.inversaoPauta.valor = this.roteiro.inversaoPauta.valor.replace(
-      RoteiroPlaceholder.inversaoPauta,
-      inversoesHtml
-    );
+    if (
+      this.roteiro.inversaoPauta.valor.includes(
+        RoteiroPlaceholder.inversaoPauta
+      )
+    ) {
+      this.roteiro.inversaoPauta.valor =
+        this.roteiro.inversaoPauta.valor.replace(
+          RoteiroPlaceholder.inversaoPauta,
+          inversoesHtml
+        );
+    } else {
+      this.roteiro.inversaoPauta.valor =
+        this.roteiro.inversaoPauta.valor.replace(
+          /<table[^>]*>[\s\S]*?<\/table>/,
+          inversoesHtml
+        );
+    }
 
     this.roteiro.inversaoPauta.isVisivel = true;
   }
@@ -858,25 +891,55 @@ export default class RoteiroPresidente {
     }
   }
 
-  setExtraPauta(extraPauta: ExtraPautaDTO[]): void {
+  setExtraPauta(extraPauta: ExtraPautaResponseDTO): void {
     if (!this.roteiro.extraPauta) return;
 
-    if (extraPauta.length === 0) {
+    if (extraPauta.extraPautaVotacaoNominal) {
+      this.roteiro.extraPautaVotacaoNominal =
+        extraPauta.extraPautaVotacaoNominal;
+    }
+
+    if (extraPauta.extraPautasRPD.length === 0) {
       this.roteiro.extraPauta.isVisivel = false;
       return;
     }
 
-    const padraoTextoExtraPauta = this.roteiro.extraPauta.valor;
-    for (const rpdExtraPauta of extraPauta) {
-      this.roteiro.extraPauta.valor = `<li>${padraoTextoExtraPauta
-        .replace(
-          RoteiroPlaceholder.descricaoRpdExtraPauta,
-          rpdExtraPauta.descricao
-        )
-        .replace(
-          RoteiroPlaceholder.autorExtraPauta,
-          rpdExtraPauta.autor
-        )}</li>`;
+    for (const rpdExtraPauta of extraPauta.extraPautasRPD) {
+      this.roteiro.extraPauta.valor = `<li>${rpdExtraPauta.descricaoFormatada}</li>`;
     }
+  }
+
+  setOrdemTrabalho(ordemTrabalhoDTO: OrdemTrabalhoDTO): void {
+    if (!this.roteiro.ordemTrabalho) return;
+
+    if (ordemTrabalhoDTO.autoresOrdemTrabalho.length === 0) {
+      this.roteiro.ordemTrabalho.isVisivel = false;
+      return;
+    }
+
+    if (
+      this.roteiro.ordemTrabalho.valor.includes(
+        RoteiroPlaceholder.autorOrdemTrabalho
+      )
+    ) {
+      this.roteiro.ordemTrabalho.valor =
+        this.roteiro.ordemTrabalho.valor.replace(
+          RoteiroPlaceholder.autorOrdemTrabalho,
+          `<ul id='ordemTrabalhoInfo'>${ordemTrabalhoDTO.autoresOrdemTrabalho.join(', ')}</ul>`
+        );
+    } else {
+      this.roteiro.ordemTrabalho.valor =
+        this.roteiro.ordemTrabalho.valor.replace(
+          /<ul[^>]*>[\s\S]*?<\/ul>/,
+          `<ul id='ordemTrabalhoInfo'>${ordemTrabalhoDTO.autoresOrdemTrabalho.join(
+            ', '
+          )}</ul>`
+        );
+    }
+
+    this.roteiro.ordemTrabalho.isVisivel = true;
+
+    this.roteiro.ordemTrabalhoVotacaoNominal =
+      ordemTrabalhoDTO.ordemTrabalhoNominal;
   }
 }

@@ -1,5 +1,6 @@
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {OrdemTrabalhoDTO} from '@/views/roteiro/domain/roteiro';
+import {RoteiroProcedimental} from '../types/Procedimental';
 
 export type InversaoPautaDTO = {
   nomeAutor: string;
@@ -22,9 +23,15 @@ export type ProposicaoInvertidaDTO = {
   numOrdemInversao: string;
 };
 
+export type ExtraPautaResponseDTO = {
+  extraPautasRPD: ExtraPautaDTO[];
+  extraPautaVotacaoNominal: RoteiroProcedimental;
+};
+
 export type ExtraPautaDTO = {
   autor: string;
   descricao: string;
+  descricaoFormatada: string;
 };
 
 export default {
@@ -76,10 +83,15 @@ export default {
     });
   },
 
-  async obterRpdExtraPauta(codReuniao: string): Promise<ExtraPautaDTO[]> {
+  async obterRpdExtraPauta(
+    codReuniao: string,
+    uuid: string
+  ): Promise<ExtraPautaResponseDTO> {
     return new Promise((resolve, reject) => {
       axios
-        .get<ExtraPautaDTO[]>(`/v1/reunioes/extraPauta/${codReuniao}`)
+        .get<ExtraPautaResponseDTO>(
+          `/v1/reunioes/extraPauta/${codReuniao}/roteiro/${uuid}`
+        )
         .then(({data}) => {
           resolve(data);
         })
