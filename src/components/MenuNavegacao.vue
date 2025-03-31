@@ -451,6 +451,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
                     <LinkMenuLateral
                       :titulo="`${proposicao.tituloFormatado}`"
                       :ancora="`anchor-${proposicao.roteiro.uuid}`"
+                      :disabled="!proposicao.roteiro.isVisivel"
                     />
                   </div>
 

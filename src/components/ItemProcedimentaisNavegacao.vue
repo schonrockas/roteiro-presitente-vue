@@ -86,6 +86,7 @@ function handleOrdemPai(novoValor: boolean): void {
                 ref="linkRef"
                 :titulo="titulo"
                 :ancora="`anchor-${roteiroProcedimental.uuid}`"
+                :disabled="!roteiroProcedimental.isVisivel"
               />
             </div>
 

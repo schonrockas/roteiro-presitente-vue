@@ -47,7 +47,7 @@ const handleItemClick = (uuid: string): void => {
         :id="`item-${secao.uuid}`"
         class="nav-item sub-title flex-container cursor-pointer"
         @click="handleItemClick(secao.uuid)"
-        >
+      >
         <div
           :class="[secao.uuid == codSecaoEmApresentacao ? 'screen-sharing-div' : menuControlStore.showEditingStates[secao.uuid] ?? false ? 'border-editing' : '']"
           class="secao-avulsa-container d-flex justify-content-between align-items-center"
@@ -59,9 +59,10 @@ const handleItemClick = (uuid: string): void => {
               @acordar-pai="emit('acordarPai');"
             />
             <LinkMenuLateral
-            :ref="(el) => setLinkRef(el, secao.uuid)"
-            :titulo="`${secao.titulo}`"
+              :ref="(el) => setLinkRef(el, secao.uuid)"
+              :titulo="`${secao.titulo}`"
               :ancora="`${secao.uuid}`"
+              :disabled="!secao.isVisivel"
               :is-apresentando="secao.uuid == codSecaoEmApresentacao"
             />
           </div>
