@@ -5,15 +5,18 @@ import {
 } from '@/views/ordemDia/types/Proposicao';
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
-import {TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
+import {RoteiroProcedimental, TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import ItemProcedimentaisNavegacao from '@/components/ItemProcedimentaisNavegacao.vue';
 import ItemProcedimentaisNavegacaoDestaque from '@/components/ItemProcedimentaisNavegacaoDestaque.vue';
+import { watch } from 'vue';
+import { SecaoRoteiro } from '@/core/secaoRoteiro';
 
 export interface RoteiroProposicaoNavegacaoProps {
   uuidSecaoEmApresentacao?: string;
+  forcarVisibilidade?: boolean;
 }
 
-defineProps<RoteiroProposicaoNavegacaoProps>();
+const props = defineProps<RoteiroProposicaoNavegacaoProps>();
 
 export interface RoteiroProposicaoMenuEmits {
   (event: 'apresentarSecaoRoteiro', payload: {uuidSecaoRoteiro: string}): void;
@@ -27,6 +30,63 @@ const emitApresentarSecao = (uuid: string): void => {
 const roteiroProposicao = defineModel<RoteiroProposicao>({
   required: true,
 });
+
+watch(() => props.forcarVisibilidade, (novoValor) => {
+  if (typeof novoValor === 'boolean') {
+    console.log('Forçando visibilidade para:', novoValor);
+    forcarVisibilidadeNosFilhos(novoValor);
+  }
+});
+
+function forcarVisibilidadeNosFilhos(novoValor: boolean): void {
+
+const updateVisibility = (secao: SecaoRoteiro | null | undefined): void => {
+    if (secao) {
+      secao.isVisivel = novoValor;
+    }
+};
+
+updateVisibility(roteiroProposicao.value.ementa);
+updateVisibility(roteiroProposicao.value.parecerDoRelator);
+updateVisibility(roteiroProposicao.value.discussao);
+updateVisibility(roteiroProposicao.value.encerramentoDiscussao);
+updateVisibility(roteiroProposicao.value.anuncioVotacao);
+updateVisibility(roteiroProposicao.value.encaminhamento);
+updateVisibility(roteiroProposicao.value.bancada);
+updateVisibility(roteiroProposicao.value.votacao);
+updateVisibility(roteiroProposicao.value.redacaoFinal);
+
+Object.values(roteiroProposicao.value.secoesAvulsas).forEach((secoes) => {
+  secoes.forEach(updateVisibility);
+});
+
+Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
+      (procedimental: RoteiroProcedimental) => {
+        procedimental.isVisivel = novoValor;
+        updateVisibility(procedimental.anuncio);
+        updateVisibility(procedimental.encaminhamento);
+        updateVisibility(procedimental.orientacaoBancada);
+        updateVisibility(procedimental.votacao);
+       }
+);
+
+Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
+      (procedimental: RoteiroProcedimental) => {
+        procedimental.isVisivel = novoValor;
+        updateVisibility(procedimental.anuncio);
+        updateVisibility(procedimental.encaminhamento);
+        updateVisibility(procedimental.orientacaoBancada);
+        updateVisibility(procedimental.votacao);
+      }
+    );
+
+    roteiroProposicao.value.destaquesRoteiros.forEach((destaque) => {
+      updateVisibility(destaque.anuncio);
+      updateVisibility(destaque.encaminhamento);
+      updateVisibility(destaque.orientacaoBancada);
+      updateVisibility(destaque.votacao);
+    });
+}
 </script>
 
 <template>

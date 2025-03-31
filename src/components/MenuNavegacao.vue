@@ -465,6 +465,7 @@ function verificaSeEstaSendoApresentado(
               <RoteiroProposicaoNavegacao
                 v-model="proposicao.roteiro"
                 :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+                :forcar-visibilidade="proposicao.roteiro.isVisivel"
                 @apresentar-secao-roteiro="
                   (payload) => emit('apresentar-secao', payload)
                 "
