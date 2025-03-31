@@ -18,7 +18,7 @@ withDefaults(defineProps<ItemSecaoAvulsaNavegacaoProps>(), {
   codSecaoEmApresentacao: '',
 });
 
-const emit = defineEmits(['apresentarSecao']);
+const emit = defineEmits(['apresentarSecao', 'acordarPai']);
 
 const linkRefs = ref<Record<string, HTMLElement | null>>({});
 
@@ -56,6 +56,7 @@ const handleItemClick = (uuid: string): void => {
             <VisibilidadeElemento
               v-model="secao.isVisivel"
               :id-secao-roteiro="secao.uuid"
+              @acordar-pai="emit('acordarPai');"
             />
             <LinkMenuLateral
             :ref="(el) => setLinkRef(el, secao.uuid)"

@@ -27,6 +27,10 @@ const emit = defineEmits<{
     event: 'apresentar-secao',
     payload: {uuidSecaoRoteiro: string | undefined}
   ): void;
+  (
+    event: 'forcar-visibilidade',
+    payload: { uuid: string, valor: boolean }
+  ): void;
 }>();
 
 const {scrollToElement, scrollToElementV2, removerAllHighlightAnimation} =
@@ -182,9 +186,11 @@ function verificaSeEstaSendoApresentado(
 
   return uuids.includes(uuidAtual);
 }
+//preciso q ele nasca com false
 const visibilidadeForcada: Record<string, boolean> = reactive({});
 
 function handleOrdemPai(uuid: string, valor: boolean): void {
+  console.log('emitindo ordem pai', uuid, valor);
   visibilidadeForcada[uuid] = valor;
 }
 

@@ -21,7 +21,8 @@ const props = withDefaults(defineProps<ItemProcedimentaisNavegacaoProps>(), {
 
 export interface ProcedimentalNavegacaoEmits {
   (event: 'apresentarSecao', payload: {uuid: string}): void;
-  (event: 'acordarPai', payload: boolean): void;
+  (event: 'acordarPai'): void;
+  (event: 'ordemPai', novoValor: boolean): void;
 }
 const emit = defineEmits<ProcedimentalNavegacaoEmits>();
 
@@ -44,6 +45,13 @@ const handleItemClick = (): void => {
 
 function handleAcordarPai(): void {
   roteiroProcedimental.value.isVisivel = true;
+  emit('acordarPai');
+}
+
+function handleOrdemPai(novoValor: boolean): void {
+  roteiroProcedimental.value.isVisivel = novoValor;
+  console.log('emitindo ordem pai', novoValor);
+  emit('ordemPai', novoValor);
 }
 </script>
 
@@ -69,6 +77,8 @@ function handleAcordarPai(): void {
               <VisibilidadeElemento
                 v-model="roteiroProcedimental.isVisivel"
                 :id-secao-roteiro="roteiroProcedimental.uuid"
+                @acordar-pai="handleAcordarPai"
+                @ordem-pai="handleOrdemPai"
               />
             </div>
             <div class="mx-auto">
@@ -127,6 +137,7 @@ function handleAcordarPai(): void {
                   uuid: roteiroProcedimental.encaminhamento.uuid,
                 })
             "
+            @acordar-pai="handleAcordarPai"
           />
 
           <ItemMenuNavegacao
@@ -145,6 +156,7 @@ function handleAcordarPai(): void {
                   uuid: roteiroProcedimental.orientacaoBancada.uuid,
                 })
             "
+            @acordar-pai="handleAcordarPai"
           />
 
           <ItemMenuNavegacao
@@ -162,6 +174,7 @@ function handleAcordarPai(): void {
                   uuid: roteiroProcedimental.votacao.uuid,
                 })
             "
+            @acordar-pai="handleAcordarPai"
           />
         </div>
       </LinkGroup>

@@ -33,12 +33,13 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
 
 watch(() => props.forcarVisibilidade, (novoValor) => {
   if (typeof novoValor === 'boolean') {
-    console.log('Forçando visibilidade para:', novoValor);
     forcarVisibilidadeNosFilhos(novoValor);
   }
 });
 
 function forcarVisibilidadeNosFilhos(novoValor: boolean): void {
+
+  console.log('forcarVisibilidadeNosFilhos', novoValor);
 
 const updateVisibility = (secao: SecaoRoteiro | null | undefined): void => {
     if (secao) {
@@ -91,6 +92,13 @@ Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
 function handleAcordarPai(): void {
   roteiroProposicao.value.isVisivel = true;
 }
+
+function handleOrdemPai(uuid: string, valor: boolean): void {
+  roteiroProposicao.value.roteirosProcedimentais[uuid].anuncio.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].encaminhamento.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].orientacaoBancada.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].votacao.isVisivel = valor;
+}
 </script>
 
 <template>
@@ -105,6 +113,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         (uuid) => emit('apresentarSecaoRoteiro', {uuidSecaoRoteiro: uuid})
       "
+      @acordar-pai="handleAcordarPai"
     />
     <ItemMenuNavegacao
       :id="roteiroProposicao.ementa.uuid"
@@ -118,6 +127,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         () => emitApresentarSecao(roteiroProposicao.ementa.uuid)
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemProcedimentaisNavegacao
@@ -135,6 +145,10 @@ function handleAcordarPai(): void {
       :uuid-secao-em-apresentacao="uuidSecaoEmApresentacao"
       :titulo="`Requerimento de VOTAÇÃO NOMINAL RETIRADA DE PAUTA`"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
+      @acordar-pai="handleAcordarPai"
+      @ordem-pai="(novoValor) => {
+        handleOrdemPai(TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA, novoValor);
+      }"
     />
 
     <ItemProcedimentaisNavegacao
@@ -153,6 +167,9 @@ function handleAcordarPai(): void {
       :titulo="`Requerimento de RETIRADA DE PAUTA`"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
       @acordar-pai="handleAcordarPai"
+      @ordem-pai="(novoValor) => {
+        handleOrdemPai(TipoProcedimental.RETIRADA_PAUTA, novoValor);
+      }"
     />
 
     <ItemSecaoAvulsaNavegacao
@@ -163,6 +180,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         (uuid) => emit('apresentarSecaoRoteiro', {uuidSecaoRoteiro: uuid})
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemMenuNavegacao
@@ -180,6 +198,7 @@ function handleAcordarPai(): void {
             uuidSecaoRoteiro: roteiroProposicao.parecerDoRelator.uuid,
           })
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemSecaoAvulsaNavegacao
@@ -192,6 +211,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         (uuid) => emit('apresentarSecaoRoteiro', {uuidSecaoRoteiro: uuid})
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemProcedimentaisNavegacao
@@ -209,6 +229,7 @@ function handleAcordarPai(): void {
       :uuid-secao-em-apresentacao="uuidSecaoEmApresentacao"
       :titulo="`Requerimento de VOTAÇÃO NOMINAL ADIAMENTO DE DISCUSSÃO`"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemProcedimentaisNavegacao
@@ -226,6 +247,7 @@ function handleAcordarPai(): void {
       :uuid-secao-em-apresentacao="uuidSecaoEmApresentacao"
       :titulo="`Requerimento de ADIAMENTO DA DISCUSSÃO`"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemMenuNavegacao
@@ -240,6 +262,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         () => emitApresentarSecao(roteiroProposicao.discussao.uuid)
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemMenuNavegacao
@@ -254,6 +277,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         () => emitApresentarSecao(roteiroProposicao.encerramentoDiscussao.uuid)
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemSecaoAvulsaNavegacao
@@ -264,16 +288,8 @@ function handleAcordarPai(): void {
       "
       :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
+      @acordar-pai="handleAcordarPai"
     />
-
-    <!--                TODO Só deve aparecer quando for comissão.-->
-
-    <!--                <ItemMenuNavegacao :id="IdsVisibilidade.proposicao(proposicao.codProposicao, 'replica')"-->
-    <!--                                   :is-apresentando="proposicaoEmApresentacao?.codProposicao == proposicao.codProposicao-->
-    <!--                                   && proposicaoEmApresentacao.campoOrdemDia == 'replica'"-->
-    <!--                                   :enable-collapse="false" titulo="Réplica do Relator"-->
-    <!--                                   :ancora="`proposicao-replica-${proposicao.codProposicao}`"-->
-    <!--                                   @apresentar-secao="() => enviarMensagemAvancarSlide({codProposicao: proposicao?.codProposicao, campo: 'replica'})"/>-->
 
     <ItemSecaoAvulsaNavegacao
       :secoes-avulsas="
@@ -283,6 +299,7 @@ function handleAcordarPai(): void {
       "
       :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemMenuNavegacao
@@ -297,6 +314,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         () => emitApresentarSecao(roteiroProposicao.anuncioVotacao.uuid)
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemSecaoAvulsaNavegacao
@@ -307,6 +325,7 @@ function handleAcordarPai(): void {
       "
       :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemProcedimentaisNavegacao
@@ -324,6 +343,7 @@ function handleAcordarPai(): void {
       :enable-collapse="true"
       :uuid-secao-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemProcedimentaisNavegacao
@@ -341,6 +361,7 @@ function handleAcordarPai(): void {
       :uuid-secao-em-apresentacao="uuidSecaoEmApresentacao"
       :titulo="`Requerimento de ADIAMENTO DA VOTAÇÃO`"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemMenuNavegacao
@@ -355,6 +376,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         () => emitApresentarSecao(roteiroProposicao.encaminhamento.uuid)
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemSecaoAvulsaNavegacao
@@ -365,6 +387,7 @@ function handleAcordarPai(): void {
       "
       :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemProcedimentaisNavegacao
@@ -382,6 +405,7 @@ function handleAcordarPai(): void {
       :enable-collapse="true"
       :uuid-secao-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemMenuNavegacao
@@ -396,6 +420,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         () => emitApresentarSecao(roteiroProposicao.bancada.uuid)
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemSecaoAvulsaNavegacao
@@ -406,6 +431,7 @@ function handleAcordarPai(): void {
       "
       :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemMenuNavegacao
@@ -420,6 +446,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         () => emitApresentarSecao(roteiroProposicao.votacao.uuid)
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemProcedimentaisNavegacaoDestaque
@@ -430,6 +457,7 @@ function handleAcordarPai(): void {
       v-model="roteiroProposicao.destaquesRoteiros"
       :uuid-secao-roteiro-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemSecaoAvulsaNavegacao
@@ -440,6 +468,7 @@ function handleAcordarPai(): void {
       "
       :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemSecaoAvulsaNavegacao
@@ -450,6 +479,7 @@ function handleAcordarPai(): void {
       "
       :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemMenuNavegacao
@@ -464,6 +494,7 @@ function handleAcordarPai(): void {
       @apresentar-secao="
         () => emitApresentarSecao(roteiroProposicao.redacaoFinal.uuid)
       "
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemSecaoAvulsaNavegacao
@@ -474,6 +505,7 @@ function handleAcordarPai(): void {
       "
       :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
       @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
+      @acordar-pai="handleAcordarPai"
     />
   </div>
 </template>

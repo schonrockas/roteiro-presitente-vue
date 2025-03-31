@@ -45,7 +45,7 @@ const handleItemClick = () : void => {
       <VisibilidadeElemento
         v-model="isVisivel"
         :id-secao-roteiro="id"
-        @acordar-pai="(novoValor: boolean) => emit('acordarPai', novoValor)"
+        @acordar-pai="emit('acordarPai')"
       />
       <LinkMenuLateral
         ref="linkRef"
