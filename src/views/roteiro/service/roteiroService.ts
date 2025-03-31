@@ -8,23 +8,26 @@ export default {
     date: string,
     apelido: string,
     fromComissoesTemporarias: boolean,
-    limite?: number | null,
+    limite?: number | null
   ): Promise<RoteiroItemGrid[]> {
     return new Promise((resolve, reject) => {
       const params = new URLSearchParams();
-    
-      params.append("codOrgaos", codOrgaos.join(",")); 
-      params.append("datRoteiro", date);
-      params.append("apelido", apelido);
-      params.append("fromComissoesTemporarias", String(fromComissoesTemporarias));
-    
+
+      params.append('codOrgaos', codOrgaos.join(','));
+      params.append('datRoteiro', date);
+      params.append('apelido', apelido);
+      params.append(
+        'fromComissoesTemporarias',
+        String(fromComissoesTemporarias)
+      );
+
       if (limite !== null && limite !== undefined) {
-        params.append("limite", String(limite));
+        params.append('limite', String(limite));
       }
-    
+
       axios
         .get<RoteiroItemGrid[]>(`/v1/roteiros?${params.toString()}`)
-        .then(({ data }) => {
+        .then(({data}) => {
           resolve(data);
         })
         .catch((error) => {
@@ -63,10 +66,17 @@ export default {
     });
   },
 
-  obterRoteiroOrgao(codOrgao: number): Promise<RoteiroPresidente> {
+  obterRoteiroOrgao(
+    codOrgao: number,
+    codTipoReuniao?: number | null
+  ): Promise<RoteiroPresidente> {
     return new Promise((resolve, reject) => {
       axios
-        .get<RoteiroPresidente>(`/v1/roteiros/orgao/${codOrgao}`)
+        .get<RoteiroPresidente>(`/v1/roteiros/orgao/${codOrgao}`, {
+          params: {
+            codTipoReuniao,
+          },
+        })
         .then(({data}) => {
           resolve(data);
         })

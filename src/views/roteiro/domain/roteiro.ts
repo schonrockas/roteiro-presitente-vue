@@ -48,6 +48,7 @@ export type Reuniao = {
   tema: string;
   dataReuniao: string;
   tituloDataToString: string;
+  codTipoReuniao: number;
 };
 
 export interface Autor {

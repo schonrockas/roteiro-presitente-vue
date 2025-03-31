@@ -25,7 +25,6 @@ export interface RoteiroFormEvents {
     event: 'enviarAtualizacaoCampo',
     payload: {uuid: string; valor: string}
   ): void;
-  (event: 'atualizarReuniao'): void;
   (
     event: 'enviarMensagemAvancarSlide',
     payload: {uuidSecaoRoteiro: string}
