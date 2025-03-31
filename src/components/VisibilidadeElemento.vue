@@ -14,14 +14,16 @@ export interface VisibilidadeElementoProps {
 }
 const emit = defineEmits<{
   (event: 'acordarPai', novoValor: boolean): void;
+  (event: 'ordemPai', novoValor: boolean): void;
 }>();
 
 const props = defineProps<VisibilidadeElementoProps>();
 
 const alternarVisibilidade = async (): Promise<void> => {
   visibilidade.value = !visibilidade.value;
-  emit('acordarPai', visibilidade.value);
   await nextTick();
+  emit('acordarPai', visibilidade.value);
+  emit('ordemPai', visibilidade.value);
   if(roteiroEmEdicao.codRoteiroPresidente) {
     enviarMensagemVisibilidade(props.idSecaoRoteiro, visibilidade.value);
   }

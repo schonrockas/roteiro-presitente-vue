@@ -7,7 +7,7 @@ import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import {Roteiro} from '@/views/roteiro/domain/roteiro';
 import {Proposicao} from '@/views/ordemDia/types/Proposicao';
-import {nextTick, ref, watch, computed, onMounted, onUnmounted, provide} from 'vue';
+import {nextTick, ref, watch, computed, onMounted, onUnmounted, reactive} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {faTrash} from '@fortawesome/free-solid-svg-icons';
@@ -182,14 +182,12 @@ function verificaSeEstaSendoApresentado(
 
   return uuids.includes(uuidAtual);
 }
+const visibilidadeForcada: Record<string, boolean> = reactive({});
 
-function wakeUpParent(novoValor: boolean): void {
-  alert(novoValor);
-   // Se precisar, chame forcarVisibilidadeNosFilhos() para atualizar os filhos
-   // forcarVisibilidadeNosFilhos(novoValor);
- }
+function handleOrdemPai(uuid: string, valor: boolean): void {
+  visibilidadeForcada[uuid] = valor;
+}
 
- provide('wakeUpParent', wakeUpParent);
 </script>
 
 <template>
@@ -207,7 +205,7 @@ function wakeUpParent(novoValor: boolean): void {
         placeholder="Filtrar itens da Pauta"
         class="form-control w-full pl-3 pr-10 py-2 border rounded shadow-sm"
         @keydown.enter="handleEnter"
-      />
+      >
       <button
         v-if="filtroTexto"
         class="absolute inset-y-0 right-0 flex items-center text-gray-500 hover:text-gray-700"
@@ -258,7 +256,7 @@ function wakeUpParent(novoValor: boolean): void {
     <ItemProcedimentaisNavegacao
       v-if="
         roteiro.ordemTrabalhoVotacaoNominal &&
-        roteiro.ordemTrabalhoVotacaoNominal.anuncio
+          roteiro.ordemTrabalhoVotacaoNominal.anuncio
       "
       v-model="roteiro.ordemTrabalhoVotacaoNominal"
       :enable-collapse="true"
@@ -434,6 +432,7 @@ function wakeUpParent(novoValor: boolean): void {
                     <VisibilidadeElemento
                       v-model="proposicao.roteiro.isVisivel"
                       :id-secao-roteiro="proposicao.roteiro.uuid"
+                      @ordem-pai="(novoValor) => handleOrdemPai(proposicao.roteiro.uuid, novoValor)"
                     />
                   </div>
                   <div class="mx-auto">
@@ -473,7 +472,7 @@ function wakeUpParent(novoValor: boolean): void {
               <RoteiroProposicaoNavegacao
                 v-model="proposicao.roteiro"
                 :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
-                :forcar-visibilidade="proposicao.roteiro.isVisivel"
+                :forcar-visibilidade="visibilidadeForcada[proposicao.roteiro.uuid]"
                 @apresentar-secao-roteiro="
                   (payload) => emit('apresentar-secao', payload)
                 "

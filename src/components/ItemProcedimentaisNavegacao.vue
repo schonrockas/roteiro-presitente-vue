@@ -42,9 +42,8 @@ const handleItemClick = (): void => {
   linkRef.value?.click();
 };
 
-function handleAcordarPai(novoValor: boolean): void {
+function handleAcordarPai(): void {
   roteiroProcedimental.value.isVisivel = true;
-  emit('acordarPai', novoValor); // Propaga para o componente pai
 }
 </script>
 
@@ -117,7 +116,7 @@ function handleAcordarPai(novoValor: boolean): void {
             v-model="roteiroProcedimental.encaminhamento.isVisivel"
             :is-apresentando="
               uuidSecaoEmApresentacao ===
-              roteiroProcedimental.encaminhamento.uuid
+                roteiroProcedimental.encaminhamento.uuid
             "
             :enable-collapse="false"
             titulo="Encaminhamento"
@@ -135,7 +134,7 @@ function handleAcordarPai(novoValor: boolean): void {
             v-model="roteiroProcedimental.orientacaoBancada.isVisivel"
             :is-apresentando="
               uuidSecaoEmApresentacao ===
-              roteiroProcedimental.orientacaoBancada.uuid
+                roteiroProcedimental.orientacaoBancada.uuid
             "
             :enable-collapse="false"
             titulo="Orientação de Bancada"

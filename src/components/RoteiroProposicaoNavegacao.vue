@@ -88,9 +88,8 @@ Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
     });
 }
 
-function handleAcordarPai(novoValor: boolean): void {
-  // roteiroProposicao.value.isVisivel = true;
-  console.log('Acordando pai com valor:', novoValor);
+function handleAcordarPai(): void {
+  roteiroProposicao.value.isVisivel = true;
 }
 </script>
 
