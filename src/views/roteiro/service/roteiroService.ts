@@ -3,6 +3,26 @@ import {RoteiroItemGrid} from '../types';
 import RoteiroPresidente from '../domain/roteiro';
 
 export default {
+
+  async getRoteirosPaginados(params: {
+    codOrgaos: number[],
+    data: string,
+    apelido: string,
+    fromComissoesTemporarias: boolean,
+    limit: number,
+    offset: number
+  }): Promise<{ content: RoteiroItemGrid[], totalElements: number }> {
+    return axios.get('/v1/roteiros', {
+      params: {
+        codOrgaos: params.codOrgaos.join(','),
+        datRoteiro: params.data,
+        apelido: params.apelido,
+        fromComissoesTemporarias: params.fromComissoesTemporarias,
+        limit: params.limit,
+        pagina: params.offset / params.limit, 
+      }
+    }).then(res => res.data);
+  },
   async getRoteirosSalvos(
     codOrgaos: number[],
     date: string,
