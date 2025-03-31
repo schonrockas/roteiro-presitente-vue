@@ -187,11 +187,17 @@ function verificaSeEstaSendoApresentado(
   return uuids.includes(uuidAtual);
 }
 //preciso q ele nasca com false
-const visibilidadeForcada: Record<string, boolean> = reactive({});
+const visibilidadeForcada = reactive<Record<string, { valor: boolean, version: number }>>({});
 
 function handleOrdemPai(uuid: string, valor: boolean): void {
-  console.log('emitindo ordem pai', uuid, valor);
-  visibilidadeForcada[uuid] = valor;
+  const atual = visibilidadeForcada[uuid];
+
+  if (!atual) {
+    visibilidadeForcada[uuid] = { valor, version: 0 };
+  } else {
+    visibilidadeForcada[uuid].valor = valor;
+    visibilidadeForcada[uuid].version++; // força mudança mesmo se valor for igual
+  }
 }
 
 </script>

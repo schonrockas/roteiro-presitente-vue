@@ -13,7 +13,7 @@ import { SecaoRoteiro } from '@/core/secaoRoteiro';
 
 export interface RoteiroProposicaoNavegacaoProps {
   uuidSecaoEmApresentacao?: string;
-  forcarVisibilidade?: boolean;
+  forcarVisibilidade?: { valor: boolean; version: number };
 }
 
 const props = defineProps<RoteiroProposicaoNavegacaoProps>();
@@ -31,62 +31,50 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
   required: true,
 });
 
-watch(() => props.forcarVisibilidade, (novoValor) => {
-  if (typeof novoValor === 'boolean') {
-    forcarVisibilidadeNosFilhos(novoValor);
+watch(() => props.forcarVisibilidade?.version, () => {
+  if (typeof props.forcarVisibilidade?.valor === 'boolean') {
+    forcarVisibilidadeNosFilhos(props.forcarVisibilidade.valor);
   }
 });
 
 function forcarVisibilidadeNosFilhos(novoValor: boolean): void {
 
-  console.log('forcarVisibilidadeNosFilhos', novoValor);
-
-const updateVisibility = (secao: SecaoRoteiro | null | undefined): void => {
-    if (secao) {
-      secao.isVisivel = novoValor;
-    }
-};
-
-updateVisibility(roteiroProposicao.value.ementa);
-updateVisibility(roteiroProposicao.value.parecerDoRelator);
-updateVisibility(roteiroProposicao.value.discussao);
-updateVisibility(roteiroProposicao.value.encerramentoDiscussao);
-updateVisibility(roteiroProposicao.value.anuncioVotacao);
-updateVisibility(roteiroProposicao.value.encaminhamento);
-updateVisibility(roteiroProposicao.value.bancada);
-updateVisibility(roteiroProposicao.value.votacao);
-updateVisibility(roteiroProposicao.value.redacaoFinal);
-
-Object.values(roteiroProposicao.value.secoesAvulsas).forEach((secoes) => {
-  secoes.forEach(updateVisibility);
-});
-
-Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
-      (procedimental: RoteiroProcedimental) => {
-        procedimental.isVisivel = novoValor;
-        updateVisibility(procedimental.anuncio);
-        updateVisibility(procedimental.encaminhamento);
-        updateVisibility(procedimental.orientacaoBancada);
-        updateVisibility(procedimental.votacao);
-       }
-);
-
-Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
-      (procedimental: RoteiroProcedimental) => {
-        procedimental.isVisivel = novoValor;
-        updateVisibility(procedimental.anuncio);
-        updateVisibility(procedimental.encaminhamento);
-        updateVisibility(procedimental.orientacaoBancada);
-        updateVisibility(procedimental.votacao);
+  const updateVisibility = (secao: SecaoRoteiro | null | undefined): void => {
+      if (secao) {
+        secao.isVisivel = novoValor;
       }
-    );
+  };
 
-    roteiroProposicao.value.destaquesRoteiros.forEach((destaque) => {
-      updateVisibility(destaque.anuncio);
-      updateVisibility(destaque.encaminhamento);
-      updateVisibility(destaque.orientacaoBancada);
-      updateVisibility(destaque.votacao);
-    });
+  updateVisibility(roteiroProposicao.value.ementa);
+  updateVisibility(roteiroProposicao.value.parecerDoRelator);
+  updateVisibility(roteiroProposicao.value.discussao);
+  updateVisibility(roteiroProposicao.value.encerramentoDiscussao);
+  updateVisibility(roteiroProposicao.value.anuncioVotacao);
+  updateVisibility(roteiroProposicao.value.encaminhamento);
+  updateVisibility(roteiroProposicao.value.bancada);
+  updateVisibility(roteiroProposicao.value.votacao);
+  updateVisibility(roteiroProposicao.value.redacaoFinal);
+
+  Object.values(roteiroProposicao.value.secoesAvulsas).forEach((secoes) => {
+    secoes.forEach(updateVisibility);
+  });
+
+  Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
+        (procedimental: RoteiroProcedimental) => {
+          procedimental.isVisivel = novoValor;
+          updateVisibility(procedimental.anuncio);
+          updateVisibility(procedimental.encaminhamento);
+          updateVisibility(procedimental.orientacaoBancada);
+          updateVisibility(procedimental.votacao);
+        }
+  );
+
+  roteiroProposicao.value.destaquesRoteiros.forEach((destaque) => {
+    updateVisibility(destaque.anuncio);
+    updateVisibility(destaque.encaminhamento);
+    updateVisibility(destaque.orientacaoBancada);
+    updateVisibility(destaque.votacao);
+  });
 }
 
 function handleAcordarPai(): void {
@@ -452,7 +440,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     <ItemProcedimentaisNavegacaoDestaque
       v-if="
         roteiroProposicao.destaquesRoteiros &&
-        roteiroProposicao.destaquesRoteiros.length > 0
+          roteiroProposicao.destaquesRoteiros.length > 0
       "
       v-model="roteiroProposicao.destaquesRoteiros"
       :uuid-secao-roteiro-em-apresentacao="uuidSecaoEmApresentacao"
