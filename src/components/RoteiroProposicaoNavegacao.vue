@@ -8,7 +8,7 @@ import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue'
 import {RoteiroProcedimental, TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
 import ItemProcedimentaisNavegacao from '@/components/ItemProcedimentaisNavegacao.vue';
 import ItemProcedimentaisNavegacaoDestaque from '@/components/ItemProcedimentaisNavegacaoDestaque.vue';
-import { watch } from 'vue';
+import {  watch } from 'vue';
 import { SecaoRoteiro } from '@/core/secaoRoteiro';
 
 export interface RoteiroProposicaoNavegacaoProps {
@@ -87,6 +87,11 @@ Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
       updateVisibility(destaque.votacao);
     });
 }
+
+function handleAcordarPai(novoValor: boolean): void {
+  // roteiroProposicao.value.isVisivel = true;
+  console.log('Acordando pai com valor:', novoValor);
+}
 </script>
 
 <template>
@@ -148,6 +153,7 @@ Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
       :uuid-secao-em-apresentacao="uuidSecaoEmApresentacao"
       :titulo="`Requerimento de RETIRADA DE PAUTA`"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
+      @acordar-pai="handleAcordarPai"
     />
 
     <ItemSecaoAvulsaNavegacao

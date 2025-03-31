@@ -21,6 +21,7 @@ const props = withDefaults(defineProps<ItemProcedimentaisNavegacaoProps>(), {
 
 export interface ProcedimentalNavegacaoEmits {
   (event: 'apresentarSecao', payload: {uuid: string}): void;
+  (event: 'acordarPai', payload: boolean): void;
 }
 const emit = defineEmits<ProcedimentalNavegacaoEmits>();
 
@@ -40,6 +41,11 @@ const linkRef = ref<HTMLElement | null>(null);
 const handleItemClick = (): void => {
   linkRef.value?.click();
 };
+
+function handleAcordarPai(novoValor: boolean): void {
+  roteiroProcedimental.value.isVisivel = true;
+  emit('acordarPai', novoValor); // Propaga para o componente pai
+}
 </script>
 
 <template>
@@ -103,6 +109,7 @@ const handleItemClick = (): void => {
                   uuid: roteiroProcedimental.anuncio.uuid,
                 })
             "
+            @acordar-pai="handleAcordarPai"
           />
 
           <ItemMenuNavegacao

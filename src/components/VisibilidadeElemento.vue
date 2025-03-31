@@ -12,11 +12,15 @@ const {enviarMensagemVisibilidade} = useVisibilidade(roteiroEmEdicao);
 export interface VisibilidadeElementoProps {
   idSecaoRoteiro: string;
 }
+const emit = defineEmits<{
+  (event: 'acordarPai', novoValor: boolean): void;
+}>();
 
 const props = defineProps<VisibilidadeElementoProps>();
 
 const alternarVisibilidade = async (): Promise<void> => {
   visibilidade.value = !visibilidade.value;
+  emit('acordarPai', visibilidade.value);
   await nextTick();
   if(roteiroEmEdicao.codRoteiroPresidente) {
     enviarMensagemVisibilidade(props.idSecaoRoteiro, visibilidade.value);

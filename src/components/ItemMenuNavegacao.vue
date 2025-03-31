@@ -17,7 +17,7 @@ withDefaults(defineProps<ItemMenuNavegacaoProps>(), {
   isApresentando: false,
 });
 
-const emit = defineEmits(['apresentarSecao']);
+const emit = defineEmits(['apresentarSecao', 'acordarPai']);
 
 const isVisivel = defineModel<boolean>({required: true});
 
@@ -45,6 +45,7 @@ const handleItemClick = () : void => {
       <VisibilidadeElemento
         v-model="isVisivel"
         :id-secao-roteiro="id"
+        @acordar-pai="(novoValor: boolean) => emit('acordarPai', novoValor)"
       />
       <LinkMenuLateral
         ref="linkRef"

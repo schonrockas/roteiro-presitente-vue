@@ -7,7 +7,7 @@ import RoteiroProposicaoNavegacao from '@/components/RoteiroProposicaoNavegacao.
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import {Roteiro} from '@/views/roteiro/domain/roteiro';
 import {Proposicao} from '@/views/ordemDia/types/Proposicao';
-import {nextTick, ref, watch, computed, onMounted, onUnmounted} from 'vue';
+import {nextTick, ref, watch, computed, onMounted, onUnmounted, provide} from 'vue';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import {faTrash} from '@fortawesome/free-solid-svg-icons';
@@ -182,6 +182,14 @@ function verificaSeEstaSendoApresentado(
 
   return uuids.includes(uuidAtual);
 }
+
+function wakeUpParent(novoValor: boolean): void {
+  alert(novoValor);
+   // Se precisar, chame forcarVisibilidadeNosFilhos() para atualizar os filhos
+   // forcarVisibilidadeNosFilhos(novoValor);
+ }
+
+ provide('wakeUpParent', wakeUpParent);
 </script>
 
 <template>
