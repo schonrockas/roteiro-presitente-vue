@@ -96,9 +96,12 @@ const atualizarOradores = async (): Promise<void> => {
 };
 
 const atualizarReuniaoComProcedimentais = async (): Promise<void> => {
-  obterPlaceHoldersReuniaoSelecionada();
+  const reuniao = await obterPlaceHoldersReuniaoSelecionada();
+  const reuniaoSelecionada = store.roteiroEmEdicao.reuniaoSelecionada;
+  await obterRoteiroOrgao(reuniao.codTipoReuniao);
+  store.roteiroEmEdicao.reuniaoSelecionada = reuniaoSelecionada;
+  store.roteiroEmEdicao.substituirPlaceholders(reuniao);
   obterOrdemDiaReuniao();
-
   enviarMensagemAtualizarSlides();
 
   if (store.roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
@@ -174,7 +177,6 @@ watch(
             :processando-inversao-ordem-trabalho="
               processandoInversaoOrdemTrabalho
             "
-            @atualizar-reuniao="atualizarReuniaoComProcedimentais"
             @enviar-atualizacao-campo="
               (payload) => enviarAtualizacaoCampo(payload.uuid, payload.valor)
             "

@@ -16,7 +16,7 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
   isEdicao: ComputedRef<boolean>;
   obterRoteiroParaEdicao: () => void;
   salvar: (showMessage: boolean, resolve?: () => void) => void;
-  obterRoteiroOrgao: () => Promise<void>;
+  obterRoteiroOrgao: (codTipoReuniao?: number) => Promise<void>;
 } {
   const store = useRoteiroStore();
   const {roteiroEmEdicao} = store;
@@ -69,12 +69,13 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
       });
   };
 
-  const obterRoteiroOrgao = async (): Promise<void> => {
+  const obterRoteiroOrgao = async (codTipoReuniao?: number): Promise<void> => {
     if (!usuarioLogado) return;
     try {
       processandoObterRoteiro.value = true;
       const data = await roteiroService.obterRoteiroOrgao(
-        usuarioLogado.getPerfilAtivo()
+        usuarioLogado.getPerfilAtivo(),
+        codTipoReuniao
       );
       store.$reset();
       Object.assign(roteiroEmEdicao, data);
