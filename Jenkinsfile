@@ -32,7 +32,7 @@ pipeline {
                         RUN_TARGET = "build-hom"                        
                     }
                     if (env.ENVIRONMENT == 'PRODUCAO') {                        
-                        KUBERNETES_DIR = "prd"                        
+                        KUBERNETES_DIR = "prod"                        
                         RUN_TARGET = "build-prod"
                     }
                 }
