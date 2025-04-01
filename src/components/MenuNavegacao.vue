@@ -234,11 +234,6 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
 
   return ordemSecoes.find(uuid => uuid !== null) || null;
 }
-
-
-
-
-
 </script>
 
 <template>

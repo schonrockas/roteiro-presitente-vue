@@ -10,11 +10,16 @@ import ItemProcedimentaisNavegacao from '@/components/ItemProcedimentaisNavegaca
 import ItemProcedimentaisNavegacaoDestaque from '@/components/ItemProcedimentaisNavegacaoDestaque.vue';
 import {  watch } from 'vue';
 import { SecaoRoteiro } from '@/core/secaoRoteiro';
+import { useVisibilidade } from '@/composables/useVisibilidadeWs';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
 
 export interface RoteiroProposicaoNavegacaoProps {
   uuidSecaoEmApresentacao?: string;
   forcarVisibilidade?: { valor: boolean; version: number };
 }
+
+const {roteiroEmEdicao} = useRoteiroStore();
+
 
 const props = defineProps<RoteiroProposicaoNavegacaoProps>();
 
@@ -22,6 +27,8 @@ export interface RoteiroProposicaoMenuEmits {
   (event: 'apresentarSecaoRoteiro', payload: {uuidSecaoRoteiro: string}): void;
 }
 const emit = defineEmits<RoteiroProposicaoMenuEmits>();
+
+const {enviarMensagemVisibilidade} = useVisibilidade(roteiroEmEdicao);
 
 const emitApresentarSecao = (uuid: string): void => {
   emit('apresentarSecaoRoteiro', {uuidSecaoRoteiro: uuid});
@@ -37,49 +44,60 @@ watch(() => props.forcarVisibilidade?.version, () => {
   }
 });
 
-function forcarVisibilidadeNosFilhos(novoValor: boolean): void {
-
-  const updateVisibility = (secao: SecaoRoteiro | null | undefined): void => {
-      if (secao) {
-        secao.isVisivel = novoValor;
+const updateVisibility = (obj: SecaoRoteiro | null | undefined | RoteiroProposicao | RoteiroProcedimental,  novoValor: boolean): void => {
+      if (obj) {
+        obj.isVisivel = novoValor;
+        
+        if(roteiroEmEdicao.roteiro){
+          enviarMensagemVisibilidade(
+            obj.uuid,
+            novoValor
+          );
+        }
       }
   };
 
-  updateVisibility(roteiroProposicao.value.ementa);
-  updateVisibility(roteiroProposicao.value.parecerDoRelator);
-  updateVisibility(roteiroProposicao.value.discussao);
-  updateVisibility(roteiroProposicao.value.encerramentoDiscussao);
-  updateVisibility(roteiroProposicao.value.anuncioVotacao);
-  updateVisibility(roteiroProposicao.value.encaminhamento);
-  updateVisibility(roteiroProposicao.value.bancada);
-  updateVisibility(roteiroProposicao.value.votacao);
-  updateVisibility(roteiroProposicao.value.redacaoFinal);
+function forcarVisibilidadeNosFilhos(novoValor: boolean): void {
+
+  updateVisibility(roteiroProposicao.value.ementa, novoValor);
+  updateVisibility(roteiroProposicao.value.parecerDoRelator, novoValor);
+  updateVisibility(roteiroProposicao.value.discussao, novoValor);
+  updateVisibility(roteiroProposicao.value.encerramentoDiscussao, novoValor);
+  updateVisibility(roteiroProposicao.value.anuncioVotacao, novoValor);
+  updateVisibility(roteiroProposicao.value.encaminhamento, novoValor);
+  updateVisibility(roteiroProposicao.value.bancada, novoValor);
+  updateVisibility(roteiroProposicao.value.votacao, novoValor);
+  updateVisibility(roteiroProposicao.value.redacaoFinal, novoValor);
+
 
   Object.values(roteiroProposicao.value.secoesAvulsas).forEach((secoes) => {
-    secoes.forEach(updateVisibility);
+    secoes.forEach((secao) => updateVisibility(secao, novoValor));
   });
 
   Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
         (procedimental: RoteiroProcedimental) => {
-          procedimental.isVisivel = novoValor;
-          updateVisibility(procedimental.anuncio);
-          updateVisibility(procedimental.encaminhamento);
-          updateVisibility(procedimental.orientacaoBancada);
-          updateVisibility(procedimental.votacao);
+          updateVisibility(procedimental, novoValor);
+          updateVisibility(procedimental.anuncio, novoValor);
+          updateVisibility(procedimental.encaminhamento, novoValor);
+          updateVisibility(procedimental.orientacaoBancada, novoValor);
+          updateVisibility(procedimental.votacao, novoValor);
         }
   );
 
   roteiroProposicao.value.destaquesRoteiros.forEach((destaque) => {
-    updateVisibility(destaque.anuncio);
-    updateVisibility(destaque.encaminhamento);
-    updateVisibility(destaque.orientacaoBancada);
-    updateVisibility(destaque.votacao);
+    updateVisibility(destaque.anuncio, novoValor);
+    updateVisibility(destaque.encaminhamento, novoValor);
+    updateVisibility(destaque.orientacaoBancada, novoValor);
+    updateVisibility(destaque.votacao, novoValor);
   });
 }
 
-function handleAcordarPai(): void {
-  roteiroProposicao.value.isVisivel = true;
-}
+// function handleAcordarPai(): void {
+  // roteiroProposicao.value.isVisivel = true;
+// }
+ function handleAcordarPai(): void {
+   updateVisibility(roteiroProposicao.value, true);
+ }
 
 function handleOrdemPai(uuid: string, valor: boolean): void {
   roteiroProposicao.value.roteirosProcedimentais[uuid].anuncio.isVisivel = valor;

@@ -6,6 +6,8 @@ import LinkGroup from '@/components/LinkGroup.vue';
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import OptionsItemMenu from './OptionsItemMenu.vue';
+import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import { useVisibilidade } from '@/composables/useVisibilidadeWs';
 
 export interface ItemProcedimentaisNavegacaoProps {
   uuidSecaoEmApresentacao?: string;
@@ -43,14 +45,32 @@ const handleItemClick = (): void => {
   linkRef.value?.click();
 };
 
+const {roteiroEmEdicao} = useRoteiroStore();
+
+const {enviarMensagemVisibilidade} = useVisibilidade(roteiroEmEdicao);
+
+
+const updateVisibility = (obj: RoteiroProcedimental, novoValor: boolean): void => {
+      if (obj) {
+        obj.isVisivel = novoValor;
+        
+        if(roteiroEmEdicao.roteiro){
+          enviarMensagemVisibilidade(
+            obj.uuid,
+            novoValor
+          );
+        }
+      }
+  };
+
 function handleAcordarPai(): void {
+  updateVisibility(roteiroProcedimental.value, true);
   roteiroProcedimental.value.isVisivel = true;
   emit('acordarPai');
 }
 
 function handleOrdemPai(novoValor: boolean): void {
   roteiroProcedimental.value.isVisivel = novoValor;
-  console.log('emitindo ordem pai', novoValor);
   emit('ordemPai', novoValor);
 }
 </script>

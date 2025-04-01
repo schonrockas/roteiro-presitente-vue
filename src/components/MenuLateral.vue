@@ -47,7 +47,6 @@ const handleRoteirosSalvos = (): void => {
 
 const handleScroll = (): void => {
   const container = document.querySelector('.nav-scrollable-container');
-  alert('');
   if (container) {
     const event = new Event('scroll');
     container.dispatchEvent(event);
