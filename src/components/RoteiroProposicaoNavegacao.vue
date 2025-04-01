@@ -5,21 +5,23 @@ import {
 } from '@/views/ordemDia/types/Proposicao';
 import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
 import ItemSecaoAvulsaNavegacao from '@/components/ItemSecaoAvulsaNavegacao.vue';
-import {RoteiroProcedimental, TipoProcedimental} from '@/views/ordemDia/types/Procedimental';
+import {
+  RoteiroProcedimental,
+  TipoProcedimental,
+} from '@/views/ordemDia/types/Procedimental';
 import ItemProcedimentaisNavegacao from '@/components/ItemProcedimentaisNavegacao.vue';
 import ItemProcedimentaisNavegacaoDestaque from '@/components/ItemProcedimentaisNavegacaoDestaque.vue';
-import {  watch } from 'vue';
-import { SecaoRoteiro } from '@/core/secaoRoteiro';
-import { useVisibilidade } from '@/composables/useVisibilidadeWs';
-import { useRoteiroStore } from '@/stores/useRoteiroStore';
+import {watch} from 'vue';
+import {SecaoRoteiro} from '@/core/secaoRoteiro';
+import {useVisibilidade} from '@/composables/useVisibilidadeWs';
+import {useRoteiroStore} from '@/stores/useRoteiroStore';
 
 export interface RoteiroProposicaoNavegacaoProps {
   uuidSecaoEmApresentacao?: string;
-  forcarVisibilidade?: { valor: boolean; version: number };
+  forcarVisibilidade?: {valor: boolean; version: number};
 }
 
 const {roteiroEmEdicao} = useRoteiroStore();
-
 
 const props = defineProps<RoteiroProposicaoNavegacaoProps>();
 
@@ -38,27 +40,34 @@ const roteiroProposicao = defineModel<RoteiroProposicao>({
   required: true,
 });
 
-watch(() => props.forcarVisibilidade?.version, () => {
-  if (typeof props.forcarVisibilidade?.valor === 'boolean') {
-    forcarVisibilidadeNosFilhos(props.forcarVisibilidade.valor);
+watch(
+  () => props.forcarVisibilidade?.version,
+  () => {
+    if (typeof props.forcarVisibilidade?.valor === 'boolean') {
+      forcarVisibilidadeNosFilhos(props.forcarVisibilidade.valor);
+    }
   }
-});
+);
 
-const updateVisibility = (obj: SecaoRoteiro | null | undefined | RoteiroProposicao | RoteiroProcedimental,  novoValor: boolean): void => {
-      if (obj) {
-        obj.isVisivel = novoValor;
-        
-        if(roteiroEmEdicao.roteiro){
-          enviarMensagemVisibilidade(
-            obj.uuid,
-            novoValor
-          );
-        }
-      }
-  };
+const updateVisibility = (
+  obj:
+    | SecaoRoteiro
+    | null
+    | undefined
+    | RoteiroProposicao
+    | RoteiroProcedimental,
+  novoValor: boolean
+): void => {
+  if (obj) {
+    obj.isVisivel = novoValor;
+
+    if (roteiroEmEdicao.roteiro) {
+      enviarMensagemVisibilidade(obj.uuid, novoValor);
+    }
+  }
+};
 
 function forcarVisibilidadeNosFilhos(novoValor: boolean): void {
-
   updateVisibility(roteiroProposicao.value.ementa, novoValor);
   updateVisibility(roteiroProposicao.value.parecerDoRelator, novoValor);
   updateVisibility(roteiroProposicao.value.discussao, novoValor);
@@ -69,19 +78,18 @@ function forcarVisibilidadeNosFilhos(novoValor: boolean): void {
   updateVisibility(roteiroProposicao.value.votacao, novoValor);
   updateVisibility(roteiroProposicao.value.redacaoFinal, novoValor);
 
-
   Object.values(roteiroProposicao.value.secoesAvulsas).forEach((secoes) => {
     secoes.forEach((secao) => updateVisibility(secao, novoValor));
   });
 
   Object.values(roteiroProposicao.value.roteirosProcedimentais).forEach(
-        (procedimental: RoteiroProcedimental) => {
-          updateVisibility(procedimental, novoValor);
-          updateVisibility(procedimental.anuncio, novoValor);
-          updateVisibility(procedimental.encaminhamento, novoValor);
-          updateVisibility(procedimental.orientacaoBancada, novoValor);
-          updateVisibility(procedimental.votacao, novoValor);
-        }
+    (procedimental: RoteiroProcedimental) => {
+      updateVisibility(procedimental, novoValor);
+      updateVisibility(procedimental.anuncio, novoValor);
+      updateVisibility(procedimental.encaminhamento, novoValor);
+      updateVisibility(procedimental.orientacaoBancada, novoValor);
+      updateVisibility(procedimental.votacao, novoValor);
+    }
   );
 
   roteiroProposicao.value.destaquesRoteiros.forEach((destaque) => {
@@ -93,17 +101,23 @@ function forcarVisibilidadeNosFilhos(novoValor: boolean): void {
 }
 
 // function handleAcordarPai(): void {
-  // roteiroProposicao.value.isVisivel = true;
+// roteiroProposicao.value.isVisivel = true;
 // }
- function handleAcordarPai(): void {
-   updateVisibility(roteiroProposicao.value, true);
- }
+function handleAcordarPai(): void {
+  updateVisibility(roteiroProposicao.value, true);
+}
 
 function handleOrdemPai(uuid: string, valor: boolean): void {
-  roteiroProposicao.value.roteirosProcedimentais[uuid].anuncio.isVisivel = valor;
-  roteiroProposicao.value.roteirosProcedimentais[uuid].encaminhamento.isVisivel = valor;
-  roteiroProposicao.value.roteirosProcedimentais[uuid].orientacaoBancada.isVisivel = valor;
-  roteiroProposicao.value.roteirosProcedimentais[uuid].votacao.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].anuncio.isVisivel =
+    valor;
+  roteiroProposicao.value.roteirosProcedimentais[
+    uuid
+  ].encaminhamento.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[
+    uuid
+  ].orientacaoBancada.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].votacao.isVisivel =
+    valor;
 }
 </script>
 
@@ -152,9 +166,14 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       :titulo="`Requerimento de VOTAÇÃO NOMINAL RETIRADA DE PAUTA`"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
       @acordar-pai="handleAcordarPai"
-      @ordem-pai="(novoValor) => {
-        handleOrdemPai(TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA, novoValor);
-      }"
+      @ordem-pai="
+        (novoValor) => {
+          handleOrdemPai(
+            TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA,
+            novoValor
+          );
+        }
+      "
     />
 
     <ItemProcedimentaisNavegacao
@@ -173,9 +192,11 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       :titulo="`Requerimento de RETIRADA DE PAUTA`"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
       @acordar-pai="handleAcordarPai"
-      @ordem-pai="(novoValor) => {
-        handleOrdemPai(TipoProcedimental.RETIRADA_PAUTA, novoValor);
-      }"
+      @ordem-pai="
+        (novoValor) => {
+          handleOrdemPai(TipoProcedimental.RETIRADA_PAUTA, novoValor);
+        }
+      "
     />
 
     <ItemSecaoAvulsaNavegacao
@@ -308,32 +329,6 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       @acordar-pai="handleAcordarPai"
     />
 
-    <ItemMenuNavegacao
-      :id="roteiroProposicao.anuncioVotacao.uuid"
-      v-model="roteiroProposicao.anuncioVotacao.isVisivel"
-      :is-apresentando="
-        uuidSecaoEmApresentacao === roteiroProposicao.anuncioVotacao.uuid
-      "
-      :enable-collapse="false"
-      :titulo="roteiroProposicao.anuncioVotacao.titulo"
-      :ancora="roteiroProposicao.anuncioVotacao.uuid"
-      @apresentar-secao="
-        () => emitApresentarSecao(roteiroProposicao.anuncioVotacao.uuid)
-      "
-      @acordar-pai="handleAcordarPai"
-    />
-
-    <ItemSecaoAvulsaNavegacao
-      :secoes-avulsas="
-        roteiroProposicao.secoesAvulsas[
-          PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO
-        ]
-      "
-      :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
-      @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
-      @acordar-pai="handleAcordarPai"
-    />
-
     <ItemProcedimentaisNavegacao
       v-if="
         roteiroProposicao.roteirosProcedimentais[
@@ -367,6 +362,32 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       :uuid-secao-em-apresentacao="uuidSecaoEmApresentacao"
       :titulo="`Requerimento de ADIAMENTO DA VOTAÇÃO`"
       @apresentar-secao="(payload) => emitApresentarSecao(payload.uuid)"
+      @acordar-pai="handleAcordarPai"
+    />
+
+    <ItemMenuNavegacao
+      :id="roteiroProposicao.anuncioVotacao.uuid"
+      v-model="roteiroProposicao.anuncioVotacao.isVisivel"
+      :is-apresentando="
+        uuidSecaoEmApresentacao === roteiroProposicao.anuncioVotacao.uuid
+      "
+      :enable-collapse="false"
+      :titulo="roteiroProposicao.anuncioVotacao.titulo"
+      :ancora="roteiroProposicao.anuncioVotacao.uuid"
+      @apresentar-secao="
+        () => emitApresentarSecao(roteiroProposicao.anuncioVotacao.uuid)
+      "
+      @acordar-pai="handleAcordarPai"
+    />
+
+    <ItemSecaoAvulsaNavegacao
+      :secoes-avulsas="
+        roteiroProposicao.secoesAvulsas[
+          PosSecaoAvulsaoProposicao.SECOES_ANUNCIO_VOTACAO
+        ]
+      "
+      :cod-secao-em-apresentacao="uuidSecaoEmApresentacao"
+      @apresentar-secao="(uuid) => emitApresentarSecao(uuid)"
       @acordar-pai="handleAcordarPai"
     />
 
@@ -458,7 +479,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     <ItemProcedimentaisNavegacaoDestaque
       v-if="
         roteiroProposicao.destaquesRoteiros &&
-          roteiroProposicao.destaquesRoteiros.length > 0
+        roteiroProposicao.destaquesRoteiros.length > 0
       "
       v-model="roteiroProposicao.destaquesRoteiros"
       :uuid-secao-roteiro-em-apresentacao="uuidSecaoEmApresentacao"
