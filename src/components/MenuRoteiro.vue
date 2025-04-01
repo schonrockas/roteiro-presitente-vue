@@ -202,10 +202,6 @@ const {isApresentando, slidesEmApresentacao} = useHandleApresentacao();
 </template>
 
 <style scoped>
-.menu-rodape {
-  position: relative;
-}
-
 .slide-indicator {
   position: fixed;
   left: 10px;
