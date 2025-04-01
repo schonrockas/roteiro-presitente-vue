@@ -1,25 +1,26 @@
 <script setup lang="ts">
-import {onBeforeUnmount, onMounted, ref, watch} from 'vue';
+import {onBeforeUnmount, onMounted, watch} from 'vue';
 import RoteiroForm from '@/views/roteiro/components/RoteiroForm.vue';
 import {storeToRefs} from 'pinia';
 import {useModeloStore} from '@/stores/useModeloStore';
 import {useRoteiroModeloApi} from './composables/UseRoteiroModeloApi';
 import PlaceholdersInfo from './components/PlaceholdersInfo.vue';
 import {RoteiroPresidentePlaceholders} from './domain/RoteiroPresidentePlaceholders';
-import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import ModeloSelect from './components/ModelosSelect.vue';
 import CollapsibleCard from '@/components/CollapsibleCard.vue';
 
-const tipoReuniaoSelecionada = ref<number | null>(null);
-const tiposReuniao = ref<SelectOption[]>([]);
-
 const {roteiroPresidente} = storeToRefs(useModeloStore());
 
-const {processando, obterModeloRoteiro, salvar, obterTiposReuniao} =
-  useRoteiroModeloApi(roteiroPresidente);
+const {
+  processando,
+  obterModeloRoteiro,
+  salvar,
+  obterTiposReuniao,
+  tipoReuniaoSelecionada,
+  tiposReuniao,
+} = useRoteiroModeloApi(roteiroPresidente);
 
 onMounted(async () => {
-  await obterModeloRoteiro(tipoReuniaoSelecionada.value);
   tiposReuniao.value = await obterTiposReuniao();
 });
 
@@ -47,7 +48,6 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="roteiro-modelo-container">
-    <!-- Using CollapsibleCard for configuration section -->
     <CollapsibleCard
       title="Configuração do Roteiro"
       :initially-expanded="true"
@@ -90,7 +90,6 @@ onBeforeUnmount(() => {
         <PlaceholdersInfo :placeholders="RoteiroPresidentePlaceholders" />
       </CollapsibleCard>
 
-      <!-- Using CollapsibleCard for content section -->
       <CollapsibleCard
         title="Conteúdo do Roteiro"
         class="mt-4"
