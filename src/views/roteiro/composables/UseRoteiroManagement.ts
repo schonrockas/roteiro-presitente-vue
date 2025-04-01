@@ -79,6 +79,7 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
       );
       store.$reset();
       Object.assign(roteiroEmEdicao, data);
+      roteiroEmEdicao.codRoteiroPresidente = codRoteiroPresidente || null;
       TextoCancelamento[MotivoCancelamento.Padrao] =
         store.roteiroEmEdicao.roteiro.encerramento.valor;
     } catch (error) {
