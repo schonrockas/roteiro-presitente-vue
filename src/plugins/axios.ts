@@ -21,10 +21,6 @@ client.interceptors.response.use(
     return response;
   },
   async (error) => {
-    if (isUnauthenticated(error)) {
-      window.location.href = '/login';
-      return Promise.reject(error);
-    }
     if (isUnauthorized(error)) {
       window.location.href = '/forbidden';
       return Promise.reject(error);
@@ -69,15 +65,9 @@ export function tratarErroPadrao(error): string {
 export function isUnauthorized(error): boolean {
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<ErrorResponse>;
-    return axiosError.response?.status === 403;
-  }
-  return false;
-}
-
-export function isUnauthenticated(error): boolean {
-  if (axios.isAxiosError(error)) {
-    const axiosError = error as AxiosError<ErrorResponse>;
-    return axiosError.response?.status === 401;
+    return (
+      axiosError.response?.status === 401 || axiosError.response?.status === 403
+    );
   }
   return false;
 }
