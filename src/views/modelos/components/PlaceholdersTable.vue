@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {ref} from 'vue';
-import {Placeholder} from '../domain/ProposicaoPlaceholders';
 import CopyIcon from 'vue-material-design-icons/ContentCopy.vue';
-import {BTable, BTooltip} from 'bootstrap-vue-next';
+import {BTooltip} from 'bootstrap-vue-next';
+import {Placeholder} from '../types';
 
 export interface PlaceholderProps {
   placeholder: Placeholder[];
@@ -11,6 +11,7 @@ export interface PlaceholderProps {
 const props = defineProps<PlaceholderProps>();
 
 const copiado = ref<string | null>(null);
+const tooltipVisible = ref<number | null>(null);
 
 const emit = defineEmits(['error']);
 
@@ -27,133 +28,206 @@ const copiarTexto = (texto: string): void => {
       emit('error', 'Erro ao copiar texto.');
     });
 };
+
+const showTooltip = (index: number): void => {
+  tooltipVisible.value = index;
+};
+
+const hideTooltip = (): void => {
+  tooltipVisible.value = null;
+};
 </script>
 
 <template>
-  <BTable
-    striped
-    :items="props.placeholder"
-    :fields="[
-      {key: 'placeholder', label: 'Placeholder'},
-      {key: 'description', label: 'Descrição'},
-    ]"
-  >
-    <template #cell(placeholder)="data">
-      <div class="tooltip-wrapper">
-        <BTooltip
-          :target="'tooltip-icon-' + data.index"
-          placement="top"
-          custom-class="custom-tooltip"
+  <div class="placeholders-list">
+    <div
+      v-for="(item, index) in props.placeholder"
+      :key="index"
+      class="placeholder-item"
+    >
+      <div class="placeholder-content">
+        <button
+          class="copy-button"
+          @click="copiarTexto(item.placeholder)"
+          title="Copiar"
         >
-          <div class="tooltip-content">
-            <span
-              v-for="(line, index) in data.item.examples.split('\n')"
-              :key="index"
-            >
-              {{ line }}
-              <br />
-            </span>
-          </div>
-        </BTooltip>
-        <div class="placeholder-container">
-          <div class="tooltip-icon-container">
-            <button
-              class="copy-button"
-              @click="copiarTexto(data.value)"
-            >
-              <CopyIcon :size="20" />
-            </button>
-            <span class="placeholder-text">{{ data.value }}</span>
-          </div>
+          <CopyIcon :size="18" />
+        </button>
+
+        <div class="placeholder-text">
+          {{ item.placeholder }}
+        </div>
+
+        <div class="info-icon-container">
           <font-awesome-icon
-            :id="'tooltip-icon-' + data.index"
             :icon="['fas', 'circle-question']"
-            class="tooltip-icon"
+            class="info-icon"
+            :id="'tooltip-trigger-' + index"
+            @mouseenter="showTooltip(index)"
+            @mouseleave="hideTooltip()"
           />
         </div>
-        <small
-          v-if="copiado === data.value"
-          class="text-success mt-1"
+
+        <BTooltip
+          :id="'tooltip-' + index"
+          :target="'tooltip-trigger-' + index"
+          placement="right"
+          triggers="hover"
+          custom-class="info-tooltip"
+          :show="tooltipVisible === index"
         >
-          Copiado para a área de transferência!
-        </small>
+          <div class="tooltip-content">
+            <div class="tooltip-description">
+              <strong>Descrição:</strong>
+              {{ item.description }}
+            </div>
+            <div class="tooltip-examples">
+              <strong>Exemplos:</strong>
+              <div class="examples-list">
+                <div
+                  v-for="(line, lineIndex) in item.examples.split('\n')"
+                  :key="lineIndex"
+                  class="example-item"
+                >
+                  {{ line }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </BTooltip>
       </div>
-    </template>
-  </BTable>
+
+      <small
+        v-if="copiado === item.placeholder"
+        class="copy-feedback"
+      >
+        Copiado!
+      </small>
+    </div>
+  </div>
 </template>
 
 <style lang="css" scoped>
-.menu-items {
-  margin-left: 5px;
-  padding-bottom: 100px;
+.placeholders-list {
+  width: 100%;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  overflow: hidden;
 }
-.tooltip-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start; /* Alinha à esquerda */
+
+.placeholder-item {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e9ecef;
   position: relative;
 }
 
-.placeholder-container {
+.placeholder-item:last-child {
+  border-bottom: none;
+}
+
+.placeholder-item:nth-child(odd) {
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+.placeholder-content {
   display: flex;
   align-items: center;
-  justify-content: space-between; /* Distribui o espaço entre os elementos */
-  width: 100%; /* Garante que o container ocupe toda a largura disponível */
+  gap: 8px;
 }
 
-.tooltip-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  position: relative;
-}
-
-.tooltip-icon-container {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.tooltip-icon {
+.placeholder-text {
+  font-family: monospace;
   font-size: 14px;
-  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  background-color: rgba(0, 0, 0, 0.04);
+  flex-grow: 1;
 }
 
-.custom-tooltip {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  transform: translateY(-4px);
-  white-space: pre-line;
-  background: #fff;
-  color: #333;
-  padding: 6px 10px;
-  border-radius: 5px;
-  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.2);
-  max-width: 250px;
-  text-align: left;
+.info-icon-container {
+  display: flex;
+  align-items: center;
 }
 
-.tooltip-content {
-  display: block;
+.info-icon {
+  color: #6c757d;
+  cursor: help;
+  font-size: 16px;
 }
+
+.info-icon:hover {
+  color: #0d6efd;
+}
+
 .copy-button {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 16px;
-  color: #007bff;
-  padding: 0;
-  margin-left: auto;
+  color: #0d6efd;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 .copy-button:hover {
-  color: #0056b3;
+  background-color: rgba(13, 110, 253, 0.1);
+  color: #0d6efd;
 }
 
-small.text-success {
-  display: block;
+.copy-feedback {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #198754;
+  background-color: rgba(25, 135, 84, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
   font-size: 12px;
-  text-align: right;
+  animation: fadeIn 0.3s;
+}
+
+:deep(.info-tooltip) {
+  max-width: 300px;
+  padding: 10px;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  border-radius: 6px;
+  color: #212529;
+}
+
+.tooltip-content {
+  text-align: left;
+}
+
+.tooltip-description {
+  margin-bottom: 8px;
+}
+
+.examples-list {
+  margin-top: 4px;
+  border-left: 3px solid #e9ecef;
+  padding-left: 10px;
+}
+
+.example-item {
+  padding: 2px 0;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 </style>
