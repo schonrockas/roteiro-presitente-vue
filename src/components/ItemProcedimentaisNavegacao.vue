@@ -84,7 +84,6 @@ function handleOrdemPai(novoValor: boolean): void {
           ? 'nav-item sub-title flex-container item-procedimental'
           : ''
       "
-      @click="handleItemClick"
     >
       <LinkGroup
         :id="`${roteiroProcedimental.uuid}`"
@@ -92,7 +91,10 @@ function handleOrdemPai(novoValor: boolean): void {
         :abrir-collapse="isApresentandoProcedimental"
       >
         <template #link-pai>
-          <div class="d-flex justify-content-between align-items-center w-100">
+          <div
+            class="d-flex justify-content-between align-items-center w-100"
+            @click="handleItemClick"
+          >
             <div class="mr-auto">
               <VisibilidadeElemento
                 v-model="roteiroProcedimental.isVisivel"
