@@ -6,6 +6,7 @@ import AuthService from '@/auth/AuthService';
 import UsuarioService from '@/models/usuario/services/UsuarioService';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {isUnauthorized} from '@/plugins/axios';
+import {useLocalStorage} from '@vueuse/core';
 
 const Forbidden = (): Promise<typeof import('@/auth/Forbidden.vue')> =>
   import('@/auth/Forbidden.vue');
@@ -44,14 +45,15 @@ router.beforeEach(async (to, from, next) => {
         const usuario = await UsuarioService.criarUsuario(oidcUser);
 
         usuarioStore.setUsuario(usuario);
-        return next('/');
+        const nextPath = useLocalStorage('nextPath', '/').value;
+        return next(nextPath);
       }
     } catch (error) {
       if (isUnauthorized(error)) {
         return next('/forbidden');
       }
       console.error(error);
-      return next('/error');
+      AuthService.signIn();
     }
   }
 
@@ -65,6 +67,9 @@ router.beforeEach(async (to, from, next) => {
     try {
       const user = await AuthService.getUser();
       if (!user) {
+        if (to.fullPath !== '/') {
+          useLocalStorage('nextPath', to.fullPath);
+        }
         AuthService.signIn();
       }
     } catch (error) {

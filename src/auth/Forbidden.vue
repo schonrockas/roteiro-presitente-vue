@@ -6,8 +6,8 @@
       </div>
       <h1>Acesso não autorizado</h1>
       <p>
-        Você não tem permissão para acessar o sistema, pois não possui perfil de
-        plenário, nem de comissão.
+        Você não tem permissão para acessar o sistema, pois não possui perfis
+        associados ao plenário e nem à comissão.
       </p>
       <p class="suggestion">
         Por favor, entre em contato com o administrador para solicitar acesso.

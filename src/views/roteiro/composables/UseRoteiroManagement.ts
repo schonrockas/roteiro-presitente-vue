@@ -75,10 +75,8 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
         usuarioLogado.getPerfilAtivo(),
         codTipoReuniao
       );
-
       data.codRoteiroPresidente = codRoteiroPresidente || null;
       data.roteiro.apelido = store.roteiroEmEdicao.roteiro.apelido;
-
       Object.assign(store.roteiroEmEdicao, data);
       TextoCancelamento[MotivoCancelamento.Padrao] =
         store.roteiroEmEdicao.roteiro.encerramento.valor;
