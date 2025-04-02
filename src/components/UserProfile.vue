@@ -2,6 +2,7 @@
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {watch, onMounted, computed} from 'vue';
 import AuthService from '@/auth/AuthService';
+import axios from '@/plugins/axios';
 
 const store = useUsuarioStore();
 
@@ -33,7 +34,9 @@ onMounted(() => {
 });
 
 const sair = (): void => {
-  AuthService.signOut();
+  axios.post('/v1/auth/logout').then(() => {
+    AuthService.signOut();
+  });
 };
 </script>
 
