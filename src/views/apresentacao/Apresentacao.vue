@@ -119,7 +119,11 @@ const nextSlide = (): void => {
   } else {
     currentSlide.value = 0;
   }
-  enviarApresentandoMessage(slides.value[currentSlide.value]);
+  enviarApresentandoMessage(
+    slides.value[currentSlide.value],
+    currentSlide.value,
+    slides.value.length
+  );
   enviarMensagemProximoSlide(currentSlide.value);
   if (slideContent.value) {
     slideContent.value.scrollTo(0, 0);
@@ -132,7 +136,11 @@ const prevSlide = (): void => {
   } else {
     currentSlide.value = slides.value.length - 1;
   }
-  enviarApresentandoMessage(slides.value[currentSlide.value]);
+  enviarApresentandoMessage(
+    slides.value[currentSlide.value],
+    currentSlide.value,
+    slides.value.length
+  );
   enviarMensagemProximoSlide(currentSlide.value);
   if (slideContent.value) {
     slideContent.value.scrollTo(0, 0);
@@ -165,7 +173,11 @@ const handleVisibilidadeApresentacao = (
     if (index !== -1 && index <= currentSlide.value) {
       currentSlide.value++;
     }
-    enviarApresentandoMessage(slides.value[currentSlide.value]);
+    enviarApresentandoMessage(
+      slides.value[currentSlide.value],
+      currentSlide.value,
+      slides.value.length
+    );
     return;
   }
 
@@ -180,7 +192,11 @@ const handleVisibilidadeApresentacao = (
       }
       i--;
 
-      enviarApresentandoMessage(slides.value[currentSlide.value]);
+      enviarApresentandoMessage(
+        slides.value[currentSlide.value],
+        currentSlide.value,
+        slides.value.length
+      );
     }
   }
 };
@@ -191,7 +207,11 @@ const handleAvancarParaSlide = (mensagem: AvancarSlideMessage): void => {
   slides.value.forEach((slide, index) => {
     if (slide.uuid === mensagem.uuidSecaoRoteiro) {
       currentSlide.value = index;
-      enviarApresentandoMessage(slides.value[currentSlide.value]);
+      enviarApresentandoMessage(
+        slides.value[currentSlide.value],
+        currentSlide.value,
+        slides.value.length
+      );
       if (slideContent.value) {
         slideContent.value.scrollTo(0, 0);
       }
@@ -218,7 +238,11 @@ const toSlide = (uuid: string): void => {
   slides.value.forEach((slide, index) => {
     if (slide.uuid === uuid) {
       currentSlide.value = index;
-      enviarApresentandoMessage(slides.value[currentSlide.value]);
+      enviarApresentandoMessage(
+        slides.value[currentSlide.value],
+        currentSlide.value,
+        slides.value.length
+      );
       return;
     }
   });
@@ -285,7 +309,11 @@ const handleExclusaoSecaoAvulsa = (mensagem): void => {
     currentSlide.value--;
   }
 
-  enviarApresentandoMessage(slides.value[currentSlide.value]);
+  enviarApresentandoMessage(
+    slides.value[currentSlide.value],
+    currentSlide.value,
+    slides.value.length
+  );
 };
 
 const handleMensagemProximoSlide = (mensagem: ProximoSlideMessage): void => {
@@ -297,17 +325,25 @@ const handleMensagemProximoSlide = (mensagem: ProximoSlideMessage): void => {
 const handleMensagemAck = (mensagem: AckMessage): void => {
   if (mensagem.sessionId === sessionId.value) return;
 
-  enviarApresentandoMessage(slides.value[currentSlide.value]);
+  enviarApresentandoMessage(
+    slides.value[currentSlide.value],
+    currentSlide.value,
+    slides.value.length
+  );
   enviarMensagemProximoSlide(currentSlide.value);
 };
 
 const pararApresentacao = (): void => {
-  enviarApresentandoMessage({
-    uuid: '',
-    titulo: '',
-    valor: '',
-    isVisivel: true,
-  });
+  enviarApresentandoMessage(
+    {
+      uuid: '',
+      titulo: '',
+      valor: '',
+      isVisivel: true,
+    },
+    0,
+    0
+  );
 };
 
 const handleMensagemPararApresentacao = (
@@ -316,13 +352,21 @@ const handleMensagemPararApresentacao = (
   if (mensagem.sessionId === sessionId.value) return;
 
   if (mensagem.uuidSecaoRoteiro === '') {
-    enviarApresentandoMessage(slides.value[currentSlide.value]);
+    enviarApresentandoMessage(
+      slides.value[currentSlide.value],
+      currentSlide.value,
+      slides.value.length
+    );
   }
 };
 
 const handleRecalcularSlides = async (): Promise<void> => {
   await obterRoteiroParaEdicao();
-  enviarApresentandoMessage(slides.value[currentSlide.value]);
+  enviarApresentandoMessage(
+    slides.value[currentSlide.value],
+    currentSlide.value,
+    slides.value.length
+  );
 };
 
 onMounted(async () => {
@@ -379,7 +423,11 @@ onMounted(async () => {
   }
 
   enviarMensagemAck();
-  enviarApresentandoMessage(slides.value[currentSlide.value]);
+  enviarApresentandoMessage(
+    slides.value[currentSlide.value],
+    currentSlide.value,
+    slides.value.length
+  );
 });
 
 onUnmounted(() => {

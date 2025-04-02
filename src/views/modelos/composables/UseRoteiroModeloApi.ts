@@ -14,12 +14,18 @@ export const useRoteiroModeloApi = (
   obterModeloRoteiro: (codTipoReuniao?: number | null) => Promise<void>;
   salvar: (codTipoReuniao: number) => Promise<void>;
   obterTiposReuniao: () => Promise<SelectOption[]>;
+  tipoReuniaoSelecionada: Ref<number | null>;
+  tiposReuniao: Ref<SelectOption[]>;
 } => {
   const msg = useCustomToast();
 
   const {usuarioLogado} = storeToRefs(useUsuarioStore());
 
   const processando = ref(false);
+
+  const tipoReuniaoSelecionada = ref<number | null>(null);
+
+  const tiposReuniao = ref<SelectOption[]>([]);
 
   const obterModeloRoteiro = async (
     codTipoReuniao?: number | null
@@ -76,8 +82,9 @@ export const useRoteiroModeloApi = (
 
   watch(
     () => usuarioLogado.value?.getPerfilAtivo(),
-    () => {
-      obterModeloRoteiro();
+    async () => {
+      tiposReuniao.value = await obterTiposReuniao();
+      tipoReuniaoSelecionada.value = null;
     }
   );
 
@@ -86,5 +93,7 @@ export const useRoteiroModeloApi = (
     obterModeloRoteiro,
     salvar,
     obterTiposReuniao,
+    tipoReuniaoSelecionada,
+    tiposReuniao,
   };
 };

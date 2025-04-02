@@ -10,6 +10,7 @@ import 'vue-pdf-embed/dist/styles/annotationLayer.css';
 import 'vue-pdf-embed/dist/styles/textLayer.css';
 import {generatePDF} from '../views/pdf/gerarPdf';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
+import {useHandleApresentacao} from '@/composables/useHandleApresentacao';
 
 export interface MenuRoteiroProps {
   processando?: boolean;
@@ -63,10 +64,23 @@ const copiarLink = (): void => {
 const fecharCampoCompartilhar = (): void => {
   mostrarLinkCompartilhar.value = false;
 };
+
+const {isApresentando, slidesEmApresentacao} = useHandleApresentacao();
 </script>
 
 <template>
   <div class="menu-rodape">
+    <div
+      v-if="slidesEmApresentacao && isApresentando"
+      class="slide-indicator"
+    >
+      <div class="slide-indicator-content">
+        <div class="slide-indicator-dot" />
+        Slide {{ slidesEmApresentacao.slideAtual }}/{{
+          slidesEmApresentacao.totalSlides
+        }}
+      </div>
+    </div>
     <div class="menu-grid">
       <button
         type="button"
@@ -188,5 +202,47 @@ const fecharCampoCompartilhar = (): void => {
 </template>
 
 <style scoped>
-/* Remova os estilos relacionados ao rodapé e botões */
+.slide-indicator {
+  position: fixed;
+  left: 10px;
+  bottom: 70px;
+  z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.slide-indicator-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slide-indicator-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ff5252;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    background-color: #ff5252;
+    box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.7);
+  }
+  70% {
+    background-color: #ff7676;
+    box-shadow: 0 0 0 6px rgba(255, 82, 82, 0);
+  }
+  100% {
+    background-color: #ff5252;
+    box-shadow: 0 0 0 0 rgba(255, 82, 82, 0);
+  }
+}
 </style>

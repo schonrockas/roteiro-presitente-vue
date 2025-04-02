@@ -6,6 +6,8 @@ import {SecaoRoteiro} from '@/core/secaoRoteiro';
 export type ApresentacaoMessage = {
   sessionId: string;
   uuidSecaoRoteiro: string;
+  slideAtual: number;
+  totalSlides: number;
 };
 
 export type AvancarSlideMessage = {
@@ -22,6 +24,13 @@ type AvancarSlideParam = Omit<AvancarSlideMessage, 'sessionId'>;
 
 const secaoRoteiroEmApresentacao = ref<string | undefined>();
 
+export type SlidesEmApresentacao = {
+  slideAtual: number;
+  totalSlides: number;
+};
+
+const slidesEmApresentacao = ref<SlidesEmApresentacao>();
+
 export type AckMessage = {
   sessionId: string;
 };
@@ -32,7 +41,9 @@ export type AtualizarSlidesMessage = {
 };
 
 export type EnviarApresentandoMessageType = (
-  conteudoSlide: SecaoRoteiro
+  conteudoSlide: SecaoRoteiro,
+  slideAtual: number,
+  totalSlides: number
 ) => void;
 export type HandleMensagemApresentacaoType = (
   message: ApresentacaoMessage
@@ -65,22 +76,33 @@ export function useHandleApresentacao(
   enviarMensagemProximoSlide: EnviarMensagemProximoSlideType;
   enviarMensagemAck: EnviarMensagemAckType;
   enviarMensagemAtualizarSlides: EnviarMensagemAtualizarSlidesType;
+  slidesEmApresentacao: SlidesEmApresentacao;
 } {
   const topicoApresentacao = computed(
     () =>
       `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao`
   );
 
-  const enviarApresentandoMessage = (conteudoSlide: SecaoRoteiro): void => {
+  const enviarApresentandoMessage = (
+    conteudoSlide: SecaoRoteiro,
+    slideAtual: number,
+    totalSlides: number
+  ): void => {
     if (roteiro?.codRoteiroPresidente) {
       WebSocketService.sendMessage(topicoApresentacao.value, {
         uuidSecaoRoteiro: conteudoSlide.uuid,
+        slideAtual: slideAtual,
+        totalSlides: totalSlides,
       });
     }
   };
 
   const handleMensagemApresentacao = (message: ApresentacaoMessage): void => {
     secaoRoteiroEmApresentacao.value = message.uuidSecaoRoteiro;
+    slidesEmApresentacao.value = {
+      slideAtual: message.slideAtual + 1,
+      totalSlides: message.totalSlides,
+    };
   };
 
   const setProposicaoEmApresentacao = (uuidSecaoRoteiro: string): void => {
@@ -156,5 +178,6 @@ export function useHandleApresentacao(
     enviarMensagemProximoSlide,
     enviarMensagemAck,
     enviarMensagemAtualizarSlides,
+    slidesEmApresentacao,
   };
 }
