@@ -2,7 +2,7 @@
 import 'animate.css';
 import {useScrollToElement} from '@/composables/useScrollToElement';
 import {useScrollingStore} from '@/stores/useScrollingStore';
-import {computed, nextTick, ref} from 'vue';
+import {nextTick, ref} from 'vue';
 
 const {scrollToElement, removerAllHighlightAnimation} = useScrollToElement();
 
@@ -21,25 +21,17 @@ const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
   disabled: false,
 });
 
-const isEyeDisabled = computed(
-  () => false
-);
-
-// const isEyeDisabled = computed(
-//   () => !menuControlStore.isVisible(props.ancora.replace('anchor-', ''))
-// );
-
 const emit = defineEmits(['keyup', 'blur', 'click']);
 
 const {setScrolledElement, $reset} = useScrollingStore();
 
 const handleClick = async (): Promise<void> => {
   removerAllHighlightAnimation();
-  if (isEyeDisabled.value && props.disabled) return;
+  if (props.disabled) return;
   $reset();
   setScrolledElement(props.ancora);
   await nextTick();
-  scrollToElement(props.ancora, true);
+  scrollToElement(props.ancora);
   emit('click');
 };
 
@@ -58,7 +50,7 @@ defineExpose({
     :class="[
       'btn btn-link',
       props.isApresentando ? 'apresentando' : '',
-      isEyeDisabled || disabled ? 'disabled' : '',
+      disabled ? 'disabled' : '',
     ]"
     :menu-id="props.ancora"
     @click.prevent="handleClick"
