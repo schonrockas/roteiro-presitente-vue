@@ -6,6 +6,8 @@ import {Orador} from '@/views/orador/types/Orador';
 import {TipoListaOrador} from './types/Orador';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import pako from "pako";
+import { useServiceStatus } from '../roteiro/composables/UseServiceStatus';
+
 
 export interface OradoresProps {
   oradores: Orador[] | undefined;
@@ -15,6 +17,9 @@ export interface OradoresProps {
   codProposicao: number;
   tipoListaOrador: TipoListaOrador;
 }
+
+const {isServiceDown} = useServiceStatus();
+
 
 const props = withDefaults(defineProps<OradoresProps>(), {
   isApresentando: false,
@@ -69,6 +74,9 @@ const oradoresContrarios = computed(() => {
 const {usuarioLogado} = useUsuarioStore();
 
 const atualizarOradores = (): void => {
+  if (isServiceDown.value) {    
+    return;
+  }
   isUpdating.value = true;
 
   if (!props.tipoListaOrador) {
