@@ -10,7 +10,6 @@ import roteiroService from '../service/roteiroService';
 import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
 
 export function useRoteiroManagement(codRoteiroPresidente?: string): {
-  roteiroEmEdicao: RoteiroPresidente;
   processandoObterRoteiro: Ref<boolean>;
   processandoMenuLateral: Ref<boolean>;
   isEdicao: ComputedRef<boolean>;
@@ -19,7 +18,6 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
   obterRoteiroOrgao: (codTipoReuniao?: number) => Promise<void>;
 } {
   const store = useRoteiroStore();
-  const {roteiroEmEdicao} = store;
   const {salvarRoteiro} = store;
 
   const router = useRouter();
@@ -38,7 +36,7 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
     axios
       .get<RoteiroPresidente>(`/v1/roteiros/${codRoteiroPresidente}`)
       .then(({data}) => {
-        Object.assign(roteiroEmEdicao, data);
+        Object.assign(store.roteiroEmEdicao, data);
         TextoCancelamento[MotivoCancelamento.Padrao] =
           store.roteiroEmEdicao.roteiro.encerramento.valor;
         return data.reuniaoSelecionada;
@@ -77,9 +75,11 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
         usuarioLogado.getPerfilAtivo(),
         codTipoReuniao
       );
-      store.$reset();
-      Object.assign(roteiroEmEdicao, data);
-      roteiroEmEdicao.codRoteiroPresidente = codRoteiroPresidente || null;
+
+      data.codRoteiroPresidente = codRoteiroPresidente || null;
+      data.roteiro.apelido = store.roteiroEmEdicao.roteiro.apelido;
+
+      Object.assign(store.roteiroEmEdicao, data);
       TextoCancelamento[MotivoCancelamento.Padrao] =
         store.roteiroEmEdicao.roteiro.encerramento.valor;
     } catch (error) {
@@ -90,7 +90,6 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
   };
 
   return {
-    roteiroEmEdicao,
     processandoObterRoteiro,
     processandoMenuLateral,
     isEdicao,
