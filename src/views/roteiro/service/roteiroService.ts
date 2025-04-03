@@ -10,7 +10,9 @@ export default {
     apelido: string,
     fromComissoesTemporarias: boolean,
     limit: number,
-    offset: number
+    offset: number,
+    sort?: string | null,
+    direction?: 'asc' | 'desc' | null,
   }): Promise<{ content: RoteiroItemGrid[], totalElements: number }> {
     return axios.get('/v1/roteiros', {
       params: {
@@ -20,6 +22,8 @@ export default {
         fromComissoesTemporarias: params.fromComissoesTemporarias,
         limit: params.limit,
         pagina: params.offset / params.limit, 
+        sort: params.sort,
+        direction: params.direction
       }
     }).then(res => res.data);
   },

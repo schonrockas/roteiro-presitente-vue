@@ -15,6 +15,8 @@ const dataSelecionada = ref<Date | null>(null);
 const roteiros = ref<RoteiroItemGrid[]>([]);
 const router = useRouter();
 const {showSuccess, showError} = useCustomToast();
+const campoOrdenacao = ref('datRoteiro');
+const direcaoOrdenacao = ref<'asc' | 'desc'>('desc');
 
 const camposTabela: Exclude<TableFieldRaw<RoteiroItemGrid>, string>[] = [
   {key: 'dataCriacao', label: 'Data', sortable: true},
@@ -85,7 +87,9 @@ async function buscarDados(offset?: number,): Promise<void> {
         apelido: apelidoParam,
         fromComissoesTemporarias: usuarioLogado.value.getPerfilAtivo() === CategoriaOrgao.ComissaoTemporaria,
         limit: porPagina,
-        offset: offset ?? 0
+        offset: offset ?? 0,
+        sort: campoOrdenacao.value,
+        direction: direcaoOrdenacao.value
       }
     );
 
@@ -137,8 +141,18 @@ const excluirRoteiro = async (codRoteiroPresidente: string): Promise<void> => {
 
 
 onMounted(() => {
-  buscarDados(10);
+  const offset = (paginaAtual.value - 1) * porPagina;
+  buscarDados(offset);
 });
+
+function aoOrdenar({ key, order }: { key: string; order: 'asc' | 'desc' | null }): void {
+  if (key && order) {
+    campoOrdenacao.value = key;
+    direcaoOrdenacao.value = order;
+    paginaAtual.value = 1;
+    buscarDados(0);
+  }
+}
 </script>
 
 <template>
@@ -186,60 +200,60 @@ onMounted(() => {
     </div>
     
     <div class="d-flex flex-column justify-content-between px-2" style="min-height: 50vh;">
-     
       <BTable
-    :fields="camposTabela"
-    :items="roteiros"
-    class="table"
-    :busy="buscandoDados"
-    busyLoadingText="Buscando roteiros ..."
-    :showEmpty="true"
-  >
-    <template #empty>
-      <div class="text-center">
+        :fields="camposTabela"
+        :items="roteiros"
+        class="table"
+        :busy="buscandoDados"
+        busyLoadingText="Buscando roteiros ..."
+        :showEmpty="true"
+        @sort-changed="aoOrdenar"
+      >
+        <template #empty>
+          <div class="text-center">
         <p class="mt-2">Nenhum roteiro encontrado.</p>
-      </div>
-    </template>
-    <template #cell(acao)="data">
-      <BButton
-        variant="link"
-        class="rounded-pill p-0 px-1 me-3"
-        @click="abrirRoteiro(data.item.codRoteiroPresidente)"
-      >
-        <font-awesome-icon
-          :icon="['fa', 'up-right-from-square']"
-          alt="Abrir roteiro"
-          title="Abrir"
-          style="color: #007bff"
-        />
-      </BButton>
-      <BButton
-        variant="link"
-        class="rounded-pill p-0 me-3"
-        @click="duplicarRoteiro(data.item.codRoteiroPresidente)"
-      >
-        <font-awesome-icon
-          :icon="['fa', 'copy']"
-          alt="Botão duplicar roteiro"
-          title="Duplicar"
-          style="color: #38945b"
-        />
-      </BButton>
-      <BButton
-        variant="link"
-        class="rounded-pill p-0"
-        @click="excluirRoteiro(data.item.codRoteiroPresidente)"
-      >
-        <font-awesome-icon
-          :icon="['fas', 'trash-can']"
-          alt="Excluir roteiro"
-          title="Excluir"
-          style="color: #dc3505"
-        />
-      </BButton>
-      
-    </template>
-  </BTable>
+          </div>
+        </template>
+        <template #cell(acao)="data">
+          <BButton
+            variant="link"
+            class="rounded-pill p-0 px-1 me-3"
+            @click="abrirRoteiro(data.item.codRoteiroPresidente)"
+          >
+            <font-awesome-icon
+              :icon="['fa', 'up-right-from-square']"
+              alt="Abrir roteiro"
+              title="Abrir"
+              style="color: #007bff"
+            />
+          </BButton>
+          <BButton
+            variant="link"
+            class="rounded-pill p-0 me-3"
+            @click="duplicarRoteiro(data.item.codRoteiroPresidente)"
+          >
+            <font-awesome-icon
+              :icon="['fa', 'copy']"
+              alt="Botão duplicar roteiro"
+              title="Duplicar"
+              style="color: #38945b"
+            />
+          </BButton>
+          <BButton
+            variant="link"
+            class="rounded-pill p-0"
+            @click="excluirRoteiro(data.item.codRoteiroPresidente)"
+          >
+            <font-awesome-icon
+              :icon="['fas', 'trash-can']"
+              alt="Excluir roteiro"
+              title="Excluir"
+              style="color: #dc3505"
+            />
+          </BButton>
+          
+        </template>
+      </BTable>
     
   <div class="d-flex flex-column align-items-center mt-3 mb-2">
   <div class="text-muted mb-2">
