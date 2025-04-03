@@ -339,13 +339,14 @@ export default class RoteiroPresidente {
     return (
       this.roteiro?.ordemDia?.find(
         (sessao) => sessao.titulo === this.sessaoRascunho
-      )?.subsessao[0].proposicoes || []
+      )?.subsessao[0]?.proposicoes || []
     );
   }
 
   calcProposicoesMap(): Map<number, Proposicao> {
     this.proposicoesList = [];
     if (!this.roteiro.ordemDia) return this.proposicoesIndex;
+    if (this.roteiro.ordemDia.length == 0) this.proposicoesIndex = new Map();
     this.roteiro.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
         subsessao.proposicoes.forEach((proposicao) => {
@@ -371,6 +372,7 @@ export default class RoteiroPresidente {
     roteiro: RoteiroProcedimental,
     newUUID: string
   ): void {
+    if (!roteiro) return;
     roteiro.uuid = this.replaceLastSegment(roteiro.uuid, newUUID);
 
     for (const key in roteiro) {

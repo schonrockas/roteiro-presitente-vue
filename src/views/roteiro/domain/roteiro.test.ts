@@ -6,6 +6,10 @@ import {
   Proposicao,
   RoteiroProposicaoInicial,
 } from '@/views/ordemDia/types/Proposicao';
+import {
+  RoteiroProcedimental,
+  TipoProcedimental,
+} from '@/views/ordemDia/types/Procedimental';
 
 describe('RoteiroPresidente', () => {
   let roteiroPresidente: RoteiroPresidente;
@@ -370,7 +374,7 @@ describe('RoteiroPresidente', () => {
       expect(proposicoesRascunho).toHaveLength(1);
     });
 
-    it('should mark the proposition as manually added', () => {
+    it('Deve marcar a proposição rascunho como manualmente adicionada', () => {
       // Arrange
       const proposicao: Proposicao = {
         nomeAutor: 'Autor Teste',
@@ -396,7 +400,7 @@ describe('RoteiroPresidente', () => {
       expect(proposicoesRascunho[0].roteiro.adicionadaManualmente).toBe(true);
     });
 
-    it('should do nothing if the roteiro or ordemDia is undefined', () => {
+    it('Não deve fazer nada caso o roteiro ou a ordem do dia seja undefined.', () => {
       // Arrange
       const proposicao: Proposicao = {
         nomeAutor: 'Autor Teste',
@@ -431,7 +435,7 @@ describe('RoteiroPresidente', () => {
       }).not.toThrow();
     });
 
-    it('should add multiple propositions to the rascunho section correctly', () => {
+    it('Deve permitir adicionar várias proposições rascunho.', () => {
       // Arrange
       const proposicao1: Proposicao = {
         nomeAutor: 'Autor 1',
@@ -466,6 +470,876 @@ describe('RoteiroPresidente', () => {
       expect(proposicoesRascunho).toHaveLength(2);
       expect(proposicoesRascunho[0].codProposicao).toBe(123);
       expect(proposicoesRascunho[1].codProposicao).toBe(456);
+    });
+  });
+
+  describe('obterProposicoesRascunho', () => {
+    it('Deve retornar um array vazio quando não existem proposições rascunho.', () => {
+      // Arrange
+      // Roteiro inicia vazio
+
+      // Act
+      const result = roteiroPresidente.obterProposicoesRascunho();
+
+      // Assert
+      expect(result).toEqual([]);
+      expect(result).toHaveLength(0);
+    });
+
+    it('Deve retornar as proposições da sessão rascunho.', () => {
+      // Arrange
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      roteiroPresidente.adicionarProposicaoRascunho(proposicao);
+
+      // Act
+      const result = roteiroPresidente.obterProposicoesRascunho();
+
+      // Assert
+      expect(result).toHaveLength(1);
+      expect(result[0]).toEqual(proposicao);
+    });
+
+    it('Deve retornar todas as proposições adicionadas à sessão rascunho.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Sen.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      roteiroPresidente.adicionarProposicaoRascunho(proposicao1);
+      roteiroPresidente.adicionarProposicaoRascunho(proposicao2);
+
+      // Act
+      const result = roteiroPresidente.obterProposicoesRascunho();
+
+      // Assert
+      expect(result).toHaveLength(2);
+      expect(result[0].codProposicao).toBe(123);
+      expect(result[1].codProposicao).toBe(456);
+    });
+
+    it('Deve retornar um array vazio quando a sessão rascunho não existe.', () => {
+      // Arrange
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Outra Sessão',
+          letra: 'O',
+          subsessao: [
+            {
+              titulo: '',
+              proposicoes: [],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      const result = roteiroPresidente.obterProposicoesRascunho();
+
+      // Assert
+      expect(result).toEqual([]);
+    });
+
+    it('Deve retornar um array vazio quando o roteiro ou a ordem do dia é undefined.', () => {
+      // Arrange
+      const testInstance = new RoteiroPresidente(null, null, null, null);
+      // @ts-ignore - Forcing roteiro to be undefined for test
+      testInstance.roteiro = undefined;
+
+      // Act & Assert
+      expect(testInstance.obterProposicoesRascunho()).toEqual([]);
+
+      // Test with defined roteiro but undefined ordemDia
+      const testInstance2 = new RoteiroPresidente(null, null, null, null);
+      // @ts-ignore - Forcing ordemDia to be undefined for test
+      testInstance2.roteiro.ordemDia = undefined;
+
+      expect(testInstance2.obterProposicoesRascunho()).toEqual([]);
+    });
+
+    it('Deve retornar um array vazio quando a subsessão não existe na sessão rascunho.', () => {
+      // Arrange
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Rascunho',
+          letra: 'X',
+          subsessao: [], // Subsessão vazia
+        },
+      ];
+
+      // Act
+      const result = roteiroPresidente.obterProposicoesRascunho();
+
+      // Assert
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('calcProposicoesMap', () => {
+    it('Deve retornar um Map vazio quando não existem proposições na ordem do dia.', () => {
+      // Arrange
+      roteiroPresidente.roteiro.ordemDia = [];
+
+      // Act
+      const result = roteiroPresidente.calcProposicoesMap();
+
+      // Assert
+      expect(result.size).toBe(0);
+      expect(roteiroPresidente.proposicoesList).toHaveLength(0);
+    });
+
+    it('Deve popular o proposicoesIndex e proposicoesList com as proposições da ordem do dia.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Sen.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1],
+            },
+          ],
+        },
+        {
+          titulo: 'Sessão 2',
+          letra: 'B',
+          subsessao: [
+            {
+              titulo: 'Subsessão 2',
+              proposicoes: [proposicao2],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      const result = roteiroPresidente.calcProposicoesMap();
+
+      // Assert
+      expect(result.size).toBe(2);
+      expect(result.get(123)).toEqual(proposicao1);
+      expect(result.get(456)).toEqual(proposicao2);
+      expect(roteiroPresidente.proposicoesList).toHaveLength(2);
+      expect(roteiroPresidente.proposicoesList).toContainEqual(proposicao1);
+      expect(roteiroPresidente.proposicoesList).toContainEqual(proposicao2);
+    });
+
+    it('Deve lidar corretamente com múltiplas proposições em diferentes subsessões.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Sen.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      const proposicao3: Proposicao = {
+        nomeAutor: 'Autor 3',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 789/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 789/2023',
+        ordemItem: 3,
+        codProposicao: 789,
+        subTitulo: 'Altera a lei Z',
+        tituloFormatado: 'PL 789/2023 - Altera a lei Z',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1A',
+              proposicoes: [proposicao1],
+            },
+            {
+              titulo: 'Subsessão 1B',
+              proposicoes: [proposicao2],
+            },
+          ],
+        },
+        {
+          titulo: 'Sessão 2',
+          letra: 'B',
+          subsessao: [
+            {
+              titulo: 'Subsessão 2',
+              proposicoes: [proposicao3],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      const result = roteiroPresidente.calcProposicoesMap();
+
+      // Assert
+      expect(result.size).toBe(3);
+      expect(roteiroPresidente.proposicoesList).toHaveLength(3);
+      expect(result.get(123)).toEqual(proposicao1);
+      expect(result.get(456)).toEqual(proposicao2);
+      expect(result.get(789)).toEqual(proposicao3);
+    });
+
+    it('Deve retornar o Map vazio quando a ordem do dia for undefined.', () => {
+      // Arrange
+      // @ts-ignore - Forcing ordemDia to be undefined for test
+      roteiroPresidente.roteiro.ordemDia = undefined;
+
+      // Act
+      const result = roteiroPresidente.calcProposicoesMap();
+
+      // Assert
+      expect(result.size).toBe(0);
+      expect(roteiroPresidente.proposicoesList).toHaveLength(0);
+    });
+
+    it('Deve manter a estrutura do Map quando não houver proposições nas subsessões.', () => {
+      // Arrange
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão Vazia',
+              proposicoes: [],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      const result = roteiroPresidente.calcProposicoesMap();
+
+      // Assert
+      expect(result.size).toBe(0);
+      expect(roteiroPresidente.proposicoesList).toHaveLength(0);
+    });
+
+    it('Deve substituir o Map anterior e a lista por novos ao recalcular.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      // Primeiro adiciona uma proposição
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      // Verifica se foi adicionada
+      expect(roteiroPresidente.proposicoesList).toHaveLength(1);
+
+      // Limpa a ordem do dia
+      roteiroPresidente.roteiro.ordemDia = [];
+
+      // Act
+      const result = roteiroPresidente.calcProposicoesMap();
+
+      // Assert
+      expect(result.size).toBe(0);
+      expect(roteiroPresidente.proposicoesList).toHaveLength(0);
+    });
+  });
+
+  describe('replaceLastSegment', () => {
+    it('Deve substituir o último segmento de um UUID após o caractere @.', () => {
+      // Arrange
+      const uuidOriginal = 'abc-123@segmento1';
+      const novoSegmento = 'segmento2';
+
+      // Act
+      const resultado = roteiroPresidente.replaceLastSegment(
+        uuidOriginal,
+        novoSegmento
+      );
+
+      // Assert
+      expect(resultado).toBe('abc-123@segmento2');
+    });
+
+    it('Deve retornar a string original caso não exista o caractere @.', () => {
+      // Arrange
+      const uuidOriginal = 'abc-123-sem-arroba';
+      const novoSegmento = 'segmento2';
+
+      // Act
+      const resultado = roteiroPresidente.replaceLastSegment(
+        uuidOriginal,
+        novoSegmento
+      );
+
+      // Assert
+      expect(resultado).toBe(uuidOriginal);
+    });
+
+    it('Deve substituir apenas o último segmento em strings com múltiplos caracteres @.', () => {
+      // Arrange
+      const uuidOriginal = 'abc-123@segmento1@segmento2@segmento3';
+      const novoSegmento = 'novoSegmento';
+
+      // Act
+      const resultado = roteiroPresidente.replaceLastSegment(
+        uuidOriginal,
+        novoSegmento
+      );
+
+      // Assert
+      expect(resultado).toBe('abc-123@segmento1@segmento2@novoSegmento');
+    });
+
+    it('Deve funcionar com strings vazias.', () => {
+      // Arrange
+      const uuidOriginal = '';
+      const novoSegmento = 'segmento';
+
+      // Act
+      const resultado = roteiroPresidente.replaceLastSegment(
+        uuidOriginal,
+        novoSegmento
+      );
+
+      // Assert
+      expect(resultado).toBe('');
+    });
+
+    it('Deve funcionar quando o caractere @ é o último caractere da string.', () => {
+      // Arrange
+      const uuidOriginal = 'abc-123@';
+      const novoSegmento = 'segmento';
+
+      // Act
+      const resultado = roteiroPresidente.replaceLastSegment(
+        uuidOriginal,
+        novoSegmento
+      );
+
+      // Assert
+      expect(resultado).toBe('abc-123@segmento');
+    });
+
+    it('Deve funcionar quando o segmento de substituição é uma string vazia.', () => {
+      // Arrange
+      const uuidOriginal = 'abc-123@segmento';
+      const novoSegmento = '';
+
+      // Act
+      const resultado = roteiroPresidente.replaceLastSegment(
+        uuidOriginal,
+        novoSegmento
+      );
+
+      // Assert
+      expect(resultado).toBe('abc-123@');
+    });
+
+    it('Deve substituir corretamente em UUIDs complexos.', () => {
+      // Arrange
+      const uuidOriginal = 'f47ac10b-58cc-4372-a567-0e02b2c3d479@12345';
+      const novoSegmento = '67890';
+
+      // Act
+      const resultado = roteiroPresidente.replaceLastSegment(
+        uuidOriginal,
+        novoSegmento
+      );
+
+      // Assert
+      expect(resultado).toBe('f47ac10b-58cc-4372-a567-0e02b2c3d479@67890');
+    });
+  });
+
+  describe('setUUIDRoteiroProcedimental', () => {
+    it('Deve atualizar o UUID de um roteiro procedimental.', () => {
+      // Arrange
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: 'original@segmento1',
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: 'anuncio-uuid',
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: 'encaminhamento-uuid',
+          valor: 'Texto encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: 'bancada-uuid',
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: 'votacao-uuid',
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1', 'Autor 2'],
+      };
+      const novoUUID = 'novo-segmento';
+
+      // Act
+      roteiroPresidente.setUUIDRoteiroProcedimental(
+        roteiroProcedimental,
+        novoUUID
+      );
+
+      // Assert
+      expect(roteiroProcedimental.uuid).toBe('original@novo-segmento');
+    });
+
+    it('Deve atualizar os UUIDs das seções do roteiro procedimental com o novo UUID.', () => {
+      // Arrange
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: 'original@segmento1',
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: 'anuncio-uuid',
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: 'encaminhamento-uuid',
+          valor: 'Texto encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: 'bancada-uuid',
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: 'votacao-uuid',
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1', 'Autor 2'],
+      };
+      const novoUUID = 'novo-segmento';
+
+      // Act
+      roteiroPresidente.setUUIDRoteiroProcedimental(
+        roteiroProcedimental,
+        novoUUID
+      );
+
+      // Assert
+      expect(roteiroProcedimental.anuncio.uuid).toBe(
+        'anuncio-uuid@original@novo-segmento'
+      );
+      expect(roteiroProcedimental.encaminhamento.uuid).toBe(
+        'encaminhamento-uuid@original@novo-segmento'
+      );
+      expect(roteiroProcedimental.orientacaoBancada.uuid).toBe(
+        'bancada-uuid@original@novo-segmento'
+      );
+      expect(roteiroProcedimental.votacao.uuid).toBe(
+        'votacao-uuid@original@novo-segmento'
+      );
+    });
+
+    it('Deve funcionar corretamente mesmo quando o UUID original não contém o caractere @.', () => {
+      // Arrange
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: 'original-sem-arroba',
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: 'anuncio-uuid',
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: 'encaminhamento-uuid',
+          valor: 'Texto encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: 'bancada-uuid',
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: 'votacao-uuid',
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1', 'Autor 2'],
+      };
+      const novoUUID = 'novo-segmento';
+
+      // Act
+      roteiroPresidente.setUUIDRoteiroProcedimental(
+        roteiroProcedimental,
+        novoUUID
+      );
+
+      // Assert
+      expect(roteiroProcedimental.uuid).toBe('original-sem-arroba');
+      expect(roteiroProcedimental.anuncio.uuid).toBe(
+        'anuncio-uuid@original-sem-arroba'
+      );
+      expect(roteiroProcedimental.encaminhamento.uuid).toBe(
+        'encaminhamento-uuid@original-sem-arroba'
+      );
+      expect(roteiroProcedimental.orientacaoBancada.uuid).toBe(
+        'bancada-uuid@original-sem-arroba'
+      );
+      expect(roteiroProcedimental.votacao.uuid).toBe(
+        'votacao-uuid@original-sem-arroba'
+      );
+    });
+
+    it('Deve preservar a estrutura original do UUID ao substituir apenas o último segmento.', () => {
+      // Arrange
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: 'parte1@parte2@parte3',
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: 'anuncio-uuid',
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: 'encaminhamento-uuid',
+          valor: 'Texto encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: 'bancada-uuid',
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: 'votacao-uuid',
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1', 'Autor 2'],
+      };
+      const novoUUID = 'novo-segmento';
+
+      // Act
+      roteiroPresidente.setUUIDRoteiroProcedimental(
+        roteiroProcedimental,
+        novoUUID
+      );
+
+      // Assert
+      expect(roteiroProcedimental.uuid).toBe('parte1@parte2@novo-segmento');
+      expect(roteiroProcedimental.anuncio.uuid).toBe(
+        'anuncio-uuid@parte1@parte2@novo-segmento'
+      );
+      expect(roteiroProcedimental.encaminhamento.uuid).toBe(
+        'encaminhamento-uuid@parte1@parte2@novo-segmento'
+      );
+      expect(roteiroProcedimental.orientacaoBancada.uuid).toBe(
+        'bancada-uuid@parte1@parte2@novo-segmento'
+      );
+      expect(roteiroProcedimental.votacao.uuid).toBe(
+        'votacao-uuid@parte1@parte2@novo-segmento'
+      );
+    });
+
+    it('Deve atualizar corretamente quando as seções já possuem UUIDs compostos.', () => {
+      // Arrange
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: 'original@segmento1',
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: 'anuncio@composto',
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: 'encaminhamento@composto',
+          valor: 'Texto encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: 'bancada@composto',
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: 'votacao@composto',
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1', 'Autor 2'],
+      };
+      const novoUUID = 'novo-segmento';
+
+      // Act
+      roteiroPresidente.setUUIDRoteiroProcedimental(
+        roteiroProcedimental,
+        novoUUID
+      );
+
+      // Assert
+      expect(roteiroProcedimental.uuid).toBe('original@novo-segmento');
+      expect(roteiroProcedimental.anuncio.uuid).toBe(
+        'anuncio@composto@original@novo-segmento'
+      );
+      expect(roteiroProcedimental.encaminhamento.uuid).toBe(
+        'encaminhamento@composto@original@novo-segmento'
+      );
+      expect(roteiroProcedimental.orientacaoBancada.uuid).toBe(
+        'bancada@composto@original@novo-segmento'
+      );
+      expect(roteiroProcedimental.votacao.uuid).toBe(
+        'votacao@composto@original@novo-segmento'
+      );
+    });
+
+    it('Deve funcionar com strings vazias no UUID original.', () => {
+      // Arrange
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: '',
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: 'anuncio-uuid',
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: 'encaminhamento-uuid',
+          valor: 'Texto encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: 'bancada-uuid',
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: 'votacao-uuid',
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1', 'Autor 2'],
+      };
+      const novoUUID = 'novo-segmento';
+
+      // Act
+      roteiroPresidente.setUUIDRoteiroProcedimental(
+        roteiroProcedimental,
+        novoUUID
+      );
+
+      // Assert
+      expect(roteiroProcedimental.uuid).toBe('');
+      expect(roteiroProcedimental.anuncio.uuid).toBe('anuncio-uuid@');
+      expect(roteiroProcedimental.encaminhamento.uuid).toBe(
+        'encaminhamento-uuid@'
+      );
+      expect(roteiroProcedimental.orientacaoBancada.uuid).toBe('bancada-uuid@');
+      expect(roteiroProcedimental.votacao.uuid).toBe('votacao-uuid@');
+    });
+
+    it('Não deve fazer nada se o roteiro procedimental for undefined.', () => {
+      // Arrange
+      const roteiroProcedimental: RoteiroProcedimental | undefined = undefined;
+      const novoUUID = 'novo-segmento';
+
+      // Act & Assert
+      expect(() => {
+        // @ts-ignore - Forçando undefined para fins de teste
+        roteiroPresidente.setUUIDRoteiroProcedimental(
+          roteiroProcedimental,
+          novoUUID
+        );
+      }).not.toThrow();
+    });
+
+    it('Deve lidar com segmentos vazios no novo UUID.', () => {
+      // Arrange
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: 'original@segmento1',
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: 'anuncio-uuid',
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: 'encaminhamento-uuid',
+          valor: 'Texto encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: 'bancada-uuid',
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: 'votacao-uuid',
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1', 'Autor 2'],
+      };
+      const novoUUID = '';
+
+      // Act
+      roteiroPresidente.setUUIDRoteiroProcedimental(
+        roteiroProcedimental,
+        novoUUID
+      );
+
+      // Assert
+      expect(roteiroProcedimental.uuid).toBe('original@');
+      expect(roteiroProcedimental.anuncio.uuid).toBe('anuncio-uuid@original@');
+      expect(roteiroProcedimental.encaminhamento.uuid).toBe(
+        'encaminhamento-uuid@original@'
+      );
+      expect(roteiroProcedimental.orientacaoBancada.uuid).toBe(
+        'bancada-uuid@original@'
+      );
+      expect(roteiroProcedimental.votacao.uuid).toBe('votacao-uuid@original@');
     });
   });
 
