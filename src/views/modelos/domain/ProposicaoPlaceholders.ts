@@ -75,8 +75,7 @@ export const proposicaoPlaceholders = [
   },
   {
     placeholder: '${resultadosReuniao}',
-    description: 'Será substituído pelo resultado da reuião.',
-    examples:
-      'Aprovado o Requerimento. \n Lido o Parecer pelo Relator',
+    description: 'Será substituído pelo histórico de tramitação da proposição.',
+    examples: 'Aprovado o Requerimento. \n Lido o Parecer pelo Relator',
   },
 ];
