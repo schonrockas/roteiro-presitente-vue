@@ -32,9 +32,6 @@ export default defineConfig(({mode}) => {
     preview: {
       port: 8000,
     },
-    test: {
-      global: true,
-    },
     esbuild: {
       supported: {
         'top-level-await': true,

@@ -224,7 +224,7 @@ export default class RoteiroPresidente {
     this.codRoteiroPresidente = codRoteiro;
     this.codOrgao = codOrgao;
     this.reuniaoSelecionada = reuniaoSelecionada;
-    this.roteiro = roteiro;
+    this.roteiro = structuredClone(roteiro);
     this.calcProposicoesMap();
     this.comissaoSelecionada = comissaoSelecionada;
   }
@@ -345,7 +345,8 @@ export default class RoteiroPresidente {
 
   calcProposicoesMap(): Map<number, Proposicao> {
     this.proposicoesList = [];
-    this.roteiro?.ordemDia.forEach((sessao) => {
+    if (!this.roteiro.ordemDia) return this.proposicoesIndex;
+    this.roteiro.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
         subsessao.proposicoes.forEach((proposicao) => {
           this.proposicoesList.push(proposicao);
@@ -539,6 +540,8 @@ export default class RoteiroPresidente {
         secao.valor = valor;
       }
     };
+
+    //TODO edição simultanea de secaoProcedimental em roteiro.
 
     for (const key in this.roteiro) {
       if (Object.prototype.hasOwnProperty.call(this.roteiro, key)) {

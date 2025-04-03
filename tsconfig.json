@@ -25,6 +25,7 @@
     "noImplicitOverride": true,
     "strictNullChecks": true,
     "noEmitOnError": true,
+    "types": ["vitest/globals"],
     "plugins": [
       {
         "name": "ts-lit-plugin",
@@ -37,11 +38,17 @@
     ],
     "baseUrl": "./",
     "paths": {
-      "@/*": [
-        "src/*"
-      ],
+      "@/*": ["src/*"]
     }
   },
-  "include": ["src/**/*.ts",  "src/**/*.vue", "localize.ts", "localize.ts","node_modules/vuex"],
-  "exclude": ["test/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "localize.ts",
+    "localize.ts",
+    "node_modules/vuex",
+    "**/*.test.ts",
+    "**/*.spec.ts"
+  ],
+  "exclude": ["test/**/*.ts"]
 }
