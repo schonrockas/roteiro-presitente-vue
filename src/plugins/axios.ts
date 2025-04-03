@@ -1,5 +1,5 @@
 import AuthService from '@/auth/AuthService';
-import axios, {AxiosError} from 'axios';
+import axios, {AxiosError, AxiosResponse} from 'axios';
 
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_ROTEIRO_BACKEND,
@@ -14,6 +14,25 @@ client.interceptors.request.use(
     return config;
   },
   (error) => Promise.reject(error)
+);
+
+client.interceptors.response.use(
+  (response: AxiosResponse) => {
+    return response;
+  },
+  async (error) => {
+    if (isUnauthorized(error)) {
+      window.location.href = '/forbidden';
+      return Promise.reject(error);
+    }
+
+    const errorMessage = tratarErroPadrao(error);
+
+    return Promise.reject({
+      ...error,
+      friendlyMessage: errorMessage,
+    });
+  }
 );
 
 export default client;

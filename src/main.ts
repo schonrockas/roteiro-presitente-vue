@@ -22,11 +22,13 @@ import {
   faArrowUp,
   faChevronDown,
   faChevronRight,
+  faChevronLeft,
   faChevronUp,
   faCircle,
   faCirclePlay,
   faCirclePlus,
   faCircleQuestion,
+  faCircleInfo,
   faCompress,
   faCopy,
   faDesktop,
@@ -74,6 +76,7 @@ library.add(
   faArrowRight,
   faArrowLeft,
   faChevronRight,
+  faChevronLeft,
   faEye,
   faEyeSlash,
   faCircleQuestion,
@@ -95,7 +98,8 @@ library.add(
   faMapPin,
   faCompass,
   faSearchLocation,
-  faMapMarkedAlt
+  faMapMarkedAlt,
+  faCircleInfo
 );
 app.component('font-awesome-icon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);

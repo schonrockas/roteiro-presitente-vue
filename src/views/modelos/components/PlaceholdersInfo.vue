@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import {Placeholder} from '../types';
 import PlaceholdersTable from './PlaceholdersTable.vue';
-import {Placeholder} from '../domain/ProposicaoPlaceholders';
 
 defineProps<{
   placeholders: Placeholder[];
@@ -9,26 +9,17 @@ defineProps<{
 
 <template>
   <div class="placeholders-container">
-    <div class="row mb-3">
-      <div class="col-12">
-        <font-awesome-icon
-          id="tooltip-icon"
-          :icon="['fas', 'circle-question']"
-          class="me-2"
-        />
-        <span class="text-muted">
-          Para que as informações sejam substituídas dinamicamente, os seguintes
-          placeholders devem ser utilizados:
-        </span>
-      </div>
+    <div class="mb-3 placeholders-header">
+      <font-awesome-icon
+        :icon="['fas', 'circle-info']"
+        class="me-2 text-primary"
+      />
+      <span>
+        Utilize estes placeholders para preenchimento automático de informações
+        na proposição:
+      </span>
     </div>
-    <div class="row">
-      <div class="col-12">
-        <div class="table-container">
-          <PlaceholdersTable :placeholder="placeholders" />
-        </div>
-      </div>
-    </div>
+    <PlaceholdersTable :placeholder="placeholders" />
   </div>
 </template>
 
@@ -37,8 +28,10 @@ defineProps<{
   width: 100%;
 }
 
-.table-container {
-  max-width: 100%;
-  overflow-x: auto;
+.placeholders-header {
+  font-size: 0.9rem;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
 }
 </style>

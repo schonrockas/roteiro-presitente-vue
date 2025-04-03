@@ -43,7 +43,8 @@ export class Usuario implements IUsuario {
     this.nome = nome;
     this.email = email;
     this.perfil = perfil;
-    this.perfilAtivo = perfil.opcoesOrgaos[0].codOrgao;
+    this.perfilAtivo =
+      perfil.opcoesOrgaos.length > 0 ? perfil.opcoesOrgaos[0]?.codOrgao : 0;
   }
 
   getPonto(): string {

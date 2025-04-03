@@ -42,16 +42,16 @@ router.beforeEach(async (to, from, next) => {
       const oidcUser = await AuthService.handleRedirectCallback();
       if (oidcUser) {
         const usuario = await UsuarioService.criarUsuario(oidcUser);
-
         usuarioStore.setUsuario(usuario);
-        return next('/');
+        const nextPath = localStorage.getItem('nextPath');
+        return next(nextPath ?? '/');
       }
     } catch (error) {
       if (isUnauthorized(error)) {
         return next('/forbidden');
       }
       console.error(error);
-      return next('/error');
+      AuthService.signIn();
     }
   }
 
@@ -65,6 +65,9 @@ router.beforeEach(async (to, from, next) => {
     try {
       const user = await AuthService.getUser();
       if (!user) {
+        if (to.fullPath !== '/') {
+          localStorage.setItem('nextPath', to.fullPath);
+        }
         AuthService.signIn();
       }
     } catch (error) {

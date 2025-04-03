@@ -2,6 +2,7 @@
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {watch, onMounted, computed} from 'vue';
 import AuthService from '@/auth/AuthService';
+import axios from '@/plugins/axios';
 
 const store = useUsuarioStore();
 
@@ -33,16 +34,15 @@ onMounted(() => {
 });
 
 const sair = (): void => {
-  AuthService.signOut();
+  axios.post('/v1/auth/logout').then(() => {
+    AuthService.signOut();
+  });
 };
 </script>
 
 <template>
   <span class="navbar-text">
-    <div
-      v-if="store.usuarioLogado"
-      class="d-flex align-items-center text-white"
-    >
+    <div class="d-flex align-items-center text-white">
       <div class="d-flex align-items-center usuario-logado dropdown">
         <div
           id="dropdownMenuButton"
@@ -52,7 +52,12 @@ const sair = (): void => {
           style="cursor: pointer"
         >
           <i class="fas fa-user mx-2" />
-          <span>{{ store.usuarioLogado.nomeUsuarioFormatado() }}</span>
+          <span>
+            {{
+              store.usuarioLogado?.nomeUsuarioFormatado() ??
+              'Usuário Sem Permissão'
+            }}
+          </span>
         </div>
         <ul
           class="dropdown-menu dropdown-menu-end"
@@ -71,7 +76,7 @@ const sair = (): void => {
       </div>
       <div class="mx-2">
         <BFormSelect
-          v-if="opcoesPerfis && opcoesPerfis?.length > 0"
+          v-if="store.usuarioLogado && opcoesPerfis && opcoesPerfis?.length > 0"
           v-model="store.usuarioLogado.perfilAtivo"
           class="form-select bg-secondary text-white"
           :options="opcoesPerfis"

@@ -36,7 +36,6 @@ const porPagina = 10;
 const ignorarWatchPagina = ref(false);
 const {usuarioLogado} = storeToRefs(useUsuarioStore());
 
-
 watch(paginaAtual, () => {
   if (!ignorarWatchPagina.value) {
     const offset = (paginaAtual.value - 1) * porPagina;
@@ -47,11 +46,11 @@ watch(paginaAtual, () => {
 watch(
   () => usuarioLogado.value?.perfilAtivo,
   async () => {
-    ignorarWatchPagina.value = true;      
-    paginaAtual.value = 1;               
+    ignorarWatchPagina.value = true;
+    paginaAtual.value = 1;
     await nextTick();
     buscarDados(0);
-    ignorarWatchPagina.value = false;     
+    ignorarWatchPagina.value = false;
   }
 );
 
@@ -60,7 +59,7 @@ function pesquisar(): void {
   buscarDados(0);
 }
 
-async function buscarDados(offset?: number,): Promise<void> {
+async function buscarDados(offset?: number): Promise<void> {
   try {
     buscandoDados.value = true;
 
@@ -69,7 +68,8 @@ async function buscarDados(offset?: number,): Promise<void> {
       : '';
 
     const apelidoParam = textoBuscaApelido.value || '';
-    const usarFiltros = dataSelecionada.value !== null || textoBuscaApelido.value.trim() !== '';
+    const usarFiltros =
+      dataSelecionada.value !== null || textoBuscaApelido.value.trim() !== '';
 
     if (!usarFiltros && offset === undefined) {
       offset = 0; // garante que sempre haja paginação válida
@@ -139,7 +139,6 @@ const excluirRoteiro = async (codRoteiroPresidente: string): Promise<void> => {
   }
 };
 
-
 onMounted(() => {
   const offset = (paginaAtual.value - 1) * porPagina;
   buscarDados(offset);
@@ -160,7 +159,6 @@ function aoOrdenar({ key, order }: { key: string; order: 'asc' | 'desc' | null }
     <BForm
       class="mt-3 needs-validation"
       @submit.prevent="pesquisar"
-
     >
       <div class="row">
         <div class="col-md-3">
@@ -251,7 +249,7 @@ function aoOrdenar({ key, order }: { key: string; order: 'asc' | 'desc' | null }
               style="color: #dc3505"
             />
           </BButton>
-          
+
         </template>
       </BTable>
     
@@ -308,7 +306,9 @@ function aoOrdenar({ key, order }: { key: string; order: 'asc' | 'desc' | null }
   background-color: transparent;
   color: #333;
   font-weight: 500;
-  transition: background-color 0.2s, color 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 ::v-deep(.page-item.active .page-link) {
@@ -321,5 +321,4 @@ function aoOrdenar({ key, order }: { key: string; order: 'asc' | 'desc' | null }
 ::v-deep(.page-item:hover .page-link) {
   background-color: #f0f0f0;
 }
-
 </style>
