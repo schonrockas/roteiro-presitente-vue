@@ -50,7 +50,7 @@ pipeline {
                 }
             }
             steps {
-                sh "npm run test:run"
+                sh "npm run test"
                 sh "npm run ${RUN_TARGET}"
             }
         }
