@@ -5,6 +5,7 @@ import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {
   Proposicao,
   RoteiroProposicaoInicial,
+  Sessao,
 } from '@/views/ordemDia/types/Proposicao';
 import {
   RoteiroProcedimental,
@@ -1340,6 +1341,556 @@ describe('RoteiroPresidente', () => {
         'bancada-uuid@original@'
       );
       expect(roteiroProcedimental.votacao.uuid).toBe('votacao-uuid@original@');
+    });
+  });
+
+  describe('mergeOrdemDia', () => {
+    it('Deve manter a proposição adicionada manumalmente atual quando não existirem novas proposições.', () => {
+      // Arrange
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      proposicao.roteiro.adicionadaManualmente = true;
+
+      const ordemDiaExistente = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.mergeOrdemDia(ordemDiaExistente);
+
+      const novaOrdemDia: Sessao[] = [];
+
+      // Act
+      roteiroPresidente.mergeOrdemDia(novaOrdemDia);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia).toHaveLength(1);
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Rascunho');
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(123);
+    });
+
+    it('Deve atualizar ordem do dia existente mantendo alterações feitas nas mesmas proposições.', () => {
+      // Arrange
+      const proposicaoExistente1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      proposicaoExistente1.roteiro.ementa.valor = 'alterada';
+
+      const proposicaoExistente2: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 789,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          uuid: uuidv4(),
+          adicionadaManualmente: true,
+        },
+      };
+
+      const proposicaoNova: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Sen.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      const ordemDiaExistente = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicaoExistente1, proposicaoExistente2],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.mergeOrdemDia(ordemDiaExistente);
+
+      const novaOrdemDia: Sessao[] = [
+        {
+          titulo: 'Sessão 2',
+          letra: 'B',
+          subsessao: [
+            {
+              titulo: 'Subsessão 2',
+              proposicoes: [proposicaoNova],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.mergeOrdemDia(novaOrdemDia);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia).toHaveLength(2);
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Sessão 2');
+      expect(roteiroPresidente.roteiro.ordemDia[0].subsessao[0].titulo).toBe(
+        'Subsessão 2'
+      );
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(123);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .roteiro.ementa.valor
+      ).toBe(proposicaoExistente1.roteiro.ementa.valor);
+
+      expect(roteiroPresidente.roteiro.ordemDia[1].titulo).toBe('Rascunho');
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(789);
+    });
+
+    it('Deve preservar os dados das proposições rascunho ao realizar o merge eliminando proposições não rascunho.', () => {
+      // Arrange
+      // Adicionar uma proposição rascunho
+      const proposicaoRascunho: Proposicao = {
+        nomeAutor: 'Autor Rascunho',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 999/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 999/2023',
+        ordemItem: 99,
+        codProposicao: 999,
+        subTitulo: 'Proposição Rascunho',
+        tituloFormatado: 'PL 999/2023 - Proposição Rascunho',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          uuid: uuidv4(),
+          adicionadaManualmente: true,
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Rascunho',
+          letra: 'X',
+          subsessao: [
+            {
+              titulo: '',
+              proposicoes: [proposicaoRascunho],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      const novaOrdemDia: Sessao[] = [
+        {
+          titulo: 'Nova Sessão',
+          letra: 'N',
+          subsessao: [
+            {
+              titulo: 'Nova Subsessão',
+              proposicoes: [
+                {
+                  nomeAutor: 'Autor Novo',
+                  prefixoAutor: 'Sen.',
+                  nomeProposicao: 'PL 456/2023',
+                  nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+                  ordemItem: 2,
+                  codProposicao: 456,
+                  subTitulo: 'Altera a lei Y',
+                  tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+                  roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.mergeOrdemDia(novaOrdemDia);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia).toHaveLength(2);
+
+      // Verificar que a seção rascunho foi preservada
+      const rascunhoSection = roteiroPresidente.roteiro.ordemDia.find(
+        (s) => s.titulo === 'Rascunho'
+      );
+      expect(rascunhoSection).toBeDefined();
+      expect(rascunhoSection?.subsessao[0].proposicoes[0].codProposicao).toBe(
+        999
+      );
+      expect(
+        rascunhoSection?.subsessao[0].proposicoes[0].roteiro
+          .adicionadaManualmente
+      ).toBe(true);
+
+      // Verificar que a nova seção também foi adicionada
+      const novaSection = roteiroPresidente.roteiro.ordemDia.find(
+        (s) => s.titulo === 'Nova Sessão'
+      );
+      expect(novaSection).toBeDefined();
+      expect(novaSection?.subsessao[0].proposicoes[0].codProposicao).toBe(456);
+    });
+
+    it('Deve preservar os dados de roteiro das proposições existentes ao realizar o merge.', () => {
+      // Arrange
+      // Criar uma proposição com dados de roteiro personalizados
+      const uuid = uuidv4();
+      const proposicaoExistente: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          uuid: uuid,
+          ementa: {
+            uuid: uuidv4(),
+            valor: 'Ementa personalizada',
+            isVisivel: true,
+            titulo: 'Ementa',
+          },
+          discussao: {
+            uuid: uuidv4(),
+            valor: 'Discussão personalizada',
+            isVisivel: true,
+            titulo: 'Discussão',
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicaoExistente],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      // Criar nova ordem do dia com a mesma proposição, mas sem dados de roteiro personalizados
+      const novaProposicao: Proposicao = {
+        nomeAutor: 'Autor 1 Atualizado',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023 Atualizado',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X Atualizado',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X Atualizado',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      const novaOrdemDia: Sessao[] = [
+        {
+          titulo: 'Sessão 1 Atualizada',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1 Atualizada',
+              proposicoes: [novaProposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.mergeOrdemDia(novaOrdemDia);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia).toHaveLength(1);
+
+      // Verificar que a proposição foi atualizada mas os dados de roteiro foram preservados
+      const proposicaoMerged =
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0];
+      expect(proposicaoMerged.nomeAutor).toBe('Autor 1 Atualizado');
+      expect(proposicaoMerged.nomeProposicaoExtenso).toBe(
+        'Projeto de Lei nº 123/2023 Atualizado'
+      );
+      expect(proposicaoMerged.roteiro.uuid).toBe(uuid); // O UUID original deve ser mantido
+      expect(proposicaoMerged.roteiro.ementa.valor).toBe(
+        'Ementa personalizada'
+      );
+      expect(proposicaoMerged.roteiro.discussao.valor).toBe(
+        'Discussão personalizada'
+      );
+    });
+
+    it('Deve substituir a ordem do dia quando a existente estiver vazia.', () => {
+      // Arrange
+      roteiroPresidente.roteiro.ordemDia = [];
+
+      const novaOrdemDia: Sessao[] = [
+        {
+          titulo: 'Nova Sessão',
+          letra: 'N',
+          subsessao: [
+            {
+              titulo: 'Nova Subsessão',
+              proposicoes: [
+                {
+                  nomeAutor: 'Autor Novo',
+                  prefixoAutor: 'Sen.',
+                  nomeProposicao: 'PL 456/2023',
+                  nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+                  ordemItem: 2,
+                  codProposicao: 456,
+                  subTitulo: 'Altera a lei Y',
+                  tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+                  roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.mergeOrdemDia(novaOrdemDia);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia).toHaveLength(1);
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Nova Sessão');
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(456);
+    });
+
+    it('Deve manter as sessões existentes que não existem na nova ordem do dia.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Sen.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1],
+            },
+          ],
+        },
+        {
+          titulo: 'Sessão 2',
+          letra: 'B',
+          subsessao: [
+            {
+              titulo: 'Subsessão 2',
+              proposicoes: [proposicao2],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      // Nova ordem do dia com apenas uma sessão com uma proposição diferente
+      const proposicao3: Proposicao = {
+        nomeAutor: 'Autor 3',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 789/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 789/2023',
+        ordemItem: 3,
+        codProposicao: 789,
+        subTitulo: 'Altera a lei Z',
+        tituloFormatado: 'PL 789/2023 - Altera a lei Z',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      const novaOrdemDia: Sessao[] = [
+        {
+          titulo: 'Sessão 3',
+          letra: 'C',
+          subsessao: [
+            {
+              titulo: 'Subsessão 3',
+              proposicoes: [proposicao3],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.mergeOrdemDia(novaOrdemDia);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia).toHaveLength(1);
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Sessão 3');
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(789);
+    });
+
+    it('Não deve fazer nada se a nova ordem do dia for undefined.', () => {
+      // Arrange
+      const proposicaoExistente: Proposicao = {
+        nomeAutor: 'Autor Existente',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão Existente',
+          letra: 'E',
+          subsessao: [
+            {
+              titulo: 'Subsessão Existente',
+              proposicoes: [proposicaoExistente],
+            },
+          ],
+        },
+      ];
+
+      const ordemDiaOriginal = [...roteiroPresidente.roteiro.ordemDia];
+
+      // Act
+      // @ts-ignore - Forçando undefined para teste
+      roteiroPresidente.mergeOrdemDia(undefined);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia).toEqual(ordemDiaOriginal);
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe(
+        'Sessão Existente'
+      );
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(123);
+    });
+
+    it('Deve atualizar o índice de proposições após o merge.', () => {
+      // Arrange
+      roteiroPresidente.roteiro.ordemDia = [];
+      roteiroPresidente.proposicoesList = [];
+      roteiroPresidente.proposicoesIndex = new Map();
+
+      const proposicaoNova: Proposicao = {
+        nomeAutor: 'Autor Novo',
+        prefixoAutor: 'Sen.',
+        nomeProposicao: 'PL 789/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 789/2023',
+        ordemItem: 1,
+        codProposicao: 789,
+        subTitulo: 'Altera a lei Z',
+        tituloFormatado: 'PL 789/2023 - Altera a lei Z',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4()},
+      };
+
+      const novaOrdemDia: Sessao[] = [
+        {
+          titulo: 'Nova Sessão',
+          letra: 'N',
+          subsessao: [
+            {
+              titulo: 'Nova Subsessão',
+              proposicoes: [proposicaoNova],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.mergeOrdemDia(novaOrdemDia);
+
+      // Assert
+      expect(roteiroPresidente.proposicoesList).toHaveLength(1);
+      expect(roteiroPresidente.proposicoesList[0].codProposicao).toBe(789);
+      expect(roteiroPresidente.proposicoesIndex.size).toBe(1);
+      expect(roteiroPresidente.proposicoesIndex.get(789)).toEqual(
+        proposicaoNova
+      );
     });
   });
 

@@ -386,7 +386,7 @@ export default class RoteiroPresidente {
   }
 
   mergeOrdemDia(ordemDiaExterno: Sessao[]): Sessao[] {
-    if (!this.roteiro?.ordemDia) {
+    if (!this.roteiro?.ordemDia || !ordemDiaExterno) {
       return [];
     }
 
