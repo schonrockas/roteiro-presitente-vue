@@ -498,7 +498,8 @@ export default class RoteiroPresidente {
 
   isSecaoRoteiro(value: SecaoRoteiro): boolean {
     return (
-      value &&
+      value !== null &&
+      value !== undefined &&
       typeof value === 'object' &&
       'uuid' in value &&
       'valor' in value &&

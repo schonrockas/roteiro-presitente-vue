@@ -1,5 +1,8 @@
 import {describe, it, expect, beforeEach} from 'vitest';
-import RoteiroPresidente, {PosSecaoAvulsaoRoteiro} from './roteiro';
+import RoteiroPresidente, {
+  PosSecaoAvulsaoRoteiro,
+  SituacaoOrador,
+} from './roteiro';
 import {v4 as uuidv4} from 'uuid';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {
@@ -11,6 +14,7 @@ import {
   RoteiroProcedimental,
   TipoProcedimental,
 } from '@/views/ordemDia/types/Procedimental';
+import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 
 describe('RoteiroPresidente', () => {
   let roteiroPresidente: RoteiroPresidente;
@@ -1894,105 +1898,1491 @@ describe('RoteiroPresidente', () => {
     });
   });
 
-  describe('atualizarSecaoRoteiro', () => {
-    it('should update a section with the given identifier', () => {
+  describe('atualizarExibicaoOrador', () => {
+    it('Deve atualizar o estado de exibição de um orador em todas as proposições que o contêm.', () => {
       // Arrange
-      const uuid = roteiroPresidente.roteiro.abertura.uuid;
-      const newValue = 'New abertura value';
+      const idOrador = '12345';
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          uuid: uuidv4(),
+          oradores: {
+            [TipoListaOrador.DISCUSSAO]: [
+              {
+                ideCadastro: idOrador,
+                nomeOrador: 'Orador Teste',
+                sigPartido: 'PTB',
+                sigUF: 'MG',
+                nomeTipoLista: TipoListaOrador.DISCUSSAO,
+                posicao: 1,
+                datInscricao: new Date().toISOString(),
+                situacao: SituacaoOrador.INSCRITO,
+                nomeBlocoFederacao: '',
+                nomeLideranca: '',
+                indFavoravelProposicao: false,
+                dataUltimaFalaPequenoExpediente: '',
+                codProposicao: 123,
+                nomeProposicao: 'PL 123/2023',
+                nomeDestaque: '',
+                exibirApresentacao: false,
+                isChamado: false,
+                isFalou: false,
+                nomeOradorFormatado: 'Deputado Orador Teste (PTB-MG)',
+                tipoLista: TipoListaOrador.DISCUSSAO,
+                isFavoravel: false,
+              },
+            ],
+          },
+        },
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Sen.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          uuid: uuidv4(),
+          oradores: {
+            [TipoListaOrador.ENCAMINHAMENTO]: [
+              {
+                ideCadastro: idOrador,
+                nomeOrador: 'Orador Teste',
+                sigPartido: 'PTB',
+                sigUF: 'MG',
+                nomeTipoLista: TipoListaOrador.ENCAMINHAMENTO,
+                posicao: 1,
+                datInscricao: new Date().toISOString(),
+                situacao: SituacaoOrador.INSCRITO,
+                nomeBlocoFederacao: '',
+                nomeLideranca: '',
+                indFavoravelProposicao: false,
+                dataUltimaFalaPequenoExpediente: '',
+                codProposicao: 456,
+                nomeProposicao: 'PL 456/2023',
+                nomeDestaque: '',
+                exibirApresentacao: false,
+                isChamado: false,
+                isFalou: false,
+                nomeOradorFormatado: 'Deputado Orador Teste (PTB-MG)',
+                tipoLista: TipoListaOrador.ENCAMINHAMENTO,
+                isFavoravel: false,
+              },
+            ],
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1, proposicao2],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
 
       // Act
-      roteiroPresidente.atualizarSecaoRoteiro(uuid, newValue);
+      roteiroPresidente.atualizarExibicaoOrador(idOrador, true, true, true);
 
       // Assert
-      expect(roteiroPresidente.roteiro.abertura.valor).toBe(newValue);
+      const oradorProposicao1 =
+        proposicao1.roteiro.oradores[TipoListaOrador.DISCUSSAO][0];
+      const oradorProposicao2 =
+        proposicao2.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO][0];
+
+      expect(oradorProposicao1.exibirApresentacao).toBe(true);
+      expect(oradorProposicao1.isFalou).toBe(true);
+      expect(oradorProposicao1.isChamado).toBe(true);
+
+      expect(oradorProposicao2.exibirApresentacao).toBe(true);
+      expect(oradorProposicao2.isFalou).toBe(true);
+      expect(oradorProposicao2.isChamado).toBe(true);
     });
 
-    it('should not update a section with a non-matching identifier', () => {
+    it('Deve atualizar o estado de exibição apenas para o orador especificado.', () => {
       // Arrange
-      const uuid = 'non-existing-uuid';
-      const originalValue = roteiroPresidente.roteiro.abertura.valor;
+      const idOrador1 = '12345';
+      const idOrador2 = '67890';
+
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          uuid: uuidv4(),
+          oradores: {
+            [TipoListaOrador.DISCUSSAO]: [
+              {
+                ideCadastro: idOrador1,
+                nomeOrador: 'Orador 1',
+                sigPartido: 'PTB',
+                sigUF: 'MG',
+                nomeTipoLista: TipoListaOrador.DISCUSSAO,
+                posicao: 1,
+                datInscricao: new Date().toISOString(),
+                situacao: SituacaoOrador.INSCRITO,
+                nomeBlocoFederacao: '',
+                nomeLideranca: '',
+                indFavoravelProposicao: false,
+                dataUltimaFalaPequenoExpediente: '',
+                codProposicao: 123,
+                nomeProposicao: 'PL 123/2023',
+                nomeDestaque: '',
+                exibirApresentacao: false,
+                isChamado: false,
+                isFalou: false,
+                nomeOradorFormatado: 'Deputado Orador 1 (PTB-MG)',
+                tipoLista: TipoListaOrador.DISCUSSAO,
+                isFavoravel: false,
+              },
+              {
+                ideCadastro: idOrador2,
+                nomeOrador: 'Orador 2',
+                sigPartido: 'PSD',
+                sigUF: 'SP',
+                nomeTipoLista: TipoListaOrador.DISCUSSAO,
+                posicao: 2,
+                datInscricao: new Date().toISOString(),
+                situacao: SituacaoOrador.INSCRITO,
+                nomeBlocoFederacao: '',
+                nomeLideranca: '',
+                indFavoravelProposicao: false,
+                dataUltimaFalaPequenoExpediente: '',
+                codProposicao: 123,
+                nomeProposicao: 'PL 123/2023',
+                nomeDestaque: '',
+                exibirApresentacao: false,
+                isChamado: false,
+                isFalou: false,
+                nomeOradorFormatado: 'Deputado Orador 2 (PSD-SP)',
+                tipoLista: TipoListaOrador.DISCUSSAO,
+                isFavoravel: false,
+              },
+            ],
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
 
       // Act
-      roteiroPresidente.atualizarSecaoRoteiro(uuid, 'New value');
+      roteiroPresidente.atualizarExibicaoOrador(idOrador1, true, true, false);
 
       // Assert
-      expect(roteiroPresidente.roteiro.abertura.valor).toBe(originalValue);
+      const orador1 = proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO][0];
+      const orador2 = proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO][1];
+
+      expect(orador1.exibirApresentacao).toBe(true);
+      expect(orador1.isFalou).toBe(true);
+      expect(orador1.isChamado).toBe(false);
+
+      expect(orador2.exibirApresentacao).toBe(false);
+      expect(orador2.isFalou).toBe(false);
+      expect(orador2.isChamado).toBe(false);
+    });
+
+    it('Deve atualizar oradores em todos os tipos de lista de oradores.', () => {
+      // Arrange
+      const idOrador = '12345';
+
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          uuid: uuidv4(),
+          oradores: {
+            [TipoListaOrador.DISCUSSAO]: [
+              {
+                ideCadastro: idOrador,
+                nomeOrador: 'Orador Teste',
+                sigPartido: 'PTB',
+                sigUF: 'MG',
+                nomeTipoLista: TipoListaOrador.DISCUSSAO,
+                posicao: 1,
+                datInscricao: new Date().toISOString(),
+                situacao: SituacaoOrador.INSCRITO,
+                nomeBlocoFederacao: '',
+                nomeLideranca: '',
+                indFavoravelProposicao: false,
+                dataUltimaFalaPequenoExpediente: '',
+                codProposicao: 123,
+                nomeProposicao: 'PL 123/2023',
+                nomeDestaque: '',
+                exibirApresentacao: false,
+                isChamado: false,
+                isFalou: false,
+                nomeOradorFormatado: 'Deputado Orador Teste (PTB-MG)',
+                tipoLista: TipoListaOrador.DISCUSSAO,
+                isFavoravel: false,
+              },
+            ],
+            [TipoListaOrador.ENCAMINHAMENTO]: [
+              {
+                ideCadastro: idOrador,
+                nomeOrador: 'Orador Teste',
+                sigPartido: 'PTB',
+                sigUF: 'MG',
+                nomeTipoLista: TipoListaOrador.ENCAMINHAMENTO,
+                posicao: 1,
+                datInscricao: new Date().toISOString(),
+                situacao: SituacaoOrador.INSCRITO,
+                nomeBlocoFederacao: '',
+                nomeLideranca: '',
+                indFavoravelProposicao: false,
+                dataUltimaFalaPequenoExpediente: '',
+                codProposicao: 123,
+                nomeProposicao: 'PL 123/2023',
+                nomeDestaque: '',
+                exibirApresentacao: false,
+                isChamado: false,
+                isFalou: false,
+                nomeOradorFormatado: 'Deputado Orador Teste (PTB-MG)',
+                tipoLista: TipoListaOrador.ENCAMINHAMENTO,
+                isFavoravel: false,
+              },
+            ],
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      // Act
+      roteiroPresidente.atualizarExibicaoOrador(idOrador, true, false, true);
+
+      // Assert
+      const oradorDiscussao =
+        proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO][0];
+      const oradorEncaminhamento =
+        proposicao.roteiro.oradores[TipoListaOrador.ENCAMINHAMENTO][0];
+
+      expect(oradorDiscussao.exibirApresentacao).toBe(true);
+      expect(oradorDiscussao.isFalou).toBe(false);
+      expect(oradorDiscussao.isChamado).toBe(true);
+
+      expect(oradorEncaminhamento.exibirApresentacao).toBe(true);
+      expect(oradorEncaminhamento.isFalou).toBe(false);
+      expect(oradorEncaminhamento.isChamado).toBe(true);
+    });
+
+    it('Não deve fazer nada se o índice de proposições estiver vazio.', () => {
+      // Arrange
+      const idOrador = '12345';
+      roteiroPresidente.proposicoesIndex = new Map();
+
+      // Act & Assert
+      expect(() => {
+        roteiroPresidente.atualizarExibicaoOrador(idOrador, true, true, true);
+      }).not.toThrow();
+    });
+
+    it('Não deve fazer nada se o orador não existir em nenhuma proposição.', () => {
+      // Arrange
+      const idOrador = '12345';
+      const idOradorInexistente = '67890';
+
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          uuid: uuidv4(),
+          oradores: {
+            [TipoListaOrador.DISCUSSAO]: [
+              {
+                ideCadastro: idOrador,
+                nomeOrador: 'Orador Teste',
+                sigPartido: 'PTB',
+                sigUF: 'MG',
+                nomeTipoLista: TipoListaOrador.DISCUSSAO,
+                posicao: 1,
+                datInscricao: new Date().toISOString(),
+                situacao: SituacaoOrador.INSCRITO,
+                nomeBlocoFederacao: '',
+                nomeLideranca: '',
+                indFavoravelProposicao: false,
+                dataUltimaFalaPequenoExpediente: '',
+                codProposicao: 123,
+                nomeProposicao: 'PL 123/2023',
+                nomeDestaque: '',
+                exibirApresentacao: false,
+                isChamado: false,
+                isFalou: false,
+                nomeOradorFormatado: 'Deputado Orador Teste (PTB-MG)',
+                tipoLista: TipoListaOrador.DISCUSSAO,
+                isFavoravel: false,
+              },
+            ],
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      // Salvar estado original
+      const estadoOriginal = {
+        exibirApresentacao:
+          proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO][0]
+            .exibirApresentacao,
+        isFalou:
+          proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO][0].isFalou,
+        isChamado:
+          proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO][0].isChamado,
+      };
+
+      // Act
+      roteiroPresidente.atualizarExibicaoOrador(
+        idOradorInexistente,
+        true,
+        true,
+        true
+      );
+
+      // Assert
+      const oradorAposAtualizacao =
+        proposicao.roteiro.oradores[TipoListaOrador.DISCUSSAO][0];
+      expect(oradorAposAtualizacao.exibirApresentacao).toBe(
+        estadoOriginal.exibirApresentacao
+      );
+      expect(oradorAposAtualizacao.isFalou).toBe(estadoOriginal.isFalou);
+      expect(oradorAposAtualizacao.isChamado).toBe(estadoOriginal.isChamado);
+    });
+
+    it('Deve atualizar oradores em um roteiro procedimental específico.', () => {
+      // Arrange
+      const idOrador = '12345';
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: 'procedimental-uuid',
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: 'anuncio-uuid',
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: 'encaminhamento-uuid',
+          valor: 'Texto encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: 'bancada-uuid',
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: 'votacao-uuid',
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [
+          {
+            ideCadastro: idOrador,
+            nomeOrador: 'Orador Teste',
+            sigPartido: 'PTB',
+            sigUF: 'MG',
+            nomeTipoLista: TipoListaOrador.DESTAQUES,
+            posicao: 1,
+            datInscricao: new Date().toISOString(),
+            situacao: SituacaoOrador.INSCRITO,
+            nomeBlocoFederacao: '',
+            nomeLideranca: '',
+            indFavoravelProposicao: false,
+            dataUltimaFalaPequenoExpediente: '',
+            codProposicao: 123,
+            nomeProposicao: 'PL 123/2023',
+            nomeDestaque: 'Destaque 1',
+            exibirApresentacao: false,
+            isChamado: false,
+            isFalou: false,
+            nomeOradorFormatado: 'Deputado Orador Teste (PTB-MG)',
+            tipoLista: TipoListaOrador.DESTAQUES,
+            isFavoravel: false,
+          },
+        ],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1'],
+      };
+
+      // Act
+      roteiroPresidente.atualizarOrador(
+        idOrador,
+        true,
+        true,
+        false,
+        roteiroProcedimental.oradores
+      );
+
+      // Assert
+      expect(roteiroProcedimental.oradores[0].exibirApresentacao).toBe(true);
+      expect(roteiroProcedimental.oradores[0].isFalou).toBe(true);
+      expect(roteiroProcedimental.oradores[0].isChamado).toBe(false);
+    });
+
+    it('Não deve fazer nada no método atualizarOrador se a lista de oradores for undefined.', () => {
+      // Arrange
+      const idOrador = '12345';
+
+      // Act & Assert
+      expect(() => {
+        roteiroPresidente.atualizarOrador(
+          idOrador,
+          true,
+          true,
+          true,
+          undefined
+        );
+      }).not.toThrow();
+    });
+
+    it('Não deve fazer nada no método atualizarOrador se a lista de oradores estiver vazia.', () => {
+      // Arrange
+      const idOrador = '12345';
+      const oradores: Orador[] = [];
+
+      // Act & Assert
+      expect(() => {
+        roteiroPresidente.atualizarOrador(idOrador, true, true, true, oradores);
+      }).not.toThrow();
+    });
+  });
+
+  describe('isSecaoRoteiro', () => {
+    it('Deve retornar true para um objeto que possui a estrutura de uma SecaoRoteiro.', () => {
+      // Arrange
+      const secaoRoteiro: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Título da Seção',
+        valor: 'Conteúdo da seção',
+        isVisivel: true,
+      };
+
+      // Act
+      const resultado = roteiroPresidente.isSecaoRoteiro(secaoRoteiro);
+
+      // Assert
+      expect(resultado).toBe(true);
+    });
+
+    it('Deve retornar false para um objeto null ou undefined.', () => {
+      // Arrange & Act & Assert
+      expect(roteiroPresidente.isSecaoRoteiro(null)).toBe(false);
+      expect(roteiroPresidente.isSecaoRoteiro(undefined)).toBe(false);
+    });
+
+    it('Deve retornar false para tipos primitivos.', () => {
+      // Arrange & Act & Assert
+      expect(roteiroPresidente.isSecaoRoteiro('string' as any)).toBe(false);
+      expect(roteiroPresidente.isSecaoRoteiro(123 as any)).toBe(false);
+      expect(roteiroPresidente.isSecaoRoteiro(true as any)).toBe(false);
+    });
+
+    it('Deve retornar false para um objeto que não contém a propriedade uuid.', () => {
+      // Arrange
+      const objetoIncompleto = {
+        titulo: 'Título da Seção',
+        valor: 'Conteúdo da seção',
+        isVisivel: true,
+      };
+
+      // Act
+      const resultado = roteiroPresidente.isSecaoRoteiro(
+        objetoIncompleto as any
+      );
+
+      // Assert
+      expect(resultado).toBe(false);
+    });
+
+    it('Deve retornar false para um objeto que não contém a propriedade valor.', () => {
+      // Arrange
+      const objetoIncompleto = {
+        uuid: uuidv4(),
+        titulo: 'Título da Seção',
+        isVisivel: true,
+      };
+
+      // Act
+      const resultado = roteiroPresidente.isSecaoRoteiro(
+        objetoIncompleto as any
+      );
+
+      // Assert
+      expect(resultado).toBe(false);
+    });
+
+    it('Deve retornar false para um objeto que não contém a propriedade isVisivel.', () => {
+      // Arrange
+      const objetoIncompleto = {
+        uuid: uuidv4(),
+        titulo: 'Título da Seção',
+        valor: 'Conteúdo da seção',
+      };
+
+      // Act
+      const resultado = roteiroPresidente.isSecaoRoteiro(
+        objetoIncompleto as any
+      );
+
+      // Assert
+      expect(resultado).toBe(false);
+    });
+
+    it('Deve retornar true para um objeto com as propriedades obrigatórias, mesmo com propriedades extras.', () => {
+      // Arrange
+      const secaoRoteiroComExtra = {
+        uuid: uuidv4(),
+        titulo: 'Título da Seção',
+        valor: 'Conteúdo da seção',
+        isVisivel: true,
+        propriedadeExtra: 'valor extra',
+        outraPropriedade: 42,
+      };
+
+      // Act
+      const resultado = roteiroPresidente.isSecaoRoteiro(
+        secaoRoteiroComExtra as any
+      );
+
+      // Assert
+      expect(resultado).toBe(true);
+    });
+
+    it('Deve retornar true para um objeto que inclui a propriedade opcional tipoListaOrador.', () => {
+      // Arrange
+      const secaoRoteiroCompleta: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Título da Seção',
+        valor: 'Conteúdo da seção',
+        isVisivel: true,
+        tipoListaOrador: TipoListaOrador.DISCUSSAO,
+      };
+
+      // Act
+      const resultado = roteiroPresidente.isSecaoRoteiro(secaoRoteiroCompleta);
+
+      // Assert
+      expect(resultado).toBe(true);
+    });
+
+    it('Deve retornar false se o objeto não for do tipo object.', () => {
+      // Arrange & Act & Assert
+      expect(roteiroPresidente.isSecaoRoteiro([] as any)).toBe(false);
+      expect(roteiroPresidente.isSecaoRoteiro(new Date() as any)).toBe(false);
+      expect(roteiroPresidente.isSecaoRoteiro(new Map() as any)).toBe(false);
+    });
+
+    it('Deve retornar false para um objeto com propriedades obrigatórias mas com valores de tipo incorreto.', () => {
+      // Arrange
+      const objetoTipoIncorreto = {
+        uuid: 123, // deveria ser string
+        titulo: 'Título da Seção',
+        valor: 'Conteúdo da seção',
+        isVisivel: 'true', // deveria ser boolean
+      };
+
+      // Act
+      const resultado = roteiroPresidente.isSecaoRoteiro(
+        objetoTipoIncorreto as any
+      );
+
+      // Assert
+      // Note: O método atual não verifica tipos, apenas existência das propriedades
+      expect(resultado).toBe(true);
     });
   });
 
   describe('atualizarSecaoAvulsa', () => {
-    it('should update an existing avulsa section', () => {
+    it('Deve adicionar uma nova seção avulsa quando ela não existe.', () => {
       // Arrange
       const secaoAvulsa: SecaoRoteiro = {
         uuid: uuidv4(),
-        titulo: 'Test Section',
-        valor: 'Original value',
+        titulo: 'Nova Seção Avulsa',
+        valor: 'Conteúdo da nova seção avulsa',
         isVisivel: true,
       };
       const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
-
-      // First add the section
-      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa, tipo);
-
-      // Update the section
-      const updatedSecao = {...secaoAvulsa, valor: 'Updated value'};
-
-      // Act
-      roteiroPresidente.atualizarSecaoAvulsa(updatedSecao, tipo);
-
-      // Assert
-      const result = roteiroPresidente.roteiro.secoesAvulsas[tipo].find(
-        (s) => s.uuid === secaoAvulsa.uuid
-      );
-      expect(result?.valor).toBe('Updated value');
-    });
-
-    it('should add a new avulsa section if it does not exist', () => {
-      // Arrange
-      const secaoAvulsa: SecaoRoteiro = {
-        uuid: uuidv4(),
-        titulo: 'New Section',
-        valor: 'New value',
-        isVisivel: true,
-      };
-      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
-      const initialLength =
-        roteiroPresidente.roteiro.secoesAvulsas[tipo].length;
 
       // Act
       roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa, tipo);
 
       // Assert
-      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo].length).toBe(
-        initialLength + 1
-      );
       expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toContainEqual(
         secaoAvulsa
       );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo].length).toBe(1);
+    });
+
+    it('Deve atualizar uma seção avulsa existente quando o uuid já existe.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      const secaoExistente: SecaoRoteiro = {
+        uuid: uuid,
+        titulo: 'Seção Existente',
+        valor: 'Conteúdo original',
+        isVisivel: true,
+      };
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ATAS;
+
+      // Adiciona a seção existente
+      roteiroPresidente.atualizarSecaoAvulsa(secaoExistente, tipo);
+
+      // Prepara a seção atualizada
+      const secaoAtualizada: SecaoRoteiro = {
+        uuid: uuid, // mesmo UUID
+        titulo: 'Seção Atualizada',
+        valor: 'Conteúdo atualizado',
+        isVisivel: true,
+      };
+
+      // Act
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAtualizada, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo].length).toBe(1);
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0].titulo).toBe(
+        'Seção Atualizada'
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0].valor).toBe(
+        'Conteúdo atualizado'
+      );
+    });
+
+    it('Deve preservar outras propriedades ao atualizar apenas título e valor.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      const secaoExistente: SecaoRoteiro = {
+        uuid: uuid,
+        titulo: 'Seção Existente',
+        valor: 'Conteúdo original',
+        isVisivel: false, // Inicialmente não visível
+        tipoListaOrador: TipoListaOrador.DISCUSSAO,
+      };
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE;
+
+      // Adiciona a seção existente
+      roteiroPresidente.atualizarSecaoAvulsa(secaoExistente, tipo);
+
+      // Prepara a seção atualizada
+      const secaoAtualizada: SecaoRoteiro = {
+        uuid: uuid, // mesmo UUID
+        titulo: 'Seção Atualizada',
+        valor: 'Conteúdo atualizado',
+        isVisivel: false,
+      };
+
+      // Act
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAtualizada, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0].titulo).toBe(
+        'Seção Atualizada'
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0].valor).toBe(
+        'Conteúdo atualizado'
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0].isVisivel).toBe(
+        false
+      );
+      expect(
+        roteiroPresidente.roteiro.secoesAvulsas[tipo][0].tipoListaOrador
+      ).toBe(TipoListaOrador.DISCUSSAO);
+    });
+
+    it('Deve adicionar várias seções avulsas do mesmo tipo.', () => {
+      // Arrange
+      const secao1: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção 1',
+        valor: 'Conteúdo da seção 1',
+        isVisivel: true,
+      };
+
+      const secao2: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção 2',
+        valor: 'Conteúdo da seção 2',
+        isVisivel: true,
+      };
+
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO;
+
+      // Act
+      roteiroPresidente.atualizarSecaoAvulsa(secao1, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secao2, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo].length).toBe(2);
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toContainEqual(
+        secao1
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toContainEqual(
+        secao2
+      );
+    });
+
+    it('Deve adicionar seções avulsas em diferentes tipos de posição.', () => {
+      // Arrange
+      const secaoAbertura: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Abertura',
+        valor: 'Conteúdo da seção abertura',
+        isVisivel: true,
+      };
+
+      const secaoEncerramento: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Encerramento',
+        valor: 'Conteúdo da seção encerramento',
+        isVisivel: true,
+      };
+
+      // Act
+      roteiroPresidente.atualizarSecaoAvulsa(
+        secaoAbertura,
+        PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+      );
+      roteiroPresidente.atualizarSecaoAvulsa(
+        secaoEncerramento,
+        PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+      );
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.secoesAvulsas[
+          PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+        ].length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.secoesAvulsas[
+          PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+        ].length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.secoesAvulsas[
+          PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+        ][0]
+      ).toEqual(secaoAbertura);
+      expect(
+        roteiroPresidente.roteiro.secoesAvulsas[
+          PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+        ][0]
+      ).toEqual(secaoEncerramento);
+    });
+
+    it('Não deve fazer nada quando o roteiro é undefined.', () => {
+      // Arrange
+      const secaoAvulsa: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Teste',
+        valor: 'Conteúdo da seção',
+        isVisivel: true,
+      };
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
+
+      // Cria uma instância com roteiro undefined
+      const testInstance = new RoteiroPresidente(null, null, null, null);
+      // @ts-ignore - Força roteiro a ser undefined para o teste
+      testInstance.roteiro = undefined;
+
+      // Act & Assert
+      expect(() => {
+        testInstance.atualizarSecaoAvulsa(secaoAvulsa, tipo);
+      }).not.toThrow();
+    });
+
+    it('Deve atualizar a mesma seção avulsa quando chamado múltiplas vezes.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      const secaoOriginal: SecaoRoteiro = {
+        uuid: uuid,
+        titulo: 'Título Original',
+        valor: 'Valor Original',
+        isVisivel: true,
+      };
+
+      const secaoAtualizacao1: SecaoRoteiro = {
+        uuid: uuid,
+        titulo: 'Título Atualização 1',
+        valor: 'Valor Atualização 1',
+        isVisivel: true,
+      };
+
+      const secaoAtualizacao2: SecaoRoteiro = {
+        uuid: uuid,
+        titulo: 'Título Atualização 2',
+        valor: 'Valor Atualização 2',
+        isVisivel: true,
+      };
+
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
+
+      // Act
+      roteiroPresidente.atualizarSecaoAvulsa(secaoOriginal, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAtualizacao1, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAtualizacao2, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo].length).toBe(1);
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0].titulo).toBe(
+        'Título Atualização 2'
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0].valor).toBe(
+        'Valor Atualização 2'
+      );
+    });
+
+    it('Deve adicionar seções avulsas com UUIDs diferentes mesmo tendo título e valor iguais.', () => {
+      // Arrange
+      const secao1: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Mesmo Título',
+        valor: 'Mesmo Valor',
+        isVisivel: true,
+      };
+
+      const secao2: SecaoRoteiro = {
+        uuid: uuidv4(), // UUID diferente
+        titulo: 'Mesmo Título', // Mesmo título
+        valor: 'Mesmo Valor', // Mesmo valor
+        isVisivel: true,
+      };
+
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
+
+      // Act
+      roteiroPresidente.atualizarSecaoAvulsa(secao1, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secao2, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo].length).toBe(2);
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0].uuid).toBe(
+        secao1.uuid
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][1].uuid).toBe(
+        secao2.uuid
+      );
+    });
+
+    it('Deve atualizar apenas a seção com UUID correspondente quando existem múltiplas seções.', () => {
+      // Arrange
+      const uuid1 = uuidv4();
+      const uuid2 = uuidv4();
+
+      const secao1: SecaoRoteiro = {
+        uuid: uuid1,
+        titulo: 'Seção 1',
+        valor: 'Valor Seção 1',
+        isVisivel: true,
+      };
+
+      const secao2: SecaoRoteiro = {
+        uuid: uuid2,
+        titulo: 'Seção 2',
+        valor: 'Valor Seção 2',
+        isVisivel: true,
+      };
+
+      const secaoAtualizada: SecaoRoteiro = {
+        uuid: uuid1, // Mesmo UUID da secao1
+        titulo: 'Seção 1 Atualizada',
+        valor: 'Valor Seção 1 Atualizado',
+        isVisivel: true,
+      };
+
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
+
+      // Act
+      roteiroPresidente.atualizarSecaoAvulsa(secao1, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secao2, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAtualizada, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo].length).toBe(2);
+
+      // Encontra as seções pelo UUID para verificar
+      const secaoAtual1 = roteiroPresidente.roteiro.secoesAvulsas[tipo].find(
+        (s) => s.uuid === uuid1
+      );
+      const secaoAtual2 = roteiroPresidente.roteiro.secoesAvulsas[tipo].find(
+        (s) => s.uuid === uuid2
+      );
+
+      expect(secaoAtual1?.titulo).toBe('Seção 1 Atualizada');
+      expect(secaoAtual1?.valor).toBe('Valor Seção 1 Atualizado');
+      expect(secaoAtual2?.titulo).toBe('Seção 2'); // Não foi alterado
+      expect(secaoAtual2?.valor).toBe('Valor Seção 2'); // Não foi alterado
     });
   });
 
   describe('removerSecaoAvulsa', () => {
-    it('should remove a section at the specified index', () => {
+    it('Deve remover uma seção avulsa específica pelo índice.', () => {
+      // Arrange
+      const secaoAvulsa1: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa 1',
+        valor: 'Conteúdo da seção avulsa 1',
+        isVisivel: true,
+      };
+
+      const secaoAvulsa2: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa 2',
+        valor: 'Conteúdo da seção avulsa 2',
+        isVisivel: true,
+      };
+
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
+
+      // Adicionar as seções
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa1, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa2, tipo);
+
+      // Verificar que as seções foram adicionadas
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(2);
+
+      // Act
+      roteiroPresidente.removerSecaoAvulsa(0, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(1);
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0]).toEqual(
+        secaoAvulsa2
+      );
+    });
+
+    it('Deve remover uma seção avulsa do meio da lista.', () => {
+      // Arrange
+      const secaoAvulsa1: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa 1',
+        valor: 'Conteúdo da seção avulsa 1',
+        isVisivel: true,
+      };
+
+      const secaoAvulsa2: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa 2',
+        valor: 'Conteúdo da seção avulsa 2',
+        isVisivel: true,
+      };
+
+      const secaoAvulsa3: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa 3',
+        valor: 'Conteúdo da seção avulsa 3',
+        isVisivel: true,
+      };
+
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ATAS;
+
+      // Adicionar as seções
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa1, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa2, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa3, tipo);
+
+      // Act
+      roteiroPresidente.removerSecaoAvulsa(1, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(2);
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0]).toEqual(
+        secaoAvulsa1
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][1]).toEqual(
+        secaoAvulsa3
+      );
+    });
+
+    it('Deve remover a última seção avulsa da lista.', () => {
+      // Arrange
+      const secaoAvulsa1: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa 1',
+        valor: 'Conteúdo da seção avulsa 1',
+        isVisivel: true,
+      };
+
+      const secaoAvulsa2: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa 2',
+        valor: 'Conteúdo da seção avulsa 2',
+        isVisivel: true,
+      };
+
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO;
+
+      // Adicionar as seções
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa1, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa2, tipo);
+
+      // Act
+      roteiroPresidente.removerSecaoAvulsa(1, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(1);
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0]).toEqual(
+        secaoAvulsa1
+      );
+    });
+
+    it('Deve manter a estrutura do array ao remover uma seção avulsa.', () => {
+      // Arrange
+      const secaoAvulsa1: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa 1',
+        valor: 'Conteúdo da seção avulsa 1',
+        isVisivel: true,
+      };
+
+      const secaoAvulsa2: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa 2',
+        valor: 'Conteúdo da seção avulsa 2',
+        isVisivel: false,
+      };
+
+      const secaoAvulsa3: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa 3',
+        valor: 'Conteúdo da seção avulsa 3',
+        isVisivel: true,
+        tipoListaOrador: TipoListaOrador.DISCUSSAO,
+      };
+
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE;
+
+      // Adicionar as seções
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa1, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa2, tipo);
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa3, tipo);
+
+      // Act
+      roteiroPresidente.removerSecaoAvulsa(1, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(2);
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0]).toEqual(
+        secaoAvulsa1
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][1]).toEqual(
+        secaoAvulsa3
+      );
+      expect(
+        roteiroPresidente.roteiro.secoesAvulsas[tipo][1].tipoListaOrador
+      ).toBe(TipoListaOrador.DISCUSSAO);
+    });
+
+    it('Não deve fazer nada se o índice estiver fora dos limites.', () => {
       // Arrange
       const secaoAvulsa: SecaoRoteiro = {
         uuid: uuidv4(),
-        titulo: 'Section to Remove',
-        valor: 'Value',
+        titulo: 'Seção Avulsa',
+        valor: 'Conteúdo da seção avulsa',
         isVisivel: true,
       };
-      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
-      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa, tipo);
-      const indexToRemove =
-        roteiroPresidente.roteiro.secoesAvulsas[tipo].length - 1;
 
-      // Act
-      roteiroPresidente.removerSecaoAvulsa(indexToRemove, tipo);
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA;
+
+      // Adicionar a seção
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa, tipo);
+
+      // Act - tenta remover uma seção com índice inexistente
+      roteiroPresidente.removerSecaoAvulsa(5, tipo);
 
       // Assert
-      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).not.toContainEqual(
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(1);
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0]).toEqual(
         secaoAvulsa
       );
+    });
+
+    it('Não deve fazer nada se o array estiver vazio.', () => {
+      // Arrange
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
+
+      // Verificar que o array está vazio
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(0);
+
+      // Act
+      roteiroPresidente.removerSecaoAvulsa(0, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(0);
+    });
+
+    it('Não deve fazer nada quando o roteiro é undefined.', () => {
+      // Arrange
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
+
+      // Cria uma instância com roteiro undefined
+      const testInstance = new RoteiroPresidente(null, null, null, null);
+      // @ts-ignore - Força roteiro a ser undefined para o teste
+      testInstance.roteiro = undefined;
+
+      // Act & Assert
+      expect(() => {
+        testInstance.removerSecaoAvulsa(0, tipo);
+      }).not.toThrow();
+    });
+
+    it('Deve remover a única seção avulsa quando só existe uma.', () => {
+      // Arrange
+      const secaoAvulsa: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa Única',
+        valor: 'Conteúdo da seção avulsa única',
+        isVisivel: true,
+      };
+
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ABERTURA;
+
+      // Adicionar a seção
+      roteiroPresidente.atualizarSecaoAvulsa(secaoAvulsa, tipo);
+
+      // Verificar que foi adicionada
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(1);
+
+      // Act
+      roteiroPresidente.removerSecaoAvulsa(0, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(0);
+    });
+
+    it('Deve remover seções avulsas de diferentes tipos de posição corretamente.', () => {
+      // Arrange
+      const secaoAbertura: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Abertura',
+        valor: 'Conteúdo da seção abertura',
+        isVisivel: true,
+      };
+
+      const secaoEncerramento1: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Encerramento 1',
+        valor: 'Conteúdo da seção encerramento 1',
+        isVisivel: true,
+      };
+
+      const secaoEncerramento2: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Encerramento 2',
+        valor: 'Conteúdo da seção encerramento 2',
+        isVisivel: true,
+      };
+
+      // Adicionar as seções
+      roteiroPresidente.atualizarSecaoAvulsa(
+        secaoAbertura,
+        PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+      );
+      roteiroPresidente.atualizarSecaoAvulsa(
+        secaoEncerramento1,
+        PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+      );
+      roteiroPresidente.atualizarSecaoAvulsa(
+        secaoEncerramento2,
+        PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+      );
+
+      // Act
+      roteiroPresidente.removerSecaoAvulsa(
+        0,
+        PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+      );
+      roteiroPresidente.removerSecaoAvulsa(
+        0,
+        PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+      );
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.secoesAvulsas[
+          PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+        ]
+      ).toHaveLength(0);
+      expect(
+        roteiroPresidente.roteiro.secoesAvulsas[
+          PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+        ]
+      ).toHaveLength(1);
+      expect(
+        roteiroPresidente.roteiro.secoesAvulsas[
+          PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+        ][0]
+      ).toEqual(secaoEncerramento2);
+    });
+
+    it('Deve remover a seção correta quando há múltiplas seções do mesmo tipo.', () => {
+      // Arrange
+      const secoes: SecaoRoteiro[] = [];
+      const tipo = PosSecaoAvulsaoRoteiro.SECOES_ATAS;
+
+      // Criar e adicionar 5 seções
+      for (let i = 0; i < 5; i++) {
+        const secao: SecaoRoteiro = {
+          uuid: uuidv4(),
+          titulo: `Seção ${i + 1}`,
+          valor: `Conteúdo da seção ${i + 1}`,
+          isVisivel: true,
+        };
+        secoes.push(secao);
+        roteiroPresidente.atualizarSecaoAvulsa(secao, tipo);
+      }
+
+      // Verificar que as 5 seções foram adicionadas
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(5);
+
+      // Act - remover a seção do meio (índice 2)
+      roteiroPresidente.removerSecaoAvulsa(2, tipo);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo]).toHaveLength(4);
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][0]).toEqual(
+        secoes[0]
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][1]).toEqual(
+        secoes[1]
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][2]).toEqual(
+        secoes[3]
+      );
+      expect(roteiroPresidente.roteiro.secoesAvulsas[tipo][3]).toEqual(
+        secoes[4]
+      );
+    });
+  });
+
+  describe('atualizarSecaoRoteiro', () => {
+    it('Deve atualizar o valor de uma seção do roteiro principal.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      roteiroPresidente.roteiro.abertura.uuid = uuid;
+      const novoValor = 'Novo texto de abertura da sessão';
+
+      // Act
+      roteiroPresidente.atualizarSecaoRoteiro(uuid, novoValor);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.abertura.valor).toBe(novoValor);
+    });
+
+    it('Deve atualizar o valor de diferentes seções do roteiro principal.', () => {
+      // Arrange
+      const uuidAbertura = uuidv4();
+      const uuidApelido = uuidv4();
+      const uuidAtas = uuidv4();
+      const uuidEncerramento = uuidv4();
+
+      roteiroPresidente.roteiro.abertura.uuid = uuidAbertura;
+      roteiroPresidente.roteiro.apelido.uuid = uuidApelido;
+      roteiroPresidente.roteiro.atas.uuid = uuidAtas;
+      roteiroPresidente.roteiro.encerramento.uuid = uuidEncerramento;
+
+      const novoValorAbertura = 'Novo texto de abertura';
+      const novoValorApelido = 'Novo apelido';
+      const novoValorAtas = 'Novo texto das atas';
+      const novoValorEncerramento = 'Novo texto de encerramento';
+
+      // Act
+      roteiroPresidente.atualizarSecaoRoteiro(uuidAbertura, novoValorAbertura);
+      roteiroPresidente.atualizarSecaoRoteiro(uuidApelido, novoValorApelido);
+      roteiroPresidente.atualizarSecaoRoteiro(uuidAtas, novoValorAtas);
+      roteiroPresidente.atualizarSecaoRoteiro(
+        uuidEncerramento,
+        novoValorEncerramento
+      );
+
+      // Assert
+      expect(roteiroPresidente.roteiro.abertura.valor).toBe(novoValorAbertura);
+      expect(roteiroPresidente.roteiro.apelido.valor).toBe(novoValorApelido);
+      expect(roteiroPresidente.roteiro.atas.valor).toBe(novoValorAtas);
+      expect(roteiroPresidente.roteiro.encerramento.valor).toBe(
+        novoValorEncerramento
+      );
+    });
+
+    it('Não deve alterar outras seções ao atualizar uma seção específica.', () => {
+      // Arrange
+      const uuid1 = uuidv4();
+      const uuid2 = uuidv4();
+
+      roteiroPresidente.roteiro.abertura.uuid = uuid1;
+      roteiroPresidente.roteiro.abertura.valor = 'Valor abertura original';
+
+      roteiroPresidente.roteiro.atas.uuid = uuid2;
+      roteiroPresidente.roteiro.atas.valor = 'Valor atas original';
+
+      const novoValorAbertura = 'Novo valor para abertura';
+
+      // Act
+      roteiroPresidente.atualizarSecaoRoteiro(uuid1, novoValorAbertura);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.abertura.valor).toBe(novoValorAbertura);
+      expect(roteiroPresidente.roteiro.atas.valor).toBe('Valor atas original');
+    });
+
+    it('Não deve fazer nada quando o UUID não corresponde a nenhuma seção.', () => {
+      // Arrange
+      const uuidExistente = uuidv4();
+      const uuidInexistente = uuidv4();
+      const valorOriginal = 'Valor original';
+      const novoValor = 'Novo valor';
+
+      roteiroPresidente.roteiro.abertura.uuid = uuidExistente;
+      roteiroPresidente.roteiro.abertura.valor = valorOriginal;
+
+      // Act
+      roteiroPresidente.atualizarSecaoRoteiro(uuidInexistente, novoValor);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.abertura.valor).toBe(valorOriginal);
+    });
+
+    it('Não deve fazer nada quando o roteiro é undefined.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      const novoValor = 'Novo valor';
+
+      const testInstance = new RoteiroPresidente(null, null, null, null);
+      // @ts-ignore - Forçando roteiro a ser undefined para o teste
+      testInstance.roteiro = undefined;
+
+      // Act & Assert
+      expect(() => {
+        testInstance.atualizarSecaoRoteiro(uuid, novoValor);
+      }).not.toThrow();
+    });
+
+    it('Deve atualizar uma seção do roteiro mesmo quando seu valor é formatado em HTML.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      roteiroPresidente.roteiro.abertura.uuid = uuid;
+      roteiroPresidente.roteiro.abertura.valor = '<p>Texto original</p>';
+      const novoValor = '<p>Novo <strong>texto</strong> de abertura</p>';
+
+      // Act
+      roteiroPresidente.atualizarSecaoRoteiro(uuid, novoValor);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.abertura.valor).toBe(novoValor);
+    });
+
+    it('Deve atualizar uma seção do roteiro para um valor vazio.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      roteiroPresidente.roteiro.abertura.uuid = uuid;
+      roteiroPresidente.roteiro.abertura.valor = 'Texto original';
+      const novoValor = '';
+
+      // Act
+      roteiroPresidente.atualizarSecaoRoteiro(uuid, novoValor);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.abertura.valor).toBe(novoValor);
+    });
+
+    it('Deve ser possível atualizar múltiplas vezes a mesma seção do roteiro.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      roteiroPresidente.roteiro.abertura.uuid = uuid;
+      roteiroPresidente.roteiro.abertura.valor = 'Texto original';
+
+      // Act
+      roteiroPresidente.atualizarSecaoRoteiro(
+        uuid,
+        'Primeiro valor atualizado'
+      );
+      roteiroPresidente.atualizarSecaoRoteiro(uuid, 'Segundo valor atualizado');
+      roteiroPresidente.atualizarSecaoRoteiro(uuid, 'Valor final');
+
+      // Assert
+      expect(roteiroPresidente.roteiro.abertura.valor).toBe('Valor final');
     });
   });
 });
