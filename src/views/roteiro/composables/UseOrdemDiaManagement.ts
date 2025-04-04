@@ -83,7 +83,19 @@ export function useOrdemDiaManagement(
     if (ordemDiaComponent.value) {
       processandoMenuLateral.value = true;
       processandoOrdemDia.value = true;
-      await ordemDiaComponent.value.atualizarOradores();
+      const proposicoes = roteiroEmEdicao.getProposicoesIndex();
+      const promises: Promise<void>[] = [];
+      for (const proposicao of proposicoes.values()) {
+        const promise = axios
+          .get(
+            `/v1/oradores/orgao/${roteiroEmEdicao.codOrgao}/proposicao/${proposicao.codProposicao}`
+          )
+          .then(({data}) => {
+            Object.assign(proposicao.roteiro.oradores, data);
+          });
+        promises.push(promise);
+      }
+      await Promise.all(promises);
       processandoMenuLateral.value = false;
       processandoOrdemDia.value = false;
     }

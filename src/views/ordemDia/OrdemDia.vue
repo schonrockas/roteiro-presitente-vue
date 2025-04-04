@@ -221,26 +221,6 @@ const adicionarProposicao = (): void => {
   }
 };
 
-const atualizarOradores = (): Promise<void[]> => {
-  const proposicoes = store.roteiroEmEdicao.getProposicoesIndex();
-  const promises: Promise<void>[] = [];
-  for (let proposicao of proposicoes.values()) {
-    let promise = axios
-      .get(
-        `/v1/oradores/orgao/${store.roteiroEmEdicao.codOrgao}/proposicao/${proposicao.codProposicao}`
-      )
-      .then(({data}) => {
-        Object.assign(proposicao.roteiro.oradores, data);
-      });
-    promises.push(promise);
-  }
-  return Promise.all(promises);
-};
-
-defineExpose({
-  atualizarOradores,
-});
-
 const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
   useHandleApresentacao(store.roteiroEmEdicao);
 
@@ -506,7 +486,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
               <div
                 v-if="
                   proposicoesClicadas.get(proposicao.codProposicao) ||
-                    isIdSelected(proposicao.roteiro.uuid)
+                  isIdSelected(proposicao.roteiro.uuid)
                 "
                 class="mt-2"
               >
