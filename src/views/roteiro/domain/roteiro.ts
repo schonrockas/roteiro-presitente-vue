@@ -558,6 +558,7 @@ export default class RoteiroPresidente {
   }
 
   setVisibilidadeComponente(identificador: string, visivel: boolean): void {
+    if (!this.roteiro) return;
     const updateVisibility = (secao: SecaoRoteiro | null | undefined): void => {
       if (secao && secao.uuid === identificador) {
         secao.isVisivel = visivel;

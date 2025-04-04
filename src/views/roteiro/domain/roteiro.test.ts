@@ -15,6 +15,7 @@ import {
   TipoProcedimental,
 } from '@/views/ordemDia/types/Procedimental';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
+import {InversaoPautaDTO} from '@/views/ordemDia/services/ProcedimentalService';
 
 describe('RoteiroPresidente', () => {
   let roteiroPresidente: RoteiroPresidente;
@@ -3383,6 +3384,1484 @@ describe('RoteiroPresidente', () => {
 
       // Assert
       expect(roteiroPresidente.roteiro.abertura.valor).toBe('Valor final');
+    });
+  });
+
+  describe('setVisibilidadeComponente', () => {
+    it('Deve atualizar a visibilidade de uma seção do roteiro principal.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      roteiroPresidente.roteiro.abertura.uuid = uuid;
+      roteiroPresidente.roteiro.abertura.isVisivel = false;
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuid, true);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.abertura.isVisivel).toBe(true);
+    });
+
+    it('Deve atualizar a visibilidade de várias seções do roteiro principal.', () => {
+      // Arrange
+      const uuidAbertura = uuidv4();
+      const uuidAtas = uuidv4();
+      const uuidEncerramento = uuidv4();
+
+      roteiroPresidente.roteiro.abertura.uuid = uuidAbertura;
+      roteiroPresidente.roteiro.abertura.isVisivel = true;
+
+      roteiroPresidente.roteiro.atas.uuid = uuidAtas;
+      roteiroPresidente.roteiro.atas.isVisivel = true;
+
+      roteiroPresidente.roteiro.encerramento.uuid = uuidEncerramento;
+      roteiroPresidente.roteiro.encerramento.isVisivel = true;
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuidAbertura, false);
+      roteiroPresidente.setVisibilidadeComponente(uuidAtas, false);
+      roteiroPresidente.setVisibilidadeComponente(uuidEncerramento, false);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.abertura.isVisivel).toBe(false);
+      expect(roteiroPresidente.roteiro.atas.isVisivel).toBe(false);
+      expect(roteiroPresidente.roteiro.encerramento.isVisivel).toBe(false);
+    });
+
+    it('Deve atualizar a visibilidade de um roteiro procedimental.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: uuid,
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: uuidv4(),
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: uuidv4(),
+          valor: 'Texto encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: uuidv4(),
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: uuidv4(),
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1', 'Autor 2'],
+      };
+
+      roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal =
+        roteiroProcedimental;
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuid, false);
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal.isVisivel
+      ).toBe(false);
+    });
+
+    it('Deve atualizar a visibilidade de uma seção dentro de um roteiro procedimental.', () => {
+      // Arrange
+      const uuidAnuncio = uuidv4();
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: uuidv4(),
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: uuidAnuncio,
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: uuidv4(),
+          valor: 'Texto encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: uuidv4(),
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: uuidv4(),
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1', 'Autor 2'],
+      };
+
+      roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal =
+        roteiroProcedimental;
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuidAnuncio, false);
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal.anuncio.isVisivel
+      ).toBe(false);
+      expect(
+        roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal.isVisivel
+      ).toBe(true); // Não deve alterar o pai
+    });
+
+    it('Deve atualizar a visibilidade das seções avulsas.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      const secaoAvulsa: SecaoRoteiro = {
+        uuid: uuid,
+        titulo: 'Seção Avulsa Teste',
+        valor: 'Conteúdo da seção avulsa teste',
+        isVisivel: true,
+      };
+
+      roteiroPresidente.atualizarSecaoAvulsa(
+        secaoAvulsa,
+        PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+      );
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuid, false);
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.secoesAvulsas[
+          PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+        ][0].isVisivel
+      ).toBe(false);
+    });
+
+    it('Deve atualizar a visibilidade de uma proposição no roteiro.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuid, isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuid, false);
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .roteiro.isVisivel
+      ).toBe(false);
+    });
+
+    it('Deve atualizar a visibilidade de uma seção dentro de uma proposição.', () => {
+      // Arrange
+      const uuidEmenta = uuidv4();
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: true,
+          ementa: {
+            uuid: uuidEmenta,
+            valor: 'Texto da ementa',
+            isVisivel: true,
+            titulo: 'Ementa',
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuidEmenta, false);
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .roteiro.ementa.isVisivel
+      ).toBe(false);
+    });
+
+    it('Deve atualizar a visibilidade de um roteiro procedimental dentro de uma proposição.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: true,
+          roteirosProcedimentais: {
+            [TipoProcedimental.VOTACAO_NOMINAL]: {
+              uuid: uuid,
+              tipo: TipoProcedimental.VOTACAO_NOMINAL,
+              anuncio: {
+                uuid: uuidv4(),
+                valor: 'Texto anúncio',
+                isVisivel: true,
+                titulo: 'Anúncio',
+              },
+              encaminhamento: {
+                uuid: uuidv4(),
+                valor: 'Texto encaminhamento',
+                isVisivel: true,
+                titulo: 'Encaminhamento',
+              },
+              orientacaoBancada: {
+                uuid: uuidv4(),
+                valor: 'Texto bancada',
+                isVisivel: true,
+                titulo: 'Orientação de Bancada',
+              },
+              votacao: {
+                uuid: uuidv4(),
+                valor: 'Texto votação',
+                isVisivel: true,
+                titulo: 'Votação',
+              },
+              oradores: [],
+              isVisivel: true,
+              titulo: 'Votação Nominal',
+              autores: ['Autor 1'],
+            },
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuid, false);
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .roteiro.roteirosProcedimentais[TipoProcedimental.VOTACAO_NOMINAL]
+          .isVisivel
+      ).toBe(false);
+    });
+
+    it('Deve atualizar a visibilidade de um destaque dentro de uma proposição.', () => {
+      // Arrange
+      const uuidDestaque = uuidv4();
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: true,
+          destaquesRoteiros: [
+            {
+              uuid: uuidDestaque,
+              tipo: TipoProcedimental.DESTAQUE,
+              anuncio: {
+                uuid: uuidv4(),
+                valor: 'Texto anúncio destaque',
+                isVisivel: true,
+                titulo: 'Anúncio',
+              },
+              encaminhamento: {
+                uuid: uuidv4(),
+                valor: 'Texto encaminhamento destaque',
+                isVisivel: true,
+                titulo: 'Encaminhamento',
+              },
+              orientacaoBancada: {
+                uuid: uuidv4(),
+                valor: 'Texto bancada destaque',
+                isVisivel: true,
+                titulo: 'Orientação de Bancada',
+              },
+              votacao: {
+                uuid: uuidv4(),
+                valor: 'Texto votação destaque',
+                isVisivel: true,
+                titulo: 'Votação',
+              },
+              oradores: [],
+              isVisivel: true,
+              titulo: 'Destaque 1',
+              autores: ['Autor Destaque'],
+            },
+          ],
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuidDestaque, false);
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .roteiro.destaquesRoteiros[0].isVisivel
+      ).toBe(false);
+    });
+
+    it('Deve atualizar a visibilidade de uma seção dentro de um destaque.', () => {
+      // Arrange
+      const uuidAnuncioDestaque = uuidv4();
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: true,
+          destaquesRoteiros: [
+            {
+              uuid: uuidv4(),
+              tipo: TipoProcedimental.DESTAQUE,
+              anuncio: {
+                uuid: uuidAnuncioDestaque,
+                valor: 'Texto anúncio destaque',
+                isVisivel: true,
+                titulo: 'Anúncio',
+              },
+              encaminhamento: {
+                uuid: uuidv4(),
+                valor: 'Texto encaminhamento destaque',
+                isVisivel: true,
+                titulo: 'Encaminhamento',
+              },
+              orientacaoBancada: {
+                uuid: uuidv4(),
+                valor: 'Texto bancada destaque',
+                isVisivel: true,
+                titulo: 'Orientação de Bancada',
+              },
+              votacao: {
+                uuid: uuidv4(),
+                valor: 'Texto votação destaque',
+                isVisivel: true,
+                titulo: 'Votação',
+              },
+              oradores: [],
+              isVisivel: true,
+              titulo: 'Destaque 1',
+              autores: ['Autor Destaque'],
+            },
+          ],
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuidAnuncioDestaque, false);
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .roteiro.destaquesRoteiros[0].anuncio.isVisivel
+      ).toBe(false);
+    });
+
+    it('Deve atualizar a visibilidade de seções avulsas em uma proposição.', () => {
+      // Arrange
+      const uuidSecaoAvulsa = uuidv4();
+      const secaoAvulsaProposicao: SecaoRoteiro = {
+        uuid: uuidSecaoAvulsa,
+        titulo: 'Seção Avulsa Proposição',
+        valor: 'Conteúdo da seção avulsa da proposição',
+        isVisivel: true,
+      };
+
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: true,
+          secoesAvulsas: {
+            SECOES_EMENTA: [secaoAvulsaProposicao],
+            SECOES_PARECER_DO_RELATOR: [],
+            SECOES_VOTACAO: [],
+            SECOES_ANUNCIO_VOTACAO: [],
+            SECOES_BANCADA: [],
+            SECOES_ENCERRAMENTO_DISCUSSAO: [],
+            SECOES_REPLICA: [],
+            SECOES_ENCAMINHAMENTO: [],
+            SECOES_DESTAQUES: [],
+            SECOES_REDACAO_FINAL: [],
+            SECOES_ANTES_EMENTA: [],
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuidSecaoAvulsa, false);
+
+      // Assert
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .roteiro.secoesAvulsas.SECOES_EMENTA[0].isVisivel
+      ).toBe(false);
+    });
+
+    it('Não deve fazer alterações quando não encontra o identificador.', () => {
+      // Arrange
+      const uuidExistente = uuidv4();
+      const uuidInexistente = uuidv4();
+
+      roteiroPresidente.roteiro.abertura.uuid = uuidExistente;
+      roteiroPresidente.roteiro.abertura.isVisivel = true;
+
+      const estadoOriginal = {...roteiroPresidente.roteiro};
+
+      // Act
+      roteiroPresidente.setVisibilidadeComponente(uuidInexistente, false);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.abertura.isVisivel).toBe(true);
+      expect(JSON.stringify(roteiroPresidente.roteiro)).toBe(
+        JSON.stringify(estadoOriginal)
+      );
+    });
+
+    it('Não deve fazer nada quando o roteiro é undefined.', () => {
+      // Arrange
+      const uuid = uuidv4();
+
+      // Cria uma instância com roteiro undefined
+      const testInstance = new RoteiroPresidente(null, null, null, null);
+      // @ts-ignore - Forçando roteiro a ser undefined para o teste
+      testInstance.roteiro = undefined;
+
+      // Act & Assert
+      expect(() => {
+        testInstance.setVisibilidadeComponente(uuid, false);
+      }).not.toThrow();
+    });
+  });
+
+  describe('obterSecoesRoteiro', () => {
+    it('Deve retornar uma lista vazia quando o roteiro é undefined.', () => {
+      // Arrange
+      const testInstance = new RoteiroPresidente(null, null, null, null);
+      // @ts-ignore - Forçando roteiro a ser undefined para o teste
+      testInstance.roteiro = undefined;
+
+      // Act
+      const secoes = testInstance.obterSecoesRoteiro();
+
+      // Assert
+      expect(secoes).toEqual([]);
+      expect(secoes.length).toBe(0);
+    });
+
+    it('Deve retornar somente seções que estejam visíveis.', () => {
+      // Arrange
+      roteiroPresidente.roteiro.abertura.isVisivel = true;
+      roteiroPresidente.roteiro.abertura.valor = 'Texto da abertura';
+
+      roteiroPresidente.roteiro.atas.isVisivel = false;
+      roteiroPresidente.roteiro.atas.valor = 'Texto das atas';
+
+      roteiroPresidente.roteiro.encerramento.isVisivel = true;
+      roteiroPresidente.roteiro.encerramento.valor = 'Texto do encerramento';
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      expect(secoes.length).toBe(7);
+      expect(secoes[0].valor).toBe(roteiroPresidente.roteiro.abertura.valor);
+      expect(secoes[1].valor).toBe(
+        roteiroPresidente.roteiro.ordemTrabalho?.valor
+      );
+      expect(secoes[2].valor).toBe(
+        roteiroPresidente.roteiro.brevesComunicacoes?.valor
+      );
+      expect(secoes[3].valor).toBe(roteiroPresidente.roteiro.expediente?.valor);
+      expect(secoes[4].valor).toBe(
+        roteiroPresidente.roteiro.inversaoPauta?.valor
+      );
+      expect(secoes[5].valor).toBe(
+        roteiroPresidente.roteiro.introducaoOrdemDia?.valor
+      );
+      expect(secoes[6].valor).toBe(
+        roteiroPresidente.roteiro.encerramento.valor
+      );
+
+      expect(secoes.some((s) => s.valor === 'Texto das atas')).toBe(false);
+    });
+
+    it('Deve retornar seções avulsas visíveis.', () => {
+      // Arrange
+      const secaoAvulsaAbertura1: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa Abertura 1',
+        valor: 'Conteúdo da seção avulsa de abertura 1',
+        isVisivel: true,
+      };
+
+      const secaoAvulsaAbertura2: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa Abertura 2',
+        valor: 'Conteúdo da seção avulsa de abertura 2',
+        isVisivel: false, // Não visível
+      };
+
+      const secaoAvulsaEncerramento: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa Encerramento',
+        valor: 'Conteúdo da seção avulsa de encerramento',
+        isVisivel: true,
+      };
+
+      // Adicionar as seções avulsas
+      roteiroPresidente.atualizarSecaoAvulsa(
+        secaoAvulsaAbertura1,
+        PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+      );
+      roteiroPresidente.atualizarSecaoAvulsa(
+        secaoAvulsaAbertura2,
+        PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+      );
+      roteiroPresidente.atualizarSecaoAvulsa(
+        secaoAvulsaEncerramento,
+        PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO
+      );
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      expect(secoes).toContainEqual(secaoAvulsaAbertura1);
+      expect(secoes).toContainEqual(secaoAvulsaEncerramento);
+      expect(secoes).not.toContainEqual(secaoAvulsaAbertura2);
+    });
+
+    it('Deve incluir seções de roteiro procedimental que estejam visíveis.', () => {
+      // Arrange
+      const uuid = uuidv4();
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: uuid,
+        tipo: TipoProcedimental.DESTAQUE,
+        anuncio: {
+          uuid: uuidv4(),
+          valor: 'Texto anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: uuidv4(),
+          valor: 'Texto encaminhamento',
+          isVisivel: false, // Não visível
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: uuidv4(),
+          valor: 'Texto bancada',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: uuidv4(),
+          valor: 'Texto votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Destaque 1',
+        autores: ['Autor 1', 'Autor 2'],
+      };
+
+      roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal =
+        roteiroProcedimental;
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      expect(secoes).toContainEqual(roteiroProcedimental.anuncio);
+      expect(secoes).toContainEqual(roteiroProcedimental.orientacaoBancada);
+      expect(secoes).toContainEqual(roteiroProcedimental.votacao);
+      expect(secoes).not.toContainEqual(roteiroProcedimental.encaminhamento);
+    });
+
+    it('Deve retornar seções de proposições visíveis na ordem do dia.', () => {
+      // Arrange
+      const uuidEmenta = uuidv4();
+      const uuidDiscussao = uuidv4();
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: true,
+          ementa: {
+            uuid: uuidEmenta,
+            valor: 'Texto da ementa',
+            isVisivel: true,
+            titulo: 'Ementa',
+          },
+          discussao: {
+            uuid: uuidDiscussao,
+            valor: 'Texto da discussão',
+            isVisivel: true,
+            titulo: 'Discussão',
+          },
+          bancada: {
+            uuid: uuidv4(),
+            valor: 'Texto da bancada',
+            isVisivel: false, // Não visível
+            titulo: 'Orientação de Bancada',
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      expect(secoes).toContainEqual(proposicao.roteiro.ementa);
+      expect(secoes).toContainEqual(proposicao.roteiro.discussao);
+      expect(secoes).not.toContainEqual(proposicao.roteiro.bancada);
+    });
+
+    it('Não deve incluir seções de proposições que não estejam visíveis.', () => {
+      // Arrange
+      const uuidEmenta = uuidv4();
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: false, // Proposição não visível
+          ementa: {
+            uuid: uuidEmenta,
+            valor: 'Texto da ementa',
+            isVisivel: true,
+            titulo: 'Ementa',
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      expect(secoes).not.toContainEqual(proposicao.roteiro.ementa);
+    });
+
+    it('Deve incluir seções avulsas de proposições visíveis.', () => {
+      // Arrange
+      const uuidSecaoAvulsa = uuidv4();
+      const secaoAvulsaProposicao: SecaoRoteiro = {
+        uuid: uuidSecaoAvulsa,
+        titulo: 'Seção Avulsa Proposição',
+        valor: 'Conteúdo da seção avulsa da proposição',
+        isVisivel: true,
+      };
+
+      const secaoAvulsaProposicaoInvisivel: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa Proposição Invisível',
+        valor: 'Conteúdo da seção avulsa invisível',
+        isVisivel: false,
+      };
+
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: true,
+          secoesAvulsas: {
+            SECOES_EMENTA: [
+              secaoAvulsaProposicao,
+              secaoAvulsaProposicaoInvisivel,
+            ],
+            SECOES_PARECER_DO_RELATOR: [],
+            SECOES_VOTACAO: [],
+            SECOES_ANUNCIO_VOTACAO: [],
+            SECOES_BANCADA: [],
+            SECOES_ENCERRAMENTO_DISCUSSAO: [],
+            SECOES_REPLICA: [],
+            SECOES_ENCAMINHAMENTO: [],
+            SECOES_DESTAQUES: [],
+            SECOES_REDACAO_FINAL: [],
+            SECOES_ANTES_EMENTA: [],
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      expect(secoes).toContainEqual(secaoAvulsaProposicao);
+      expect(secoes).not.toContainEqual(secaoAvulsaProposicaoInvisivel);
+    });
+
+    it('Deve incluir seções de roteiros procedimentais dentro de proposições.', () => {
+      // Arrange
+      const uuidAnuncio = uuidv4();
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: true,
+          roteirosProcedimentais: {
+            [TipoProcedimental.VOTACAO_NOMINAL]: {
+              uuid: uuidv4(),
+              tipo: TipoProcedimental.VOTACAO_NOMINAL,
+              anuncio: {
+                uuid: uuidAnuncio,
+                valor: 'Anúncio votação nominal',
+                isVisivel: true,
+                titulo: 'Anúncio',
+              },
+              encaminhamento: {
+                uuid: uuidv4(),
+                valor: 'Encaminhamento votação nominal',
+                isVisivel: false, // Não visível
+                titulo: 'Encaminhamento',
+              },
+              orientacaoBancada: {
+                uuid: uuidv4(),
+                valor: 'Orientação bancada votação nominal',
+                isVisivel: true,
+                titulo: 'Orientação de Bancada',
+              },
+              votacao: {
+                uuid: uuidv4(),
+                valor: 'Votação nominal',
+                isVisivel: true,
+                titulo: 'Votação',
+              },
+              oradores: [],
+              isVisivel: true,
+              titulo: 'Votação Nominal',
+              autores: ['Autor 1'],
+            },
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      const procedimentalSections =
+        proposicao.roteiro.roteirosProcedimentais[
+          TipoProcedimental.VOTACAO_NOMINAL
+        ];
+      expect(secoes).toContainEqual(procedimentalSections.anuncio);
+      expect(secoes).toContainEqual(procedimentalSections.orientacaoBancada);
+      expect(secoes).toContainEqual(procedimentalSections.votacao);
+      expect(secoes).not.toContainEqual(procedimentalSections.encaminhamento);
+    });
+
+    it('Deve incluir seções de destaques de proposições.', () => {
+      // Arrange
+      const uuidAnuncioDestaque = uuidv4();
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: true,
+          destaquesRoteiros: [
+            {
+              uuid: uuidv4(),
+              tipo: TipoProcedimental.DESTAQUE,
+              anuncio: {
+                uuid: uuidAnuncioDestaque,
+                valor: 'Texto anúncio destaque',
+                isVisivel: true,
+                titulo: 'Anúncio',
+              },
+              encaminhamento: {
+                uuid: uuidv4(),
+                valor: 'Texto encaminhamento destaque',
+                isVisivel: false, // Não visível
+                titulo: 'Encaminhamento',
+              },
+              orientacaoBancada: {
+                uuid: uuidv4(),
+                valor: 'Texto bancada destaque',
+                isVisivel: true,
+                titulo: 'Orientação de Bancada',
+              },
+              votacao: {
+                uuid: uuidv4(),
+                valor: 'Texto votação destaque',
+                isVisivel: true,
+                titulo: 'Votação',
+              },
+              oradores: [],
+              isVisivel: true,
+              titulo: 'Destaque 1',
+              autores: ['Autor Destaque'],
+            },
+          ],
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      const destaque = proposicao.roteiro.destaquesRoteiros[0];
+      expect(secoes).toContainEqual(destaque.anuncio);
+      expect(secoes).toContainEqual(destaque.orientacaoBancada);
+      expect(secoes).toContainEqual(destaque.votacao);
+      expect(secoes).not.toContainEqual(destaque.encaminhamento);
+    });
+
+    it('Deve retornar as seções do roteiro na ordem correta.', () => {
+      // Arrange
+      // Limpar seções existentes e configurar novas para teste
+      roteiroPresidente.roteiro.ordemDia = [];
+
+      // Configurar algumas seções principais
+      roteiroPresidente.roteiro.abertura.isVisivel = true;
+      roteiroPresidente.roteiro.abertura.valor = 'Texto da abertura';
+
+      roteiroPresidente.roteiro.atas.isVisivel = true;
+      roteiroPresidente.roteiro.atas.valor = 'Texto das atas';
+
+      roteiroPresidente.roteiro.encerramento.isVisivel = true;
+      roteiroPresidente.roteiro.encerramento.valor = 'Texto do encerramento';
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      // Verifica se as seções estão na ordem esperada
+      expect(secoes.length).toBe(8);
+      expect(secoes[0].valor).toBe(roteiroPresidente.roteiro.abertura.valor);
+      expect(secoes[1].valor).toBe(
+        roteiroPresidente.roteiro.ordemTrabalho?.valor
+      );
+      expect(secoes[2].valor).toBe(roteiroPresidente.roteiro.atas.valor);
+      expect(secoes[3].valor).toBe(
+        roteiroPresidente.roteiro.brevesComunicacoes?.valor
+      );
+      expect(secoes[4].valor).toBe(roteiroPresidente.roteiro.expediente?.valor);
+      expect(secoes[5].valor).toBe(
+        roteiroPresidente.roteiro.inversaoPauta?.valor
+      );
+      expect(secoes[6].valor).toBe(
+        roteiroPresidente.roteiro.introducaoOrdemDia?.valor
+      );
+      expect(secoes[7].valor).toBe(
+        roteiroPresidente.roteiro.encerramento.valor
+      );
+    });
+
+    it('Deve retornar array vazio quando nenhuma seção está visível.', () => {
+      // Arrange
+      // Configurar todas as seções como não visíveis
+      roteiroPresidente.roteiro.abertura.isVisivel = false;
+      roteiroPresidente.roteiro.atas.isVisivel = false;
+      roteiroPresidente.roteiro.ordemTrabalho.isVisivel = false;
+      roteiroPresidente.roteiro.inversaoPauta.isVisivel = false;
+      roteiroPresidente.roteiro.encerramento.isVisivel = false;
+      roteiroPresidente.roteiro.expediente.isVisivel = false;
+      roteiroPresidente.roteiro.brevesComunicacoes.isVisivel = false;
+      roteiroPresidente.roteiro.introducaoOrdemDia.isVisivel = false;
+      roteiroPresidente.roteiro.ordemDia = [];
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      expect(secoes.length).toBe(0);
+      expect(secoes).toEqual([]);
+    });
+
+    it('Deve incluir todas as seções visíveis em um roteiro complexo.', () => {
+      // Arrange
+      // Limpar roteiro existente e construir um roteiro complexo para teste
+      roteiroPresidente.roteiro.ordemDia = [];
+
+      // Configurar seções principais
+      roteiroPresidente.roteiro.abertura.isVisivel = true;
+      roteiroPresidente.roteiro.abertura.valor = 'Texto da abertura';
+
+      roteiroPresidente.roteiro.atas.isVisivel = true;
+      roteiroPresidente.roteiro.atas.valor = 'Texto das atas';
+
+      // Adicionar seção avulsa
+      const secaoAvulsa: SecaoRoteiro = {
+        uuid: uuidv4(),
+        titulo: 'Seção Avulsa',
+        valor: 'Conteúdo da seção avulsa',
+        isVisivel: true,
+      };
+      roteiroPresidente.atualizarSecaoAvulsa(
+        secaoAvulsa,
+        PosSecaoAvulsaoRoteiro.SECOES_ABERTURA
+      );
+
+      // Adicionar roteiro procedimental
+      const roteiroProcedimental: RoteiroProcedimental = {
+        uuid: uuidv4(),
+        tipo: TipoProcedimental.VOTACAO_NOMINAL,
+        anuncio: {
+          uuid: uuidv4(),
+          valor: 'Anúncio procedimental',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: uuidv4(),
+          valor: 'Encaminhamento procedimental',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: uuidv4(),
+          valor: 'Orientação bancada procedimental',
+          isVisivel: true,
+          titulo: 'Orientação de Bancada',
+        },
+        votacao: {
+          uuid: uuidv4(),
+          valor: 'Votação procedimental',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Votação Nominal',
+        autores: ['Autor 1'],
+      };
+      roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal =
+        roteiroProcedimental;
+
+      // Adicionar proposição com seções
+      const proposicao: Proposicao = {
+        nomeAutor: 'Autor Teste',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          isVisivel: true,
+          ementa: {
+            uuid: uuidv4(),
+            valor: 'Texto da ementa',
+            isVisivel: true,
+            titulo: 'Ementa',
+          },
+          discussao: {
+            uuid: uuidv4(),
+            valor: 'Texto da discussão',
+            isVisivel: true,
+            titulo: 'Discussão',
+          },
+        },
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      const secoes = roteiroPresidente.obterSecoesRoteiro();
+
+      // Assert
+      // Verificar que todas as seções visíveis estão presentes
+      expect(secoes.length).toBe(15);
+
+      expect(secoes[0].titulo).toBe(roteiroPresidente.roteiro.abertura.titulo);
+
+      expect(secoes[1].titulo).toBe(
+        roteiroPresidente.roteiro.secoesAvulsas.SECOES_ABERTURA[0].titulo
+      );
+      expect(secoes[2].titulo).toBe(
+        roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal.anuncio.titulo
+      );
+      expect(secoes[3].titulo).toBe(
+        roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal.encaminhamento
+          .titulo
+      );
+      expect(secoes[4].titulo).toBe(
+        roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal.orientacaoBancada
+          .titulo
+      );
+      expect(secoes[5].titulo).toBe(
+        roteiroPresidente.roteiro.ordemTrabalhoVotacaoNominal.votacao.titulo
+      );
+      expect(secoes[6].titulo).toBe(
+        roteiroPresidente.roteiro.ordemTrabalho?.titulo
+      );
+      expect(secoes[7].titulo).toBe(roteiroPresidente.roteiro.atas.titulo);
+      expect(secoes[8].titulo).toBe(
+        roteiroPresidente.roteiro.brevesComunicacoes?.titulo
+      );
+      expect(secoes[9].titulo).toBe(
+        roteiroPresidente.roteiro.expediente?.titulo
+      );
+      expect(secoes[10].titulo).toBe(
+        roteiroPresidente.roteiro.inversaoPauta?.titulo
+      );
+      expect(secoes[11].titulo).toBe(
+        roteiroPresidente.roteiro.introducaoOrdemDia?.titulo
+      );
+      expect(secoes[12].titulo).toBe(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .roteiro.ementa.titulo
+      );
+      expect(secoes[13].titulo).toBe(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .roteiro.discussao.titulo
+      );
+      expect(secoes[14].titulo).toBe(
+        roteiroPresidente.roteiro.encerramento.titulo
+      );
+    });
+  });
+
+  describe('formatarInversaoPautaInfo', () => {
+    it('Deve retornar uma tabela HTML formatada com os dados de inversão de pauta.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [
+        {
+          item: '1',
+          proposicao: 'PL 123/2023',
+          nomeAutor: 'Autor 1',
+          indiceProposicao: 1,
+        },
+        {
+          item: '2',
+          proposicao: 'PEC 456/2023',
+          nomeAutor: 'Autor 2',
+          indiceProposicao: 2,
+        },
+      ];
+
+      // Act
+      const resultado = roteiroPresidente.formatarInversaoPautaInfo(inversoes);
+
+      // Assert
+      expect(resultado).toContain(
+        '<table border="1" style="width: 100%" class="table-autores-inversao-pauta">'
+      );
+      expect(resultado).toContain('<thead>');
+      expect(resultado).toContain('<tr>');
+      expect(resultado).toContain('<td><b>Ordem</b></td>');
+      expect(resultado).toContain('<td><b>Item</b></td>');
+      expect(resultado).toContain('<td><b>Proposição</b></td>');
+      expect(resultado).toContain('<td><b>Autor</b></td>');
+      expect(resultado).toContain('</tr>');
+      expect(resultado).toContain('</thead>');
+      expect(resultado).toContain('<tbody>');
+      expect(resultado).toContain('<td>1</td>'); // Sequencial da primeira linha
+      expect(resultado).toContain('<td>1</td>'); // Item da primeira inversão
+      expect(resultado).toContain('<td>PL 123/2023</td>'); // Proposição da primeira inversão
+      expect(resultado).toContain('<td>Autor 1</td>'); // Autor da primeira inversão
+      expect(resultado).toContain('<td>2</td>'); // Sequencial da segunda linha
+      expect(resultado).toContain('<td>2</td>'); // Item da segunda inversão
+      expect(resultado).toContain('<td>PEC 456/2023</td>'); // Proposição da segunda inversão
+      expect(resultado).toContain('<td>Autor 2</td>'); // Autor da segunda inversão
+      expect(resultado).toContain('</tbody>');
+      expect(resultado).toContain('</table>');
+    });
+
+    it('Deve retornar uma tabela vazia quando não houver inversões de pauta.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [];
+
+      // Act
+      const resultado = roteiroPresidente.formatarInversaoPautaInfo(inversoes);
+
+      // Assert
+      expect(resultado).toContain(
+        '<table border="1" style="width: 100%" class="table-autores-inversao-pauta">'
+      );
+      expect(resultado).toContain('<thead>');
+      expect(resultado).toContain('<tbody>');
+      expect(resultado).not.toContain('<td>1</td>'); // Não deve conter linhas de dados
+      expect(resultado.match(/<tr>/g)?.length).toBe(1); // Apenas a linha de cabeçalho
+    });
+
+    // it('Deve numerar sequencialmente as linhas mesmo quando os itens não são sequenciais.', () => {
+    //   // Arrange
+    //   const inversoes: InversaoPautaDTO[] = [
+    //     {
+    //       item: '5',
+    //       proposicao: 'PL 123/2023',
+    //       nomeAutor: 'Autor 1',
+    //       indiceProposicao: 5,
+    //     },
+    //     {
+    //       item: '10',
+    //       proposicao: 'PEC 456/2023',
+    //       nomeAutor: 'Autor 2',
+    //       indiceProposicao: 10,
+    //     },
+    //     {
+    //       item: '15',
+    //       proposicao: 'PDL 789/2023',
+    //       nomeAutor: 'Autor 3',
+    //       indiceProposicao: 15,
+    //     },
+    //   ];
+
+    //   // Act
+    //   const resultado = roteiroPresidente.formatarInversaoPautaInfo(inversoes);
+
+    //   // Assert
+    //   // Verificar se o sequencial está correto (1, 2, 3) e se os itens mantêm os valores originais (5, 10, 15)
+    //   const regex = /<tr>\s*<td>(\d+)<\/td>\s*<td>(\d+)<\/td>/g;
+    //   const matches = Array.from(resultado.matchAll(regex));
+
+    //   expect(matches[0][1]).toBe('1'); // Sequencial da primeira linha
+    //   expect(matches[0][2]).toBe('5'); // Item da primeira inversão
+    //   expect(matches[1][1]).toBe('2'); // Sequencial da segunda linha
+    //   expect(matches[1][2]).toBe('10'); // Item da segunda inversão
+    //   expect(matches[2][1]).toBe('3'); // Sequencial da terceira linha
+    //   expect(matches[2][2]).toBe('15'); // Item da terceira inversão
+    // });
+
+    it('Deve manter a estrutura HTML correta para itens com caracteres especiais.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [
+        {
+          item: '1-A',
+          proposicao: 'PL 123/2023 & Emendas',
+          nomeAutor: 'Deputado João <Silva>',
+          indiceProposicao: 1,
+        },
+      ];
+
+      // Act
+      const resultado = roteiroPresidente.formatarInversaoPautaInfo(inversoes);
+
+      // Assert
+      expect(resultado).toContain('<td>1-A</td>');
+      expect(resultado).toContain('<td>PL 123/2023 & Emendas</td>');
+      expect(resultado).toContain('<td>Deputado João <Silva></td>');
+      // Nota: O método atual não escapa caracteres HTML
+    });
+
+    // it('Deve manter a ordem das inversões na tabela gerada.', () => {
+    //   // Arrange
+    //   const inversoes: InversaoPautaDTO[] = [
+    //     {
+    //       item: '3',
+    //       proposicao: 'PL 333/2023',
+    //       nomeAutor: 'Autor 3',
+    //       indiceProposicao: 3,
+    //     },
+    //     {
+    //       item: '1',
+    //       proposicao: 'PL 111/2023',
+    //       nomeAutor: 'Autor 1',
+    //       indiceProposicao: 1,
+    //     },
+    //     {
+    //       item: '2',
+    //       proposicao: 'PL 222/2023',
+    //       nomeAutor: 'Autor 2',
+    //       indiceProposicao: 2,
+    //     },
+    //   ];
+
+    //   // Act
+    //   const resultado = roteiroPresidente.formatarInversaoPautaInfo(inversoes);
+
+    //   // Assert
+    //   // Verificar se a ordem na tabela corresponde à ordem do array de entrada
+    //   const regex =
+    //     /<tr>\s*<td>(\d+)<\/td>\s*<td>(\d+)<\/td>\s*<td>([^<]+)<\/td>/g;
+    //   const matches = [...resultado.matchAll(regex)];
+
+    //   expect(matches[0][2]).toBe('3'); // Primeiro item na tabela deve ser '3'
+    //   expect(matches[0][3]).toBe('PL 333/2023'); // Primeira proposição
+
+    //   expect(matches[1][2]).toBe('1'); // Segundo item na tabela deve ser '1'
+    //   expect(matches[1][3]).toBe('PL 111/2023'); // Segunda proposição
+
+    //   expect(matches[2][2]).toBe('2'); // Terceiro item na tabela deve ser '2'
+    //   expect(matches[2][3]).toBe('PL 222/2023'); // Terceira proposição
+
+    //   expect(matches[0][1]).toBe('1'); // Primeiro sequencial deve ser '1'
+    //   expect(matches[1][1]).toBe('2'); // Segundo sequencial deve ser '2'
+    //   expect(matches[2][1]).toBe('3'); // Terceiro sequencial deve ser '3'
+    // });
+
+    it('Deve gerar HTML válido mesmo com um grande número de inversões.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = Array.from(
+        {length: 10},
+        (_, i) => ({
+          item: `${i + 1}`,
+          proposicao: `PL ${1000 + i}/2023`,
+          nomeAutor: `Autor ${i + 1}`,
+          indiceProposicao: i + 1,
+        })
+      );
+
+      // Act
+      const resultado = roteiroPresidente.formatarInversaoPautaInfo(inversoes);
+
+      // Assert
+      const linhasTabela = resultado.match(/<tr>/g);
+      expect(linhasTabela).toHaveLength(11); // 10 linhas de dados + 1 de cabeçalho
+      expect(resultado).toContain('<td>10</td>'); // Último sequencial
+      expect(resultado).toContain('<td>PL 1009/2023</td>'); // Última proposição
+    });
+
+    it('Deve lidar corretamente com caracteres de formatação HTML dentro dos dados.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [
+        {
+          item: '1',
+          proposicao: '<b>PL 123/2023</b>',
+          nomeAutor: 'Autor com <i>formatação</i>',
+          indiceProposicao: 1,
+        },
+      ];
+
+      // Act
+      const resultado = roteiroPresidente.formatarInversaoPautaInfo(inversoes);
+
+      // Assert
+      // Nota: O método atual não escapa caracteres HTML
+      expect(resultado).toContain('<td><b>PL 123/2023</b></td>');
+      expect(resultado).toContain('<td>Autor com <i>formatação</i></td>');
     });
   });
 });
