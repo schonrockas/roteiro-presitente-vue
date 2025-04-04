@@ -446,7 +446,6 @@ export default class RoteiroPresidente {
     }
 
     this.roteiro.ordemDia = ordemDiaExterno;
-    this.calcProposicoesMap();
 
     if (this.proposicoesIndex.size) {
       this.proposicoesIndex.forEach((proposicao) => {
@@ -455,6 +454,8 @@ export default class RoteiroPresidente {
         }
       });
     }
+
+    this.calcProposicoesMap();
 
     return this.roteiro.ordemDia;
   }
