@@ -36,7 +36,7 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
     axios
       .get<RoteiroPresidente>(`/v1/roteiros/${codRoteiroPresidente}`)
       .then(({data}) => {
-        Object.assign(store.roteiroEmEdicao, data);
+        store.atualizarRoteiro(data);
         TextoCancelamento[MotivoCancelamento.Padrao] =
           store.roteiroEmEdicao.roteiro.encerramento.valor;
         return data.reuniaoSelecionada;
@@ -77,7 +77,8 @@ export function useRoteiroManagement(codRoteiroPresidente?: string): {
       );
       data.codRoteiroPresidente = codRoteiroPresidente || null;
       data.roteiro.apelido = store.roteiroEmEdicao.roteiro.apelido;
-      Object.assign(store.roteiroEmEdicao, data);
+      data.roteiro.ordemDia = store.roteiroEmEdicao.roteiro.ordemDia;
+      store.atualizarRoteiro(data);
       TextoCancelamento[MotivoCancelamento.Padrao] =
         store.roteiroEmEdicao.roteiro.encerramento.valor;
     } catch (error) {

@@ -1,4 +1,4 @@
-import {Ref, ref, useTemplateRef} from 'vue';
+import {Ref, ref} from 'vue';
 import axios from '@/plugins/axios';
 import {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
@@ -15,11 +15,9 @@ export function useOrdemDiaManagement(
   obterPlaceHoldersReuniaoSelecionada: () => Promise<Reuniao>;
   atualizarOrdemDia: (processandoMenuLateral: Ref<boolean>) => Promise<void>;
   atualizarOradores: (processandoMenuLateral: Ref<boolean>) => Promise<void>;
-  ordemDiaComponent: Ref<unknown>;
 } {
   const msg = useCustomToast();
   const processandoOrdemDia = ref(false);
-  const ordemDiaComponent = useTemplateRef('ordemDia');
 
   const obterOrdemDiaReuniao = async (): Promise<void> => {
     return new Promise((resolve, reject) => {
@@ -80,25 +78,23 @@ export function useOrdemDiaManagement(
   const atualizarOradores = async (
     processandoMenuLateral: Ref<boolean>
   ): Promise<void> => {
-    if (ordemDiaComponent.value) {
-      processandoMenuLateral.value = true;
-      processandoOrdemDia.value = true;
-      const proposicoes = roteiroEmEdicao.getProposicoesIndex();
-      const promises: Promise<void>[] = [];
-      for (const proposicao of proposicoes.values()) {
-        const promise = axios
-          .get(
-            `/v1/oradores/orgao/${roteiroEmEdicao.codOrgao}/proposicao/${proposicao.codProposicao}`
-          )
-          .then(({data}) => {
-            Object.assign(proposicao.roteiro.oradores, data);
-          });
-        promises.push(promise);
-      }
-      await Promise.all(promises);
-      processandoMenuLateral.value = false;
-      processandoOrdemDia.value = false;
+    processandoMenuLateral.value = true;
+    processandoOrdemDia.value = true;
+    const proposicoes = roteiroEmEdicao.getProposicoesIndex();
+    const promises: Promise<void>[] = [];
+    for (const proposicao of proposicoes.values()) {
+      const promise = axios
+        .get(
+          `/v1/oradores/orgao/${roteiroEmEdicao.codOrgao}/proposicao/${proposicao.codProposicao}`
+        )
+        .then(({data}) => {
+          Object.assign(proposicao.roteiro.oradores, data);
+        });
+      promises.push(promise);
     }
+    await Promise.all(promises);
+    processandoMenuLateral.value = false;
+    processandoOrdemDia.value = false;
   };
 
   return {
@@ -107,6 +103,5 @@ export function useOrdemDiaManagement(
     obterPlaceHoldersReuniaoSelecionada,
     atualizarOrdemDia,
     atualizarOradores,
-    ordemDiaComponent,
   };
 }

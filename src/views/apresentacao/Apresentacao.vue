@@ -101,8 +101,7 @@ const obterRoteiroParaEdicao = async (): Promise<void> => {
     const {data} = await axios.get(
       `/v1/public/apresentacao/roteiro/${props.codRoteiroPresidente}`
     );
-    Object.assign(
-      store.roteiroEmEdicao,
+    store.atualizarRoteiro(
       new Roteiro(props.codRoteiroPresidente, null, null, null, data)
     );
     slides.value = store.roteiroEmEdicao.obterSecoesRoteiro();

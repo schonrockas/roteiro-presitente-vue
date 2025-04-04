@@ -27,7 +27,7 @@ const handleNovoRoteiro = async (): Promise<void> => {
     roteiroService
       .obterRoteiroOrgao(usuarioLogado.getPerfilAtivo())
       .then((data) => {
-        Object.assign(store.roteiroEmEdicao, data);
+        store.atualizarRoteiro(data);
       });
   }
   fullScreenLoaderRef.value.showLoader();

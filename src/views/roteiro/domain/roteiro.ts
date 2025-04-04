@@ -390,7 +390,7 @@ export default class RoteiroPresidente {
       return [];
     }
 
-    if (!this.proposicoesIndex.size) {
+    if (this.roteiro.ordemDia.length == 0) {
       this.roteiro.ordemDia = ordemDiaExterno;
       this.calcProposicoesMap();
       return this.roteiro.ordemDia;

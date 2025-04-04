@@ -9,10 +9,7 @@ export const useRoteiroStore = defineStore('roteiro', () => {
   );
 
   function $reset(): void {
-    Object.assign(
-      roteiroEmEdicao,
-      new RoteiroPresidente(null, null, null, null)
-    );
+    atualizarRoteiro(new RoteiroPresidente(null, null, null, null));
   }
 
   const isEdicao = computed(() => {
@@ -35,10 +32,16 @@ export const useRoteiroStore = defineStore('roteiro', () => {
     });
   };
 
+  const atualizarRoteiro = (roteiro: RoteiroPresidente): void => {
+    Object.assign(roteiroEmEdicao, roteiro);
+    roteiroEmEdicao.calcProposicoesMap();
+  };
+
   return {
     isEdicao,
     $reset,
     roteiroEmEdicao,
     salvarRoteiro,
+    atualizarRoteiro,
   };
 });
