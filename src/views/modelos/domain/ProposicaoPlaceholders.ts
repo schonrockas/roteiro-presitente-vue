@@ -2,6 +2,12 @@ const currentYear = new Date().getFullYear();
 
 export const proposicaoPlaceholders = [
   {
+    placeholder: '${codProposicao}',
+    description:
+      'Será substituído pelo ID (código) da proposição no sistema, que poderá ser usado para criar links.',
+    examples: '2213223 \n 2213224 \n 2213225',
+  },
+  {
     placeholder: '${numeroProposicao}',
     description: 'Será substituído pelo Número da proposição',
     examples: '123 \n 456 \n 789',
@@ -60,7 +66,7 @@ export const proposicaoPlaceholders = [
   {
     placeholder: '${relator}',
     description: 'Será substituído pelo nome - partido do Relator.',
-    examples: 'AUTOR (SP - UNIÃO) \n AUTOR (CE - PT ) \n AUTOR (MA - PP )',
+    examples: 'AUTOR (UNIÃO - SP) \n AUTOR (PT - CE ) \n AUTOR (PP - MA )',
   },
   {
     placeholder: '${prefixoRelator}',

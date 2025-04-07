@@ -47,8 +47,7 @@
     "localize.ts",
     "localize.ts",
     "node_modules/vuex",
-    "**/*.test.ts",
     "**/*.spec.ts"
   ],
-  "exclude": ["test/**/*.ts"]
+  "exclude": ["test/**/*.ts", "src/**/*.{test,spec}.{js,ts,jsx,tsx}"]
 }

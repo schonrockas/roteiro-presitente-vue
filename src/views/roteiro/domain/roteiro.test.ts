@@ -15,7 +15,12 @@ import {
   TipoProcedimental,
 } from '@/views/ordemDia/types/Procedimental';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
-import {InversaoPautaDTO} from '@/views/ordemDia/services/ProcedimentalService';
+import {
+  ExtraPautaResponseDTO,
+  InversaoPautaDTO,
+  ProposicaoInvertidaDTO,
+} from '@/views/ordemDia/services/ProcedimentalService';
+import {RoteiroPlaceholder} from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
 
 describe('RoteiroPresidente', () => {
   let roteiroPresidente: RoteiroPresidente;
@@ -4716,44 +4721,63 @@ describe('RoteiroPresidente', () => {
       expect(resultado.match(/<tr>/g)?.length).toBe(1); // Apenas a linha de cabeçalho
     });
 
-    // it('Deve numerar sequencialmente as linhas mesmo quando os itens não são sequenciais.', () => {
-    //   // Arrange
-    //   const inversoes: InversaoPautaDTO[] = [
-    //     {
-    //       item: '5',
-    //       proposicao: 'PL 123/2023',
-    //       nomeAutor: 'Autor 1',
-    //       indiceProposicao: 5,
-    //     },
-    //     {
-    //       item: '10',
-    //       proposicao: 'PEC 456/2023',
-    //       nomeAutor: 'Autor 2',
-    //       indiceProposicao: 10,
-    //     },
-    //     {
-    //       item: '15',
-    //       proposicao: 'PDL 789/2023',
-    //       nomeAutor: 'Autor 3',
-    //       indiceProposicao: 15,
-    //     },
-    //   ];
+    it('Deve numerar sequencialmente as linhas mesmo quando os itens não são sequenciais.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [
+        {
+          item: '5',
+          proposicao: 'PL 123/2023',
+          nomeAutor: 'Autor 1',
+          indiceProposicao: 5,
+        },
+        {
+          item: '10',
+          proposicao: 'PEC 456/2023',
+          nomeAutor: 'Autor 2',
+          indiceProposicao: 10,
+        },
+        {
+          item: '15',
+          proposicao: 'PDL 789/2023',
+          nomeAutor: 'Autor 3',
+          indiceProposicao: 15,
+        },
+      ];
 
-    //   // Act
-    //   const resultado = roteiroPresidente.formatarInversaoPautaInfo(inversoes);
+      // Act
+      const resultado = roteiroPresidente.formatarInversaoPautaInfo(inversoes);
 
-    //   // Assert
-    //   // Verificar se o sequencial está correto (1, 2, 3) e se os itens mantêm os valores originais (5, 10, 15)
-    //   const regex = /<tr>\s*<td>(\d+)<\/td>\s*<td>(\d+)<\/td>/g;
-    //   const matches = Array.from(resultado.matchAll(regex));
+      // Parse HTML string
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(resultado, 'text/html');
 
-    //   expect(matches[0][1]).toBe('1'); // Sequencial da primeira linha
-    //   expect(matches[0][2]).toBe('5'); // Item da primeira inversão
-    //   expect(matches[1][1]).toBe('2'); // Sequencial da segunda linha
-    //   expect(matches[1][2]).toBe('10'); // Item da segunda inversão
-    //   expect(matches[2][1]).toBe('3'); // Sequencial da terceira linha
-    //   expect(matches[2][2]).toBe('15'); // Item da terceira inversão
-    // });
+      // Select rows from tbody
+      const rows = doc.querySelectorAll(
+        'table.table-autores-inversao-pauta tbody tr'
+      );
+
+      const data = Array.from(rows).map((row) => {
+        return Array.from(row.querySelectorAll('td')).map((td) =>
+          td.textContent?.trim()
+        );
+      });
+
+      expect(data.length).toBe(3);
+      expect(data[0][0]).toBe('1');
+      expect(data[0][1]).toBe('5');
+      expect(data[0][2]).toBe('PL 123/2023');
+      expect(data[0][3]).toBe('Autor 1');
+
+      expect(data[1][0]).toBe('2');
+      expect(data[1][1]).toBe('10');
+      expect(data[1][2]).toBe('PEC 456/2023');
+      expect(data[1][3]).toBe('Autor 2');
+
+      expect(data[2][0]).toBe('3');
+      expect(data[2][1]).toBe('15');
+      expect(data[2][2]).toBe('PDL 789/2023');
+      expect(data[2][3]).toBe('Autor 3');
+    });
 
     it('Deve manter a estrutura HTML correta para itens com caracteres especiais.', () => {
       // Arrange
@@ -4775,52 +4799,6 @@ describe('RoteiroPresidente', () => {
       expect(resultado).toContain('<td>Deputado João <Silva></td>');
       // Nota: O método atual não escapa caracteres HTML
     });
-
-    // it('Deve manter a ordem das inversões na tabela gerada.', () => {
-    //   // Arrange
-    //   const inversoes: InversaoPautaDTO[] = [
-    //     {
-    //       item: '3',
-    //       proposicao: 'PL 333/2023',
-    //       nomeAutor: 'Autor 3',
-    //       indiceProposicao: 3,
-    //     },
-    //     {
-    //       item: '1',
-    //       proposicao: 'PL 111/2023',
-    //       nomeAutor: 'Autor 1',
-    //       indiceProposicao: 1,
-    //     },
-    //     {
-    //       item: '2',
-    //       proposicao: 'PL 222/2023',
-    //       nomeAutor: 'Autor 2',
-    //       indiceProposicao: 2,
-    //     },
-    //   ];
-
-    //   // Act
-    //   const resultado = roteiroPresidente.formatarInversaoPautaInfo(inversoes);
-
-    //   // Assert
-    //   // Verificar se a ordem na tabela corresponde à ordem do array de entrada
-    //   const regex =
-    //     /<tr>\s*<td>(\d+)<\/td>\s*<td>(\d+)<\/td>\s*<td>([^<]+)<\/td>/g;
-    //   const matches = [...resultado.matchAll(regex)];
-
-    //   expect(matches[0][2]).toBe('3'); // Primeiro item na tabela deve ser '3'
-    //   expect(matches[0][3]).toBe('PL 333/2023'); // Primeira proposição
-
-    //   expect(matches[1][2]).toBe('1'); // Segundo item na tabela deve ser '1'
-    //   expect(matches[1][3]).toBe('PL 111/2023'); // Segunda proposição
-
-    //   expect(matches[2][2]).toBe('2'); // Terceiro item na tabela deve ser '2'
-    //   expect(matches[2][3]).toBe('PL 222/2023'); // Terceira proposição
-
-    //   expect(matches[0][1]).toBe('1'); // Primeiro sequencial deve ser '1'
-    //   expect(matches[1][1]).toBe('2'); // Segundo sequencial deve ser '2'
-    //   expect(matches[2][1]).toBe('3'); // Terceiro sequencial deve ser '3'
-    // });
 
     it('Deve gerar HTML válido mesmo com um grande número de inversões.', () => {
       // Arrange
@@ -4863,5 +4841,1899 @@ describe('RoteiroPresidente', () => {
       expect(resultado).toContain('<td><b>PL 123/2023</b></td>');
       expect(resultado).toContain('<td>Autor com <i>formatação</i></td>');
     });
+  });
+
+  describe('removerProposicoesOrdemDia', () => {
+    it('Deve remover proposições da ordem do dia com base nos códigos informados.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao3: Proposicao = {
+        nomeAutor: 'Autor 3',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 789/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 789/2023',
+        ordemItem: 3,
+        codProposicao: 789,
+        subTitulo: 'Altera a lei Z',
+        tituloFormatado: 'PL 789/2023 - Altera a lei Z',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1, proposicao2],
+            },
+          ],
+        },
+        {
+          titulo: 'Sessão 2',
+          letra: 'B',
+          subsessao: [
+            {
+              titulo: 'Subsessão 2',
+              proposicoes: [proposicao3],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.removerProposicoesOrdemDia([123, 789]);
+
+      // Assert
+      // Deve remover proposicao1 (código 123) e proposicao3 (código 789)
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(1); // Sessão 2 deve ser removida pois não tem mais proposições
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Sessão 1');
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(456);
+    });
+
+    it('Deve manter a estrutura quando nenhum código de proposição corresponder.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1, proposicao2],
+            },
+          ],
+        },
+      ];
+
+      const estruturaOriginal = JSON.parse(
+        JSON.stringify(roteiroPresidente.roteiro.ordemDia)
+      );
+
+      // Act
+      roteiroPresidente.removerProposicoesOrdemDia([999, 888]);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(2);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(123);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[1]
+          .codProposicao
+      ).toBe(456);
+      expect(JSON.stringify(roteiroPresidente.roteiro.ordemDia)).toBe(
+        JSON.stringify(estruturaOriginal)
+      );
+    });
+
+    it('Deve remover subsessões que ficarem sem proposições.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1],
+            },
+            {
+              titulo: 'Subsessão 2',
+              proposicoes: [proposicao2],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.removerProposicoesOrdemDia([123]);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(1);
+      expect(roteiroPresidente.roteiro.ordemDia[0].subsessao.length).toBe(1);
+      expect(roteiroPresidente.roteiro.ordemDia[0].subsessao[0].titulo).toBe(
+        'Subsessão 2'
+      );
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(456);
+    });
+
+    it('Deve funcionar corretamente ao remover múltiplas proposições de múltiplas subsessões.', () => {
+      // Arrange
+      const proposicoes: Proposicao[] = [];
+      for (let i = 1; i <= 6; i++) {
+        proposicoes.push({
+          nomeAutor: `Autor ${i}`,
+          prefixoAutor: 'Dep.',
+          nomeProposicao: `PL ${i * 100}/2023`,
+          nomeProposicaoExtenso: `Projeto de Lei nº ${i * 100}/2023`,
+          ordemItem: i,
+          codProposicao: i * 100,
+          subTitulo: `Altera a lei ${i}`,
+          tituloFormatado: `PL ${i * 100}/2023 - Altera a lei ${i}`,
+          roteiro: {
+            ...RoteiroProposicaoInicial,
+            uuid: uuidv4(),
+            isVisivel: true,
+          },
+        });
+      }
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicoes[0], proposicoes[1]],
+            },
+            {
+              titulo: 'Subsessão 2',
+              proposicoes: [proposicoes[2], proposicoes[3]],
+            },
+          ],
+        },
+        {
+          titulo: 'Sessão 2',
+          letra: 'B',
+          subsessao: [
+            {
+              titulo: 'Subsessão 3',
+              proposicoes: [proposicoes[4], proposicoes[5]],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.removerProposicoesOrdemDia([100, 300, 500]);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(2);
+
+      // Verifica Sessão 1
+      expect(roteiroPresidente.roteiro.ordemDia[0].subsessao.length).toBe(2);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(200);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[1].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[1].proposicoes[0]
+          .codProposicao
+      ).toBe(400);
+
+      // Verifica Sessão 2
+      expect(roteiroPresidente.roteiro.ordemDia[1].subsessao.length).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(600);
+    });
+
+    it('Deve remover todas as proposições quando todos os códigos são fornecidos.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1, proposicao2],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiroPresidente.removerProposicoesOrdemDia([123, 456]);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(0);
+    });
+
+    it('Deve lidar com o caso em que a ordem do dia já está vazia.', () => {
+      // Arrange
+      roteiroPresidente.roteiro.ordemDia = [];
+
+      // Act
+      roteiroPresidente.removerProposicoesOrdemDia([123, 456]);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(0);
+      expect(roteiroPresidente.roteiro.ordemDia).toEqual([]);
+    });
+
+    it('Deve manter as proposições intactas quando uma lista vazia de códigos é fornecida.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1],
+            },
+          ],
+        },
+      ];
+
+      const estruturaOriginal = JSON.parse(
+        JSON.stringify(roteiroPresidente.roteiro.ordemDia)
+      );
+
+      // Act
+      roteiroPresidente.removerProposicoesOrdemDia([]);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(123);
+      expect(JSON.stringify(roteiroPresidente.roteiro.ordemDia)).toBe(
+        JSON.stringify(estruturaOriginal)
+      );
+    });
+
+    it('Deve atualizar o mapa de proposições após a remoção.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1, proposicao2],
+            },
+          ],
+        },
+      ];
+
+      // Inicializa o mapa de proposições
+      roteiroPresidente.calcProposicoesMap();
+      expect(roteiroPresidente.proposicoesIndex.size).toBe(2);
+      expect(roteiroPresidente.proposicoesIndex.has(123)).toBe(true);
+      expect(roteiroPresidente.proposicoesIndex.has(456)).toBe(true);
+
+      // Act
+      roteiroPresidente.removerProposicoesOrdemDia([123]);
+
+      // Assert
+      expect(roteiroPresidente.proposicoesIndex.size).toBe(1);
+      expect(roteiroPresidente.proposicoesIndex.has(123)).toBe(false);
+      expect(roteiroPresidente.proposicoesIndex.has(456)).toBe(true);
+      expect(roteiroPresidente.proposicoesList.length).toBe(1);
+      expect(roteiroPresidente.proposicoesList[0].codProposicao).toBe(456);
+    });
+
+    it('Deve eliminar a estrutura da sessão quando as subsessões estão vazias após a remoção.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const estruturaInicial = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1],
+            },
+          ],
+        },
+        {
+          titulo: 'Sessão Vazia',
+          letra: 'B',
+          subsessao: [],
+        },
+      ];
+
+      roteiroPresidente.roteiro.ordemDia = JSON.parse(
+        JSON.stringify(estruturaInicial)
+      );
+
+      // Act
+      roteiroPresidente.removerProposicoesOrdemDia([123]);
+
+      // Assert
+      // Sessão 1 deve ser removida pois não tem mais subsessões com proposições
+      // Sessão Vazia deve ser mantida pois já estava vazia inicialmente
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(0);
+    });
+  });
+
+  describe('setTextoInversaoPauta', () => {
+    it('Deve atualizar o texto da inversão de pauta com a tabela formatada de inversões.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [
+        {
+          item: '1',
+          proposicao: 'PL 123/2023',
+          nomeAutor: 'Autor 1',
+          indiceProposicao: 1,
+        },
+        {
+          item: '2',
+          proposicao: 'PEC 456/2023',
+          nomeAutor: 'Autor 2',
+          indiceProposicao: 2,
+        },
+      ];
+
+      roteiroPresidente.roteiro.inversaoPauta = {
+        valor: `Texto inicial com placeholder ${RoteiroPlaceholder.inversaoPauta}`,
+        titulo: 'Inversão de Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
+
+      // Act
+      roteiroPresidente.setTextoInversaoPauta(inversoes);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.inversaoPauta.isVisivel).toBe(true);
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        '<table border="1" style="width: 100%" class="table-autores-inversao-pauta">'
+      );
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        '<td>PL 123/2023</td>'
+      );
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        '<td>PEC 456/2023</td>'
+      );
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        '<td>Autor 1</td>'
+      );
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        '<td>Autor 2</td>'
+      );
+    });
+
+    it('Deve substituir o placeholder quando presente no texto da inversão de pauta.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [
+        {
+          item: '1',
+          proposicao: 'PL 123/2023',
+          nomeAutor: 'Autor 1',
+          indiceProposicao: 1,
+        },
+      ];
+
+      roteiroPresidente.roteiro.inversaoPauta = {
+        valor: `Texto antes ${RoteiroPlaceholder.inversaoPauta} texto depois`,
+        titulo: 'Inversão de Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
+
+      // Act
+      roteiroPresidente.setTextoInversaoPauta(inversoes);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        'Texto antes '
+      );
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        ' texto depois'
+      );
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        '<table border="1"'
+      );
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).not.toContain(
+        '${inversao-pauta}'
+      );
+    });
+
+    it('Deve substituir uma tabela existente quando não há placeholder no texto da inversão de pauta.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [
+        {
+          item: '1',
+          proposicao: 'PL 123/2023',
+          nomeAutor: 'Autor 1',
+          indiceProposicao: 1,
+        },
+      ];
+
+      roteiroPresidente.roteiro.inversaoPauta = {
+        valor:
+          'Texto com <table><tr><td>Tabela antiga</td></tr></table> já existente',
+        titulo: 'Inversão de Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
+
+      // Act
+      roteiroPresidente.setTextoInversaoPauta(inversoes);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        'Texto com '
+      );
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        ' já existente'
+      );
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+        '<td>PL 123/2023</td>'
+      );
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).not.toContain(
+        '<td>Tabela antiga</td>'
+      );
+    });
+
+    it('Deve definir a inversão de pauta como não visível quando a lista de inversões está vazia.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [];
+
+      roteiroPresidente.roteiro.inversaoPauta = {
+        valor: 'Texto com ${inversao-pauta}',
+        titulo: 'Inversão de Pauta',
+        isVisivel: true, // Inicialmente visível
+        uuid: uuidv4(),
+      };
+
+      // Act
+      roteiroPresidente.setTextoInversaoPauta(inversoes);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.inversaoPauta.isVisivel).toBe(false);
+      // O texto permanece inalterado quando não há inversões
+      expect(roteiroPresidente.roteiro.inversaoPauta.valor).toBe(
+        'Texto com ${inversao-pauta}'
+      );
+    });
+
+    it('Não deve fazer nada se a seção inversaoPauta não estiver definida no roteiro.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [
+        {
+          item: '1',
+          proposicao: 'PL 123/2023',
+          nomeAutor: 'Autor 1',
+          indiceProposicao: 1,
+        },
+      ];
+
+      // Cria uma cópia do roteiro sem a propriedade inversaoPauta
+      const roteiroSemInversao = new RoteiroPresidente(null, null, null, null);
+      // @ts-ignore - Forçando inversaoPauta a ser undefined para o teste
+      roteiroSemInversao.roteiro.inversaoPauta = undefined;
+
+      // Act & Assert
+      expect(() => {
+        roteiroSemInversao.setTextoInversaoPauta(inversoes);
+      }).not.toThrow();
+    });
+
+    it('Deve formatar corretamente múltiplas inversões de pauta na tabela.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = Array.from({length: 5}, (_, i) => ({
+        item: `${i + 1}`,
+        proposicao: `PL ${1000 + i}/2023`,
+        nomeAutor: `Autor ${i + 1}`,
+        indiceProposicao: i + 1,
+      }));
+
+      roteiroPresidente.roteiro.inversaoPauta = {
+        valor: RoteiroPlaceholder.inversaoPauta,
+        titulo: 'Inversão de Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
+
+      // Act
+      roteiroPresidente.setTextoInversaoPauta(inversoes);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.inversaoPauta.isVisivel).toBe(true);
+
+      // Verifica se todas as inversões estão presentes
+      inversoes.forEach((inversao, index) => {
+        // Índice + 1 para o sequencial que começa em 1
+        expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+          `<td>${index + 1}</td>`
+        );
+        expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+          `<td>${inversao.item}</td>`
+        );
+        expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+          `<td>${inversao.proposicao}</td>`
+        );
+        expect(roteiroPresidente.roteiro.inversaoPauta.valor).toContain(
+          `<td>${inversao.nomeAutor}</td>`
+        );
+      });
+    });
+
+    it('Deve preservar o formato HTML da tabela de inversão de pauta.', () => {
+      // Arrange
+      const inversoes: InversaoPautaDTO[] = [
+        {
+          item: '1',
+          proposicao: 'PL 123/2023',
+          nomeAutor: 'Autor 1',
+          indiceProposicao: 1,
+        },
+      ];
+
+      roteiroPresidente.roteiro.inversaoPauta = {
+        valor: RoteiroPlaceholder.inversaoPauta,
+        titulo: 'Inversão de Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
+
+      // Act
+      roteiroPresidente.setTextoInversaoPauta(inversoes);
+
+      // Assert
+      const resultado = roteiroPresidente.roteiro.inversaoPauta.valor;
+
+      // Verifica a estrutura HTML básica da tabela
+      expect(resultado).toMatch(/<table[^>]*>/); // Abertura da tabela
+      expect(resultado).toMatch(/<thead>/); // Cabeçalho
+      expect(resultado).toMatch(/<tbody>/); // Corpo
+      expect(resultado).toMatch(/<\/table>/); // Fechamento da tabela
+
+      // Verifica os cabeçalhos
+      expect(resultado).toContain('<td><b>Ordem</b></td>');
+      expect(resultado).toContain('<td><b>Item</b></td>');
+      expect(resultado).toContain('<td><b>Proposição</b></td>');
+      expect(resultado).toContain('<td><b>Autor</b></td>');
+    });
+
+    it('Deve manter a formatação correta quando atualiza com inversões diferentes.', () => {
+      // Arrange
+      const inversoes1: InversaoPautaDTO[] = [
+        {
+          item: '1',
+          proposicao: 'PL 123/2023',
+          nomeAutor: 'Autor 1',
+          indiceProposicao: 1,
+        },
+      ];
+
+      const inversoes2: InversaoPautaDTO[] = [
+        {
+          item: '2',
+          proposicao: 'PEC 456/2023',
+          nomeAutor: 'Autor 2',
+          indiceProposicao: 2,
+        },
+        {
+          item: '3',
+          proposicao: 'PDL 789/2023',
+          nomeAutor: 'Autor 3',
+          indiceProposicao: 3,
+        },
+      ];
+
+      roteiroPresidente.roteiro.inversaoPauta = {
+        valor: RoteiroPlaceholder.inversaoPauta,
+        titulo: 'Inversão de Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
+
+      // Act - primeira atualização
+      roteiroPresidente.setTextoInversaoPauta(inversoes1);
+      const resultado1 = roteiroPresidente.roteiro.inversaoPauta.valor;
+
+      // Act - segunda atualização
+      roteiroPresidente.setTextoInversaoPauta(inversoes2);
+      const resultado2 = roteiroPresidente.roteiro.inversaoPauta.valor;
+
+      // Assert
+      expect(resultado1).toContain('<td>PL 123/2023</td>');
+      expect(resultado1).not.toContain('<td>PEC 456/2023</td>');
+
+      expect(resultado2).not.toContain('<td>PL 123/2023</td>');
+      expect(resultado2).toContain('<td>PEC 456/2023</td>');
+      expect(resultado2).toContain('<td>PDL 789/2023</td>');
+
+      // Verifica se a segunda tabela contém os novos índices sequenciais
+      expect(resultado2).toContain('<td>1</td>'); // Índice sequencial da primeira linha
+      expect(resultado2).toContain('<td>2</td>'); // Índice sequencial da segunda linha
+    });
+  });
+
+  describe('inverterPauta', () => {
+    it('Deve criar uma nova sessão "Invertidos" no início da ordem do dia com as proposições invertidas.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao3: Proposicao = {
+        nomeAutor: 'Autor 3',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 789/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 789/2023',
+        ordemItem: 3,
+        codProposicao: 789,
+        subTitulo: 'Altera a lei Z',
+        tituloFormatado: 'PL 789/2023 - Altera a lei Z',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1, proposicao2, proposicao3],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      const inversoes: ProposicaoInvertidaDTO[] = [
+        {
+          ordem: 1,
+          proposicaoNome: 'PL 789/2023',
+          codProposicao: 789,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 789/2023',
+          numOrdemInversao: '1',
+        },
+        {
+          ordem: 2,
+          proposicaoNome: 'PL 456/2023',
+          codProposicao: 456,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 456/2023',
+          numOrdemInversao: '2',
+        },
+      ];
+
+      // Act
+      roteiroPresidente.inverterPauta(inversoes);
+
+      // Assert
+      // Verifica se a estrutura da ordem do dia foi atualizada corretamente
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(2);
+
+      // Verifica se a sessão "Invertidos" foi criada no início
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Invertidos');
+      expect(roteiroPresidente.roteiro.ordemDia[0].letra).toBe('I');
+      expect(roteiroPresidente.roteiro.ordemDia[0].subsessao.length).toBe(1);
+      expect(roteiroPresidente.roteiro.ordemDia[0].subsessao[0].titulo).toBe(
+        'Invertidos'
+      );
+
+      // Verifica se as proposições invertidas foram movidas corretamente
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(2);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(789);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[1]
+          .codProposicao
+      ).toBe(456);
+
+      // Verifica se a sessão original só tem a proposição não invertida
+      expect(roteiroPresidente.roteiro.ordemDia[1].titulo).toBe('Sessão 1');
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(123);
+    });
+
+    it('Não deve fazer nada quando a lista de inversões está vazia.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+      const estadoOriginal = JSON.parse(
+        JSON.stringify(roteiroPresidente.roteiro.ordemDia)
+      );
+      const inversoes: ProposicaoInvertidaDTO[] = [];
+
+      // Act
+      roteiroPresidente.inverterPauta(inversoes);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(1);
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Sessão 1');
+      expect(JSON.stringify(roteiroPresidente.roteiro.ordemDia)).toBe(
+        JSON.stringify(estadoOriginal)
+      );
+    });
+
+    it('Deve ignorar proposições invertidas que não existam na ordem do dia.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      // Inversão com código inexistente
+      const inversoes: ProposicaoInvertidaDTO[] = [
+        {
+          ordem: 1,
+          proposicaoNome: 'PL 999/2023',
+          codProposicao: 999, // Código que não existe na ordem do dia
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 999/2023',
+          numOrdemInversao: '1',
+        },
+      ];
+
+      // Act
+      roteiroPresidente.inverterPauta(inversoes);
+
+      // Assert
+      // A sessão de invertidos não deve ser criada se não houver proposições válidas para inverter
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(1);
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Sessão 1');
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(123);
+    });
+
+    it('Deve inverter corretamente proposições de múltiplas sessões e subsessões.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao3: Proposicao = {
+        nomeAutor: 'Autor 3',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 789/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 789/2023',
+        ordemItem: 3,
+        codProposicao: 789,
+        subTitulo: 'Altera a lei Z',
+        tituloFormatado: 'PL 789/2023 - Altera a lei Z',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao4: Proposicao = {
+        nomeAutor: 'Autor 4',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 1000/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 1000/2023',
+        ordemItem: 4,
+        codProposicao: 1000,
+        subTitulo: 'Altera a lei W',
+        tituloFormatado: 'PL 1000/2023 - Altera a lei W',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1],
+            },
+            {
+              titulo: 'Subsessão 2',
+              proposicoes: [proposicao2],
+            },
+          ],
+        },
+        {
+          titulo: 'Sessão 2',
+          letra: 'B',
+          subsessao: [
+            {
+              titulo: 'Subsessão 3',
+              proposicoes: [proposicao3, proposicao4],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      const inversoes: ProposicaoInvertidaDTO[] = [
+        {
+          ordem: 1,
+          proposicaoNome: 'PL 1000/2023',
+          codProposicao: 1000,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 1000/2023',
+          numOrdemInversao: '1',
+        },
+        {
+          ordem: 2,
+          proposicaoNome: 'PL 456/2023',
+          codProposicao: 456,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 456/2023',
+          numOrdemInversao: '2',
+        },
+      ];
+
+      // Act
+      roteiroPresidente.inverterPauta(inversoes);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(3); // 1 nova sessão + 2 originais
+
+      // Verifica a sessão de invertidos
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Invertidos');
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(2);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(1000);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[1]
+          .codProposicao
+      ).toBe(456);
+
+      // Verifica se as proposições foram removidas das sessões originais
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(123);
+      expect(roteiroPresidente.roteiro.ordemDia[1].subsessao.length).toBe(1); // Subsessão 2 deve ter sido removida
+
+      expect(
+        roteiroPresidente.roteiro.ordemDia[2].subsessao[0].proposicoes.length
+      ).toBe(1);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[2].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(789);
+    });
+
+    it('Deve atualizar o mapa de proposições após realizar a inversão da pauta.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1, proposicao2],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      // Verificar estado inicial do mapa de proposições
+      expect(roteiroPresidente.proposicoesList.length).toBe(2);
+      expect(roteiroPresidente.proposicoesList[0].codProposicao).toBe(123);
+      expect(roteiroPresidente.proposicoesList[1].codProposicao).toBe(456);
+
+      const inversoes: ProposicaoInvertidaDTO[] = [
+        {
+          ordem: 1,
+          proposicaoNome: 'PL 456/2023',
+          codProposicao: 456,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 456/2023',
+          numOrdemInversao: '1',
+        },
+      ];
+
+      // Act
+      roteiroPresidente.inverterPauta(inversoes);
+
+      // Assert
+      // Verificar se o mapa de proposições foi atualizado
+      expect(roteiroPresidente.proposicoesList.length).toBe(2);
+      // A proposição invertida deve ser a primeira no mapa agora
+      expect(roteiroPresidente.proposicoesList[0].codProposicao).toBe(456);
+      expect(roteiroPresidente.proposicoesList[1].codProposicao).toBe(123);
+
+      // O mapa de índice deve continuar contendo ambas as proposições
+      expect(roteiroPresidente.proposicoesIndex.size).toBe(2);
+      expect(roteiroPresidente.proposicoesIndex.has(123)).toBe(true);
+      expect(roteiroPresidente.proposicoesIndex.has(456)).toBe(true);
+    });
+
+    it('Deve manter as proposições com mesma sequência na ordem do dia se elas não estão nas inversões.', () => {
+      // Arrange
+      const proposicoes: Proposicao[] = [];
+      for (let i = 1; i <= 5; i++) {
+        proposicoes.push({
+          nomeAutor: `Autor ${i}`,
+          prefixoAutor: 'Dep.',
+          nomeProposicao: `PL ${i * 100}/2023`,
+          nomeProposicaoExtenso: `Projeto de Lei nº ${i * 100}/2023`,
+          ordemItem: i,
+          codProposicao: i * 100,
+          subTitulo: `Altera a lei ${i}`,
+          tituloFormatado: `PL ${i * 100}/2023 - Altera a lei ${i}`,
+          roteiro: {
+            ...RoteiroProposicaoInicial,
+            uuid: uuidv4(),
+            isVisivel: true,
+          },
+        });
+      }
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [...proposicoes],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      // Inverter apenas a proposição 3 e 5
+      const inversoes: ProposicaoInvertidaDTO[] = [
+        {
+          ordem: 1,
+          proposicaoNome: 'PL 300/2023',
+          codProposicao: 300,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 300/2023',
+          numOrdemInversao: '1',
+        },
+        {
+          ordem: 2,
+          proposicaoNome: 'PL 500/2023',
+          codProposicao: 500,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 500/2023',
+          numOrdemInversao: '2',
+        },
+      ];
+
+      // Act
+      roteiroPresidente.inverterPauta(inversoes);
+
+      // Assert
+      // Verifica a sessão de invertidos
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(2);
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Invertidos');
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(2);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(300);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[1]
+          .codProposicao
+      ).toBe(500);
+
+      // Verifica que as proposições restantes mantêm sua ordem relativa
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes.length
+      ).toBe(3);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(100);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes[1]
+          .codProposicao
+      ).toBe(200);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes[2]
+          .codProposicao
+      ).toBe(400);
+    });
+
+    it('Deve inverter corretamente pauta com várias proposições.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao3: Proposicao = {
+        nomeAutor: 'Autor 3',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 789/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 789/2023',
+        ordemItem: 2,
+        codProposicao: 789,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 789/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao3, proposicao1],
+            },
+            {
+              titulo: 'Subsessão 2',
+              proposicoes: [proposicao2],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      // Inverter todas as proposições
+      const inversoes: ProposicaoInvertidaDTO[] = [
+        {
+          ordem: 1,
+          proposicaoNome: 'PL 456/2023',
+          codProposicao: 456,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 456/2023',
+          numOrdemInversao: '1',
+        },
+        {
+          ordem: 2,
+          proposicaoNome: 'PL 123/2023',
+          codProposicao: 123,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 123/2023',
+          numOrdemInversao: '2',
+        },
+      ];
+
+      // Act
+      roteiroPresidente.inverterPauta(inversoes);
+
+      // Assert
+      // Deve haver apenas uma sessão (a de invertidos)
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(2);
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Invertidos');
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(2);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(456);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[1]
+          .codProposicao
+      ).toBe(123);
+
+      expect(roteiroPresidente.roteiro.ordemDia[1].subsessao[0].titulo).toBe(
+        'Subsessão 1'
+      );
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes.length
+      ).toBe(1);
+
+      expect(
+        roteiroPresidente.roteiro.ordemDia[1].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(789);
+    });
+
+    it('Não deve alterar a ordem das proposições que já estão na posição correta.', () => {
+      // Arrange
+      const proposicao1: Proposicao = {
+        nomeAutor: 'Autor 1',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 123/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 123/2023',
+        ordemItem: 1,
+        codProposicao: 123,
+        subTitulo: 'Altera a lei X',
+        tituloFormatado: 'PL 123/2023 - Altera a lei X',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao2: Proposicao = {
+        nomeAutor: 'Autor 2',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 456/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 456/2023',
+        ordemItem: 2,
+        codProposicao: 456,
+        subTitulo: 'Altera a lei Y',
+        tituloFormatado: 'PL 456/2023 - Altera a lei Y',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      const proposicao3: Proposicao = {
+        nomeAutor: 'Autor 3',
+        prefixoAutor: 'Dep.',
+        nomeProposicao: 'PL 789/2023',
+        nomeProposicaoExtenso: 'Projeto de Lei nº 789/2023',
+        ordemItem: 3,
+        codProposicao: 789,
+        subTitulo: 'Altera a lei Z',
+        tituloFormatado: 'PL 789/2023 - Altera a lei Z',
+        roteiro: {...RoteiroProposicaoInicial, uuid: uuidv4(), isVisivel: true},
+      };
+
+      roteiroPresidente.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão 1',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão 1',
+              proposicoes: [proposicao1, proposicao2, proposicao3],
+            },
+          ],
+        },
+      ];
+
+      roteiroPresidente.calcProposicoesMap();
+
+      // Instruções de inversão que mantêm a ordem atual das proposições
+      const inversoes: ProposicaoInvertidaDTO[] = [
+        {
+          ordem: 1,
+          proposicaoNome: 'PL 123/2023',
+          codProposicao: 123,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 123/2023',
+          numOrdemInversao: '1',
+        },
+        {
+          ordem: 2,
+          proposicaoNome: 'PL 456/2023',
+          codProposicao: 456,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 456/2023',
+          numOrdemInversao: '2',
+        },
+        {
+          ordem: 3,
+          proposicaoNome: 'PL 789/2023',
+          codProposicao: 789,
+          situacaoItem: 1,
+          codParlamentarRelator: 0,
+          nomRelator: '',
+          partidoRelator: '',
+          ufRelator: '',
+          bolRelatorPresente: 0,
+          proposicaoNomeCurto: 'PL 789/2023',
+          numOrdemInversao: '3',
+        },
+      ];
+
+      // Act
+      roteiroPresidente.inverterPauta(inversoes);
+
+      // Assert
+      // Como as proposições já estão na ordem correta, as seguintes condições devem ser atendidas:
+      // 1. Deve haver apenas uma sessão (a sessão original)
+      // 2. As proposições devem manter a mesma ordem
+      expect(roteiroPresidente.roteiro.ordemDia.length).toBe(1);
+      expect(roteiroPresidente.roteiro.ordemDia[0].titulo).toBe('Sessão 1'); // Mantém o título original
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes.length
+      ).toBe(3);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[0]
+          .codProposicao
+      ).toBe(123);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[1]
+          .codProposicao
+      ).toBe(456);
+      expect(
+        roteiroPresidente.roteiro.ordemDia[0].subsessao[0].proposicoes[2]
+          .codProposicao
+      ).toBe(789);
+    });
+  });
+
+  describe('setExtraPauta', () => {
+    // it('Deve atualizar o valor da seção extraPauta com os itens da lista de extraPautasRPD.', () => {
+    //   // Arrange
+    //   const extraPautaResponse: ExtraPautaResponseDTO = {
+    //     extraPautasRPD: [
+    //       {
+    //         autor: 'Dep. João Silva',
+    //         descricao: 'Requerimento de urgência',
+    //         descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
+    //       },
+    //     ],
+    //     extraPautaVotacaoNominal: undefined,
+    //   };
+
+    //   roteiroPresidente.roteiro.extraPauta = {
+    //     valor: '',
+    //     titulo: 'Extra Pauta',
+    //     isVisivel: false,
+    //     uuid: uuidv4(),
+    //   };
+
+    //   // Act
+    //   roteiroPresidente.setExtraPauta(extraPautaResponse);
+
+    //   // Assert
+    //   expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
+    //   expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
+    //     '<li>Requerimento de urgência para o PL 123/2023</li>'
+    //   );
+    // });
+
+    it('Deve definir a seção extraPauta como não visível quando a lista de extraPautasRPD está vazia.', () => {
+      // Arrange
+      const extraPautaResponse: ExtraPautaResponseDTO = {
+        extraPautasRPD: [],
+        extraPautaVotacaoNominal: undefined,
+      };
+
+      roteiroPresidente.roteiro.extraPauta = {
+        valor: '<li>Requerimento existente</li>',
+        titulo: 'Extra Pauta',
+        isVisivel: true,
+        uuid: uuidv4(),
+      };
+
+      // Act
+      roteiroPresidente.setExtraPauta(extraPautaResponse);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(false);
+      expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
+        '<li>Requerimento existente</li>'
+      );
+    });
+
+    it('Deve atualizar o roteiro.extraPautaVotacaoNominal quando este estiver presente na resposta.', () => {
+      // Arrange
+      const votacaoNominal: RoteiroProcedimental = {
+        uuid: uuidv4(),
+        anuncio: {
+          uuid: uuidv4(),
+          titulo: 'Anúncio',
+          valor: 'Texto do anúncio',
+          isVisivel: true,
+        },
+        encaminhamento: {
+          uuid: uuidv4(),
+          titulo: 'Encaminhamento',
+          valor: 'Texto do encaminhamento',
+          isVisivel: true,
+        },
+        orientacaoBancada: {
+          uuid: uuidv4(),
+          titulo: 'Orientação de Bancada',
+          valor: 'Texto da orientação',
+          isVisivel: true,
+        },
+        votacao: {
+          uuid: uuidv4(),
+          titulo: 'Votação',
+          valor: 'Texto da votação',
+          isVisivel: true,
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Votação Nominal',
+        autores: ['Dep. Maria Silva'],
+        tipo: 'VOTAÇÃO NOMINAL',
+      };
+
+      const extraPautaResponse: ExtraPautaResponseDTO = {
+        extraPautasRPD: [
+          {
+            autor: 'Dep. João Silva',
+            descricao: 'Requerimento de urgência',
+            descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
+          },
+        ],
+        extraPautaVotacaoNominal: votacaoNominal,
+      };
+
+      roteiroPresidente.roteiro.extraPauta = {
+        valor: '',
+        titulo: 'Extra Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
+
+      roteiroPresidente.roteiro.extraPautaVotacaoNominal = undefined;
+
+      // Act
+      roteiroPresidente.setExtraPauta(extraPautaResponse);
+
+      // Assert
+      expect(roteiroPresidente.roteiro.extraPautaVotacaoNominal).toBe(
+        votacaoNominal
+      );
+      expect(roteiroPresidente.roteiro.extraPautaVotacaoNominal?.uuid).toBe(
+        votacaoNominal.uuid
+      );
+      expect(
+        roteiroPresidente.roteiro.extraPautaVotacaoNominal?.anuncio.valor
+      ).toBe('Texto do anúncio');
+    });
+
+    it('Não deve fazer nada se a seção extraPauta não estiver definida no roteiro.', () => {
+      // Arrange
+      const extraPautaResponse: ExtraPautaResponseDTO = {
+        extraPautasRPD: [
+          {
+            autor: 'Dep. João Silva',
+            descricao: 'Requerimento de urgência',
+            descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
+          },
+        ],
+        extraPautaVotacaoNominal: undefined,
+      };
+
+      // Cria uma cópia do roteiro sem a propriedade extraPauta
+      const roteiroSemExtraPauta = new RoteiroPresidente(
+        null,
+        null,
+        null,
+        null
+      );
+      // @ts-ignore - Forçando extraPauta a ser undefined para o teste
+      roteiroSemExtraPauta.roteiro.extraPauta = undefined;
+
+      // Act & Assert
+      expect(() => {
+        roteiroSemExtraPauta.setExtraPauta(extraPautaResponse);
+      }).not.toThrow();
+    });
+
+    // it('Deve substituir o conteúdo anterior da extraPauta com o novo conteúdo.', () => {
+    //   // Arrange
+    //   const extraPautaResponse1: ExtraPautaResponseDTO = {
+    //     extraPautasRPD: [
+    //       {
+    //         autor: 'Dep. João Silva',
+    //         descricao: 'Requerimento 1',
+    //         descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
+    //       },
+    //     ],
+    //     extraPautaVotacaoNominal: undefined,
+    //   };
+
+    //   const extraPautaResponse2: ExtraPautaResponseDTO = {
+    //     extraPautasRPD: [
+    //       {
+    //         autor: 'Dep. Maria Silva',
+    //         descricao: 'Requerimento 2',
+    //         descricaoFormatada: 'Requerimento de urgência para o PL 456/2023',
+    //       },
+    //     ],
+    //     extraPautaVotacaoNominal: undefined,
+    //   };
+
+    //   roteiroPresidente.roteiro.extraPauta = {
+    //     valor: '',
+    //     titulo: 'Extra Pauta',
+    //     isVisivel: false,
+    //     uuid: uuidv4(),
+    //   };
+
+    //   // Act - primeira definição de extraPauta
+    //   roteiroPresidente.setExtraPauta(extraPautaResponse1);
+    //   const valorAposExtraPauta1 = roteiroPresidente.roteiro.extraPauta.valor;
+
+    //   // Act - segunda definição de extraPauta
+    //   roteiroPresidente.setExtraPauta(extraPautaResponse2);
+    //   const valorAposExtraPauta2 = roteiroPresidente.roteiro.extraPauta.valor;
+
+    //   // Assert
+    //   expect(valorAposExtraPauta1).toBe(
+    //     '<li>Requerimento de urgência para o PL 123/2023</li>'
+    //   );
+    //   expect(valorAposExtraPauta2).toBe(
+    //     '<li>Requerimento de urgência para o PL 456/2023</li>'
+    //   );
+    //   expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
+    // });
+
+    // it('Deve processar corretamente múltiplos itens de extraPautasRPD.', () => {
+    //   // Arrange
+    //   const extraPautaResponse: ExtraPautaResponseDTO = {
+    //     extraPautasRPD: [
+    //       {
+    //         autor: 'Dep. João Silva',
+    //         descricao: 'Requerimento 1',
+    //         descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
+    //       },
+    //       {
+    //         autor: 'Dep. Maria Santos',
+    //         descricao: 'Requerimento 2',
+    //         descricaoFormatada: 'Requerimento de urgência para o PL 456/2023',
+    //       },
+    //       {
+    //         autor: 'Dep. Pedro Oliveira',
+    //         descricao: 'Requerimento 3',
+    //         descricaoFormatada: 'Requerimento de urgência para o PL 789/2023',
+    //       },
+    //     ],
+    //     extraPautaVotacaoNominal: undefined,
+    //   };
+
+    //   roteiroPresidente.roteiro.extraPauta = {
+    //     valor: '',
+    //     titulo: 'Extra Pauta',
+    //     isVisivel: false,
+    //     uuid: uuidv4(),
+    //   };
+
+    //   // Act
+    //   roteiroPresidente.setExtraPauta(extraPautaResponse);
+
+    //   // Assert
+    //   // Pela implementação atual, apenas o último item é adicionado
+    //   expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
+    //     '<li>Requerimento de urgência para o PL 789/2023</li>'
+    //   );
+    //   expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
+    // });
+
+    // it('Deve preservar o formato HTML na definição do valor da extraPauta.', () => {
+    //   // Arrange
+    //   const extraPautaResponse: ExtraPautaResponseDTO = {
+    //     extraPautasRPD: [
+    //       {
+    //         autor: 'Dep. João Silva',
+    //         descricao: 'Requerimento de urgência',
+    //         descricaoFormatada:
+    //           '<b>Requerimento</b> de <i>urgência</i> para o PL 123/2023',
+    //       },
+    //     ],
+    //     extraPautaVotacaoNominal: undefined,
+    //   };
+
+    //   roteiroPresidente.roteiro.extraPauta = {
+    //     valor: '',
+    //     titulo: 'Extra Pauta',
+    //     isVisivel: false,
+    //     uuid: uuidv4(),
+    //   };
+
+    //   // Act
+    //   roteiroPresidente.setExtraPauta(extraPautaResponse);
+
+    //   // Assert
+    //   expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
+    //     '<li><b>Requerimento</b> de <i>urgência</i> para o PL 123/2023</li>'
+    //   );
+    //   expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
+    // });
+
+    // it('Deve definir valor correto quando a descricaoFormatada contém tags HTML complexas.', () => {
+    //   // Arrange
+    //   const extraPautaResponse: ExtraPautaResponseDTO = {
+    //     extraPautasRPD: [
+    //       {
+    //         autor: 'Dep. João Silva',
+    //         descricao: 'Requerimento de urgência',
+    //         descricaoFormatada:
+    //           '<div class="destaque">Requerimento nº <span style="color:red">123</span>/2023</div>',
+    //       },
+    //     ],
+    //     extraPautaVotacaoNominal: undefined,
+    //   };
+
+    //   roteiroPresidente.roteiro.extraPauta = {
+    //     valor: '',
+    //     titulo: 'Extra Pauta',
+    //     isVisivel: false,
+    //     uuid: uuidv4(),
+    //   };
+
+    //   // Act
+    //   roteiroPresidente.setExtraPauta(extraPautaResponse);
+
+    //   // Assert
+    //   expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
+    //     '<li><div class="destaque">Requerimento nº <span style="color:red">123</span>/2023</div></li>'
+    //   );
+    //   expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
+    // });
   });
 });
