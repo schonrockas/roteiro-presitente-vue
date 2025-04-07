@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
             <font-awesome-icon
               :icon="[
                 'fas',
-                isPlaceholderCollapsed ? 'chevron-right' : 'chevron-left',
+                isPlaceholderCollapsed ? 'chevron-left' : 'chevron-right',
               ]"
             />
           </button>
