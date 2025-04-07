@@ -59,9 +59,16 @@ const salvarTipoModelo = async (): Promise<void> => {
     msg.showError('Verifique os campos obrigatórios.');
     return;
   }
+  if (!props.perfilAtivo) {
+    msg.showError('Erro ao obter perfil do usuário.');
+    return;
+  }
   try {
     salvandoTipoModelo.value = true;
-    await axios.post(`/v1/modelo/orgao/tipoModeloRoteiro`, tipoModelo.value);
+    await axios.post(
+      `/v1/modelo/orgao/${props.perfilAtivo}/tipoModeloRoteiro`,
+      tipoModelo.value
+    );
     await atualizarTiposModelo();
     tipoModelo.value = {sigla: '', descricao: ''};
     showFormTipoModelo.value = false;
