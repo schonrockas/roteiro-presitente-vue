@@ -92,7 +92,7 @@ export function useOrdemDiaManagement(
         });
       promises.push(promise);
     }
-    await Promise.all(promises);
+    await Promise.allSettled(promises);
     processandoMenuLateral.value = false;
     processandoOrdemDia.value = false;
   };

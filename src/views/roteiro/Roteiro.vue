@@ -101,7 +101,7 @@ const atualizarReuniaoComProcedimentais = async (): Promise<void> => {
   await obterRoteiroOrgao(reuniao.codTipoReuniao);
   store.roteiroEmEdicao.reuniaoSelecionada = reuniaoSelecionada;
   store.roteiroEmEdicao.substituirPlaceholders(reuniao);
-  obterOrdemDiaReuniao();
+  await obterOrdemDiaReuniao();
   enviarMensagemAtualizarSlides();
 
   if (store.roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
