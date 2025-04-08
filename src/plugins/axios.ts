@@ -44,21 +44,20 @@ export type ErrorResponse = {
 };
 
 export function tratarErroPadrao(error): string {
-  if (axios.isAxiosError(error)) {
-    const axiosError = error as AxiosError<ErrorResponse>;
-
-    if (axiosError.response) {
-      return axiosError.response.data.message;
-    } else if (axiosError.request) {
-      console.error('No response received:', axiosError.request);
-      return 'Erro ao tentar se comunicar com o servidor';
-    } else {
-      console.error('Error setting up the request:', axiosError.message);
-      return 'Erro ao tentar se comunicar com o servidor';
-    }
-  } else {
+  if (!axios.isAxiosError(error)) {
     console.error('Unexpected error:', error);
     return 'Erro inesperado ocorreu. Por favor, tente novamente mais tarde.';
+  }
+  const axiosError = error as AxiosError<ErrorResponse>;
+
+  if (axiosError.response) {
+    return axiosError.response.data.message;
+  } else if (axiosError.request) {
+    console.error('No response received:', axiosError.request);
+    return 'Erro ao tentar se comunicar com o servidor';
+  } else {
+    console.error('Error setting up the request:', axiosError.message);
+    return 'Erro ao tentar se comunicar com o servidor';
   }
 }
 
