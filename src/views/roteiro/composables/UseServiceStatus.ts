@@ -10,9 +10,11 @@ export function useServiceStatus(): {
 
   const checkServiceStatus = async (): Promise<void> => {
     axios
-      .get(`${import.meta.env.VITE_API_ROTEIRO_BACKEND}/api/ping`)
-      .then(() => {
-        isServiceDown.value = false;
+      .get(`${import.meta.env.VITE_API_ROTEIRO_BACKEND}/actuator/health`)
+      .then(({data}) => {
+        if (data.status == 'UP' && data.components.db.status == 'UP') {
+          isServiceDown.value = false;
+        }
       })
       .catch((error) => {
         if (!isUnauthorized(error)) {
