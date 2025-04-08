@@ -12,17 +12,32 @@ export function useTipoModeloOptions(): {
   const msg = useCustomToast();
   const userStore = useUsuarioStore();
 
-  const obterTiposModelo = (): void => {
-    if (!userStore.usuarioLogado?.getPerfilAtivo()) return;
-    TipoModeloService.obterTiposModelo(
-      userStore.usuarioLogado?.getPerfilAtivo()
-    )
-      .then((tiposModelo) => (tipoModeloOptions.value = tiposModelo))
-      .catch((error) => msg.showError(error));
+  const obterTiposModelo = (): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      if (!userStore.usuarioLogado?.getPerfilAtivo()) {
+        resolve();
+        return;
+      }
+
+      TipoModeloService.obterTiposModelo(
+        userStore.usuarioLogado?.getPerfilAtivo()
+      )
+        .then((tiposModelo) => {
+          tipoModeloOptions.value = tiposModelo;
+          resolve();
+        })
+        .catch((error) => {
+          msg.showError(error), reject();
+        });
+    });
   };
 
-  const atualizarTiposModelo = (): void => {
-    obterTiposModelo();
+  const atualizarTiposModelo = (): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      obterTiposModelo()
+        .then(() => resolve())
+        .catch(() => reject());
+    });
   };
 
   onMounted(() => {
