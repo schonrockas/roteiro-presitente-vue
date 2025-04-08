@@ -25,7 +25,7 @@ export type ProposicaoInvertidaDTO = {
 
 export type ExtraPautaResponseDTO = {
   extraPautasRPD: ExtraPautaDTO[];
-  extraPautaVotacaoNominal: RoteiroProcedimental;
+  extraPautaVotacaoNominal: RoteiroProcedimental | null;
 };
 
 export type ExtraPautaDTO = {

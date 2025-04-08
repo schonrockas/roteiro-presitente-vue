@@ -920,6 +920,7 @@ export default class RoteiroPresidente {
     for (const rpdExtraPauta of extraPauta.extraPautasRPD) {
       this.roteiro.extraPauta.valor = `<li>${rpdExtraPauta.descricaoFormatada}</li>`;
     }
+    this.roteiro.extraPauta.isVisivel = true;
   }
 
   setOrdemTrabalho(ordemTrabalhoDTO: OrdemTrabalhoDTO): void {

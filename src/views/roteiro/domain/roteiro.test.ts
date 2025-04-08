@@ -1902,6 +1902,226 @@ describe('RoteiroPresidente', () => {
         proposicaoNova
       );
     });
+
+    it('deve preservar referências de UUID em roteiros procedimentais ao fazer merge com proposições existentes', () => {
+      // Arrange
+      const roteiro = new RoteiroPresidente(null, null, null, null);
+
+      // Criar proposição existente com roteiro procedimental
+      const proposicaoExistente: Proposicao = {
+        nomeAutor: 'Autor Original',
+        prefixoAutor: 'AO',
+        nomeProposicao: 'REQ 123/2025',
+        nomeProposicaoExtenso: 'Requerimento 123 de 2025',
+        ordemItem: 1,
+        codProposicao: 12345,
+        subTitulo: 'Subtítulo',
+        tituloFormatado: 'REQ 123/2025 - Autor Original',
+        roteiro: {
+          ...RoteiroProposicaoInicial,
+          uuid: 'proposicao-existente-uuid',
+          isVisivel: true,
+          roteirosProcedimentais: {
+            [TipoProcedimental.RETIRADA_PAUTA]: {
+              uuid: 'procedimental-existente-uuid@proposicao-existente-uuid',
+              anuncio: {
+                uuid: 'anuncio-uuid-existente@procedimental-existente-uuid@proposicao-existente-uuid',
+                valor: 'Anúncio existente',
+                isVisivel: true,
+                titulo: 'Anúncio',
+              },
+              encaminhamento: {
+                uuid: 'encaminhamento-uuid-existente@procedimental-existente-uuid@proposicao-existente-uuid',
+                valor: 'Encaminhamento existente',
+                isVisivel: true,
+                titulo: 'Encaminhamento',
+              },
+              orientacaoBancada: {
+                uuid: 'orientacao-uuid-existente@procedimental-existente-uuid@proposicao-existente-uuid',
+                valor: 'Orientação existente',
+                isVisivel: true,
+                titulo: 'Orientação',
+              },
+              votacao: {
+                uuid: 'votacao-uuid-existente@procedimental-existente-uuid@proposicao-existente-uuid',
+                valor: 'Votação existente',
+                isVisivel: true,
+                titulo: 'Votação',
+              },
+              oradores: [],
+              isVisivel: true,
+              titulo: 'Retirada de Pauta',
+              autores: ['Deputado A'],
+              tipo: TipoProcedimental.RETIRADA_PAUTA,
+            },
+          },
+        },
+      };
+
+      roteiro.roteiro.ordemDia = [
+        {
+          titulo: 'Sessão Original',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão Original',
+              proposicoes: [proposicaoExistente],
+            },
+          ],
+        },
+      ];
+      roteiro.calcProposicoesMap();
+
+      // Criar ordem dia externa com a mesma proposição mas UUIDs diferentes
+      const ordemDiaExterna: Sessao[] = [
+        {
+          titulo: 'Sessão Externa',
+          letra: 'A',
+          subsessao: [
+            {
+              titulo: 'Subsessão Externa',
+              proposicoes: [
+                {
+                  ...proposicaoExistente,
+                  nomeAutor: 'Autor Atualizado',
+                  roteiro: {
+                    ...proposicaoExistente.roteiro,
+                    uuid: 'proposicao-externa-uuid',
+                    roteirosProcedimentais: {
+                      [TipoProcedimental.RETIRADA_PAUTA]: {
+                        ...proposicaoExistente.roteiro.roteirosProcedimentais[
+                          TipoProcedimental.RETIRADA_PAUTA
+                        ],
+                        uuid: 'procedimental-externo-uuid@proposicao-externa-uuid',
+                        anuncio: {
+                          uuid: 'anuncio-uuid-externo',
+                          valor: 'Anúncio externo',
+                          isVisivel: true,
+                          titulo: 'Anúncio',
+                        },
+                        encaminhamento: {
+                          uuid: 'encaminhamento-uuid-externo',
+                          valor: 'Encaminhamento externo',
+                          isVisivel: true,
+                          titulo: 'Encaminhamento',
+                        },
+                        orientacaoBancada: {
+                          uuid: 'orientacao-uuid-externo',
+                          valor: 'Orientação externo',
+                          isVisivel: true,
+                          titulo: 'Orientação',
+                        },
+                        votacao: {
+                          uuid: 'votacao-uuid-externo',
+                          valor: 'Votação externo',
+                          isVisivel: true,
+                          titulo: 'Votação',
+                        },
+                      },
+                    },
+                    destaquesRoteiros: [
+                      {
+                        uuid: 'destaque-externo-uuid@proposicao-externa-uuid',
+                        anuncio: {
+                          uuid: 'anuncio-uuid-externo',
+                          valor: 'Anúncio externa',
+                          isVisivel: true,
+                          titulo: 'Anúncio',
+                        },
+                        encaminhamento: {
+                          uuid: 'encaminhamento-uuid-externo',
+                          valor: 'Encaminhamento externa',
+                          isVisivel: true,
+                          titulo: 'Encaminhamento',
+                        },
+                        orientacaoBancada: {
+                          uuid: 'orientacao-uuid-externo',
+                          valor: 'Orientação externa',
+                          isVisivel: true,
+                          titulo: 'Orientação',
+                        },
+                        votacao: {
+                          uuid: 'votacao-uuid-externo',
+                          valor: 'Votação externa',
+                          isVisivel: true,
+                          titulo: 'Votação',
+                        },
+                        oradores: [],
+                        isVisivel: true,
+                        titulo: 'DTQ1',
+                        autores: ['Deputado A'],
+                        tipo: TipoProcedimental.DESTAQUE,
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      // Act
+      roteiro.mergeOrdemDia(ordemDiaExterna);
+
+      // Assert
+      const proposicaoAtualizada = roteiro.proposicoesIndex.get(12345);
+
+      // Verifica se a proposição foi atualizada
+      expect(proposicaoAtualizada).toBeDefined();
+      expect(proposicaoAtualizada?.nomeAutor).toBe('Autor Atualizado');
+
+      // Verifica se o UUID do roteiro principal foi preservado
+      expect(proposicaoAtualizada?.roteiro.uuid).toBe(
+        'proposicao-existente-uuid'
+      );
+
+      // Verifica se o UUID do roteiro procedimental foi preservado
+      const procedimentalAtualizado =
+        proposicaoAtualizada?.roteiro.roteirosProcedimentais[
+          TipoProcedimental.RETIRADA_PAUTA
+        ];
+      expect(procedimentalAtualizado?.uuid).toBe(
+        'procedimental-externo-uuid@proposicao-existente-uuid'
+      );
+
+      // Verifica se os UUIDs das seções do roteiro procedimental foram preservados
+      expect(procedimentalAtualizado?.anuncio.uuid).toBe(
+        'anuncio-uuid-externo@procedimental-externo-uuid@proposicao-existente-uuid'
+      );
+      expect(procedimentalAtualizado?.encaminhamento.uuid).toBe(
+        'encaminhamento-uuid-externo@procedimental-externo-uuid@proposicao-existente-uuid'
+      );
+      expect(procedimentalAtualizado?.orientacaoBancada.uuid).toBe(
+        'orientacao-uuid-externo@procedimental-externo-uuid@proposicao-existente-uuid'
+      );
+      expect(procedimentalAtualizado?.votacao.uuid).toBe(
+        'votacao-uuid-externo@procedimental-externo-uuid@proposicao-existente-uuid'
+      );
+
+      // Verifica se o conteúdo do anúncio foi atualizado mesmo mantendo o UUID
+      expect(procedimentalAtualizado?.anuncio.valor).toBe('Anúncio externo');
+
+      const destaqueExterno =
+        proposicaoAtualizada?.roteiro.destaquesRoteiros[0];
+      expect(destaqueExterno?.uuid).toBe(
+        'destaque-externo-uuid@proposicao-existente-uuid'
+      );
+
+      // Verifica se os UUIDs das seções do roteiro procedimental foram preservados
+      expect(destaqueExterno?.anuncio.uuid).toBe(
+        'anuncio-uuid-externo@destaque-externo-uuid@proposicao-existente-uuid'
+      );
+      expect(destaqueExterno?.encaminhamento.uuid).toBe(
+        'encaminhamento-uuid-externo@destaque-externo-uuid@proposicao-existente-uuid'
+      );
+      expect(destaqueExterno?.orientacaoBancada.uuid).toBe(
+        'orientacao-uuid-externo@destaque-externo-uuid@proposicao-existente-uuid'
+      );
+      expect(destaqueExterno?.votacao.uuid).toBe(
+        'votacao-uuid-externo@destaque-externo-uuid@proposicao-existente-uuid'
+      );
+    });
   });
 
   describe('atualizarExibicaoOrador', () => {
@@ -6431,35 +6651,35 @@ describe('RoteiroPresidente', () => {
   });
 
   describe('setExtraPauta', () => {
-    // it('Deve atualizar o valor da seção extraPauta com os itens da lista de extraPautasRPD.', () => {
-    //   // Arrange
-    //   const extraPautaResponse: ExtraPautaResponseDTO = {
-    //     extraPautasRPD: [
-    //       {
-    //         autor: 'Dep. João Silva',
-    //         descricao: 'Requerimento de urgência',
-    //         descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
-    //       },
-    //     ],
-    //     extraPautaVotacaoNominal: undefined,
-    //   };
+    it('Deve atualizar o valor da seção extraPauta com os itens da lista de extraPautasRPD.', () => {
+      // Arrange
+      const extraPautaResponse: ExtraPautaResponseDTO = {
+        extraPautasRPD: [
+          {
+            autor: 'Dep. João Silva',
+            descricao: 'Requerimento de urgência',
+            descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
+          },
+        ],
+        extraPautaVotacaoNominal: null,
+      };
 
-    //   roteiroPresidente.roteiro.extraPauta = {
-    //     valor: '',
-    //     titulo: 'Extra Pauta',
-    //     isVisivel: false,
-    //     uuid: uuidv4(),
-    //   };
+      roteiroPresidente.roteiro.extraPauta = {
+        valor: '',
+        titulo: 'Extra Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
 
-    //   // Act
-    //   roteiroPresidente.setExtraPauta(extraPautaResponse);
+      // Act
+      roteiroPresidente.setExtraPauta(extraPautaResponse);
 
-    //   // Assert
-    //   expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
-    //   expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
-    //     '<li>Requerimento de urgência para o PL 123/2023</li>'
-    //   );
-    // });
+      // Assert
+      expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
+      expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
+        '<li>Requerimento de urgência para o PL 123/2023</li>'
+      );
+    });
 
     it('Deve definir a seção extraPauta como não visível quando a lista de extraPautasRPD está vazia.', () => {
       // Arrange
@@ -6584,156 +6804,300 @@ describe('RoteiroPresidente', () => {
       }).not.toThrow();
     });
 
-    // it('Deve substituir o conteúdo anterior da extraPauta com o novo conteúdo.', () => {
-    //   // Arrange
-    //   const extraPautaResponse1: ExtraPautaResponseDTO = {
-    //     extraPautasRPD: [
-    //       {
-    //         autor: 'Dep. João Silva',
-    //         descricao: 'Requerimento 1',
-    //         descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
-    //       },
-    //     ],
-    //     extraPautaVotacaoNominal: undefined,
-    //   };
+    it('Deve substituir o conteúdo anterior da extraPauta com o novo conteúdo.', () => {
+      // Arrange
+      const extraPautaResponse1: ExtraPautaResponseDTO = {
+        extraPautasRPD: [
+          {
+            autor: 'Dep. João Silva',
+            descricao: 'Requerimento 1',
+            descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
+          },
+        ],
+        extraPautaVotacaoNominal: undefined,
+      };
 
-    //   const extraPautaResponse2: ExtraPautaResponseDTO = {
-    //     extraPautasRPD: [
-    //       {
-    //         autor: 'Dep. Maria Silva',
-    //         descricao: 'Requerimento 2',
-    //         descricaoFormatada: 'Requerimento de urgência para o PL 456/2023',
-    //       },
-    //     ],
-    //     extraPautaVotacaoNominal: undefined,
-    //   };
+      const extraPautaResponse2: ExtraPautaResponseDTO = {
+        extraPautasRPD: [
+          {
+            autor: 'Dep. Maria Silva',
+            descricao: 'Requerimento 2',
+            descricaoFormatada: 'Requerimento de urgência para o PL 456/2023',
+          },
+        ],
+        extraPautaVotacaoNominal: undefined,
+      };
 
-    //   roteiroPresidente.roteiro.extraPauta = {
-    //     valor: '',
-    //     titulo: 'Extra Pauta',
-    //     isVisivel: false,
-    //     uuid: uuidv4(),
-    //   };
+      roteiroPresidente.roteiro.extraPauta = {
+        valor: '',
+        titulo: 'Extra Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
 
-    //   // Act - primeira definição de extraPauta
-    //   roteiroPresidente.setExtraPauta(extraPautaResponse1);
-    //   const valorAposExtraPauta1 = roteiroPresidente.roteiro.extraPauta.valor;
+      // Act - primeira definição de extraPauta
+      roteiroPresidente.setExtraPauta(extraPautaResponse1);
+      const valorAposExtraPauta1 = roteiroPresidente.roteiro.extraPauta.valor;
 
-    //   // Act - segunda definição de extraPauta
-    //   roteiroPresidente.setExtraPauta(extraPautaResponse2);
-    //   const valorAposExtraPauta2 = roteiroPresidente.roteiro.extraPauta.valor;
+      // Act - segunda definição de extraPauta
+      roteiroPresidente.setExtraPauta(extraPautaResponse2);
+      const valorAposExtraPauta2 = roteiroPresidente.roteiro.extraPauta.valor;
 
-    //   // Assert
-    //   expect(valorAposExtraPauta1).toBe(
-    //     '<li>Requerimento de urgência para o PL 123/2023</li>'
-    //   );
-    //   expect(valorAposExtraPauta2).toBe(
-    //     '<li>Requerimento de urgência para o PL 456/2023</li>'
-    //   );
-    //   expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
-    // });
+      // Assert
+      expect(valorAposExtraPauta1).toBe(
+        '<li>Requerimento de urgência para o PL 123/2023</li>'
+      );
+      expect(valorAposExtraPauta2).toBe(
+        '<li>Requerimento de urgência para o PL 456/2023</li>'
+      );
+      expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
+    });
 
-    // it('Deve processar corretamente múltiplos itens de extraPautasRPD.', () => {
-    //   // Arrange
-    //   const extraPautaResponse: ExtraPautaResponseDTO = {
-    //     extraPautasRPD: [
-    //       {
-    //         autor: 'Dep. João Silva',
-    //         descricao: 'Requerimento 1',
-    //         descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
-    //       },
-    //       {
-    //         autor: 'Dep. Maria Santos',
-    //         descricao: 'Requerimento 2',
-    //         descricaoFormatada: 'Requerimento de urgência para o PL 456/2023',
-    //       },
-    //       {
-    //         autor: 'Dep. Pedro Oliveira',
-    //         descricao: 'Requerimento 3',
-    //         descricaoFormatada: 'Requerimento de urgência para o PL 789/2023',
-    //       },
-    //     ],
-    //     extraPautaVotacaoNominal: undefined,
-    //   };
+    it('Deve processar corretamente múltiplos itens de extraPautasRPD.', () => {
+      // Arrange
+      const extraPautaResponse: ExtraPautaResponseDTO = {
+        extraPautasRPD: [
+          {
+            autor: 'Dep. João Silva',
+            descricao: 'Requerimento 1',
+            descricaoFormatada: 'Requerimento de urgência para o PL 123/2023',
+          },
+          {
+            autor: 'Dep. Maria Santos',
+            descricao: 'Requerimento 2',
+            descricaoFormatada: 'Requerimento de urgência para o PL 456/2023',
+          },
+          {
+            autor: 'Dep. Pedro Oliveira',
+            descricao: 'Requerimento 3',
+            descricaoFormatada: 'Requerimento de urgência para o PL 789/2023',
+          },
+        ],
+        extraPautaVotacaoNominal: undefined,
+      };
 
-    //   roteiroPresidente.roteiro.extraPauta = {
-    //     valor: '',
-    //     titulo: 'Extra Pauta',
-    //     isVisivel: false,
-    //     uuid: uuidv4(),
-    //   };
+      roteiroPresidente.roteiro.extraPauta = {
+        valor: '',
+        titulo: 'Extra Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
 
-    //   // Act
-    //   roteiroPresidente.setExtraPauta(extraPautaResponse);
+      // Act
+      roteiroPresidente.setExtraPauta(extraPautaResponse);
 
-    //   // Assert
-    //   // Pela implementação atual, apenas o último item é adicionado
-    //   expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
-    //     '<li>Requerimento de urgência para o PL 789/2023</li>'
-    //   );
-    //   expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
-    // });
+      // Assert
+      // Pela implementação atual, apenas o último item é adicionado
+      expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
+        '<li>Requerimento de urgência para o PL 789/2023</li>'
+      );
+      expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
+    });
 
-    // it('Deve preservar o formato HTML na definição do valor da extraPauta.', () => {
-    //   // Arrange
-    //   const extraPautaResponse: ExtraPautaResponseDTO = {
-    //     extraPautasRPD: [
-    //       {
-    //         autor: 'Dep. João Silva',
-    //         descricao: 'Requerimento de urgência',
-    //         descricaoFormatada:
-    //           '<b>Requerimento</b> de <i>urgência</i> para o PL 123/2023',
-    //       },
-    //     ],
-    //     extraPautaVotacaoNominal: undefined,
-    //   };
+    it('Deve preservar o formato HTML na definição do valor da extraPauta.', () => {
+      // Arrange
+      const extraPautaResponse: ExtraPautaResponseDTO = {
+        extraPautasRPD: [
+          {
+            autor: 'Dep. João Silva',
+            descricao: 'Requerimento de urgência',
+            descricaoFormatada:
+              '<b>Requerimento</b> de <i>urgência</i> para o PL 123/2023',
+          },
+        ],
+        extraPautaVotacaoNominal: undefined,
+      };
 
-    //   roteiroPresidente.roteiro.extraPauta = {
-    //     valor: '',
-    //     titulo: 'Extra Pauta',
-    //     isVisivel: false,
-    //     uuid: uuidv4(),
-    //   };
+      roteiroPresidente.roteiro.extraPauta = {
+        valor: '',
+        titulo: 'Extra Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
 
-    //   // Act
-    //   roteiroPresidente.setExtraPauta(extraPautaResponse);
+      // Act
+      roteiroPresidente.setExtraPauta(extraPautaResponse);
 
-    //   // Assert
-    //   expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
-    //     '<li><b>Requerimento</b> de <i>urgência</i> para o PL 123/2023</li>'
-    //   );
-    //   expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
-    // });
+      // Assert
+      expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
+        '<li><b>Requerimento</b> de <i>urgência</i> para o PL 123/2023</li>'
+      );
+      expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
+    });
 
-    // it('Deve definir valor correto quando a descricaoFormatada contém tags HTML complexas.', () => {
-    //   // Arrange
-    //   const extraPautaResponse: ExtraPautaResponseDTO = {
-    //     extraPautasRPD: [
-    //       {
-    //         autor: 'Dep. João Silva',
-    //         descricao: 'Requerimento de urgência',
-    //         descricaoFormatada:
-    //           '<div class="destaque">Requerimento nº <span style="color:red">123</span>/2023</div>',
-    //       },
-    //     ],
-    //     extraPautaVotacaoNominal: undefined,
-    //   };
+    it('Deve definir valor correto quando a descricaoFormatada contém tags HTML complexas.', () => {
+      // Arrange
+      const extraPautaResponse: ExtraPautaResponseDTO = {
+        extraPautasRPD: [
+          {
+            autor: 'Dep. João Silva',
+            descricao: 'Requerimento de urgência',
+            descricaoFormatada:
+              '<div class="destaque">Requerimento nº <span style="color:red">123</span>/2023</div>',
+          },
+        ],
+        extraPautaVotacaoNominal: undefined,
+      };
 
-    //   roteiroPresidente.roteiro.extraPauta = {
-    //     valor: '',
-    //     titulo: 'Extra Pauta',
-    //     isVisivel: false,
-    //     uuid: uuidv4(),
-    //   };
+      roteiroPresidente.roteiro.extraPauta = {
+        valor: '',
+        titulo: 'Extra Pauta',
+        isVisivel: false,
+        uuid: uuidv4(),
+      };
 
-    //   // Act
-    //   roteiroPresidente.setExtraPauta(extraPautaResponse);
+      // Act
+      roteiroPresidente.setExtraPauta(extraPautaResponse);
 
-    //   // Assert
-    //   expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
-    //     '<li><div class="destaque">Requerimento nº <span style="color:red">123</span>/2023</div></li>'
-    //   );
-    //   expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
-    // });
+      // Assert
+      expect(roteiroPresidente.roteiro.extraPauta.valor).toBe(
+        '<li><div class="destaque">Requerimento nº <span style="color:red">123</span>/2023</div></li>'
+      );
+      expect(roteiroPresidente.roteiro.extraPauta.isVisivel).toBe(true);
+    });
+  });
+  describe('RoteiroPresidente - setOrdemTrabalho', () => {
+    test('deve definir ordemTrabalho como não visível se não há autores de ordem de trabalho', () => {
+      // Arrange
+      const roteiro = new RoteiroPresidente(null, null, null, null);
+      roteiro.roteiro.ordemTrabalho = {
+        uuid: '123',
+        titulo: 'Alteração da Ordem dos Trabalhos',
+        valor: 'Texto para ordem de trabalho ${autorOrdemTrabalho}',
+        isVisivel: true,
+      };
+      const ordemTrabalhoDTO = {
+        autoresOrdemTrabalho: [],
+        ordemTrabalhoNominal: undefined,
+      };
+
+      // Act
+      roteiro.setOrdemTrabalho(ordemTrabalhoDTO);
+
+      // Assert
+      expect(roteiro.roteiro.ordemTrabalho.isVisivel).toBe(false);
+    });
+
+    test('deve substituir placeholder de autores de ordem de trabalho quando existir', () => {
+      // Arrange
+      const roteiro = new RoteiroPresidente(null, null, null, null);
+      roteiro.roteiro.ordemTrabalho = {
+        uuid: '123',
+        titulo: 'Alteração da Ordem dos Trabalhos',
+        valor: 'Texto para ordem de trabalho ${autoresOrdemTrabalho}',
+        isVisivel: true,
+      };
+      const ordemTrabalhoDTO = {
+        autoresOrdemTrabalho: ['Deputado A', 'Deputado B'],
+        ordemTrabalhoNominal: undefined,
+      };
+
+      // Act
+      roteiro.setOrdemTrabalho(ordemTrabalhoDTO);
+
+      // Assert
+      expect(roteiro.roteiro.ordemTrabalho.isVisivel).toBe(true);
+      expect(roteiro.roteiro.ordemTrabalho.valor).toContain(
+        "<ul id='ordemTrabalhoInfo'>Deputado A, Deputado B</ul>"
+      );
+      expect(roteiro.roteiro.ordemTrabalho.valor).not.toContain(
+        '${autoresOrdemTrabalho}'
+      );
+    });
+
+    test('deve substituir lista de autores existente quando não houver placeholder', () => {
+      // Arrange
+      const roteiro = new RoteiroPresidente(null, null, null, null);
+      roteiro.roteiro.ordemTrabalho = {
+        uuid: '123',
+        titulo: 'Alteração da Ordem dos Trabalhos',
+        valor:
+          'Texto para ordem de trabalho <ul id="ordemTrabalhoInfo">Deputado X</ul> adicional',
+        isVisivel: true,
+      };
+      const ordemTrabalhoDTO = {
+        autoresOrdemTrabalho: ['Deputado A', 'Deputado B'],
+        ordemTrabalhoNominal: undefined,
+      };
+
+      // Act
+      roteiro.setOrdemTrabalho(ordemTrabalhoDTO);
+
+      // Assert
+      expect(roteiro.roteiro.ordemTrabalho.isVisivel).toBe(true);
+      expect(roteiro.roteiro.ordemTrabalho.valor).toContain(
+        "<ul id='ordemTrabalhoInfo'>Deputado A, Deputado B</ul>"
+      );
+      expect(roteiro.roteiro.ordemTrabalho.valor).not.toContain('Deputado X');
+    });
+
+    test('deve definir votação nominal da ordem de trabalho quando disponível', () => {
+      // Arrange
+      const roteiro = new RoteiroPresidente(null, null, null, null);
+      roteiro.roteiro.ordemTrabalho = {
+        uuid: '123',
+        titulo: 'Alteração da Ordem dos Trabalhos',
+        valor: 'Texto para ordem de trabalho ${autorOrdemTrabalho}',
+        isVisivel: true,
+      };
+      const votacaoNominal = {
+        uuid: '456',
+        anuncio: {
+          uuid: '457',
+          valor: 'Anúncio',
+          isVisivel: true,
+          titulo: 'Anúncio',
+        },
+        encaminhamento: {
+          uuid: '458',
+          valor: 'Encaminhamento',
+          isVisivel: true,
+          titulo: 'Encaminhamento',
+        },
+        orientacaoBancada: {
+          uuid: '459',
+          valor: 'Orientação',
+          isVisivel: true,
+          titulo: 'Orientação',
+        },
+        votacao: {
+          uuid: '460',
+          valor: 'Votação',
+          isVisivel: true,
+          titulo: 'Votação',
+        },
+        oradores: [],
+        isVisivel: true,
+        titulo: 'Votação Nominal',
+        autores: ['Deputado A'],
+        tipo: 'ALTERAÇÃO DA ORDEM DOS TRABALHOS',
+      };
+      const ordemTrabalhoDTO = {
+        autoresOrdemTrabalho: ['Deputado A'],
+        ordemTrabalhoNominal: votacaoNominal,
+      };
+
+      // Act
+      roteiro.setOrdemTrabalho(ordemTrabalhoDTO);
+
+      // Assert
+      expect(roteiro.roteiro.ordemTrabalhoVotacaoNominal).toEqual(
+        votacaoNominal
+      );
+    });
+
+    test('não deve fazer nada se ordemTrabalho for undefined', () => {
+      // Arrange
+      const roteiro = new RoteiroPresidente(null, null, null, null);
+      roteiro.roteiro.ordemTrabalho = undefined;
+      const ordemTrabalhoDTO = {
+        autoresOrdemTrabalho: ['Deputado A'],
+      };
+
+      // Act & Assert
+      expect(() => {
+        roteiro.setOrdemTrabalho(ordemTrabalhoDTO);
+      }).not.toThrow();
+    });
   });
 });
