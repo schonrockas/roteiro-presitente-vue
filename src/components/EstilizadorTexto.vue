@@ -36,6 +36,13 @@ const editor = ref<Editor | null>(null);
 const showTextColorPicker = ref(false);
 const showBgColorPicker = ref(false);
 
+const showLinkInput = ref(false);
+const linkUrl = ref('');
+
+const currentLink = ref<string | null>(null);
+const showLinkActions = ref(false);
+
+
 const toggleTextColorPicker = (): void => {
   showTextColorPicker.value = !showTextColorPicker.value;
   showBgColorPicker.value = false;
@@ -143,6 +150,19 @@ onMounted(async () => {
 
   selectedTextColor.value = foundColor;
   selectedFontSize.value = foundFontSize;
+
+ 
+  currentLink.value = null;
+  showLinkActions.value = false;
+
+  editor.value.state.doc.nodesBetween(from - 1, from, node => {
+    node.marks.forEach(mark => {
+      if (mark.type.name === 'link') {
+        currentLink.value = mark.attrs.href;
+        showLinkActions.value = true;
+      }
+    });
+  });
 });
 
 
@@ -221,11 +241,23 @@ const addTable = (): void => {
 };
 
 const addLink = (): void => {
-  if (!editor.value) return;
-  const url = prompt('Digite a URL:', 'https://');
-  if (url) {
-    editor.value.chain().focus().extendMarkRange('link').setMark('link', { href: url }).run();
+  if (!showLinkInput.value) {
+    linkUrl.value = 'https://';
+    showLinkInput.value = true;
+  } else {
+    showLinkInput.value = false;
   }
+
+  showTextColorPicker.value = false;
+  showBgColorPicker.value = false;
+};
+
+const confirmLink = (): void => {
+  if (!editor.value || !linkUrl.value) return;
+
+  editor.value.chain().focus().extendMarkRange('link').setLink({ href: linkUrl.value }).run();
+  showLinkInput.value = false;
+  linkUrl.value = '';
 };
 
 const transformText = (type: 'uppercase' | 'lowercase'): void => {
@@ -239,10 +271,68 @@ const transformText = (type: 'uppercase' | 'lowercase'): void => {
 
   editor.value.chain().focus().insertContentAt({ from, to }, transformedText).run();
 };
+
+const editLink = (): void => {
+  if (!editor.value || !currentLink.value) return;
+
+  linkUrl.value = currentLink.value;
+  showLinkInput.value = true;
+  showLinkActions.value = false;
+};
+
+const removeLink = (): void => {
+  if (!editor.value) return;
+
+  editor.value.chain().focus().unsetLink().run();
+  currentLink.value = null;
+  showLinkActions.value = false;
+};
+
+const hoveredLink = ref<string | null>(null);
+const linkTooltipPosition = ref({ top: 0, left: 0 });
+const showHoveredTooltip = ref(false);
+
+const handleMouseMove = (event: MouseEvent): void => {
+  if (!editor.value) return;
+
+  const view = editor.value.view;
+  const pos = view.posAtCoords({ left: event.clientX, top: event.clientY });
+
+  if (!pos) {
+    hoveredLink.value = null;
+    showHoveredTooltip.value = false;
+    return;
+  }
+
+  let foundLink: string | null = null;
+
+  view.state.doc.nodesBetween(pos.pos, pos.pos, node => {
+    node.marks.forEach(mark => {
+      if (mark.type.name === 'link') {
+        foundLink = mark.attrs.href;
+      }
+    });
+  });
+
+  if (foundLink) {
+    hoveredLink.value = foundLink;
+    linkTooltipPosition.value = {
+      top: event.clientY + 10,
+      left: event.clientX + 10,
+    };
+    showHoveredTooltip.value = true;
+  } else {
+    showHoveredTooltip.value = false;
+  }
+};
+
 </script>
 
 <template>
-  <div class="editor-container">
+  <div 
+    class="editor-container"
+    @mousemove="handleMouseMove"
+  >
     <div 
       v-if="editor" 
       class="toolbar"
@@ -425,10 +515,40 @@ const transformText = (type: 'uppercase' | 'lowercase'): void => {
           <b>Remover formatação</b>
         </BTooltip>
         <FontAwesomeIcon :icon="faEraser" />
-      </button>   
-     
+      </button>     
     </div>
 
+    <div 
+      v-if="showLinkInput" 
+      class="link-input-bar"
+    >
+      <input
+        v-model="linkUrl"
+        type="text"
+        placeholder="https://"
+        @keydown.enter.prevent="confirmLink"
+      >
+      <button 
+        class="btn-primary"
+        @click="confirmLink"
+      >
+        OK
+      </button>
+      <button        
+        class="btn-secondary"
+        @click="showLinkInput = false"
+      > 
+        Cancelar
+      </button>      
+    </div>
+    <div 
+      v-if="showLinkActions && currentLink" 
+      class="link-tooltip"
+    >
+      <span class="link-text">{{ currentLink }}</span>
+      <button @click="editLink">Editar</button>
+      <button @click="removeLink">Remover</button>
+    </div>
     <EditorContent 
       v-if="editor" 
       :id="props.id" 
@@ -438,15 +558,42 @@ const transformText = (type: 'uppercase' | 'lowercase'): void => {
       :style="{ maxHeight: maxHeight }"
       @click="moveCursorToEnd"
     />
+    
     <div class="resizer" @mousedown="startResizing">⬍</div>
     <div 
       v-if="props.disabled" 
       class="overlay" 
     />
   </div>
+  <div 
+    v-if="showHoveredTooltip && hoveredLink" 
+    class="hovered-link-tooltip" 
+    :style="{ top: `${linkTooltipPosition.top}px`, left: `${linkTooltipPosition.left}px` }"
+  >
+    {{ hoveredLink }}
+  </div>
 </template>
 
 <style scoped>
+
+.hovered-link-tooltip {
+  position: fixed;
+  background: #333;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  z-index: 9999;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.editor-content :deep(a) {
+  cursor: pointer !important;
+  text-decoration: underline;
+}
+
+
 .editor-container {
   position: relative;
   border: 1px solid #ccc;
@@ -675,4 +822,68 @@ const transformText = (type: 'uppercase' | 'lowercase'): void => {
     border-style: solid;
     border-width: 1px !important;
   }
+
+  .link-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid #ddd;
+  background-color: #f9f9f9;
+  margin-bottom: 4px;
+}
+
+.link-input-bar input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  min-width: 250px;
+}
+
+.link-input-bar button {
+  padding: 6px 12px;
+  font-size: 14px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+
+
+.link-tooltip {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 12px;
+  margin-top: 4px;
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.link-tooltip .link-text {
+  color: #007bff;
+  text-decoration: underline;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 300px;
+}
+
+.link-tooltip button {
+  background-color: #eee;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.link-tooltip button:hover {
+  background-color: #ddd;
+}
+
 </style>
