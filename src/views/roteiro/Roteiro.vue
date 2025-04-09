@@ -369,50 +369,6 @@ watch(
                 "
               >
                 <template #pre-ordem-dia>
-                  <SecaoDocumento
-                    v-if="store.roteiroEmEdicao.roteiro.introducaoOrdemDia"
-                    v-show="
-                      store.roteiroEmEdicao.roteiro.introducaoOrdemDia.isVisivel
-                    "
-                    :id="store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid"
-                    key="introducaoOrdemDia"
-                    v-model="store.roteiroEmEdicao.roteiro.introducaoOrdemDia"
-                    :ancora="
-                      store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid
-                    "
-                    :row="3"
-                    :is-apresentando="
-                      store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid ===
-                      secaoRoteiroEmApresentacao
-                    "
-                    :em-edicao="
-                      estadoSecoesRoteiro.get(
-                        store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid
-                      )?.emEdicao
-                    "
-                    :msg-edicao="
-                      estadoSecoesRoteiro.get(
-                        store.roteiroEmEdicao.roteiro.introducaoOrdemDia.uuid
-                      )?.msgEdicao
-                    "
-                    @keyup="
-                      () =>
-                        enviarAtualizacaoCampo(
-                          store.roteiroEmEdicao.roteiro.introducaoOrdemDia
-                            ?.uuid,
-                          store.roteiroEmEdicao.roteiro.introducaoOrdemDia
-                            ?.valor
-                        )
-                    "
-                    @apresentar-secao="
-                      () =>
-                        enviarMensagemAvancarSlide({
-                          uuidSecaoRoteiro:
-                            store.roteiroEmEdicao.roteiro.introducaoOrdemDia
-                              ?.uuid,
-                        })
-                    "
-                  />
                   <div class="d-flex justify-content-center mt-2">
                     <b-button
                       v-if="
