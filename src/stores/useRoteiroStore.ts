@@ -21,6 +21,9 @@ export const useRoteiroStore = defineStore('roteiro', () => {
 
   const salvarRoteiro = async (): Promise<number> => {
     return new Promise((resolve, reject) => {
+      if (!roteiroEmEdicao.codOrgao) {
+        return;
+      }
       axios
         .put<number>('/v1/roteiros', roteiroEmEdicao)
         .then(({data}) => {

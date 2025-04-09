@@ -40,7 +40,7 @@ import {ref, watch, Ref} from 'vue';
 import {useCustomToast} from '@/utils/messageToast';
 import RoteiroPresidente from '../domain/roteiro';
 
-export type SetupWebSocketConnectionType = () => void;
+export type SetupWebSocketConnectionType = () => Promise<void>;
 export type CleanupWebSocketType = () => void;
 
 export function useRoteiroWebSocket(
@@ -140,68 +140,77 @@ export function useRoteiroWebSocket(
     }
   });
 
-  const setupWebSocketConnection = (): void => {
-    if (isEdicao.value && roteiroEmEdicao.codRoteiroPresidente) {
-      WebSocketService.connect()
-        .then((id) => {
-          sessionId.value = id;
-          setarSessionId(sessionId.value);
+  const setupWebSocketConnection = (): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      if (isEdicao.value && roteiroEmEdicao.codRoteiroPresidente) {
+        WebSocketService.connect()
+          .then((id) => {
+            sessionId.value = id;
+            setarSessionId(sessionId.value);
 
-          // Subscribe to all topics
-          WebSocketService.subscribe(
-            topicoRoteiroCampo.value,
-            handleMensagemRoteiro
-          );
-          WebSocketService.subscribe(
-            topicoOrdemDia.value,
-            handleMensagemOrdemDia
-          );
-          WebSocketService.subscribe(
-            topicoSecaoAvulsa.value,
-            handleMensagemSecaoAvulsa
-          );
-          WebSocketService.subscribe(
-            topicoSecaoAvulsaOrdemDia.value,
-            handleMensagemOrdemDiaSecaoAvulsa
-          );
-          WebSocketService.subscribe(
-            topicoProcedimental.value,
-            handleMensagemProcedimental
-          );
-          WebSocketService.subscribe(
-            topicoApresentacao.value,
-            handleMensagemApresentacao
-          );
-          WebSocketService.subscribe(topicoOrador.value, handleMessagemOrador);
-          WebSocketService.subscribe(
-            topicoSecaoAvulsaExcluir.value,
-            handleExclusaoSecaoAvulsa
-          );
-          WebSocketService.subscribe(
-            topicoExclusaoSecaoAvulsaOrdemDia.value,
-            handleExcluirSecaoOrdemDia
-          );
-          WebSocketService.subscribe(
-            topicoVisibilidade.value,
-            handleMensagemVisibilidade
-          );
-          WebSocketService.subscribe(
-            topicoAtualizarOradores.value,
-            handleMessagemAtualizarOradores
-          );
+            // Subscribe to all topics
+            WebSocketService.subscribe(
+              topicoRoteiroCampo.value,
+              handleMensagemRoteiro
+            );
+            WebSocketService.subscribe(
+              topicoOrdemDia.value,
+              handleMensagemOrdemDia
+            );
+            WebSocketService.subscribe(
+              topicoSecaoAvulsa.value,
+              handleMensagemSecaoAvulsa
+            );
+            WebSocketService.subscribe(
+              topicoSecaoAvulsaOrdemDia.value,
+              handleMensagemOrdemDiaSecaoAvulsa
+            );
+            WebSocketService.subscribe(
+              topicoProcedimental.value,
+              handleMensagemProcedimental
+            );
+            WebSocketService.subscribe(
+              topicoApresentacao.value,
+              handleMensagemApresentacao
+            );
+            WebSocketService.subscribe(
+              topicoOrador.value,
+              handleMessagemOrador
+            );
+            WebSocketService.subscribe(
+              topicoSecaoAvulsaExcluir.value,
+              handleExclusaoSecaoAvulsa
+            );
+            WebSocketService.subscribe(
+              topicoExclusaoSecaoAvulsaOrdemDia.value,
+              handleExcluirSecaoOrdemDia
+            );
+            WebSocketService.subscribe(
+              topicoVisibilidade.value,
+              handleMensagemVisibilidade
+            );
+            WebSocketService.subscribe(
+              topicoAtualizarOradores.value,
+              handleMessagemAtualizarOradores
+            );
 
-          enviarMensagemAck();
+            enviarMensagemAck();
 
-          intervalId = window.setInterval(() => {
-            if (emEdicao.value) {
-              contador.value += 1;
-            }
-          }, 1000);
-        })
-        .catch(() => {
-          msg.showError('Erro ao tentar estabelecer conexão via websocket.');
-        });
-    }
+            intervalId = window.setInterval(() => {
+              if (emEdicao.value) {
+                contador.value += 1;
+              }
+            }, 1000);
+            resolve();
+          })
+          .catch((error) => {
+            msg.showError('Erro ao tentar estabelecer conexão via websocket.');
+            reject(error);
+          });
+      } else {
+        resolve();
+      }
+    });
   };
 
   const cleanupWebSocket = (): void => {
