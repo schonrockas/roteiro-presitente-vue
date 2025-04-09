@@ -564,14 +564,14 @@ const handleMouseMove = (event: MouseEvent): void => {
       v-if="props.disabled" 
       class="overlay" 
     />
-  </div>
-  <div 
-    v-if="showHoveredTooltip && hoveredLink" 
-    class="hovered-link-tooltip" 
-    :style="{ top: `${linkTooltipPosition.top}px`, left: `${linkTooltipPosition.left}px` }"
-  >
-    {{ hoveredLink }}
-  </div>
+    <div 
+      v-if="showHoveredTooltip && hoveredLink" 
+      class="hovered-link-tooltip" 
+      :style="{ top: `${linkTooltipPosition.top}px`, left: `${linkTooltipPosition.left}px` }"
+    >
+      {{ hoveredLink }}
+    </div>
+  </div> 
 </template>
 
 <style scoped>
