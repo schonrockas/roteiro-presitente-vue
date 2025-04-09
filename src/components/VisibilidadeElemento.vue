@@ -22,15 +22,15 @@ const props = defineProps<VisibilidadeElementoProps>();
 const alternarVisibilidade = async (): Promise<void> => {
   visibilidade.value = !visibilidade.value;
   await nextTick();
-  
-  if(visibilidade.value) {
+
+  if (visibilidade.value) {
     emit('acordarPai', visibilidade.value);
   }
   emit('ordemPai', visibilidade.value);
-  if(roteiroEmEdicao.codRoteiroPresidente) {
+  if (roteiroEmEdicao.codRoteiroPresidente) {
     enviarMensagemVisibilidade(props.idSecaoRoteiro, visibilidade.value);
+    salvarRoteiro();
   }
-  salvarRoteiro();
 };
 </script>
 
