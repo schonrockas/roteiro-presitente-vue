@@ -7,7 +7,7 @@ export default [
     path: '/apresentacao/:codRoteiroPresidente/:numberSlide?',
     name: 'apresentacaoRoteiro',
     component: Apresentacao,
-    meta: {layout: EmptyLayout}, // Defina o layout vazio
+    meta: {layout: EmptyLayout, requiresAuth: true}, // Defina o layout vazio
     props: (route): {codRoteiroPresidente: string; numberSlide?: string} => ({
       codRoteiroPresidente: route.params.codRoteiroPresidente,
       numberSlide: route.params.numberSlide,
