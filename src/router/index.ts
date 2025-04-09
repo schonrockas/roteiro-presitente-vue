@@ -43,7 +43,7 @@ router.beforeEach(async (to, from, next) => {
       if (oidcUser) {
         const usuario = await UsuarioService.criarUsuario(oidcUser);
         usuarioStore.setUsuario(usuario);
-        const nextPath = localStorage.getItem('nextPath');
+        const nextPath = sessionStorage.getItem('nextPath');
         return next(nextPath ?? '/');
       }
     } catch (error) {
@@ -66,7 +66,7 @@ router.beforeEach(async (to, from, next) => {
       const user = await AuthService.getUser();
       if (!user) {
         if (to.fullPath !== '/') {
-          localStorage.setItem('nextPath', to.fullPath);
+          sessionStorage.setItem('nextPath', to.fullPath);
         }
         AuthService.signIn();
       }
