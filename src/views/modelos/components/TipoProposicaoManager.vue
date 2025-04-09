@@ -23,7 +23,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: SelectOption | null): void;
+  (e: 'update:modelValue', value: string | null): void;
   (e: 'modeloSelected'): void;
   (e: 'resetModelo'): void;
 }>();
@@ -59,12 +59,25 @@ const salvarTipoModelo = async (): Promise<void> => {
     msg.showError('Verifique os campos obrigatórios.');
     return;
   }
+  if (!props.perfilAtivo) {
+    msg.showError('Erro ao obter perfil do usuário.');
+    return;
+  }
   try {
     salvandoTipoModelo.value = true;
-    await axios.post(`/v1/modelo/orgao/tipoModeloRoteiro`, tipoModelo.value);
+    await axios.post(
+      `/v1/modelo/orgao/${props.perfilAtivo}/tipoModeloRoteiro`,
+      tipoModelo.value
+    );
     await atualizarTiposModelo();
-    tipoModelo.value = {sigla: '', descricao: ''};
     showFormTipoModelo.value = false;
+    msg.showSuccess('Tipo modelo de proposição salvo com sucesso');
+    updateModel(
+      tipoModeloOptions.value.find(
+        (option) => option.text === tipoModelo.value.sigla
+      )?.value || null
+    );
+    tipoModelo.value = {sigla: '', descricao: ''};
   } catch (e) {
     msg.showError(tratarErroPadrao(e));
   } finally {
@@ -97,7 +110,7 @@ const deletarTipoSelecionado = async (): Promise<void> => {
   }
 };
 
-const updateModel = (newValue: SelectOption | null): void => {
+const updateModel = (newValue: string | null): void => {
   emit('update:modelValue', newValue);
   if (newValue) {
     emit('modeloSelected');

@@ -41,14 +41,43 @@ export function useProcedimentaisComissao(roteiroEmEdicao: RoteiroPresidente): {
 
   const loadInversaoPauta = async (): Promise<void> => {
     processandoInversaoPauta.value = true;
-    const inversoesdePauta = await ProcedimentalService.loadInversaoPauta(
+
+    // Criar os promises para serem executados em paralelo
+    const inversaoPautaPromise = ProcedimentalService.loadInversaoPauta(
       roteiroEmEdicao.reuniaoSelecionada?.value ?? ''
     );
-    roteiroEmEdicao.setTextoInversaoPauta(inversoesdePauta);
-    const pautaInvertida = await ProcedimentalService.obterPautaInvertida(
+
+    const pautaInvertidaPromise = ProcedimentalService.obterPautaInvertida(
       roteiroEmEdicao.reuniaoSelecionada?.value ?? ''
     );
-    roteiroEmEdicao.inverterPauta(pautaInvertida);
+
+    // Executar ambas requisições em paralelo e obter resultados
+    const [inversaoPautaResult, pautaInvertidaResult] =
+      await Promise.allSettled([inversaoPautaPromise, pautaInvertidaPromise]);
+
+    // Tratar o resultado da inversão de pauta
+    if (inversaoPautaResult.status === 'fulfilled') {
+      roteiroEmEdicao.setTextoInversaoPauta(inversaoPautaResult.value);
+    } else {
+      // Registrar erro, mas continuar a execução
+      console.error(
+        'Erro ao carregar inversões de pauta:',
+        inversaoPautaResult.reason
+      );
+      msg.showError(inversaoPautaResult.reason);
+    }
+
+    // Tratar o resultado da pauta invertida
+    if (pautaInvertidaResult.status === 'fulfilled') {
+      roteiroEmEdicao.inverterPauta(pautaInvertidaResult.value);
+    } else {
+      // Registrar erro, mas continuar a execução
+      console.error(
+        'Erro ao carregar pauta invertida:',
+        pautaInvertidaResult.reason
+      );
+      msg.showError(pautaInvertidaResult.reason);
+    }
   };
 
   const loadExtraPauta = async (): Promise<void> => {

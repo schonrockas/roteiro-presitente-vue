@@ -7,7 +7,7 @@ import {RoteiroProposicao} from '../ordemDia/types/Proposicao';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {storeToRefs} from 'pinia';
 import RoteiroProposicaoForm from '@/views/ordemDia/RoteiroProposicaoForm.vue';
-import TipoModeloManager from './components/TipoProposicaoManager.vue';
+import TipoProposicaoManager from './components/TipoProposicaoManager.vue';
 import PlaceholdersInfo from './components/PlaceholdersInfo.vue';
 import CustomProcedimentais from './components/CustomProcedimentais.vue';
 import {useProposicaoModeloApi} from './composables/UseProposicaoModeloApi';
@@ -51,7 +51,7 @@ defineExpose({
       :initially-expanded="true"
       class="mb-4"
     >
-      <TipoModeloManager
+      <TipoProposicaoManager
         v-model="tipoProposicaoSelecionada"
         :perfil-ativo="usuarioLogado?.getPerfilAtivo()"
         @modelo-selected="obterModeloRoteiro"

@@ -1,5 +1,6 @@
 import {ref, onBeforeUnmount, onMounted, Ref} from 'vue';
-import axios, {isUnauthorized} from '@/plugins/axios';
+import {isUnauthorized} from '@/plugins/axios';
+import axios from 'axios';
 
 export function useServiceStatus(): {
   isServiceDown: Ref<boolean>;
@@ -9,9 +10,11 @@ export function useServiceStatus(): {
 
   const checkServiceStatus = async (): Promise<void> => {
     axios
-      .get('/api/ping')
-      .then(() => {
-        isServiceDown.value = false;
+      .get(`${import.meta.env.VITE_API_ROTEIRO_BACKEND}/actuator/health`)
+      .then(({data}) => {
+        if (data.status == 'UP' && data.components.db.status == 'UP') {
+          isServiceDown.value = false;
+        }
       })
       .catch((error) => {
         if (!isUnauthorized(error)) {

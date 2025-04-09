@@ -345,8 +345,8 @@ export default class RoteiroPresidente {
 
   calcProposicoesMap(): Map<number, Proposicao> {
     this.proposicoesList = [];
+    this.proposicoesIndex = new Map();
     if (!this.roteiro.ordemDia) return this.proposicoesIndex;
-    if (this.roteiro.ordemDia.length == 0) this.proposicoesIndex = new Map();
     this.roteiro.ordemDia.forEach((sessao) => {
       sessao.subsessao.forEach((subsessao) => {
         subsessao.proposicoes.forEach((proposicao) => {
@@ -821,6 +821,11 @@ export default class RoteiroPresidente {
         (subsessao) => subsessao.proposicoes.length > 0
       );
     }
+
+    this.roteiro.ordemDia = this.roteiro.ordemDia.filter(
+      (sessao) => sessao.subsessao.length > 0
+    );
+    this.calcProposicoesMap();
   }
 
   setTextoInversaoPauta(inversoes: InversaoPautaDTO[]): void {
@@ -879,12 +884,12 @@ export default class RoteiroPresidente {
         this.proposicoesList[j].codProposicao !==
         propPautaInvertida.codProposicao
       ) {
-        codigosPropInvertidas.push(propPautaInvertida.codProposicao);
         const proposicaoInvertida = this.proposicoesIndex.get(
           propPautaInvertida.codProposicao
         );
         if (proposicaoInvertida) {
           sessaoInvertidos.subsessao[0].proposicoes.push(proposicaoInvertida);
+          codigosPropInvertidas.push(propPautaInvertida.codProposicao);
         }
       } else {
         j++;
@@ -915,6 +920,7 @@ export default class RoteiroPresidente {
     for (const rpdExtraPauta of extraPauta.extraPautasRPD) {
       this.roteiro.extraPauta.valor = `<li>${rpdExtraPauta.descricaoFormatada}</li>`;
     }
+    this.roteiro.extraPauta.isVisivel = true;
   }
 
   setOrdemTrabalho(ordemTrabalhoDTO: OrdemTrabalhoDTO): void {
