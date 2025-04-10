@@ -137,6 +137,7 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
           estadoSecoesRoteiro.get(roteiro.ordemTrabalho?.uuid)?.msgEdicao
         "
         :is-loading="processandoInversaoOrdemTrabalho"
+        :titulo-editavel="tituloEditavel"
         @keyup="
           () =>
             emit('enviarAtualizacaoCampo', {
