@@ -8,18 +8,11 @@ import ProposicaoModelo from './ProposicaoModelo.vue';
 import RoteiroPresidenteModelo from './RoteiroPresidenteModelo.vue';
 import ModeloSelect from './components/ModelosSelect.vue';
 import '@/assets/styles/rodape.css'; // Import the rodape css styles
+import {TipoModeloType, TIPOS_MODELO} from './domain/Modelos';
 
 const {usuarioLogado} = storeToRefs(useUsuarioStore());
 const {roteiroProposicao, roteiroPresidente} = storeToRefs(useModeloStore());
 const {$reset} = useModeloStore();
-
-const TIPOS_MODELO = {
-  ROTEIRO_PRESIDENTE: {value: 'ROTEIRO_PRESIDENTE', text: 'Roteiro Presidente'},
-  PROPOSICAO: {value: 'PROPOSICAO', text: 'Proposição'},
-} as const;
-
-export type TipoModeloType =
-  (typeof TIPOS_MODELO)[keyof typeof TIPOS_MODELO]['value'];
 
 const tipoModeloSelecionado = ref<TipoModeloType | null>(null);
 
@@ -52,7 +45,9 @@ onUnmounted(() => {
         <div class="modelos-content">
           <h2 class="mb-3">Cadastrar / Editar Modelos</h2>
 
-          <h3 class="text-muted mb-4">{{ usuarioLogado.getPerfilAtivoLabel() }}</h3>
+          <h3 class="text-muted mb-4">
+            {{ usuarioLogado.getPerfilAtivoLabel() }}
+          </h3>
 
           <div class="card shadow-sm mb-4">
             <div class="card-body">
@@ -86,7 +81,9 @@ onUnmounted(() => {
           />
 
           <RoteiroPresidenteModelo
-            v-if="tipoModeloSelecionado === TIPOS_MODELO.ROTEIRO_PRESIDENTE.value"
+            v-if="
+              tipoModeloSelecionado === TIPOS_MODELO.ROTEIRO_PRESIDENTE.value
+            "
             ref="roteiroModeloForm"
             v-model="roteiroPresidente"
           />
