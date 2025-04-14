@@ -118,7 +118,7 @@ const formatarMotivoCancelamento = (): void => {
     store.roteiroEmEdicao.roteiro.encerramento.valor =
       TextoCancelamento[store.roteiroEmEdicao.roteiro.motivoCancelamento];
   }
-  if (isEdicao) {
+  if (isEdicao.value) {
     enviarAtualizacaoCampo(
       store.roteiroEmEdicao.roteiro.encerramento.uuid,
       store.roteiroEmEdicao.roteiro.encerramento.valor
@@ -141,13 +141,22 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
-  store.$reset();
-  cleanupWebSocket();
+  try {
+    store.$reset();
+  } catch (e) {
+    console.error(e);
+  }
+  try {
+    cleanupWebSocket();
+  } catch (e) {
+    console.error(e);
+  }
 });
 
 watch(
   () => usuarioLogado?.getPerfilAtivo(),
   () => {
+    if (!usuarioLogado?.getPonto()) return;
     if (isEdicao.value) {
       router.push('/');
     } else {

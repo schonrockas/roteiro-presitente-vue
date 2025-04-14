@@ -9,6 +9,7 @@ export default defineConfig({
     environment: 'happy-dom',
     include: ['**/*.{test,spec}.{js,ts,jsx,tsx}'],
     exclude: ['**/node_modules/**', '**/dist/**'],
+    setupFiles: ['src/tests/setup.ts'],
     coverage: {
       reporter: ['text', 'json', 'html'],
       exclude: ['node_modules/'],
