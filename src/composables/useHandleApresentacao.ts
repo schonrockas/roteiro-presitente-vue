@@ -1,4 +1,4 @@
-import {computed, ComputedRef, ref} from 'vue';
+import {computed, ComputedRef, Ref, ref} from 'vue';
 import WebSocketService from '@/services/WebsocketService';
 import Roteiro from '@/views/roteiro/domain/roteiro';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
@@ -76,7 +76,9 @@ export function useHandleApresentacao(
   enviarMensagemProximoSlide: EnviarMensagemProximoSlideType;
   enviarMensagemAck: EnviarMensagemAckType;
   enviarMensagemAtualizarSlides: EnviarMensagemAtualizarSlidesType;
-  slidesEmApresentacao: SlidesEmApresentacao;
+  slidesEmApresentacao: Ref<SlidesEmApresentacao> | undefined;
+  proximoSlide: () => void;
+  voltarSlide: () => void;
 } {
   const topicoApresentacao = computed(
     () =>
@@ -100,7 +102,7 @@ export function useHandleApresentacao(
   const handleMensagemApresentacao = (message: ApresentacaoMessage): void => {
     secaoRoteiroEmApresentacao.value = message.uuidSecaoRoteiro;
     slidesEmApresentacao.value = {
-      slideAtual: message.slideAtual + 1,
+      slideAtual: message.slideAtual,
       totalSlides: message.totalSlides,
     };
   };
@@ -123,6 +125,28 @@ export function useHandleApresentacao(
   const topicoProximoSlide = computed(() => {
     return `roteiroPresidente/${codRoteiroPresidente ?? roteiro?.codRoteiroPresidente}/apresentacao/proximo`;
   });
+
+  const proximoSlide = (): void => {
+    if (slidesEmApresentacao.value) {
+      const {slideAtual, totalSlides} = slidesEmApresentacao.value;
+      if (slideAtual + 1 >= totalSlides) {
+        enviarMensagemProximoSlide(0);
+      } else {
+        enviarMensagemProximoSlide(slideAtual + 1);
+      }
+    }
+  };
+
+  const voltarSlide = (): void => {
+    if (slidesEmApresentacao.value) {
+      const {slideAtual, totalSlides} = slidesEmApresentacao.value;
+      if (slideAtual - 1 < 0) {
+        enviarMensagemProximoSlide(totalSlides - 1);
+      } else {
+        enviarMensagemProximoSlide(slideAtual - 1);
+      }
+    }
+  };
 
   const enviarMensagemProximoSlide = (indiceSlide: number): void => {
     if (roteiro?.codRoteiroPresidente) {
@@ -179,5 +203,7 @@ export function useHandleApresentacao(
     enviarMensagemAck,
     enviarMensagemAtualizarSlides,
     slidesEmApresentacao,
+    proximoSlide,
+    voltarSlide,
   };
 }

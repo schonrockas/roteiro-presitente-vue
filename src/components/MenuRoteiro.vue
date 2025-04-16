@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref} from 'vue';
+import {ref, watch} from 'vue';
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ReloadIcon from 'vue-material-design-icons/Reload.vue';
 import ShareIcon from 'vue-material-design-icons/ShareVariant.vue';
@@ -65,7 +65,27 @@ const fecharCampoCompartilhar = (): void => {
   mostrarLinkCompartilhar.value = false;
 };
 
-const {isApresentando, slidesEmApresentacao} = useHandleApresentacao();
+const {isApresentando, slidesEmApresentacao, proximoSlide, voltarSlide} =
+  useHandleApresentacao(props.roteiroEmEdicao);
+
+// Função para lidar com eventos de teclado
+const handleKeyDown = (event: KeyboardEvent): void => {
+  if (!isApresentando.value || !slidesEmApresentacao) return; // Só funciona se estiver apresentando
+
+  if (event.key === 'ArrowLeft') {
+    voltarSlide();
+  } else if (event.key === 'ArrowRight') {
+    proximoSlide();
+  }
+};
+
+watch(isApresentando, (newVal) => {
+  if (newVal) {
+    window.addEventListener('keydown', handleKeyDown);
+  } else {
+    window.removeEventListener('keydown', handleKeyDown);
+  }
+});
 </script>
 
 <template>
@@ -75,10 +95,36 @@ const {isApresentando, slidesEmApresentacao} = useHandleApresentacao();
       class="slide-indicator"
     >
       <div class="slide-indicator-content">
+        <!-- Botão Voltar Slide -->
+        <button
+          class="slide-nav-button"
+          title="Slide Anterior (Seta Esquerda)"
+          @click="voltarSlide"
+        >
+          <font-awesome-icon
+            :icon="['fas', 'chevron-left']"
+            size="sm"
+          />
+        </button>
+
         <div class="slide-indicator-dot" />
-        Slide {{ slidesEmApresentacao.slideAtual }}/{{
-          slidesEmApresentacao.totalSlides
-        }}
+        <span>
+          Slide {{ slidesEmApresentacao.slideAtual + 1 }}/{{
+            slidesEmApresentacao.totalSlides
+          }}
+        </span>
+
+        <!-- Botão Avançar Slide -->
+        <button
+          class="slide-nav-button"
+          title="Próximo Slide (Seta Direita)"
+          @click="proximoSlide"
+        >
+          <font-awesome-icon
+            :icon="['fas', 'chevron-right']"
+            size="sm"
+          />
+        </button>
       </div>
     </div>
     <div class="menu-grid">
@@ -229,6 +275,43 @@ const {isApresentando, slidesEmApresentacao} = useHandleApresentacao();
   border-radius: 50%;
   background-color: #ff5252;
   animation: pulse 2s infinite;
+}
+
+.slide-nav-button {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  opacity: 0.7;
+}
+
+.slide-nav-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.slide-nav-button:active {
+  transform: scale(0.95);
+}
+
+.slide-nav-button:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+.slide-indicator-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 @keyframes pulse {

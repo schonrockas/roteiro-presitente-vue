@@ -96,7 +96,7 @@ const {topicoAtualizarOradores, handleMessagemAtualizarOradores} =
  * @param message
  */
 
-const obterRoteiroParaEdicao = async (): Promise<void> => {
+const obterRoteiroParaApresentacao = async (): Promise<void> => {
   try {
     const {data} = await axios.get(
       `/v1/public/apresentacao/roteiro/${props.codRoteiroPresidente}`
@@ -319,6 +319,11 @@ const handleMensagemProximoSlide = (mensagem: ProximoSlideMessage): void => {
   if (mensagem.sessionId === sessionId.value) return;
 
   currentSlide.value = mensagem.indiceSlide;
+  enviarApresentandoMessage(
+    slides.value[currentSlide.value],
+    currentSlide.value,
+    slides.value.length
+  );
 };
 
 const handleMensagemAck = (mensagem: AckMessage): void => {
@@ -360,7 +365,7 @@ const handleMensagemPararApresentacao = (
 };
 
 const handleRecalcularSlides = async (): Promise<void> => {
-  await obterRoteiroParaEdicao();
+  await obterRoteiroParaApresentacao();
   enviarApresentandoMessage(
     slides.value[currentSlide.value],
     currentSlide.value,
@@ -371,7 +376,7 @@ const handleRecalcularSlides = async (): Promise<void> => {
 onMounted(async () => {
   window.addEventListener('keydown', handleKeyDown);
   window.addEventListener('beforeunload', pararApresentacao);
-  await obterRoteiroParaEdicao();
+  await obterRoteiroParaApresentacao();
   sessionId.value = await WebSocketService.connect();
   WebSocketService.subscribe(topicoRoteiroCampo.value, handleAtualizacaoCampo);
   WebSocketService.subscribe(topicoOrdemDia.value, handleAtualizacaoCampo);
