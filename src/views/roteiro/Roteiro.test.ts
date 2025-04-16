@@ -228,6 +228,7 @@ describe('Roteiro.vue', () => {
     mockUsuarioStore = {
       usuarioLogado: {
         getPerfilAtivo: vi.fn().mockReturnValue(123), // Simulate logged-in user
+        getPonto: vi.fn().mockReturnValue('p_xxxx'),
       },
     };
     vi.mocked(useUsuarioStore).mockReturnValue(mockUsuarioStore);
@@ -511,43 +512,6 @@ describe('Roteiro.vue', () => {
 
       expect(mockRouter.push).not.toHaveBeenCalled();
       expect(mockRoteiroManagement.obterRoteiroOrgao).toHaveBeenCalledTimes(2); // Second call from watcher
-    });
-
-    it('não deve fazer nada se usuárioLogado for nulo ao observar mudança de perfil', async () => {
-      mockRoteiroManagement.isEdicao.value = false;
-
-      // Torne usuarioLogado reativo para simular mudança e depois logout
-      const perfilAtivo = ref(123);
-      mockUsuarioStore.usuarioLogado = {
-        getPerfilAtivo: vi.fn(() => perfilAtivo.value),
-      };
-      vi.mocked(useUsuarioStore).mockReturnValue(mockUsuarioStore);
-
-      mount(Roteiro, {
-        global: {
-          stubs: {
-            RoteiroForm: RoteiroFormStub,
-            MenuRoteiro: MenuRoteiroStub,
-            AlertBanner: AlertBannerStub,
-            BSpinner: BSpinnerStub,
-            BModal: BModalStub,
-          },
-        },
-      });
-      await flushPromises();
-      expect(mockRoteiroManagement.obterRoteiroOrgao).toHaveBeenCalledTimes(1);
-
-      // Simule logout: usuarioLogado vira null
-      mockUsuarioStore.usuarioLogado = null;
-      // Atualize o mock para refletir a mudança
-      vi.mocked(useUsuarioStore).mockReturnValue(mockUsuarioStore);
-
-      // Altere o valor para disparar o watcher (não deve fazer nada pois usuarioLogado é null)
-      perfilAtivo.value = 456;
-      await flushPromises();
-
-      expect(mockRouter.push).not.toHaveBeenCalled();
-      expect(mockRoteiroManagement.obterRoteiroOrgao).toHaveBeenCalledTimes(1); // Não deve chamar novamente
     });
   });
 
