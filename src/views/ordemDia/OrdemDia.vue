@@ -250,19 +250,21 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
       },
     });
     if (confirmarAplicacao) {
-      proposicoesClicadas.value.set(proposicao.codProposicao, false);
       const {data} = await axios.post<RoteiroProposicao>(
         `/v1/modelo/orgao/${usuarioLogado?.getPerfilAtivo()}/proposicao/${proposicao.codProposicao}/tipoProposicao/${tipoProposicaoSelecionada.value}`
       );
       const modeloRoteiro = data;
+      if (!modeloRoteiro) {
+        msg.showSuccess(`Modelo selecionado ainda não cadastrado`);
+        return;
+      }
+      proposicoesClicadas.value.set(proposicao.codProposicao, false);
       modeloRoteiro.roteirosProcedimentais =
         proposicao.roteiro.roteirosProcedimentais;
       modeloRoteiro.oradores = proposicao.roteiro.oradores;
       proposicao.roteiro = modeloRoteiro;
-
       await nextTick();
       proposicoesClicadas.value.set(proposicao.codProposicao, true);
-
       emit('atualizacaoModelo');
       msg.showSuccess('Modelo aplicado com sucesso.');
     }
