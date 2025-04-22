@@ -321,6 +321,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -337,6 +344,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -355,7 +369,7 @@ describe('Roteiro.vue', () => {
 
     it('deve chamar obterRoteiroParaEdicao e setupWebSocketConnection ao montar em modo de edição', async () => {
       mockRoteiroManagement.isEdicao.value = true;
-      const wrapper = mount(Roteiro, {
+      mount(Roteiro, {
         props: {codRoteiroPresidente: 'edit-id'},
         global: {
           stubs: {
@@ -364,6 +378,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -395,6 +416,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -408,7 +436,7 @@ describe('Roteiro.vue', () => {
 
     it('deve chamar obterRoteiroOrgao ao montar em modo de criação', async () => {
       mockRoteiroManagement.isEdicao.value = false;
-      const wrapper = mount(Roteiro, {
+      mount(Roteiro, {
         // No props.codRoteiroPresidente
         global: {
           stubs: {
@@ -417,6 +445,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -439,6 +474,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -469,6 +511,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -500,6 +549,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -522,11 +578,18 @@ describe('Roteiro.vue', () => {
         props: {codRoteiroPresidente: 'edit-id'},
         global: {
           stubs: {
-            RoteiroForm: RoteiroFormStub, // Use stub
+            RoteiroForm: RoteiroFormStub,
             MenuRoteiro: MenuRoteiroStub,
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -547,6 +610,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -567,6 +637,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -590,6 +667,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -623,6 +707,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -664,6 +755,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -697,6 +795,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -714,6 +819,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
             VisualizadorPDF: VisualizadorPDFStub, // Stub PDF viewer too
           },
         },
@@ -735,6 +847,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -756,6 +875,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -780,6 +906,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -803,6 +936,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -862,6 +1002,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -880,6 +1027,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -903,7 +1057,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
             SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -946,7 +1106,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
-            BFormSelect: BFormSelectStub, // Need stub to emit change
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -983,6 +1149,12 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
             BFormSelect: BFormSelectStub,
           },
         },
@@ -1026,7 +1198,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
             ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -1052,7 +1230,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
-            VisualizadorPDF: VisualizadorPDFStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -1082,6 +1266,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -1104,6 +1295,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -1130,6 +1328,12 @@ describe('Roteiro.vue', () => {
               AlertBanner: AlertBannerStub,
               BSpinner: BSpinnerStub,
               BModal: BModalStub,
+              InputEditavel: InputEditavelStub,
+              SeletorComissao: SeletorComissaoStub,
+              SeletorReuniao: SeletorReuniaoStub,
+              ItemProcedimental: ItemProcedimentalStub,
+              OrdemDia: OrdemDiaStub,
+              SecaoDocumento: SecaoDocumentoStub,
               BFormSelect: BFormSelectStub,
             },
           },
@@ -1148,28 +1352,6 @@ describe('Roteiro.vue', () => {
       }
     );
 
-    // 6. Teste de erro: obterRoteiroParaEdicao lança erro
-    // it('deve lidar com erro em obterRoteiroParaEdicao sem travar', async () => {
-    //   mockRoteiroManagement.isEdicao.value = true;
-    //   mockRoteiroManagement.obterRoteiroParaEdicao.mockRejectedValue(
-    //     new Error('Erro')
-    //   );
-    //   const wrapper = mount(Roteiro, {
-    //     props: {codRoteiroPresidente: 'edit-id'},
-    //     global: {
-    //       stubs: {
-    //         RoteiroForm: RoteiroFormStub,
-    //         MenuRoteiro: MenuRoteiroStub,
-    //         AlertBanner: AlertBannerStub,
-    //         BSpinner: BSpinnerStub,
-    //         BModal: BModalStub,
-    //       },
-    //     },
-    //   });
-    //   await flushPromises();
-    //   expect(wrapper.exists()).toBe(true); // Não trava o componente
-    // });
-
     // 7. Teste de v-model: alteração em RoteiroForm reflete no store
     it('deve atualizar store.roteiroEmEdicao.roteiro ao alterar v-model do RoteiroForm', async () => {
       const wrapper = mount(Roteiro, {
@@ -1180,6 +1362,13 @@ describe('Roteiro.vue', () => {
             AlertBanner: AlertBannerStub,
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
@@ -1213,6 +1402,13 @@ describe('Roteiro.vue', () => {
             },
             BSpinner: BSpinnerStub,
             BModal: BModalStub,
+            InputEditavel: InputEditavelStub,
+            SeletorComissao: SeletorComissaoStub,
+            SeletorReuniao: SeletorReuniaoStub,
+            ItemProcedimental: ItemProcedimentalStub,
+            OrdemDia: OrdemDiaStub,
+            SecaoDocumento: SecaoDocumentoStub,
+            BFormSelect: BFormSelectStub,
           },
         },
       });
