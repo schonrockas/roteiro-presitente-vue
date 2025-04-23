@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, nextTick, ref, watch} from 'vue';
+import {nextTick, ref, watch} from 'vue';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
 import ItemProcedimental from './ItemProcedimental.vue';
 import {useRoteiroStore} from '@/stores/useRoteiroStore';
@@ -56,7 +56,7 @@ const emit = defineEmits([
   'atualizouProcedimentais',
 ]);
 
-const procesando = ref(false);
+const procesando = ref(props.processandoOrdemDia);
 
 watch(
   () => props.processandoOrdemDia,
@@ -277,30 +277,32 @@ const aplicarModeloRoteiro = async (proposicao: Proposicao): Promise<void> => {
 };
 
 const removerProposicao = (sessao, subsessao, proposicao): void => {
-  const indexSessao = sessoes.value.indexOf(sessao);
-  const indexSubsessao = sessao.subsessao.indexOf(subsessao);
-  const indexProposicao = subsessao.proposicoes.indexOf(proposicao);
+  const indexSessao = sessoes.value.findIndex((s) => s.letra === sessao.letra);
+  if (indexSessao === -1) return;
 
-  if (indexSessao !== -1 && indexSubsessao !== -1 && indexProposicao !== -1) {
-    store.roteiroEmEdicao.roteiro.ordemDia[indexSessao].subsessao[
-      indexSubsessao
-    ].proposicoes.splice(indexProposicao, 1);
+  const indexSubsessao = sessoes.value[indexSessao].subsessao.findIndex(
+    (sub) => sub.titulo === subsessao.titulo
+  );
+  if (indexSubsessao === -1) return;
+
+  const indexProposicao = sessoes.value[indexSessao].subsessao[
+    indexSubsessao
+  ].proposicoes.findIndex((p) => p.codProposicao === proposicao.codProposicao);
+
+  if (indexProposicao !== -1) {
+    sessoes.value[indexSessao].subsessao[indexSubsessao].proposicoes.splice(
+      indexProposicao,
+      1
+    );
 
     if (
-      store.roteiroEmEdicao.roteiro.ordemDia[indexSessao].subsessao[
-        indexSubsessao
-      ].proposicoes.length === 0
+      sessoes.value[indexSessao].subsessao[indexSubsessao].proposicoes
+        .length === 0
     ) {
-      store.roteiroEmEdicao.roteiro.ordemDia[indexSessao].subsessao.splice(
-        indexSubsessao,
-        1
-      );
+      sessoes.value[indexSessao].subsessao.splice(indexSubsessao, 1);
 
-      if (
-        store.roteiroEmEdicao.roteiro.ordemDia[indexSessao].subsessao.length ===
-        0
-      ) {
-        store.roteiroEmEdicao.roteiro.ordemDia.splice(indexSessao, 1);
+      if (sessoes.value[indexSessao].subsessao.length === 0) {
+        sessoes.value.splice(indexSessao, 1);
       }
     }
 
@@ -311,25 +313,44 @@ const {isIdSelected, setScrolledElement} = useScrollingStore();
 
 const {tipoModeloOptions} = useTipoModeloOptions();
 
-const proposicoesClicadas = computed(() => {
-  const map = new Map<number, boolean>();
+// Change from computed to ref
+const proposicoesClicadas = ref(new Map<number, boolean>());
 
-  store.roteiroEmEdicao.roteiro.ordemDia.forEach((sessao) => {
+// Initialize the map based on the initial sessoes
+const initializeProposicoesClicadas = (currentSessoes: Sessao[]): void => {
+  const map = new Map<number, boolean>();
+  currentSessoes.forEach((sessao) => {
     sessao.subsessao.forEach((subsessao) => {
       subsessao.proposicoes.forEach((proposicao) => {
-        map.set(proposicao.codProposicao, false);
+        // Preserve existing state if available, otherwise default to false
+        map.set(
+          proposicao.codProposicao,
+          proposicoesClicadas.value.get(proposicao.codProposicao) ?? false
+        );
       });
     });
   });
-  return map;
-});
+  proposicoesClicadas.value = map;
+};
+
+// Initialize when the component mounts or sessoes change
+watch(
+  sessoes,
+  (newSessoes) => {
+    initializeProposicoesClicadas(newSessoes);
+  },
+  {immediate: true, deep: true}
+);
 
 const processandoProcedimentais = ref(new Map<number, boolean>());
 
 const buscarProcedimentais = (proposicao: Proposicao): void => {
   processandoProcedimentais.value.set(proposicao.codProposicao, true);
   axios
-    .put<RoteiroProposicao>(`/v1/procedimentais/proposicao`, proposicao)
+    .put<RoteiroProposicao>(
+      `/v1/procedimentais/proposicao`,
+      JSON.parse(JSON.stringify(proposicao))
+    )
     .then(({data}) => {
       if (data) {
         proposicao.roteiro.roteirosProcedimentais = data.roteirosProcedimentais;
@@ -559,6 +580,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                   <template #procedimental-retirada-pauta>
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_RETIRADA_PAUTA
                         ]
@@ -621,6 +643,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
 
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.RETIRADA_PAUTA
                         ]
@@ -683,6 +706,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                   <template #procedimental-adiamento-discussao>
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_DISCUSSAO
                         ]
@@ -746,6 +770,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
 
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ADIAMENTO_DISCUSSAO
                         ]
@@ -834,6 +859,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                   <template #procedimental-encerramento-discussao>
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental
                             .VOTACAO_NOMINAL_ENCERRAMENTO_DISCUSSAO
@@ -900,6 +926,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
 
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ENCERRAMENTO_DISCUSSAO
                         ]
@@ -955,6 +982,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                   <template #procedimental-adiamento-votacao>
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_ADIAMENTO_VOTACAO
                         ]
@@ -1008,6 +1036,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
 
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.ADIAMENTO_VOTACAO
                         ]
@@ -1089,6 +1118,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                   <template #procedimental-votacao-nominal>
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL
                         ]
@@ -1144,6 +1174,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                   <template #procedimental-votacao-nominal-destaques>
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.VOTACAO_NOMINAL_DESTAQUE
                         ]
@@ -1293,6 +1324,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                   <template #procedimental-quebra-intersticio>
                     <ItemProcedimental
                       v-if="
+                        proposicao.roteiro.roteirosProcedimentais &&
                         proposicao.roteiro.roteirosProcedimentais[
                           TipoProcedimental.QUEBRA_INTERSTICIO
                         ]
