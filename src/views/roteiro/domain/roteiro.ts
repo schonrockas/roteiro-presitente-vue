@@ -828,6 +828,36 @@ export default class RoteiroPresidente {
     this.calcProposicoesMap();
   }
 
+  extractTableToTopLevel(html: string): string {
+    // Regex para encontrar a tabela
+    const tableRegex = /<table[\s\S]*?<\/table>/i;
+    const match = html.match(tableRegex);
+
+    if (!match) return html; // Se não houver tabela, retorna original
+
+    const tableHtml = match[0];
+
+    const startIdx = match.index;
+
+    if (!startIdx) return html; // Se não houver índice, retorna original
+    const endIdx = startIdx + tableHtml.length;
+
+    let before = html.slice(0, startIdx);
+    let after = html.slice(endIdx);
+
+    if (before.includes('<span>')) {
+      before += '</span>';
+      after = '<span>' + after;
+    }
+
+    if (before.includes('<p>')) {
+      before += '</p>';
+      after = '<p>' + after;
+    }
+    // Insere a tabela no topo do HTML, antes do restante
+    return before + tableHtml + after;
+  }
+
   setTextoInversaoPauta(inversoes: InversaoPautaDTO[]): void {
     if (!this.roteiro.inversaoPauta) return;
     if (inversoes.length === 0) {
@@ -842,11 +872,12 @@ export default class RoteiroPresidente {
         RoteiroPlaceholder.inversaoPauta
       )
     ) {
-      this.roteiro.inversaoPauta.valor =
+      this.roteiro.inversaoPauta.valor = this.extractTableToTopLevel(
         this.roteiro.inversaoPauta.valor.replace(
           RoteiroPlaceholder.inversaoPauta,
           inversoesHtml
-        );
+        )
+      );
     } else {
       this.roteiro.inversaoPauta.valor =
         this.roteiro.inversaoPauta.valor.replace(

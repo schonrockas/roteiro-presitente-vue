@@ -7099,5 +7099,77 @@ describe('RoteiroPresidente', () => {
         roteiro.setOrdemTrabalho(ordemTrabalhoDTO);
       }).not.toThrow();
     });
+
+    describe('extractTableToTopLevel', () => {
+      let roteiroPresidente: RoteiroPresidente;
+
+      beforeEach(() => {
+        roteiroPresidente = new RoteiroPresidente(null, null, null, null);
+      });
+
+      it('Deve retornar o HTML original se não houver tabela', () => {
+        const html = '<div>Some content without table</div>';
+        expect(roteiroPresidente.extractTableToTopLevel(html)).toBe(html);
+      });
+
+      it('Deve mover para fora do paragraph.', () => {
+        const html =
+          '<p>conteudo editao do paragrafo<table><tr><td>Data</td></tr></table><p>Footer</p></p>';
+        const result = roteiroPresidente.extractTableToTopLevel(html);
+        expect(result.startsWith('<p>')).toBe(true);
+        expect(result).toContain('<tr><td>Data</td></tr>');
+        expect(result).toBe(
+          '<p>conteudo editao do paragrafo</p><table><tr><td>Data</td></tr></table><p><p>Footer</p></p>'
+        );
+      });
+
+      it('Deve lidar com HTML contendo <span> antes da tabela', () => {
+        const html =
+          '<span>Intro<table><tr><td>Table</td></tr></table><div>End</div></span>';
+        const result = roteiroPresidente.extractTableToTopLevel(html);
+        expect(result).toBe(
+          '<span>Intro</span><table><tr><td>Table</td></tr></table><span><div>End</div></span>'
+        );
+      });
+
+      it('Deve lidar com HTML contendo <span> e <p> antes da tabela', () => {
+        const html =
+          '<p><span>IntroParagraph<table><tr><td>Table</td></tr></table><div>End</div></span></p>';
+        const result = roteiroPresidente.extractTableToTopLevel(html);
+        expect(result).toBe(
+          '<p><span>IntroParagraph</span></p><table><tr><td>Table</td></tr></table><p><span><div>End</div></span></p>'
+        );
+      });
+      it('Deve retornar o HTML original se match.index for 0', () => {
+        // Simula tabela no índice 0
+        const html = '<table><tr><td>Table</td></tr></table>Some text';
+        expect(roteiroPresidente.extractTableToTopLevel(html)).toBe(html);
+      });
+
+      it('Deve lidar com múltiplas tabelas, movendo apenas a primeira', () => {
+        const html =
+          '<div>Header</div><table><tr><td>First</td></tr></table><div>Middle</div><table><tr><td>Second</td></tr></table>';
+        const result = roteiroPresidente.extractTableToTopLevel(html);
+        expect(result.indexOf('<table>')).toBe(0);
+        expect(result).toContain('<td>First</td>');
+        expect(result).toContain('<td>Second</td>');
+        expect(result).toContain('<div>Header</div>');
+        expect(result).toContain('<div>Middle</div>');
+      });
+
+      it('Não deve quebrar o HTML se before/after for vazio', () => {
+        const html = '<table><tr><td>Table</td></tr></table>';
+        expect(roteiroPresidente.extractTableToTopLevel(html)).toBe(html);
+      });
+
+      it('Deve preservar todo o conteúdo após a tabela', () => {
+        const html =
+          '<div>Header</div><table><tr><td>Table</td></tr></table><div>Footer</div>';
+        const result = roteiroPresidente.extractTableToTopLevel(html);
+        expect(result).toContain('<div>Header</div>');
+        expect(result).toContain('<div>Footer</div>');
+        expect(result).toContain('<table><tr><td>Table</td></tr></table>');
+      });
+    });
   });
 });
