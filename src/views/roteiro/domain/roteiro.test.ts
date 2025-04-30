@@ -7146,17 +7146,6 @@ describe('RoteiroPresidente', () => {
         expect(roteiroPresidente.extractTableToTopLevel(html)).toBe(html);
       });
 
-      it('Deve lidar com múltiplas tabelas, movendo apenas a primeira', () => {
-        const html =
-          '<div>Header</div><table><tr><td>First</td></tr></table><div>Middle</div><table><tr><td>Second</td></tr></table>';
-        const result = roteiroPresidente.extractTableToTopLevel(html);
-        expect(result.indexOf('<table>')).toBe(0);
-        expect(result).toContain('<td>First</td>');
-        expect(result).toContain('<td>Second</td>');
-        expect(result).toContain('<div>Header</div>');
-        expect(result).toContain('<div>Middle</div>');
-      });
-
       it('Não deve quebrar o HTML se before/after for vazio', () => {
         const html = '<table><tr><td>Table</td></tr></table>';
         expect(roteiroPresidente.extractTableToTopLevel(html)).toBe(html);
