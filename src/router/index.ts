@@ -51,7 +51,7 @@ router.beforeEach(async (to, from, next) => {
         return next('/forbidden');
       }
       console.error(error);
-      AuthService.signIn();
+      return next('/error');
     }
   }
 
