@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue';
+import {computed, onMounted, onUnmounted, ref, watch} from 'vue';
 import {BFormCheckbox, BTable} from 'bootstrap-vue-next';
 import axios from '@/plugins/axios';
 import {Orador} from '@/views/orador/types/Orador';
@@ -135,8 +135,8 @@ watch(
     }
   }
 );
-onBeforeUnmount(() => {
-  clearInterval(intervalId);
+onUnmounted(() => {
+  if (intervalId) clearInterval(intervalId);
 });
 </script>
 
