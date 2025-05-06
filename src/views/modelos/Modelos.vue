@@ -43,9 +43,17 @@ onUnmounted(() => {
         class="modelos-container"
       >
         <div class="modelos-content">
-          <h2 class="mb-3">Cadastrar / Editar Modelos</h2>
+          <h2
+            id="label-modelos"
+            class="mb-3"
+          >
+            Cadastrar / Editar Modelos
+          </h2>
 
-          <h3 class="text-muted mb-4">
+          <h3
+            id="label-perfil-usuario"
+            class="text-muted mb-4"
+          >
             {{ usuarioLogado.getPerfilAtivoLabel() }}
           </h3>
 
