@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import {computed, onMounted, ref, watch} from 'vue';
+import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import {BFormCheckbox, BTable} from 'bootstrap-vue-next';
 import axios from '@/plugins/axios';
 import {Orador} from '@/views/orador/types/Orador';
 import {TipoListaOrador} from './types/Orador';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
-import pako from "pako";
-import { useServiceStatus } from '../roteiro/composables/UseServiceStatus';
-
+import pako from 'pako';
+import {useServiceStatus} from '../roteiro/composables/UseServiceStatus';
 
 export interface OradoresProps {
   oradores: Orador[] | undefined;
@@ -20,7 +19,6 @@ export interface OradoresProps {
 
 const {isServiceDown} = useServiceStatus();
 
-
 const props = withDefaults(defineProps<OradoresProps>(), {
   isApresentando: false,
   labelDestaque: 'Destaque',
@@ -29,8 +27,18 @@ const props = withDefaults(defineProps<OradoresProps>(), {
 
 const fields = [
   {key: 'nomeOradorFormatado', label: 'Oradores'},
-  {key: 'situacaoChamado', label: 'Chamado?', thClass: 'text-center', tdClass: 'text-center'},
-  {key: 'situacaoFalou', label: 'Falou?', thClass: 'text-center', tdClass: 'text-center'},
+  {
+    key: 'situacaoChamado',
+    label: 'Chamado?',
+    thClass: 'text-center',
+    tdClass: 'text-center',
+  },
+  {
+    key: 'situacaoFalou',
+    label: 'Falou?',
+    thClass: 'text-center',
+    tdClass: 'text-center',
+  },
 ];
 
 const oradoresAtualizados = ref<Orador[] | undefined>(props.oradores);
@@ -74,7 +82,7 @@ const oradoresContrarios = computed(() => {
 const {usuarioLogado} = useUsuarioStore();
 
 const atualizarOradores = (): void => {
-  if (isServiceDown.value) {    
+  if (isServiceDown.value) {
     return;
   }
   isUpdating.value = true;
@@ -127,6 +135,9 @@ watch(
     }
   }
 );
+onBeforeUnmount(() => {
+  clearInterval(intervalId);
+});
 </script>
 
 <template>
