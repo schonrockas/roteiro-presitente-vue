@@ -108,16 +108,10 @@ function handleAcordarPai(): void {
 }
 
 function handleOrdemPai(uuid: string, valor: boolean): void {
-  roteiroProposicao.value.roteirosProcedimentais[uuid].anuncio.isVisivel =
-    valor;
-  roteiroProposicao.value.roteirosProcedimentais[
-    uuid
-  ].encaminhamento.isVisivel = valor;
-  roteiroProposicao.value.roteirosProcedimentais[
-    uuid
-  ].orientacaoBancada.isVisivel = valor;
-  roteiroProposicao.value.roteirosProcedimentais[uuid].votacao.isVisivel =
-    valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].anuncio.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].encaminhamento.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].orientacaoBancada.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].votacao.isVisivel = valor;
 }
 </script>
 

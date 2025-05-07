@@ -71,6 +71,10 @@ function handleAcordarPai(): void {
 
 function handleOrdemPai(novoValor: boolean): void {
   roteiroProcedimental.value.isVisivel = novoValor;
+  roteiroProcedimental.value.anuncio.isVisivel = novoValor;
+  roteiroProcedimental.value.encaminhamento.isVisivel = novoValor;
+  roteiroProcedimental.value.orientacaoBancada.isVisivel = novoValor;
+  roteiroProcedimental.value.votacao.isVisivel = novoValor;
   emit('ordemPai', novoValor);
 }
 </script>
