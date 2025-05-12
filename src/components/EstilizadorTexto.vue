@@ -1,6 +1,15 @@
 <script lang="ts" setup>
-import { defineProps, defineEmits, ref, onMounted, onUnmounted, watch, nextTick, computed } from 'vue';
-import { Editor, EditorContent } from '@tiptap/vue-3';
+import {
+  defineProps,
+  defineEmits,
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+  nextTick,
+  computed,
+} from 'vue';
+import {Editor, EditorContent} from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
 import TextStyle from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
@@ -12,9 +21,21 @@ import Table from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
 import TableCell from '@tiptap/extension-table-cell';
 import TableHeader from '@tiptap/extension-table-header';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
-import { faFont, faFillDrip, faListOl, faListUl, faAlignRight, faAlignLeft, faAlignCenter, faAlignJustify, faEraser, faTextHeight, faTable } from '@fortawesome/free-solid-svg-icons';
-import { BTooltip} from 'bootstrap-vue-next';
+import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
+import {
+  faFont,
+  faFillDrip,
+  faListOl,
+  faListUl,
+  faAlignRight,
+  faAlignLeft,
+  faAlignCenter,
+  faAlignJustify,
+  faEraser,
+  faTextHeight,
+  faTable,
+} from '@fortawesome/free-solid-svg-icons';
+import {BTooltip} from 'bootstrap-vue-next';
 import Link from '@tiptap/extension-link';
 
 export interface EstilizadorTextoProps {
@@ -30,7 +51,7 @@ const props = withDefaults(defineProps<EstilizadorTextoProps>(), {
 });
 
 const emit = defineEmits(['keyup', 'update:modelValue', 'blur']);
-const valor = defineModel<string>({ required: true });
+const valor = defineModel<string>({required: true});
 const editor = ref<Editor | null>(null);
 
 const showTextColorPicker = ref(false);
@@ -41,7 +62,6 @@ const linkUrl = ref('');
 
 const currentLink = ref<string | null>(null);
 const showLinkActions = ref(false);
-
 
 const toggleTextColorPicker = (): void => {
   showTextColorPicker.value = !showTextColorPicker.value;
@@ -60,19 +80,19 @@ const closeColorPickers = (event: MouseEvent): void => {
   }
 };
 
-const selectedTextColor = ref("#000000"); 
+const selectedTextColor = ref('#000000');
 
 const setTextColor = (color: string): void => {
   if (editor.value) {
     editor.value.chain().focus().setColor(color).run();
-    selectedTextColor.value = color; 
+    selectedTextColor.value = color;
     showTextColorPicker.value = false;
   }
 };
 
 const setBgColor = (color: string): void => {
   if (editor.value) {
-    editor.value.chain().focus().toggleHighlight({ color }).run();
+    editor.value.chain().focus().toggleHighlight({color}).run();
     showBgColorPicker.value = false;
   }
 };
@@ -89,20 +109,20 @@ const maxHeight = ref(`${props.rows * 1.5}em`);
 onMounted(async () => {
   editor.value = new Editor({
     extensions: [
-      StarterKit,     
+      StarterKit,
       Underline,
-      FontSize, 
-      Color.configure({ types: ['textStyle'] }),
-      Highlight.configure({ multicolor: true }),
+      FontSize,
+      Color.configure({types: ['textStyle']}),
+      Highlight.configure({multicolor: true}),
       TextStyle.configure(),
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      TextAlign.configure({types: ['heading', 'paragraph']}),
       Table.configure({
         resizable: true,
       }),
       TableRow,
       TableCell,
       TableHeader,
-      Link.configure({ openOnClick: true }),
+      Link.configure({openOnClick: true}),
     ],
     content: valor.value || '<p><br></p>'.repeat(props.rows),
     onUpdate: (): void => {
@@ -116,7 +136,7 @@ onMounted(async () => {
     },
     onBlur: (): void => {
       emit('blur');
-    }
+    },
   });
   document.addEventListener('click', closeColorPickers);
   await nextTick();
@@ -125,47 +145,44 @@ onMounted(async () => {
     editor.value?.commands.setContent(valor.value, false);
   }
   editor.value?.on('selectionUpdate', () => {
-  if (!editor.value) return;
+    if (!editor.value) return;
 
-  const { state } = editor.value;
-  const { from } = state.selection;
-  
-  let foundColor = "#000000"; 
-  let foundFontSize = "16"; 
+    const {state} = editor.value;
+    const {from} = state.selection;
 
-  if (from > 0) {
-    state.doc.nodesBetween(from - 1, from, node => {
-      node.marks.forEach(mark => {
-        if (mark.type.name === 'textStyle') {
-          if (mark.attrs.color) {
-            foundColor = mark.attrs.color; 
+    let foundColor = '#000000';
+    let foundFontSize = '32';
+
+    if (from > 0) {
+      state.doc.nodesBetween(from - 1, from, (node) => {
+        node.marks.forEach((mark) => {
+          if (mark.type.name === 'textStyle') {
+            if (mark.attrs.color) {
+              foundColor = mark.attrs.color;
+            }
+            if (mark.attrs.fontSize) {
+              foundFontSize = mark.attrs.fontSize.replace('px', '');
+            }
           }
-          if (mark.attrs.fontSize) {
-            foundFontSize = mark.attrs.fontSize.replace('px', '');
-          }
+        });
+      });
+    }
+
+    selectedTextColor.value = foundColor;
+    selectedFontSize.value = foundFontSize;
+
+    currentLink.value = null;
+    showLinkActions.value = false;
+
+    editor.value.state.doc.nodesBetween(from - 1, from, (node) => {
+      node.marks.forEach((mark) => {
+        if (mark.type.name === 'link') {
+          currentLink.value = mark.attrs.href;
+          showLinkActions.value = true;
         }
       });
     });
-  }
-
-  selectedTextColor.value = foundColor;
-  selectedFontSize.value = foundFontSize;
-
- 
-  currentLink.value = null;
-  showLinkActions.value = false;
-
-  editor.value.state.doc.nodesBetween(from - 1, from, node => {
-    node.marks.forEach(mark => {
-      if (mark.type.name === 'link') {
-        currentLink.value = mark.attrs.href;
-        showLinkActions.value = true;
-      }
-    });
   });
-});
-
-
 });
 
 watch(valor, (newValue) => {
@@ -181,37 +198,104 @@ onUnmounted(() => {
 });
 
 const predefinedColors = [
-  '#000000', '#434343', '#666666', '#999999', '#b7b7b7', '#cccccc', '#d9d9d9', '#efefef', '#f3f3f3', '#ffffff', 
-  '#980000', '#ff0000', '#ff9900', '#ffff00', '#00ff00', '#00ffff', '#4a86e8', '#0000ff', '#9900ff', '#ff00ff', 
-  '#e6b8af', '#f4cccc', '#fce5cd', '#fff2cc', '#d9ead3', '#d0e0e3', '#c9daf8', '#cfe2f3', '#d9d2e9', '#ead1dc', 
-  '#dd7e6b', '#ea9999', '#f9cb9c', '#ffe599', '#b6d7a8', '#a2c4c9', '#a4c2f4', '#9fc5e8', '#b4a7d6', '#d5a6bd', 
-  '#cc4125', '#e06666', '#f6b26b', '#ffd966', '#93c47d', '#76a5af', '#6d9eeb', '#6fa8dc', '#8e7cc3', '#c27ba0', 
-  '#a61c00', '#cc0000', '#e69138', '#f1c232', '#6aa84f', '#45818e', '#3c78d8', '#3d85c6', '#674ea7', '#a64d79'
+  '#000000',
+  '#434343',
+  '#666666',
+  '#999999',
+  '#b7b7b7',
+  '#cccccc',
+  '#d9d9d9',
+  '#efefef',
+  '#f3f3f3',
+  '#ffffff',
+  '#980000',
+  '#ff0000',
+  '#ff9900',
+  '#ffff00',
+  '#00ff00',
+  '#00ffff',
+  '#4a86e8',
+  '#0000ff',
+  '#9900ff',
+  '#ff00ff',
+  '#e6b8af',
+  '#f4cccc',
+  '#fce5cd',
+  '#fff2cc',
+  '#d9ead3',
+  '#d0e0e3',
+  '#c9daf8',
+  '#cfe2f3',
+  '#d9d2e9',
+  '#ead1dc',
+  '#dd7e6b',
+  '#ea9999',
+  '#f9cb9c',
+  '#ffe599',
+  '#b6d7a8',
+  '#a2c4c9',
+  '#a4c2f4',
+  '#9fc5e8',
+  '#b4a7d6',
+  '#d5a6bd',
+  '#cc4125',
+  '#e06666',
+  '#f6b26b',
+  '#ffd966',
+  '#93c47d',
+  '#76a5af',
+  '#6d9eeb',
+  '#6fa8dc',
+  '#8e7cc3',
+  '#c27ba0',
+  '#a61c00',
+  '#cc0000',
+  '#e69138',
+  '#f1c232',
+  '#6aa84f',
+  '#45818e',
+  '#3c78d8',
+  '#3d85c6',
+  '#674ea7',
+  '#a64d79',
 ];
 
-const selectedFontSize = ref("16");
-const fontSizes = ["10", "12", "14", "16", "18", "20", "24", "28", "32", "36", "40"];
-
+const selectedFontSize = ref('32');
+const fontSizes = [
+  '10',
+  '12',
+  '14',
+  '16',
+  '18',
+  '20',
+  '24',
+  '28',
+  '32',
+  '36',
+  '40',
+];
 
 const setFontSize = (): void => {
   if (editor.value) {
-    editor.value.chain().focus().setFontSize(selectedFontSize.value + 'px').run();
+    editor.value
+      .chain()
+      .focus()
+      .setFontSize(selectedFontSize.value + 'px')
+      .run();
   }
 };
-
 
 const moveCursorToEnd = (event: MouseEvent): void => {
   if (!editor.value) return;
 
   const target = event.target as HTMLElement;
-  
+
   if (target.classList.contains('editor-content')) {
     nextTick(() => {
       editor.value?.commands.focus('end');
     });
   }
 };
-
 
 const startResizing = (event: MouseEvent): void => {
   event.preventDefault();
@@ -226,17 +310,21 @@ const startResizing = (event: MouseEvent): void => {
   };
 
   const onMouseUp = (): void => {
-    document.removeEventListener("mousemove", onMouseMove);
-    document.removeEventListener("mouseup", onMouseUp);
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
   };
 
-  document.addEventListener("mousemove", onMouseMove);
-  document.addEventListener("mouseup", onMouseUp);
+  document.addEventListener('mousemove', onMouseMove);
+  document.addEventListener('mouseup', onMouseUp);
 };
 
 const addTable = (): void => {
   if (editor.value) {
-    editor.value.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+    editor.value
+      .chain()
+      .focus()
+      .insertTable({rows: 3, cols: 3, withHeaderRow: true})
+      .run();
   }
 };
 
@@ -255,7 +343,12 @@ const addLink = (): void => {
 const confirmLink = (): void => {
   if (!editor.value || !linkUrl.value) return;
 
-  editor.value.chain().focus().extendMarkRange('link').setLink({ href: linkUrl.value }).run();
+  editor.value
+    .chain()
+    .focus()
+    .extendMarkRange('link')
+    .setLink({href: linkUrl.value})
+    .run();
   showLinkInput.value = false;
   linkUrl.value = '';
 };
@@ -263,13 +356,18 @@ const confirmLink = (): void => {
 const transformText = (type: 'uppercase' | 'lowercase'): void => {
   if (!editor.value) return;
 
-  const { state } = editor.value;
-  const { from, to } = state.selection;
+  const {state} = editor.value;
+  const {from, to} = state.selection;
   const text = state.doc.textBetween(from, to, '\n');
 
-  let transformedText = type === 'uppercase' ? text.toUpperCase() : text.toLowerCase();
+  let transformedText =
+    type === 'uppercase' ? text.toUpperCase() : text.toLowerCase();
 
-  editor.value.chain().focus().insertContentAt({ from, to }, transformedText).run();
+  editor.value
+    .chain()
+    .focus()
+    .insertContentAt({from, to}, transformedText)
+    .run();
 };
 
 const editLink = (): void => {
@@ -289,14 +387,14 @@ const removeLink = (): void => {
 };
 
 const hoveredLink = ref<string | null>(null);
-const linkTooltipPosition = ref({ top: 0, left: 0 });
+const linkTooltipPosition = ref({top: 0, left: 0});
 const showHoveredTooltip = ref(false);
 
 const handleMouseMove = (event: MouseEvent): void => {
   if (!editor.value) return;
 
   const view = editor.value.view;
-  const pos = view.posAtCoords({ left: event.clientX, top: event.clientY });
+  const pos = view.posAtCoords({left: event.clientX, top: event.clientY});
 
   if (!pos) {
     hoveredLink.value = null;
@@ -306,8 +404,8 @@ const handleMouseMove = (event: MouseEvent): void => {
 
   let foundLink: string | null = null;
 
-  view.state.doc.nodesBetween(pos.pos, pos.pos, node => {
-    node.marks.forEach(mark => {
+  view.state.doc.nodesBetween(pos.pos, pos.pos, (node) => {
+    node.marks.forEach((mark) => {
       if (mark.type.name === 'link') {
         foundLink = mark.attrs.href;
       }
@@ -325,37 +423,36 @@ const handleMouseMove = (event: MouseEvent): void => {
     showHoveredTooltip.value = false;
   }
 };
-
 </script>
 
 <template>
-  <div 
+  <div
     class="editor-container"
     @mousemove="handleMouseMove"
   >
-    <div 
-      v-if="editor" 
+    <div
+      v-if="editor"
       class="toolbar"
     >
       <div class="font-size-container">
         <label>
           <FontAwesomeIcon :icon="faTextHeight" />
         </label>
-        <select 
-          v-model="selectedFontSize" 
+        <select
+          v-model="selectedFontSize"
           @change="setFontSize"
         >
-          <option 
-            v-for="size in fontSizes" 
-            :key="size" 
+          <option
+            v-for="size in fontSizes"
+            :key="size"
             :value="size"
-          > 
+          >
             {{ size }}
           </option>
         </select>
       </div>
-      <button  
-        :class="{ active: editor.isActive('bold') }" 
+      <button
+        :class="{active: editor.isActive('bold')}"
         @click="editor.chain().focus().toggleBold().run()"
       >
         <BTooltip text="Negrito">
@@ -363,8 +460,8 @@ const handleMouseMove = (event: MouseEvent): void => {
         </BTooltip>
         <b>B</b>
       </button>
-      <button 
-        :class="{ active: editor.isActive('italic') }" 
+      <button
+        :class="{active: editor.isActive('italic')}"
         @click="editor.chain().focus().toggleItalic().run()"
       >
         <BTooltip text="Itálico">
@@ -372,8 +469,8 @@ const handleMouseMove = (event: MouseEvent): void => {
         </BTooltip>
         <i>I</i>
       </button>
-      <button 
-        :class="{ active: editor.isActive('underline') }" 
+      <button
+        :class="{active: editor.isActive('underline')}"
         @click="editor.chain().focus().toggleUnderline().run()"
       >
         <BTooltip text="Sublinhado">
@@ -383,25 +480,25 @@ const handleMouseMove = (event: MouseEvent): void => {
       </button>
 
       <div class="color-picker-container">
-        <button 
-          class="color-button" 
+        <button
+          class="color-button"
           @click="toggleTextColorPicker"
-          :style="{ borderBottom: `4px solid ${selectedTextColor}` }"
+          :style="{borderBottom: `4px solid ${selectedTextColor}`}"
         >
           <BTooltip text="Cor do Texto">
             <b>Cor do texto</b>
           </BTooltip>
           <FontAwesomeIcon :icon="faFont" />
         </button>
-        <div 
-          v-if="showTextColorPicker" 
+        <div
+          v-if="showTextColorPicker"
           class="color-picker"
         >
           <div class="color-grid">
             <button
               v-for="color in predefinedColors"
               :key="'text-' + color"
-              :style="{ backgroundColor: color }"
+              :style="{backgroundColor: color}"
               @click="setTextColor(color)"
             />
           </div>
@@ -409,8 +506,8 @@ const handleMouseMove = (event: MouseEvent): void => {
       </div>
 
       <div class="color-picker-container">
-        <button 
-          class="color-button" 
+        <button
+          class="color-button"
           @click="toggleBgColorPicker"
         >
           <BTooltip text="Cor de Destaque">
@@ -418,82 +515,68 @@ const handleMouseMove = (event: MouseEvent): void => {
           </BTooltip>
           <FontAwesomeIcon :icon="faFillDrip" />
         </button>
-        <div 
-          v-if="showBgColorPicker" 
+        <div
+          v-if="showBgColorPicker"
           class="color-picker"
         >
           <div class="color-grid">
             <button
               v-for="color in predefinedColors"
               :key="'bg-' + color"
-              :style="{ backgroundColor: color }"
+              :style="{backgroundColor: color}"
               @click="setBgColor(color)"
             />
           </div>
         </div>
       </div>
-      <button 
-        @click="editor.chain().focus().toggleOrderedList().run()"
-      >
+      <button @click="editor.chain().focus().toggleOrderedList().run()">
         <BTooltip text="Lista numerada">
           <b>Lista numerada</b>
         </BTooltip>
         <FontAwesomeIcon :icon="faListOl" />
       </button>
-      <button
-        @click="editor.chain().focus().toggleBulletList().run()"
-      >
+      <button @click="editor.chain().focus().toggleBulletList().run()">
         <BTooltip text="Lista com Marcadores">
           <b>Lista com marcadores</b>
         </BTooltip>
         <FontAwesomeIcon :icon="faListUl" />
       </button>
-      <button 
-        @click="editor.chain().focus().setTextAlign('left').run()"
-      >
+      <button @click="editor.chain().focus().setTextAlign('left').run()">
         <BTooltip text="Alinhar à esquerda">
           <b>Alinhar à esquerda</b>
         </BTooltip>
         <FontAwesomeIcon :icon="faAlignLeft" />
       </button>
-      <button 
-        @click="editor.chain().focus().setTextAlign('center').run()"
-      >
+      <button @click="editor.chain().focus().setTextAlign('center').run()">
         <BTooltip text="Centralizar texto">
           <b>Centralizar texto</b>
         </BTooltip>
         <FontAwesomeIcon :icon="faAlignCenter" />
       </button>
-      <button 
-        @click="editor.chain().focus().setTextAlign('right').run()"
-      >
+      <button @click="editor.chain().focus().setTextAlign('right').run()">
         <BTooltip text="Alinhar à direita">
           <b>Alinhar à direita</b>
         </BTooltip>
         <FontAwesomeIcon :icon="faAlignRight" />
       </button>
-      <button 
-        @click="editor.chain().focus().setTextAlign('justify').run()"
-      >
+      <button @click="editor.chain().focus().setTextAlign('justify').run()">
         <BTooltip text="Justificar texto">
           <b>Justificar texto</b>
         </BTooltip>
         <FontAwesomeIcon :icon="faAlignJustify" />
-      </button>  
+      </button>
       <button @click="addTable">
         <BTooltip text="Adicionar Tabela">
           <b>Adicionar Tabela</b>
         </BTooltip>
         <FontAwesomeIcon :icon="faTable" />
       </button>
-      <button 
-        @click="addLink"
-      >
+      <button @click="addLink">
         <BTooltip text="Adicionar Link">
           <b>Adicionar Link</b>
         </BTooltip>
         <FontAwesomeIcon icon="link" />
-      </button> 
+      </button>
       <button @click="transformText('uppercase')">
         <BTooltip text="Converter para Maiúsculas">
           <b>Maiúsculas</b>
@@ -507,19 +590,19 @@ const handleMouseMove = (event: MouseEvent): void => {
         </BTooltip>
         <span class="text-lowercase-icon">a</span>
       </button>
-      <button 
-        PFRYGZ="'Remover formatação'" 
+      <button
+        PFRYGZ="'Remover formatação'"
         @click="clearFormatting"
       >
         <BTooltip text="Remover formatação">
           <b>Remover formatação</b>
         </BTooltip>
         <FontAwesomeIcon :icon="faEraser" />
-      </button>     
+      </button>
     </div>
 
-    <div 
-      v-if="showLinkInput" 
+    <div
+      v-if="showLinkInput"
       class="link-input-bar"
     >
       <input
@@ -527,55 +610,62 @@ const handleMouseMove = (event: MouseEvent): void => {
         type="text"
         placeholder="https://"
         @keydown.enter.prevent="confirmLink"
-      >
-      <button 
+      />
+      <button
         class="btn-primary"
         @click="confirmLink"
       >
         OK
       </button>
-      <button        
+      <button
         class="btn-secondary"
         @click="showLinkInput = false"
-      > 
+      >
         Cancelar
-      </button>      
+      </button>
     </div>
-    <div 
-      v-if="showLinkActions && currentLink" 
+    <div
+      v-if="showLinkActions && currentLink"
       class="link-tooltip"
     >
       <span class="link-text">{{ currentLink }}</span>
       <button @click="editLink">Editar</button>
       <button @click="removeLink">Remover</button>
     </div>
-    <EditorContent 
-      v-if="editor" 
-      :id="props.id" 
-      :disabled="props.disabled" 
-      :editor="editor" 
+    <EditorContent
+      v-if="editor"
+      :id="props.id"
+      :disabled="props.disabled"
+      :editor="editor"
       class="editor-content"
-      :style="{ maxHeight: maxHeight }"
+      :style="{maxHeight: maxHeight}"
       @click="moveCursorToEnd"
     />
-    
-    <div class="resizer" @mousedown="startResizing">⬍</div>
-    <div 
-      v-if="props.disabled" 
-      class="overlay" 
+
+    <div
+      class="resizer"
+      @mousedown="startResizing"
+    >
+      ⬍
+    </div>
+    <div
+      v-if="props.disabled"
+      class="overlay"
     />
-    <div 
-      v-if="showHoveredTooltip && hoveredLink" 
-      class="hovered-link-tooltip" 
-      :style="{ top: `${linkTooltipPosition.top}px`, left: `${linkTooltipPosition.left}px` }"
+    <div
+      v-if="showHoveredTooltip && hoveredLink"
+      class="hovered-link-tooltip"
+      :style="{
+        top: `${linkTooltipPosition.top}px`,
+        left: `${linkTooltipPosition.left}px`,
+      }"
     >
       {{ hoveredLink }}
     </div>
-  </div> 
+  </div>
 </template>
 
 <style scoped>
-
 .hovered-link-tooltip {
   position: fixed;
   background: #333;
@@ -593,23 +683,22 @@ const handleMouseMove = (event: MouseEvent): void => {
   text-decoration: underline;
 }
 
-
 .editor-container {
   position: relative;
   border: 1px solid #ccc;
   border-radius: 4px;
   font-family: Arial, sans-serif;
   background: #fff;
-  font-size: 16px;
+  font-size: 32px;
   width: 100%;
   display: flex;
   flex-direction: column;
-  min-height: v-bind(minHeight); 
+  min-height: v-bind(minHeight);
 }
 
 .editor-content-wrapper {
-  flex-grow: 1; 
-  cursor: text; 
+  flex-grow: 1;
+  cursor: text;
 }
 .ProseMirror [style] {
   font-size: inherit !important;
@@ -624,11 +713,11 @@ const handleMouseMove = (event: MouseEvent): void => {
   min-height: 150px;
   resize: none;
   box-sizing: border-box;
-  padding: 8px; 
+  padding: 8px;
   line-height: 1.5;
 }
 
-.tiptap-ProseMirror{
+.tiptap-ProseMirror {
   height: 100%;
   width: 100%;
 }
@@ -769,61 +858,69 @@ const handleMouseMove = (event: MouseEvent): void => {
   fill: #646363 !important;
 }
 
- table {
-    border-collapse: collapse;
-    margin: 0;
-    overflow: hidden;
-    table-layout: fixed;
-    width: 100%;
+table {
+  border-collapse: collapse;
+  margin: 0;
+  overflow: hidden;
+  table-layout: fixed;
+  width: 100%;
+  border-width: 1px;
+  td,
+  th {
+    border: 1px solid #555 !important;
     border-width: 1px;
-    td,
-    th {
-      border: 1px solid #555 !important;
-      border-width: 1px;
-      box-sizing: border-box;
-      min-width: 1em;
-      padding: 6px 8px;
-      position: relative;
-      vertical-align: center;
-      text-align: center !important;
-      > * {
-        margin-bottom: 0;
-      }
-    }
-
-    th {
-      background-color: var(--gray-1);
-      font-weight: bold;
-      text-align: left;
-      border-width: 1px;
-    }
-
-    .selectedCell:after {
-      background: var(--gray-2);
-      content: "";
-      left: 0; right: 0; top: 0; bottom: 0;
-      pointer-events: none;
-      position: absolute;
-      z-index: 2;
-    }
-
-    .column-resize-handle {
-      background-color: var(--purple);
-      bottom: -2px;
-      pointer-events: none;
-      position: absolute;
-      right: -2px;
-      top: 0;
-      width: 4px;
+    box-sizing: border-box;
+    min-width: 1em;
+    padding: 6px 8px;
+    position: relative;
+    vertical-align: center;
+    text-align: center !important;
+    > * {
+      margin-bottom: 0;
     }
   }
-  thead, tbody, tfoot, tr, td, th {
-    border-color: inherit;
-    border-style: solid;
-    border-width: 1px !important;
+
+  th {
+    background-color: var(--gray-1);
+    font-weight: bold;
+    text-align: left;
+    border-width: 1px;
   }
 
-  .link-input-bar {
+  .selectedCell:after {
+    background: var(--gray-2);
+    content: '';
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+  }
+
+  .column-resize-handle {
+    background-color: var(--purple);
+    bottom: -2px;
+    pointer-events: none;
+    position: absolute;
+    right: -2px;
+    top: 0;
+    width: 4px;
+  }
+}
+thead,
+tbody,
+tfoot,
+tr,
+td,
+th {
+  border-color: inherit;
+  border-style: solid;
+  border-width: 1px !important;
+}
+
+.link-input-bar {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -849,8 +946,6 @@ const handleMouseMove = (event: MouseEvent): void => {
   border-radius: 4px;
   cursor: pointer;
 }
-
-
 
 .link-tooltip {
   display: flex;
@@ -885,5 +980,4 @@ const handleMouseMove = (event: MouseEvent): void => {
 .link-tooltip button:hover {
   background-color: #ddd;
 }
-
 </style>

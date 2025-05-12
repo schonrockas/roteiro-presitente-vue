@@ -84,4 +84,9 @@ export const proposicaoPlaceholders = [
     description: 'Será substituído pelo histórico de tramitação da proposição.',
     examples: 'Aprovado o Requerimento. \n Lido o Parecer pelo Relator',
   },
+  {
+    placeholder: '${ordemItem}',
+    description: 'Será substituído pela ordem do item na pauta.',
+    examples: 'ITEM 1 \n ITEM 2 \n ITEM 3',
+  },
 ];

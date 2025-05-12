@@ -1,5 +1,5 @@
 import {mount, VueWrapper} from '@vue/test-utils';
-import {ref, nextTick, watch} from 'vue';
+import {ref, nextTick, watch, Ref} from 'vue';
 import ProposicaoModelo from './ProposicaoModelo.vue';
 import {
   RoteiroProposicao,
