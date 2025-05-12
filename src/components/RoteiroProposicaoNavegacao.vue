@@ -61,7 +61,7 @@ const updateVisibility = (
   if (obj) {
     obj.isVisivel = novoValor;
 
-    if (roteiroEmEdicao.roteiro) {
+    if (roteiroEmEdicao.codRoteiroPresidente) {
       enviarMensagemVisibilidade(obj.uuid, novoValor);
     }
   }

@@ -49,12 +49,10 @@ const {roteiroEmEdicao} = useRoteiroStore();
 
 const {enviarMensagemVisibilidade} = useVisibilidade(roteiroEmEdicao);
 
-
 const updateVisibility = (obj: RoteiroProcedimental, novoValor: boolean): void => {
       if (obj) {
         obj.isVisivel = novoValor;
-        
-        if(roteiroEmEdicao.roteiro){
+        if(roteiroEmEdicao.codRoteiroPresidente){
           enviarMensagemVisibilidade(
             obj.uuid,
             novoValor
