@@ -1230,7 +1230,6 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
                   <template #procedimental-destaques>
                     <Destaques
                       v-if="
-                        store.roteiroEmEdicao.codRoteiroPresidente &&
                         proposicao.roteiro.destaquesRoteiros &&
                         proposicao.roteiro.destaquesRoteiros.length > 0
                       "
