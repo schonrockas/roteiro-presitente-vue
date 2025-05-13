@@ -4,7 +4,7 @@ import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
 import {RoteiroProposicao} from '@/views/ordemDia/types/Proposicao';
 import {storeToRefs} from 'pinia';
-import {ref, Ref, watch} from 'vue';
+import {ref, Ref, watch, WatchStopHandle} from 'vue';
 
 export const useProposicaoModeloApi = (
   roteiroProposicao: Ref<RoteiroProposicao>,
@@ -13,6 +13,7 @@ export const useProposicaoModeloApi = (
   processando: Ref<boolean>;
   obterModeloRoteiro: () => Promise<void>;
   salvarModelo: () => Promise<void>;
+  stopWatch: () => void;
 } => {
   const msg = useCustomToast();
 
@@ -56,7 +57,8 @@ export const useProposicaoModeloApi = (
     }
   };
 
-  watch(
+  // Armazena a referência do watch
+  const stopHandle: WatchStopHandle = watch(
     () => usuarioLogado.value?.getPerfilAtivo(),
     () => {
       if (tipoProposicaoSelecionada.value) {
@@ -65,9 +67,13 @@ export const useProposicaoModeloApi = (
     }
   );
 
+  // Retorna a função para parar o watch
+  const stopWatch = (): void => stopHandle();
+
   return {
     processando,
     obterModeloRoteiro,
     salvarModelo,
+    stopWatch,
   };
 };
