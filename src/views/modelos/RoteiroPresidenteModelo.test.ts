@@ -3,8 +3,6 @@ import {mount, VueWrapper} from '@vue/test-utils';
 import RoteiroPresidenteModelo from './RoteiroPresidenteModelo.vue';
 import {ref, nextTick} from 'vue';
 
-// filepath: /home/vhsn/IdeaProjects/roteiro-presidente/roteiro-presidente-vue/src/views/modelos/RoteiroPresidenteModelo.test.ts
-
 // Mocks
 const mockObterModeloRoteiro = vi.fn();
 const mockSalvar = vi.fn().mockResolvedValue(undefined);
@@ -12,8 +10,9 @@ const mockObterTiposReuniao = vi.fn();
 const mockProcessando = ref(false);
 const mockTipoReuniaoSelecionada = ref<number | null>(null);
 const mockTiposReuniao = ref<any[]>([]);
+const mockShowError = vi.fn();
 
-vi.mock('./composables/UseRoteiroModeloApi', () => ({
+vi.mock('@/views/modelos/composables/UseRoteiroModeloApi', () => ({
   useRoteiroModeloApi: vi.fn(() => ({
     processando: mockProcessando,
     obterModeloRoteiro: mockObterModeloRoteiro,
@@ -61,6 +60,12 @@ vi.mock('@/components/CollapsibleCard.vue', () => ({
     template: '<div class="collapsible-card-stub"><slot /></div>',
     props: ['title', 'initiallyExpanded'],
   },
+}));
+
+vi.mock('@/utils/messageToast', () => ({
+  useCustomToast: () => ({
+    showError: mockShowError,
+  }),
 }));
 
 describe('RoteiroPresidenteModelo.vue', () => {
@@ -168,6 +173,9 @@ describe('RoteiroPresidenteModelo.vue', () => {
     await nextTick();
     // Não lança erro, apenas ignora
     expect(wrapper.exists()).toBe(true);
+    expect(mockShowError).toHaveBeenCalledWith(
+      'Erro ao obter os tipos de reunião. Por favor, tente novamente mais tarde.'
+    );
   });
 
   it('cobre cenário de processando true', async () => {

@@ -8,6 +8,7 @@ import PlaceholdersInfo from './components/PlaceholdersInfo.vue';
 import {RoteiroPresidentePlaceholders} from './domain/RoteiroPresidentePlaceholders';
 import ModeloSelect from './components/ModelosSelect.vue';
 import CollapsibleCard from '@/components/CollapsibleCard.vue';
+import {useCustomToast} from '@/utils/messageToast';
 
 const {roteiroPresidente} = storeToRefs(useModeloStore());
 const isPlaceholderCollapsed = ref(false);
@@ -21,8 +22,16 @@ const {
   tiposReuniao,
 } = useRoteiroModeloApi(roteiroPresidente);
 
+const msg = useCustomToast();
+
 onMounted(async () => {
-  tiposReuniao.value = await obterTiposReuniao();
+  try {
+    tiposReuniao.value = await obterTiposReuniao();
+  } catch (error) {
+    msg.showError(
+      'Erro ao obter os tipos de reunião. Por favor, tente novamente mais tarde.'
+    );
+  }
 });
 
 const salvarModelo = (): void => {
