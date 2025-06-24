@@ -1,6 +1,23 @@
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 
+export type RoteiroDestaques = {
+  uuid: string;
+  titulo: string;
+  ordem: number;
+  idAutorAcessoria: number;
+  idAutorAcessoriaPai: number;
+  isVisivel: boolean;
+  autor: string;
+  codArquivoAutenticado: string;
+  numero: number;
+  conteudo: SecaoRoteiro;
+  votacaoNominal: SecaoRoteiro;
+  votacao: SecaoRoteiro;
+  descricaoAutorAcessoria: string;
+
+}
+
 export type RoteiroProcedimental = {
   uuid: string;
   anuncio: SecaoRoteiro;

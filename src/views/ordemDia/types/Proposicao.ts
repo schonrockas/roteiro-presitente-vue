@@ -1,5 +1,6 @@
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {
+  RoteiroDestaques,
   RoteiroProcedimental,
   TipoProcedimental,
 } from '@/views/ordemDia/types/Procedimental';
@@ -52,7 +53,7 @@ export type RoteiroProposicao = {
     | Record<PosSecaoAvulsaoProposicao, SecaoRoteiro[]>
     | Record<string, never>;
   isVisivel: boolean;
-  destaquesRoteiros: RoteiroProcedimental[];
+  destaquesRoteiros: RoteiroDestaques[];
 };
 
 export const RoteiroProposicaoInicial: RoteiroProposicao = {
