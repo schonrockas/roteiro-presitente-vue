@@ -1,12 +1,12 @@
 import {Proposicao, Sessao} from '@/views/ordemDia/types/Proposicao';
 import {
+  RoteiroDestaques,
   RoteiroProcedimental,
   TipoProcedimental,
 } from '@/views/ordemDia/types/Procedimental';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import {v4 as uuidv4} from 'uuid';
-import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {
   RoteiroPlaceholder,
   RoteiroPresidentePlaceholders,
@@ -16,6 +16,7 @@ import {
   InversaoPautaDTO,
   ProposicaoInvertidaDTO,
 } from '@/views/ordemDia/services/ProcedimentalService';
+import {SelectOption} from '@/components/AutocompleteAsync.vue';
 
 //TODO [vhsn] apagar classe orgão.
 export class Orgao {
@@ -369,7 +370,7 @@ export default class RoteiroPresidente {
   }
 
   setUUIDRoteiroProcedimental(
-    roteiro: RoteiroProcedimental,
+    roteiro: RoteiroProcedimental | RoteiroDestaques,
     newUUID: string
   ): void {
     if (!roteiro) return;
@@ -632,9 +633,8 @@ export default class RoteiroPresidente {
             if (destaque && destaque.uuid === identificador) {
               destaque.isVisivel = visivel;
             }
-            updateVisibility(destaque.anuncio);
-            updateVisibility(destaque.encaminhamento);
-            updateVisibility(destaque.orientacaoBancada);
+            updateVisibility(destaque.conteudo);
+            updateVisibility(destaque.votacaoNominal);
             updateVisibility(destaque.votacao);
           });
         });
