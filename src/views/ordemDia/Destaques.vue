@@ -72,12 +72,12 @@ const {isIdSelected} = useScrollingStore();
     <template #conteudo>
       <div class="collapse-content">
         <SecaoDocumento
-          v-show="destaqueRoteiro.votacaoNominal.isVisivel"
-          :id="destaqueRoteiro.votacaoNominal.uuid"
+          v-show="destaqueRoteiro.votacaoNominal?.isVisivel"
+          :id="destaqueRoteiro.votacaoNominal?.uuid"
           v-model="destaqueRoteiro.votacaoNominal"
           titulo="Anúncio"
           :is-apresentando="
-            uuidSecaoRoteiroEmApresentacao === destaqueRoteiro.votacaoNominal.uuid
+            uuidSecaoRoteiroEmApresentacao === destaqueRoteiro.votacaoNominal?.uuid
           "
           :msg-edicao="
             estadoSecoesRoteiro.get(destaqueRoteiro.votacaoNominal.uuid)?.msgEdicao
@@ -89,43 +89,43 @@ const {isIdSelected} = useScrollingStore();
             () =>
               emitirAtualizacao(
                 index,
-                destaqueRoteiro.votacaoNominal.uuid,
-                destaqueRoteiro.votacaoNominal.valor
+                destaqueRoteiro.votacaoNominal?.uuid,
+                destaqueRoteiro.votacaoNominal?.valor
               )
           "
           @apresentar-secao="
-            () => emitirAvancarSlide(destaqueRoteiro.votacaoNominal.uuid)
+            () => emitirAvancarSlide(destaqueRoteiro.votacaoNominal?.uuid)
           "
           @blur="emit('blur')"
         />
 
         <SecaoDocumento
           v-show="destaqueRoteiro.conteudo.isVisivel"
-          :id="destaqueRoteiro.conteudo.uuid"
+          :id="destaqueRoteiro.conteudo?.uuid"
           v-model="destaqueRoteiro.conteudo"
           titulo="Conteúdo"
           :is-apresentando="
             uuidSecaoRoteiroEmApresentacao ===
-            destaqueRoteiro.conteudo.uuid
+            destaqueRoteiro.conteudo?.uuid
           "
           :msg-edicao="
-            estadoSecoesRoteiro.get(destaqueRoteiro.conteudo.uuid)
+            estadoSecoesRoteiro.get(destaqueRoteiro.conteudo?.uuid)
               ?.msgEdicao
           "
           :em-edicao="
-            estadoSecoesRoteiro.get(destaqueRoteiro.conteudo.uuid)
+            estadoSecoesRoteiro.get(destaqueRoteiro.conteudo?.uuid)
               ?.emEdicao
           "
           @keyup="
             () =>
               emitirAtualizacao(
                 index,
-                destaqueRoteiro.conteudo.uuid,
-                destaqueRoteiro.conteudo.valor
+                destaqueRoteiro.conteudo?.uuid,
+                destaqueRoteiro.conteudo?.valor
               )
           "
           @apresentar-secao="
-            () => emitirAvancarSlide(destaqueRoteiro.conteudo.uuid)
+            () => emitirAvancarSlide(destaqueRoteiro.conteudo?.uuid)
           "
           @blur="emit('blur')"
         />

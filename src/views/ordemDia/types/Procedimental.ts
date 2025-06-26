@@ -11,9 +11,9 @@ export type RoteiroDestaques = {
   autor: string;
   codArquivoAutenticado: string;
   numero: number;
-  conteudo: SecaoRoteiro;
-  votacaoNominal: SecaoRoteiro;
-  votacao: SecaoRoteiro;
+  conteudo?: SecaoRoteiro;
+  votacaoNominal?: SecaoRoteiro;
+  votacao?: SecaoRoteiro;
   descricaoAutorAcessoria: string;
 
 }

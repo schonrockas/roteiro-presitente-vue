@@ -348,7 +348,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
   processandoProcedimentais.value.set(proposicao.codProposicao, true);
   axios
     .put<RoteiroProposicao>(
-      `/v1/procedimentais/proposicao`,
+      `/v1/procedimentais/${usuarioLogado?.getPerfilAtivo()}/proposicao`,
       JSON.parse(JSON.stringify(proposicao))
     )
     .then(({data}) => {
