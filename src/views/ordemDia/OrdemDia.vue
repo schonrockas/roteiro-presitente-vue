@@ -333,7 +333,6 @@ const initializeProposicoesClicadas = (currentSessoes: Sessao[]): void => {
   proposicoesClicadas.value = map;
 };
 
-// Initialize when the component mounts or sessoes change
 watch(
   sessoes,
   (newSessoes) => {

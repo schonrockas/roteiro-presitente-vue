@@ -19,8 +19,8 @@ export function getTipoProposicaoKeyByValue(value: string): string {
   return '';
 }
 
-export type Placeholder = {
+export interface Placeholder {
   placeholder: string;
   description: string;
   examples: string;
-};
+}

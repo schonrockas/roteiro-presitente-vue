@@ -6,22 +6,25 @@ import {storeToRefs} from 'pinia';
 import SaveIcon from 'vue-material-design-icons/ContentSave.vue';
 import ProposicaoModelo from './ProposicaoModelo.vue';
 import RoteiroPresidenteModelo from './RoteiroPresidenteModelo.vue';
+import ProcedimentalModelo from './ProcedimentalModelo.vue';
 import ModeloSelect from './components/ModelosSelect.vue';
-import '@/assets/styles/rodape.css'; // Import the rodape css styles
-import {TipoModeloType, TIPOS_MODELO} from './domain/Modelos';
+import '@/assets/styles/rodape.css';
+import {opcoesModelos, TipoModeloType, TIPOS_MODELO} from './domain/Modelos';
 
 const {usuarioLogado} = storeToRefs(useUsuarioStore());
-const {roteiroProposicao, roteiroPresidente} = storeToRefs(useModeloStore());
+const {roteiroProposicao, roteiroPresidente, roteiroProcedimental} = storeToRefs(useModeloStore());
 const {$reset} = useModeloStore();
 
 const tipoModeloSelecionado = ref<TipoModeloType | null>(null);
 
 const proposicaoModeloForm = useTemplateRef('proposicaoModeloForm');
 const roteiroModeloForm = useTemplateRef('roteiroModeloForm');
+const procedimentalModeloForm = useTemplateRef('procedimentalModeloForm');
 
 const salvarModelo = (): void => {
   if (proposicaoModeloForm.value) proposicaoModeloForm.value?.salvarModelo();
   else if (roteiroModeloForm.value) roteiroModeloForm.value?.salvarModelo();
+  else if (procedimentalModeloForm.value) procedimentalModeloForm.value?.salvarModelo();
 };
 
 watch(tipoModeloSelecionado, (novoValor, oldValor) => {
@@ -64,16 +67,7 @@ onUnmounted(() => {
                   <ModeloSelect
                     id="tipo-modelo"
                     v-model="tipoModeloSelecionado"
-                    :options="[
-                      {
-                        text: TIPOS_MODELO.ROTEIRO_PRESIDENTE.text,
-                        value: TIPOS_MODELO.ROTEIRO_PRESIDENTE.value,
-                      },
-                      {
-                        text: TIPOS_MODELO.PROPOSICAO.text,
-                        value: TIPOS_MODELO.PROPOSICAO.value,
-                      },
-                    ]"
+                    :options="opcoesModelos"
                     label="Selecione o tipo de modelo:"
                   />
                 </div>
@@ -94,6 +88,12 @@ onUnmounted(() => {
             "
             ref="roteiroModeloForm"
             v-model="roteiroPresidente"
+          />
+
+          <ProcedimentalModelo
+            v-if="tipoModeloSelecionado === TIPOS_MODELO.PROCEDIMENTAL.value"
+            ref="procedimentalModeloForm"
+            v-model="roteiroProcedimental"
           />
 
           <div class="footer-spacer" />

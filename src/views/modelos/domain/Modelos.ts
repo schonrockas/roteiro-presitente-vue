@@ -4,7 +4,14 @@ export const TIPOS_MODELO = {
     text: 'Roteiro de fases da Reunião',
   },
   PROPOSICAO: {value: 'PROPOSICAO', text: 'Proposição'},
+  PROCEDIMENTAL: {value: 'PROCEDIMENTAL', text: 'Procedimental'},
 } as const;
 
 export type TipoModeloType =
   (typeof TIPOS_MODELO)[keyof typeof TIPOS_MODELO]['value'];
+
+
+export const opcoesModelos = Object.values(TIPOS_MODELO).map(tipo => ({
+  text: tipo.text,
+  value: tipo.value,
+}));
