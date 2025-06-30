@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import {defineModel} from 'vue';
 import CollapseWrapper from '@/components/CollapseWrapper.vue';
-import SecaoDocumento from '@/components/SecaoDocumento.vue';
-import {useEstadoEdicaoSimultanea} from '@/composables/useEstadoEdicaoSimultanea';
+import DestaqueForm from './DestaqueForm.vue';
 import {RoteiroDestaques} from '@/views/ordemDia/types/Procedimental';
 import {Orador} from '@/views/orador/types/Orador';
 import {useScrollingStore} from '@/stores/useScrollingStore';
@@ -33,24 +32,9 @@ export interface DestaquesEmits {
 
 const emit = defineEmits<DestaquesEmits>();
 
-const emitirAtualizacao = (indexProcedimental, uuid, valor): void => {
-  emit('mudancaItemProcedimental', {indexProcedimental, uuid, valor});
+const updateDestaque = (index: number, value: RoteiroDestaques): void => {
+  destaques.value[index] = value;
 };
-
-const emitirAvancarSlide = (uuidSecaoRoteiro: string): void => {
-  emit('apresentarSecao', {uuidSecaoRoteiro});
-};
-
-// const obterOradoresDoDestaque = (labelDestaque: string): Orador[] => {
-//   if (props.oradores && props.oradores.length > 0) {
-//     return props.oradores.filter((orador) =>
-//       labelDestaque.includes(orador.nomeDestaque)
-//     );
-//   }
-//   return [];
-// };
-
-const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 const {isIdSelected} = useScrollingStore();
 </script>
@@ -65,111 +49,24 @@ const {isIdSelected} = useScrollingStore();
     :is-rascunho="false"
     :abrir-collapse="
       uuidSecaoRoteiroEmApresentacao?.includes(destaqueRoteiro.uuid) ||
-      isIdSelected(destaqueRoteiro.uuid)
+        isIdSelected(destaqueRoteiro.uuid)
     "
     :label="`${destaqueRoteiro.titulo}`"
   >
     <template #conteudo>
       <div class="collapse-content">
-        <SecaoDocumento
-          v-show="destaqueRoteiro.votacaoNominal?.isVisivel"
-          :id="destaqueRoteiro.votacaoNominal?.uuid"
-          v-model="destaqueRoteiro.votacaoNominal"
-          titulo="Anúncio"
-          :is-apresentando="
-            uuidSecaoRoteiroEmApresentacao === destaqueRoteiro.votacaoNominal?.uuid
-          "
-          :msg-edicao="
-            estadoSecoesRoteiro.get(destaqueRoteiro.votacaoNominal.uuid)?.msgEdicao
-          "
-          :em-edicao="
-            estadoSecoesRoteiro.get(destaqueRoteiro.votacaoNominal.uuid)?.emEdicao
-          "
-          @keyup="
-            () =>
-              emitirAtualizacao(
-                index,
-                destaqueRoteiro.votacaoNominal?.uuid,
-                destaqueRoteiro.votacaoNominal?.valor
-              )
-          "
-          @apresentar-secao="
-            () => emitirAvancarSlide(destaqueRoteiro.votacaoNominal?.uuid)
-          "
+        <DestaqueForm
+          :model-value="destaqueRoteiro"
+          :uuid-secao-roteiro-em-apresentacao="uuidSecaoRoteiroEmApresentacao"
+          :oradores="oradores"
+          :cod-roteiro="codRoteiro"
+          :cod-proposicao="codProposicao"
+          :index="index"
+          @update:model-value="(value) => updateDestaque(index, value)"
+          @mudanca-item-procedimental="(payload) => emit('mudancaItemProcedimental', payload)"
           @blur="emit('blur')"
-        />
-
-        <SecaoDocumento
-          v-show="destaqueRoteiro.conteudo.isVisivel"
-          :id="destaqueRoteiro.conteudo?.uuid"
-          v-model="destaqueRoteiro.conteudo"
-          titulo="Conteúdo"
-          :is-apresentando="
-            uuidSecaoRoteiroEmApresentacao ===
-            destaqueRoteiro.conteudo?.uuid
-          "
-          :msg-edicao="
-            estadoSecoesRoteiro.get(destaqueRoteiro.conteudo?.uuid)
-              ?.msgEdicao
-          "
-          :em-edicao="
-            estadoSecoesRoteiro.get(destaqueRoteiro.conteudo?.uuid)
-              ?.emEdicao
-          "
-          @keyup="
-            () =>
-              emitirAtualizacao(
-                index,
-                destaqueRoteiro.conteudo?.uuid,
-                destaqueRoteiro.conteudo?.valor
-              )
-          "
-          @apresentar-secao="
-            () => emitirAvancarSlide(destaqueRoteiro.conteudo?.uuid)
-          "
-          @blur="emit('blur')"
-        />
-
-<!--        <Oradores-->
-<!--          class="mt-2"-->
-<!--          :oradores="obterOradoresDoDestaque(destaqueRoteiro.titulo)"-->
-<!--          :is-apresentando="-->
-<!--            uuidSecaoRoteiroEmApresentacao ===-->
-<!--            destaqueRoteiro.encaminhamento.uuid-->
-<!--          "-->
-<!--          :is-destaques="true"-->
-<!--          :label-destaque="destaqueRoteiro.titulo"-->
-<!--          :tipo-lista-orador="TipoListaOrador.DESTAQUES"-->
-<!--          :cod-proposicao="codProposicao"-->
-<!--          @atualizar-oradores="(payload) => emit('atualizarOradores', payload)"-->
-<!--        />-->
-        <SecaoDocumento
-          v-show="destaqueRoteiro.votacao.isVisivel"
-          :id="destaqueRoteiro.votacao.uuid"
-          v-model="destaqueRoteiro.votacao"
-          titulo="Votação"
-          :is-apresentando="
-            uuidSecaoRoteiroEmApresentacao === destaqueRoteiro.votacao.uuid
-          "
-          :msg-edicao="
-            estadoSecoesRoteiro.get(destaqueRoteiro.votacao.uuid)?.msgEdicao
-          "
-          :em-edicao="
-            estadoSecoesRoteiro.get(destaqueRoteiro.votacao.uuid)?.emEdicao
-          "
-          :is-votacao="true"
-          @keyup="
-            () =>
-              emitirAtualizacao(
-                index,
-                destaqueRoteiro.votacao.uuid,
-                destaqueRoteiro.votacao.valor
-              )
-          "
-          @apresentar-secao="
-            () => emitirAvancarSlide(destaqueRoteiro.votacao.uuid)
-          "
-          @blur="emit('blur')"
+          @atualizar-oradores="(payload) => emit('atualizarOradores', payload)"
+          @apresentar-secao="(payload) => emit('apresentarSecao', payload)"
         />
       </div>
     </template>

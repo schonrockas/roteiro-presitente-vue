@@ -10,9 +10,10 @@ import ProcedimentalModelo from './ProcedimentalModelo.vue';
 import ModeloSelect from './components/ModelosSelect.vue';
 import '@/assets/styles/rodape.css';
 import {opcoesModelos, TipoModeloType, TIPOS_MODELO} from './domain/Modelos';
+import DestaquesModelo from '@/views/modelos/DestaquesModelo.vue';
 
 const {usuarioLogado} = storeToRefs(useUsuarioStore());
-const {roteiroProposicao, roteiroPresidente, roteiroProcedimental} = storeToRefs(useModeloStore());
+const {roteiroProposicao, roteiroPresidente, roteiroProcedimental, roteiroDestaques} = storeToRefs(useModeloStore());
 const {$reset} = useModeloStore();
 
 const tipoModeloSelecionado = ref<TipoModeloType | null>(null);
@@ -20,11 +21,13 @@ const tipoModeloSelecionado = ref<TipoModeloType | null>(null);
 const proposicaoModeloForm = useTemplateRef('proposicaoModeloForm');
 const roteiroModeloForm = useTemplateRef('roteiroModeloForm');
 const procedimentalModeloForm = useTemplateRef('procedimentalModeloForm');
+const destaquesModeloForm = useTemplateRef('destaquesModeloForm');
 
 const salvarModelo = (): void => {
   if (proposicaoModeloForm.value) proposicaoModeloForm.value?.salvarModelo();
   else if (roteiroModeloForm.value) roteiroModeloForm.value?.salvarModelo();
   else if (procedimentalModeloForm.value) procedimentalModeloForm.value?.salvarModelo();
+  else if (destaquesModeloForm.value) destaquesModeloForm.value?.salvarModelo();
 };
 
 watch(tipoModeloSelecionado, (novoValor, oldValor) => {
@@ -94,6 +97,12 @@ onUnmounted(() => {
             v-if="tipoModeloSelecionado === TIPOS_MODELO.PROCEDIMENTAL.value"
             ref="procedimentalModeloForm"
             v-model="roteiroProcedimental"
+          />
+
+          <DestaquesModelo
+            v-if="tipoModeloSelecionado === TIPOS_MODELO.DESTAQUES.value"
+            ref="destaquesModeloForm"
+            v-model="roteiroDestaques"
           />
 
           <div class="footer-spacer" />

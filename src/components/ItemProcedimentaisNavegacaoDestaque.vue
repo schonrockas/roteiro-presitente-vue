@@ -6,7 +6,7 @@ import LinkGroup from '@/components/LinkGroup.vue';
 import VisibilidadeElemento from '@/components/VisibilidadeElemento.vue';
 import OptionsItemMenu from '@/components/OptionsItemMenu.vue';
 import LinkMenuLateral from '@/components/LinkMenuLateral.vue';
-import ItemMenuNavegacao from '@/components/ItemMenuNavegacao.vue';
+import DestaqueNavegacao from '@/components/DestaqueNavegacao.vue';
 import {ref} from 'vue';
 
 export interface ItemProcedimentaisNavegacaoDestaqueProps {
@@ -27,8 +27,12 @@ const roteiros = defineModel<RoteiroDestaques[]>({
 
 function handleOrdemPai(novoValor: boolean, roteiro: RoteiroDestaques): void {
   roteiro.isVisivel = novoValor;
-  roteiro.conteudo.isVisivel = novoValor;
-  roteiro.votacao.isVisivel = novoValor;
+  if (roteiro.conteudo) {
+    roteiro.conteudo.isVisivel = novoValor;
+  }
+  if (roteiro.votacao) {
+    roteiro.votacao.isVisivel = novoValor;
+  }
 }
 const linkRef = ref<HTMLElement | null>(null);
 
@@ -112,61 +116,12 @@ const updateVisibility = (obj: RoteiroDestaques, novoValor: boolean): void => {
             </div>
           </template>
           <div style="padding-left: 20px">
-            <ItemMenuNavegacao
-              :id="roteiro.votacaoNominal.uuid"
-              v-model="roteiro.votacaoNominal.isVisivel"
-              :is-apresentando="
-              roteiro === roteiro.votacaoNominal.uuid
-            "
-              :enable-collapse="false"
-              :titulo="roteiro.votacaoNominal.titulo"
-              :ancora="roteiro.votacaoNominal.uuid"
-              @apresentar-secao="
-              () =>
-                emit('apresentarSecao', {
-                  uuid: roteiro.votacaoNominal.uuid,
-                })
-            "
-              @acordar-pai="handleAcordarPai"
-            />
-
-            <ItemMenuNavegacao
-              :id="roteiro.conteudo.uuid"
-              v-model="roteiro.conteudo.isVisivel"
-              :is-apresentando="
-              uuidSecaoRoteiroEmApresentacao ===
-                roteiro.conteudo.uuid
-            "
-              :enable-collapse="false"
-              :titulo="roteiro.conteudo.titulo"
-              :ancora="roteiro.conteudo.uuid"
-              @apresentar-secao="
-              () =>
-                emit('apresentarSecao', {
-                  uuid: roteiro.conteudo.uuid,
-                })
-            "
-              @acordar-pai="handleAcordarPai"
-            />
-
-
-            <ItemMenuNavegacao
-              :id="roteiro.votacao.uuid"
-              v-model="roteiro.votacao.isVisivel"
-              :is-apresentando="
-              uuidSecaoRoteiroEmApresentacao === roteiro.votacao.uuid
-            "
-              :enable-collapse="false"
-              titulo="Votação"
-              :ancora="roteiro.votacao.uuid"
-              @apresentar-secao="
-              () =>
-                emit('apresentarSecao', {
-                  uuid: roteiro.votacao.uuid,
-                })
-            "
-              @acordar-pai="handleAcordarPai"
-            />
+            <DestaqueNavegacao
+              v-model="roteiros[indexRoteiro]"
+              :uuid-secao-roteiro-em-apresentacao="props.uuidSecaoRoteiroEmApresentacao"
+              @apresentar-secao="emit('apresentarSecao', $event)"
+              @acordar-pai="handleAcordarPai(roteiro)"
+          />
           </div>
         </LinkGroup>
       </div>

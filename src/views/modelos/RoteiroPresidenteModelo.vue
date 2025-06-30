@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onBeforeUnmount, onMounted, watch} from 'vue';
+import {onMounted, watch} from 'vue';
 import {BSpinner} from 'bootstrap-vue-next';
 import RoteiroForm from '@/views/roteiro/components/RoteiroForm.vue';
 import {storeToRefs} from 'pinia';
@@ -51,9 +51,6 @@ watch(
   }
 );
 
-onBeforeUnmount(() => {
-  roteiroPresidente.value = null;
-});
 </script>
 
 <template>

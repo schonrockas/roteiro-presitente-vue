@@ -11,9 +11,10 @@ import {storeToRefs} from 'pinia';
 import roteiroService from '@/views/roteiro/service/roteiroService';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import ItemProcedimentaisNavegacao from '@/components/ItemProcedimentaisNavegacao.vue';
+import DestaqueNavegacao from '@/components/DestaqueNavegacao.vue';
 
 const store = useRoteiroStore();
-const {roteiroProposicao, roteiroPresidente, roteiroProcedimental} = storeToRefs(useModeloStore());
+const {roteiroProposicao, roteiroPresidente, roteiroProcedimental, roteiroDestaques} = storeToRefs(useModeloStore());
 
 const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
   useHandleApresentacao(store.roteiroEmEdicao);
@@ -159,6 +160,12 @@ watch(
               :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
               :enable-collapse="false"
               titulo="Modelo"/>
+          </li>
+
+          <li v-if="roteiroDestaques && roteiroDestaques.isVisivel">
+            <DestaqueNavegacao
+               v-model="roteiroDestaques"
+            />
           </li>
         </ul>
       </div>

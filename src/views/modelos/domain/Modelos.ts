@@ -5,6 +5,7 @@ export const TIPOS_MODELO = {
   },
   PROPOSICAO: {value: 'PROPOSICAO', text: 'Proposição'},
   PROCEDIMENTAL: {value: 'PROCEDIMENTAL', text: 'Procedimental'},
+  DESTAQUES: {value: 'DESTAQUES', text: 'Destaques'},
 } as const;
 
 export type TipoModeloType =
