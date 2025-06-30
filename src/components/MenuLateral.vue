@@ -153,7 +153,7 @@ watch(
             />
           </li>
 
-          <li v-if="roteiroProcedimental.isVisivel">
+          <li v-if="roteiroProcedimental && roteiroProcedimental.isVisivel">
             <ItemProcedimentaisNavegacao
               v-model="roteiroProcedimental"
               :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
