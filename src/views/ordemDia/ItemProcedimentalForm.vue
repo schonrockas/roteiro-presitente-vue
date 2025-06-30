@@ -7,6 +7,9 @@ import {BTable} from 'bootstrap-vue-next';
 import Oradores from '@/views/orador/Oradores.vue';
 import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {onMounted, ref, watch} from 'vue';
+import {
+  PROCEDURAL_PLACEHOLDER_VALUES,
+} from '@/views/modelos/domain/ProcedimentalPlaceholders';
 
 export interface ItemProcedimentalFormProps {
   uuidSecaoRoteiro?: string;
@@ -55,6 +58,20 @@ const emitirAtualizacao = (uuidSecaoRoteiro: string, valor: string): void => {
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
+  // Handle ${autores} placeholder replacement
+  const replaceAutoresValue = `Autores: ${nomeAutor}`;
+
+  if (texto.includes(PROCEDURAL_PLACEHOLDER_VALUES.autores)) {
+    return texto.replace(PROCEDURAL_PLACEHOLDER_VALUES.autores, replaceAutoresValue);
+  }
+
+  // Handle existing "Autores: " prefix replacement
+  const regexAutores = /Autores:\s+([^\n\r]*)/g;
+  if (regexAutores.test(texto)) {
+    return texto.replace(regexAutores, replaceAutoresValue);
+  }
+
+  // Handle existing patterns (do(a) and Autor:)
   const regexLocalAutor = /(do\(a\)|Autor:)\s+([^\s]+(?:\s+[^\s]+)*)/g;
 
   return texto.replace(regexLocalAutor, (match, p1, p2) => {
@@ -172,42 +189,9 @@ onMounted(() => {
 
 <template>
   <div class="item-procedimental-form">
-    <!-- Anúncio Section -->
-    <SecaoDocumento
-      v-if="roteiroProcedimental.anuncio"
-      v-show="roteiroProcedimental.anuncio.isVisivel"
-      :id="roteiroProcedimental.anuncio.uuid"
-      v-model="roteiroProcedimental.anuncio"
-      titulo="Anúncio"
-      :is-apresentando="
-        uuidSecaoRoteiro === roteiroProcedimental.anuncio.uuid
-      "
-      :msg-edicao="
-        estadoSecoesRoteiro.get(roteiroProcedimental.anuncio.uuid)
-          ?.msgEdicao
-      "
-      :em-edicao="
-        estadoSecoesRoteiro.get(roteiroProcedimental.anuncio.uuid)?.emEdicao
-      "
-      @keyup="
-        () =>
-          emitirAtualizacao(
-            roteiroProcedimental.anuncio.uuid,
-            roteiroProcedimental.anuncio.valor
-          )
-      "
-      @apresentar-secao="
-        () =>
-          enviarMensagemAvancarSlide({
-            uuidSecaoRoteiro: roteiroProcedimental.anuncio.uuid,
-          })
-      "
-      @blur="emit('blur')"
-    />
 
-    <!-- Author Selection Section -->
     <div
-      v-if="showAutorSelection && !isModelo"
+      v-if="showAutorSelection && !isModelo && roteiroProcedimental.autores.length > 1"
       class="author-selection-section"
     >
       <label
@@ -238,6 +222,42 @@ onMounted(() => {
         @row-unselected="onRowSelected"
       />
     </div>
+    <!-- Anúncio Section -->
+    <SecaoDocumento
+      v-if="roteiroProcedimental.anuncio"
+      v-show="roteiroProcedimental.anuncio.isVisivel"
+      :id="roteiroProcedimental.anuncio.uuid"
+      v-model="roteiroProcedimental.anuncio"
+      titulo="Anúncio"
+      :titulo-editavel="isModelo"
+      :is-apresentando="
+        uuidSecaoRoteiro === roteiroProcedimental.anuncio.uuid
+      "
+      :msg-edicao="
+        estadoSecoesRoteiro.get(roteiroProcedimental.anuncio.uuid)
+          ?.msgEdicao
+      "
+      :em-edicao="
+        estadoSecoesRoteiro.get(roteiroProcedimental.anuncio.uuid)?.emEdicao
+      "
+      @keyup="
+        () =>
+          emitirAtualizacao(
+            roteiroProcedimental.anuncio.uuid,
+            roteiroProcedimental.anuncio.valor
+          )
+      "
+      @apresentar-secao="
+        () =>
+          enviarMensagemAvancarSlide({
+            uuidSecaoRoteiro: roteiroProcedimental.anuncio.uuid,
+          })
+      "
+      @blur="emit('blur')"
+    />
+
+
+
 
     <!-- Encaminhamento Section -->
     <SecaoDocumento
@@ -246,6 +266,7 @@ onMounted(() => {
       :id="roteiroProcedimental.encaminhamento.uuid"
       v-model="roteiroProcedimental.encaminhamento"
       titulo="Encaminhamento"
+      :titulo-editavel="isModelo"
       :is-apresentando="
         uuidSecaoRoteiro === roteiroProcedimental.encaminhamento.uuid
       "
@@ -294,6 +315,7 @@ onMounted(() => {
       v-model="roteiroProcedimental.orientacaoBancada"
       :ancora="roteiroProcedimental.orientacaoBancada.uuid"
       titulo="Orientação de Bancada"
+      :titulo-editavel="isModelo"
       :is-apresentando="
         uuidSecaoRoteiro === roteiroProcedimental.orientacaoBancada.uuid
       "
@@ -328,6 +350,7 @@ onMounted(() => {
       :id="roteiroProcedimental.votacao.uuid"
       v-model="roteiroProcedimental.votacao"
       titulo="Votação"
+      :titulo-editavel="isModelo"
       :is-votacao="true"
       :is-apresentando="
         uuidSecaoRoteiro === roteiroProcedimental.votacao.uuid

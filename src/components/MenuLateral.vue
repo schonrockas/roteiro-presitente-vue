@@ -10,9 +10,10 @@ import FullScreenLoader from '@/components/FullScreenLoader.vue';
 import {storeToRefs} from 'pinia';
 import roteiroService from '@/views/roteiro/service/roteiroService';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
+import ItemProcedimentaisNavegacao from '@/components/ItemProcedimentaisNavegacao.vue';
 
 const store = useRoteiroStore();
-const {roteiroProposicao, roteiroPresidente} = storeToRefs(useModeloStore());
+const {roteiroProposicao, roteiroPresidente, roteiroProcedimental} = storeToRefs(useModeloStore());
 
 const {secaoRoteiroEmApresentacao, enviarMensagemAvancarSlide} =
   useHandleApresentacao(store.roteiroEmEdicao);
@@ -150,6 +151,14 @@ watch(
               v-model="roteiroProposicao"
               :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
             />
+          </li>
+
+          <li v-if="roteiroProcedimental.isVisivel">
+            <ItemProcedimentaisNavegacao
+              v-model="roteiroProcedimental"
+              :uuid-secao-em-apresentacao="secaoRoteiroEmApresentacao"
+              :enable-collapse="false"
+              titulo="Modelo"/>
           </li>
         </ul>
       </div>
