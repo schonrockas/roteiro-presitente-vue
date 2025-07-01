@@ -10,7 +10,16 @@ export interface DestaqueFormProps {
   codRoteiro?: string;
   codProposicao?: number;
   index: number;
+  isModelo?: boolean;
 }
+
+const props = withDefaults(defineProps<DestaqueFormProps>(), {
+  uuidSecaoRoteiroEmApresentacao: '',
+  oradores: () => [],
+  codRoteiro: '',
+  codProposicao: 0,
+  isModelo: false,
+});
 
 export type DestaqueUpdateMsg = {
   indexProcedimental: number;
@@ -25,7 +34,6 @@ export interface DestaqueFormEmits {
   (event: 'apresentarSecao', payload: {uuidSecaoRoteiro: string}): void;
 }
 
-const props = defineProps<DestaqueFormProps>();
 
 const destaqueRoteiro = defineModel<RoteiroDestaques>({
   required: true,
@@ -66,6 +74,7 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
       :em-edicao="
         estadoSecoesRoteiro.get(destaqueRoteiro.votacaoNominal.uuid)?.emEdicao
       "
+      :titulo-editavel="isModelo"
       @keyup="
         () =>
           emitirAtualizacao(
@@ -95,6 +104,7 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
       :em-edicao="
         estadoSecoesRoteiro.get(destaqueRoteiro.conteudo.uuid)?.emEdicao
       "
+      :titulo-editavel="isModelo"
       @keyup="
         () =>
           emitirAtualizacao(
@@ -142,6 +152,7 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
         estadoSecoesRoteiro.get(destaqueRoteiro.votacao.uuid)?.emEdicao
       "
       :is-votacao="true"
+      :titulo-editavel="isModelo"
       @keyup="
         () =>
           emitirAtualizacao(

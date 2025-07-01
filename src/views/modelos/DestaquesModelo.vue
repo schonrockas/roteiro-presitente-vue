@@ -66,6 +66,7 @@ defineExpose({
           <DestaqueForm
             v-model="roteiroDestaques"
             :index="0"
+            :is-modelo="true"
           />
         </div>
       </CollapsibleCard>

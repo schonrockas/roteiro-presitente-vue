@@ -2,48 +2,28 @@ import {Placeholder} from '../types';
 
 export const destaquesPlaceholders: Placeholder[] = [
   {
-    placeholder: '${numeroDestaque}',
+    placeholder: '${numero}',
     description: 'Será substituído pelo número do destaque',
     examples: '1\n2\n3',
   },
   {
-    placeholder: '${tituloDestaque}',
-    description: 'Será substituído pelo título do destaque',
-    examples: 'DESTAQUE Nº 1\nDESTAQUE Nº 2 DO ART. 5º\nDESTAQUE SUPRESSIVO',
+    placeholder: '${lideranca}',
+    description: 'Será substituído pelo partido ou bloco parlamentar que propôs o destaque.',
+    examples: 'PL, Federação Brasil da Esperança - Fe Brasil, UNIÃO, PP, PSD, REPUBLICANOS, MDB, PDT, Federação PSDB CIDADANIA, PSB, PODE\nNOVO\nPT\nPSOL',
   },
   {
-    placeholder: '${autorDestaque}',
-    description: 'Será substituído pelo nome do autor do destaque',
+    placeholder: '${autorComplemento}',
+    description: 'Será substituído pelo nome do lider do partido ou do bloco que propôs o destaque.',
     examples: 'FULANO DE TAL\nCICLANO DE TAL\nBELTRANO DE TAL',
   },
   {
-    placeholder: '${partidoAutorDestaque}',
-    description: 'Será substituído pelo partido do autor do destaque',
-    examples: 'PT\nPSDB\nPL',
+    placeholder: '${descricao}',
+    description: 'Será substituído pela descrição do destaque (descricaoAutorAcessoria)',
+    examples: 'Destaque da emenda de plenário nº 1.\nDestaque para Votação em Separado do §1º do art. 4º do substitutivo, apresentado ao PL 2583/2020\nDestaque de Preferência do projeto original',
   },
   {
-    placeholder: '${ufAutorDestaque}',
-    description: 'Será substituído pela UF do autor do destaque',
-    examples: 'SP\nRJ\nMG',
-  },
-  {
-    placeholder: '${conteudoDestaque}',
-    description: 'Será substituído pelo conteúdo/texto do destaque',
-    examples: 'Supressão do art. 5º\nAlteração do inciso II do art. 3º\nInclusão de parágrafo único',
-  },
-  {
-    placeholder: '${resultadoVotacao}',
-    description: 'Será substituído pelo resultado da votação do destaque',
-    examples: 'APROVADO\nREJEITADO\nPREJUDICADO',
-  },
-  {
-    placeholder: '${tipoDestaque}',
-    description: 'Será substituído pelo tipo do destaque',
-    examples: 'SUPRESSIVO\nSUBSTITUTIVO\nMODIFICATIVO\nADITIVO',
-  },
-  {
-    placeholder: '${dispositivoDestaque}',
-    description: 'Será substituído pelo dispositivo objeto do destaque',
-    examples: 'art. 5º\ninciso II do art. 3º\nparágrafo único do art. 10',
-  },
+    placeholder: '${turno}',
+    description: 'Será substituído pela informação do turno da proposição',
+    examples: '1º Turno/Turno Único\ninciso II do art. 3º\nparágrafo único do art. 10',
+  }
 ];
