@@ -1,22 +1,24 @@
-import {ref, Ref} from 'vue';
+import {ref, Ref, watch, WatchStopHandle} from 'vue';
 import axios, {tratarErroPadrao} from '@/plugins/axios';
 import {useCustomToast} from '@/utils/messageToast';
 import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import {RoteiroDestaques} from '@/views/ordemDia/types/Procedimental';
+import {storeToRefs} from 'pinia';
 
 interface UseDestaquesModeloApiReturn {
   processando: Ref<boolean>;
   obterModeloRoteiro: () => Promise<void>;
   salvarModelo: () => Promise<void>;
+  stopWatch: () => void;
 }
 
 export const useDestaquesModeloApi = (roteiroDestaques: Ref<RoteiroDestaques>): UseDestaquesModeloApiReturn => {
   const processando = ref(false);
   const msg = useCustomToast();
-  const {usuarioLogado} = useUsuarioStore();
+  const {usuarioLogado} = storeToRefs(useUsuarioStore());
 
   const obterModeloRoteiro = async (): Promise<void> => {
-    if (!usuarioLogado?.getPerfilAtivo()) {
+    if (!usuarioLogado.value?.getPerfilAtivo()) {
       msg.showError('Erro ao obter perfil do usuário.');
       return;
     }
@@ -24,7 +26,7 @@ export const useDestaquesModeloApi = (roteiroDestaques: Ref<RoteiroDestaques>): 
     try {
       processando.value = true;
       const {data} = await axios.get<RoteiroDestaques>(
-        `/v1/modelo/orgao/${usuarioLogado.getPerfilAtivo()}/destaques`
+        `/v1/modelo/orgao/${usuarioLogado.value?.getPerfilAtivo()}/destaques`
       );
 
       if (data) {
@@ -41,7 +43,7 @@ export const useDestaquesModeloApi = (roteiroDestaques: Ref<RoteiroDestaques>): 
   };
 
   const salvarModelo = async (): Promise<void> => {
-    if (!usuarioLogado?.getPerfilAtivo()) {
+    if (!usuarioLogado.value?.getPerfilAtivo()) {
       msg.showError('Erro ao obter perfil do usuário.');
       return;
     }
@@ -54,7 +56,7 @@ export const useDestaquesModeloApi = (roteiroDestaques: Ref<RoteiroDestaques>): 
     try {
       processando.value = true;
       await axios.post(
-        `/v1/modelo/orgao/${usuarioLogado.getPerfilAtivo()}/destaques`,
+        `/v1/modelo/orgao/${usuarioLogado.value?.getPerfilAtivo()}/destaques`,
         roteiroDestaques.value
       );
       msg.showSuccess('Modelo salvo com sucesso!');
@@ -65,9 +67,22 @@ export const useDestaquesModeloApi = (roteiroDestaques: Ref<RoteiroDestaques>): 
     }
   };
 
+  const stopHandle: WatchStopHandle = watch(
+    () => usuarioLogado.value?.getPerfilAtivo(),
+    () => {
+        obterModeloRoteiro();
+      }
+
+  );
+
+  // Retorna a função para parar o watch
+  const stopWatch = (): void => stopHandle();
+
+
   return {
     processando,
     obterModeloRoteiro,
     salvarModelo,
+    stopWatch
   };
 };
