@@ -58,21 +58,20 @@ const emitirAtualizacao = (uuidSecaoRoteiro: string, valor: string): void => {
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
-  // Handle ${autores} placeholder replacement
-  const replaceAutoresValue = `Autores: ${nomeAutor}`;
+  const replaceAutoresValue = `AUTORES: ${nomeAutor.toUpperCase()}`;
 
   if (texto.includes(PROCEDURAL_PLACEHOLDER_VALUES.autores)) {
-    return texto.replace(PROCEDURAL_PLACEHOLDER_VALUES.autores, replaceAutoresValue);
+    return texto.replace(new RegExp(PROCEDURAL_PLACEHOLDER_VALUES.autores, 'gi'), replaceAutoresValue);
   }
 
   // Handle existing "Autores: " prefix replacement
-  const regexAutores = /Autores:\s+([^\n\r]*)/g;
+  const regexAutores = /AUTORES:\s+([^\n\r]*)/g;
   if (regexAutores.test(texto)) {
     return texto.replace(regexAutores, replaceAutoresValue);
   }
 
   // Handle existing patterns (do(a) and Autor:)
-  const regexLocalAutor = /(do\(a\)|Autor:)\s+([^\s]+(?:\s+[^\s]+)*)/g;
+  const regexLocalAutor = /(do\(a\)|AUTOR:)\s+([^\s]+(?:\s+[^\s]+)*)/g;
 
   return texto.replace(regexLocalAutor, (match, p1, p2) => {
     if (p2 !== nomeAutor) {

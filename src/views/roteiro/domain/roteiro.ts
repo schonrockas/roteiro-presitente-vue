@@ -247,19 +247,19 @@ export default class RoteiroPresidente {
         switch (placeholder.placeholder) {
           case '${numeroReuniao}':
             valor = valor.replace(
-              new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
+              new RegExp(escapeRegExp(placeholder.placeholder), 'gi'),
               String(reuniao.numero)
             );
             break;
           case '${tituloReuniao}':
             valor = valor.replace(
-              new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
+              new RegExp(escapeRegExp(placeholder.placeholder), 'gi'),
               reuniao.titulo
             );
             break;
           case '${dataReuniao}':
             valor = valor.replace(
-              new RegExp(escapeRegExp(placeholder.placeholder), 'g'),
+              new RegExp(escapeRegExp(placeholder.placeholder), 'gi'),
               reuniao.tituloDataToString
             );
             break;
