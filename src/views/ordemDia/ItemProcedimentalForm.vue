@@ -10,6 +10,7 @@ import {onMounted, ref, watch} from 'vue';
 import {
   PROCEDURAL_PLACEHOLDER_VALUES,
 } from '@/views/modelos/domain/ProcedimentalPlaceholders';
+import RegexService from '@/utils/regexService';
 
 export interface ItemProcedimentalFormProps {
   uuidSecaoRoteiro?: string;
@@ -60,18 +61,18 @@ const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
   const replaceAutoresValue = `AUTORES: ${nomeAutor.toUpperCase()}`;
 
-  if (texto.includes(PROCEDURAL_PLACEHOLDER_VALUES.autores)) {
-    return texto.replace(new RegExp(PROCEDURAL_PLACEHOLDER_VALUES.autores, 'gi'), replaceAutoresValue);
+  if (texto.toUpperCase().includes(PROCEDURAL_PLACEHOLDER_VALUES.autores.toUpperCase())) {
+    return texto.replace(new RegExp(RegexService.escapeRegExp(PROCEDURAL_PLACEHOLDER_VALUES.autores), 'gi'), replaceAutoresValue);
   }
 
   // Handle existing "Autores: " prefix replacement
-  const regexAutores = /AUTORES:\s+([^\n\r]*)/g;
+  const regexAutores = /AUTORES:\s+([^\n\r]*)/gi;
   if (regexAutores.test(texto)) {
     return texto.replace(regexAutores, replaceAutoresValue);
   }
 
   // Handle existing patterns (do(a) and Autor:)
-  const regexLocalAutor = /(do\(a\)|AUTOR:)\s+([^\s]+(?:\s+[^\s]+)*)/g;
+  const regexLocalAutor = /(do\(a\)|AUTOR:)\s+([^\s]+(?:\s+[^\s]+)*)/gi;
 
   return texto.replace(regexLocalAutor, (match, p1, p2) => {
     if (p2 !== nomeAutor) {
@@ -147,12 +148,13 @@ const onRowSelected = (nomeAutor: string, manterCheckbox = false): void => {
 };
 
 watch(
-  () => roteiroProcedimental.value?.autores,
-  (novoValor) => {
-    if (novoValor?.length === 1) {
-      onRowSelected(roteiroProcedimental.value.autores[0]);
+  () => roteiroProcedimental.value.autores,
+  (novosAutores) => {
+    if (novosAutores?.length === 1) {
+      onRowSelected(novosAutores[0]);
     }
-  }
+  },
+  { deep: true }
 );
 
 onMounted(() => {
@@ -161,27 +163,7 @@ onMounted(() => {
     roteiroProcedimental.value.autores.length === 1
   ) {
     const nomeAutor = roteiroProcedimental.value.autores[0];
-
-    if (roteiroProcedimental.value.encaminhamento) {
-      roteiroProcedimental.value.encaminhamento.valor = incluirNomeAutor(
-        roteiroProcedimental.value.encaminhamento.valor,
-        nomeAutor
-      );
-    }
-
-    if (roteiroProcedimental.value.votacao) {
-      roteiroProcedimental.value.votacao.valor = incluirNomeAutor(
-        roteiroProcedimental.value.votacao.valor,
-        nomeAutor
-      );
-    }
-
-    if (roteiroProcedimental.value.anuncio) {
-      roteiroProcedimental.value.anuncio.valor = incluirNomeAutor(
-        roteiroProcedimental.value.anuncio.valor,
-        nomeAutor
-      );
-    }
+    onRowSelected(nomeAutor);
   }
 });
 </script>

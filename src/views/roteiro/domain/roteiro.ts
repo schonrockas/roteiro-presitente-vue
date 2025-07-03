@@ -17,6 +17,7 @@ import {
   ProposicaoInvertidaDTO,
 } from '@/views/ordemDia/services/ProcedimentalService';
 import {SelectOption} from '@/components/AutocompleteAsync.vue';
+import RegexService from '@/utils/regexService';
 
 //TODO [vhsn] apagar classe orgão.
 export class Orgao {
@@ -247,19 +248,19 @@ export default class RoteiroPresidente {
         switch (placeholder.placeholder) {
           case '${numeroReuniao}':
             valor = valor.replace(
-              new RegExp(escapeRegExp(placeholder.placeholder), 'gi'),
+              new RegExp(RegexService.escapeRegExp(placeholder.placeholder), 'gi'),
               String(reuniao.numero)
             );
             break;
           case '${tituloReuniao}':
             valor = valor.replace(
-              new RegExp(escapeRegExp(placeholder.placeholder), 'gi'),
+              new RegExp(RegexService.escapeRegExp(placeholder.placeholder), 'gi'),
               reuniao.titulo
             );
             break;
           case '${dataReuniao}':
             valor = valor.replace(
-              new RegExp(escapeRegExp(placeholder.placeholder), 'gi'),
+              new RegExp(RegexService.escapeRegExp(placeholder.placeholder), 'gi'),
               reuniao.tituloDataToString
             );
             break;
@@ -270,9 +271,7 @@ export default class RoteiroPresidente {
     };
 
     // Função para escapar caracteres especiais em expressões regulares
-    function escapeRegExp(string: string): string {
-      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& significa a string inteira encontrada
-    }
+
 
     // Processar seções principais
     processarSecao(this.roteiro.abertura);
