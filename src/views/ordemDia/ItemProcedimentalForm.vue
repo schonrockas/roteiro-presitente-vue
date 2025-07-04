@@ -59,16 +59,16 @@ const emitirAtualizacao = (uuidSecaoRoteiro: string, valor: string): void => {
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
-  const replaceAutoresValue = `AUTORES: ${nomeAutor.toUpperCase()}`;
+  const replaceAutoresValue = `<span>${nomeAutor.toUpperCase()}</span>`;
 
   if (texto.toUpperCase().includes(PROCEDURAL_PLACEHOLDER_VALUES.autores.toUpperCase())) {
     return texto.replace(new RegExp(RegexService.escapeRegExp(PROCEDURAL_PLACEHOLDER_VALUES.autores), 'gi'), replaceAutoresValue);
   }
 
   // Handle existing "Autores: " prefix replacement
-  const regexAutores = /AUTORES:\s+([^\n\r]*)/gi;
+  const regexAutores = /AUTORES:\s+([^<\n\r]*?)(?=<span|$)/gi;
   if (regexAutores.test(texto)) {
-    return texto.replace(regexAutores, replaceAutoresValue);
+    return texto.replace(new RegExp(regexAutores, 'gi'), replaceAutoresValue);
   }
 
   // Handle existing patterns (do(a) and Autor:)
