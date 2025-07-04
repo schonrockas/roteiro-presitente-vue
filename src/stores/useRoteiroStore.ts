@@ -2,6 +2,7 @@ import axios from '@/plugins/axios';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
 import {defineStore} from 'pinia';
 import {computed, reactive} from 'vue';
+import * as pako from 'pako';
 
 export const useRoteiroStore = defineStore('roteiro', () => {
   const roteiroEmEdicao = reactive<RoteiroPresidente>(
@@ -24,8 +25,18 @@ export const useRoteiroStore = defineStore('roteiro', () => {
       if (!roteiroEmEdicao.codOrgao) {
         return;
       }
+
+      // Compress the payload with gzip
+      const jsonPayload = JSON.stringify(roteiroEmEdicao);
+      const compressedPayload = pako.gzip(jsonPayload);
+
       axios
-        .put<number>('/v1/roteiros', roteiroEmEdicao)
+        .put<number>('/v1/roteiros', compressedPayload, {
+          headers: {
+            'Content-Type': 'application/gzip',
+            'Content-Encoding': 'gzip',
+          },
+        })
         .then(({data}) => {
           resolve(data);
         })
