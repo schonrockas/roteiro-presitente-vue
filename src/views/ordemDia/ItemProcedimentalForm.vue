@@ -59,16 +59,16 @@ const emitirAtualizacao = (uuidSecaoRoteiro: string, valor: string): void => {
 const {estadoSecoesRoteiro} = useEstadoEdicaoSimultanea();
 
 const incluirNomeAutor = (texto: string, nomeAutor: string): string => {
-  const replaceAutoresValue = `<span>${nomeAutor.toUpperCase()}</span>`;
+  const replaceAutoresValue = `<span data-autor-placeholder="true">${nomeAutor.toUpperCase()}</span>`;
 
   if (texto.toUpperCase().includes(PROCEDURAL_PLACEHOLDER_VALUES.autores.toUpperCase())) {
     return texto.replace(new RegExp(RegexService.escapeRegExp(PROCEDURAL_PLACEHOLDER_VALUES.autores), 'gi'), replaceAutoresValue);
   }
 
-  // Handle existing "Autores: " prefix replacement
-  const regexAutores = /AUTORES:\s+([^<\n\r]*?)(?=<span|$)/gi;
-  if (regexAutores.test(texto)) {
-    return texto.replace(new RegExp(regexAutores, 'gi'), replaceAutoresValue);
+  // Handle existing spans with autor placeholder attribute
+  const regexSpanAutor = /<span[^>]*data-autor-placeholder="true"[^>]*>(.*?)<\/span>/gi;
+  if (regexSpanAutor.test(texto)) {
+    return texto.replace(regexSpanAutor, replaceAutoresValue);
   }
 
   // Handle existing patterns (do(a) and Autor:)
