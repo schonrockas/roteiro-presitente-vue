@@ -14,10 +14,14 @@
 
 .menu-grid {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px;
   width: 100%;
   margin-bottom: .5%;
+}
+
+.menu-grid.has-slide-indicator {
+  justify-content: space-between;
 }
 
 .menu-buttons-group {

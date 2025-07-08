@@ -91,7 +91,10 @@ watch(isApresentando, (newVal) => {
 
 <template>
   <div class="menu-rodape">
-    <div class="menu-grid">
+    <div
+      class="menu-grid"
+      :class="{ 'has-slide-indicator': isApresentando && slidesEmApresentacao }"
+    >
       <SlideIndicator
         v-if="isApresentando && slidesEmApresentacao"
         :current-slide="slidesEmApresentacao.slideAtual"
