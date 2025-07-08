@@ -53,10 +53,7 @@ const onProximo = (): void => {
 
 <style scoped>
 .slide-indicator {
-  position: fixed;
-  left: 10px;
-  bottom: 70px;
-  z-index: 1000;
+  position: static;
   background-color: rgba(0, 0, 0, 0.7);
   color: white;
   border-radius: 4px;
@@ -65,6 +62,8 @@ const onProximo = (): void => {
   display: flex;
   align-items: center;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  margin-right: 15px;
+  order: -1;
 }
 
 .slide-indicator-content {

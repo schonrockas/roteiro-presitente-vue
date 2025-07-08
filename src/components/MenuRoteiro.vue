@@ -91,95 +91,98 @@ watch(isApresentando, (newVal) => {
 
 <template>
   <div class="menu-rodape">
-    <SlideIndicator
-      v-if="isApresentando && slidesEmApresentacao"
-      :current-slide="slidesEmApresentacao.slideAtual"
-      :total-slides="slidesEmApresentacao.totalSlides"
-      @voltar="voltarSlide"
-      @proximo="proximoSlide"
-    />
     <div class="menu-grid">
-      <button
-        type="button"
-        :disabled="processando"
-        @click="() => emit('salvar')"
-        class="menu-button btn-success"
-      >
-        <SaveIcon
-          :size="20"
-          v-if="!processando"
-        />
-        <BSpinner
-          small
-          v-else
-        />
-        Salvar
-      </button>
+      <SlideIndicator
+        v-if="isApresentando && slidesEmApresentacao"
+        :current-slide="slidesEmApresentacao.slideAtual"
+        :total-slides="slidesEmApresentacao.totalSlides"
+        @voltar="voltarSlide"
+        @proximo="proximoSlide"
+      />
 
-      <button
-        v-if="
-          roteiroEmEdicao.codRoteiroPresidente &&
-          roteiroEmEdicao.reuniaoSelecionada
-        "
-        type="button"
-        :disabled="processando"
-        @click="emit('atualizarOrdemDia')"
-        class="menu-button btn-secondary"
-      >
-        <ReloadIcon
-          :size="20"
-          v-if="!processando"
-        />
-        <BSpinner
-          small
-          v-else
-        />
-        Ordem do Dia
-      </button>
+      <div class="menu-buttons-group">
+        <button
+          type="button"
+          :disabled="processando"
+          @click="() => emit('salvar')"
+          class="menu-button btn-success"
+        >
+          <SaveIcon
+            :size="20"
+            v-if="!processando"
+          />
+          <BSpinner
+            small
+            v-else
+          />
+          Salvar
+        </button>
 
-      <button
-        v-if="
-          roteiroEmEdicao.codRoteiroPresidente &&
-          roteiroEmEdicao.reuniaoSelecionada
-        "
-        type="button"
-        :disabled="processando"
-        @click="emit('atualizarOradores')"
-        class="menu-button btn-secondary"
-      >
-        <ReloadIcon
-          :size="20"
-          v-if="!processando"
-        />
-        <BSpinner
-          small
-          v-else
-        />
-        Oradores
-      </button>
+        <button
+          v-if="
+            roteiroEmEdicao.codRoteiroPresidente &&
+            roteiroEmEdicao.reuniaoSelecionada
+          "
+          type="button"
+          :disabled="processando"
+          @click="emit('atualizarOrdemDia')"
+          class="menu-button btn-secondary"
+        >
+          <ReloadIcon
+            :size="20"
+            v-if="!processando"
+          />
+          <BSpinner
+            small
+            v-else
+          />
+          Ordem do Dia
+        </button>
 
-      <button
-        v-if="roteiroEmEdicao.codRoteiroPresidente"
-        type="button"
-        class="menu-button btn-light"
-        @click="abrirCampoCompartilhar"
-      >
-        <ShareIcon :size="20" />
-        Apresentar
-      </button>
+        <button
+          v-if="
+            roteiroEmEdicao.codRoteiroPresidente &&
+            roteiroEmEdicao.reuniaoSelecionada
+          "
+          type="button"
+          :disabled="processando"
+          @click="emit('atualizarOradores')"
+          class="menu-button btn-secondary"
+        >
+          <ReloadIcon
+            :size="20"
+            v-if="!processando"
+          />
+          <BSpinner
+            small
+            v-else
+          />
+          Oradores
+        </button>
 
-      <button
-        type="button"
-        class="menu-button btn-danger"
-        @click="onGeneratePDF"
-      >
-        <PdfIcon :size="20" />
-        <BSpinner
-          v-if="processando"
-          small
-        />
-        Gerar PDF
-      </button>
+        <button
+          v-if="roteiroEmEdicao.codRoteiroPresidente"
+          type="button"
+          class="menu-button btn-light"
+          @click="abrirCampoCompartilhar"
+        >
+          <ShareIcon :size="20" />
+          Apresentar
+        </button>
+
+        <button
+          type="button"
+          class="menu-button btn-danger"
+          @click="onGeneratePDF"
+        >
+          <PdfIcon :size="20" />
+          <BSpinner
+            v-if="processando"
+            small
+          />
+          Gerar PDF
+        </button>
+      </div>
     </div>
 
     <div

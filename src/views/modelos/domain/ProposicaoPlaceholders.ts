@@ -89,4 +89,10 @@ export const proposicaoPlaceholders = [
     description: 'Será substituído pela ordem do item na pauta.',
     examples: 'ITEM 1 \n ITEM 2 \n ITEM 3',
   },
+  {
+    placeholder: '${parecerRelator}',
+    description: 'Será substituído pelo resultado do parecer do relator.',
+    examples: 'pela rejeição. \n pela aprovação, na forma do Substitutivo adotado pela CPD. \n pela aprovação deste, da Emenda Adotada pela CPD, com emenda.',
+  },
+
 ];
