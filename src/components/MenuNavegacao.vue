@@ -501,6 +501,7 @@ function getPrimeiraSecaoVisivel(proposicao: Proposicao): string | null {
                       :titulo="`${proposicao.tituloFormatado}`"
                       :ancora="`anchor-${proposicao.roteiro.uuid}`"
                       :disabled="!proposicao.roteiro.isVisivel"
+                      :nome-relator="proposicao.nomeRelator"
                     />
                 </div>
 

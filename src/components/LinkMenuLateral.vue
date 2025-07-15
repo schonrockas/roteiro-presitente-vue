@@ -12,6 +12,7 @@ export interface LinkMenuLateralProps {
   ancora: string;
   isApresentando?: boolean;
   disabled?: boolean;
+  nomeRelator?: string;
 }
 
 const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<LinkMenuLateralProps>(), {
   isApresentando: false,
   titulo: '',
   disabled: false,
+  nomeRelator: ''
 });
 
 const emit = defineEmits(['keyup', 'blur', 'click']);
@@ -45,18 +47,22 @@ defineExpose({
 </script>
 
 <template>
-  <a
-    ref="linkElementRef"
-    :class="[
-      'btn btn-link',
-      props.isApresentando ? 'apresentando' : '',
-      disabled ? 'disabled' : '',
-    ]"
-    :menu-id="props.ancora"
-    @click.prevent="handleClick"
-  >
-    {{ props.titulo || props.placeholder }}
-  </a>
+    <a
+      ref="linkElementRef"
+      :class="[
+        'btn btn-link',
+        props.isApresentando ? 'apresentando' : '',
+        disabled ? 'disabled' : '',
+      ]"
+      :menu-id="props.ancora"
+      @click.prevent="handleClick"
+    >
+      {{ props.titulo || props.placeholder }}
+      <div v-if="props.nomeRelator" class="relator-subtitle">
+        <strong>Relator:</strong> {{ props.nomeRelator }}
+      </div>
+    </a>
+
 </template>
 
 <style scoped>
@@ -98,5 +104,12 @@ defineExpose({
   cursor: not-allowed;
   color: #aaa;
   text-decoration: line-through;
+}
+
+.relator-subtitle {
+  color: #722F37;
+  font-size: 0.9em;
+  font-weight: normal;
+  margin-top: 2px;
 }
 </style>

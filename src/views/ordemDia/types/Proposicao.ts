@@ -84,6 +84,7 @@ export type Proposicao = {
   codProposicao: number;
   subTitulo: string;
   tituloFormatado: string;
+  nomeRelator: string;
   roteiro: RoteiroProposicao;
 };
 
