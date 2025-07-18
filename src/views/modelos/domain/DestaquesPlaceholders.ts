@@ -25,5 +25,10 @@ export const destaquesPlaceholders: Placeholder[] = [
     placeholder: '${turno}',
     description: 'Será substituído pela informação do turno da proposição',
     examples: '1º Turno/Turno Único\ninciso II do art. 3º\nparágrafo único do art. 10',
+  },
+  {
+    placeholder: '${tipodestaque}',
+    description: 'Será substituído pelo tipo do destaque',
+    examples: '161, I',
   }
 ];
