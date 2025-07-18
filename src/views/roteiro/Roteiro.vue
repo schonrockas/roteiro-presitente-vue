@@ -21,6 +21,7 @@ import {useRoteiroManagement} from './composables/UseRoteiroManagement';
 import {useOrdemDiaManagement} from './composables/UseOrdemDiaManagement';
 import {CategoriaOrgao} from './domain/roteiro';
 import {MotivoCancelamento, TextoCancelamento} from '@/core/textoPadraoEnum';
+import {SelectOption} from 'bootstrap-vue-next';
 
 // Props
 export interface RoteiroProps {
@@ -98,10 +99,13 @@ const atualizarOradores = async (): Promise<void> => {
 const atualizarReuniaoComProcedimentais = async (): Promise<void> => {
   const reuniao = await obterPlaceHoldersReuniaoSelecionada();
   const reuniaoSelecionada = store.roteiroEmEdicao.reuniaoSelecionada;
+  const comissaoSelecionada = store.roteiroEmEdicao.comissaoSelecionada as SelectOption;
   await obterRoteiroOrgao(reuniao.codTipoReuniao);
   store.roteiroEmEdicao.reuniaoSelecionada = reuniaoSelecionada;
   store.roteiroEmEdicao.substituirPlaceholders(reuniao);
-  await obterOrdemDiaReuniao();
+  store.roteiroEmEdicao.comissaoSelecionada = comissaoSelecionada;
+
+  await obterOrdemDiaReuniao(comissaoSelecionada ? Number(comissaoSelecionada.value) : undefined);
   enviarMensagemAtualizarSlides();
 
   if (store.roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {

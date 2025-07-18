@@ -11,7 +11,7 @@ export function useOrdemDiaManagement(
   enviarMensagemAtualizarSlides: () => void
 ): {
   processandoOrdemDia: Ref<boolean>;
-  obterOrdemDiaReuniao: () => Promise<void>;
+  obterOrdemDiaReuniao: (codComissaoTemporaria?:number) => Promise<void>;
   obterPlaceHoldersReuniaoSelecionada: () => Promise<Reuniao>;
   atualizarOrdemDia: (processandoMenuLateral: Ref<boolean>) => Promise<void>;
   atualizarOradores: (processandoMenuLateral: Ref<boolean>) => Promise<void>;
@@ -19,12 +19,12 @@ export function useOrdemDiaManagement(
   const msg = useCustomToast();
   const processandoOrdemDia = ref(false);
 
-  const obterOrdemDiaReuniao = async (): Promise<void> => {
+  const obterOrdemDiaReuniao = async (codComissaoTemporaria?:number): Promise<void> => {
     return new Promise((resolve, reject) => {
       processandoOrdemDia.value = true;
       axios
         .get<Sessao[]>(
-          `/v1/ordemDia/orgao/${roteiroEmEdicao.codOrgao}/reuniao/${roteiroEmEdicao.reuniaoSelecionada?.value}`
+          `/v1/ordemDia/orgao/${codComissaoTemporaria? codComissaoTemporaria : roteiroEmEdicao.codOrgao}/reuniao/${roteiroEmEdicao.reuniaoSelecionada?.value}`
         )
         .then(({data}) => {
           roteiroEmEdicao.mergeOrdemDia(data);
