@@ -51,6 +51,7 @@ export type Reuniao = {
   dataReuniao: string;
   tituloDataToString: string;
   codTipoReuniao: number;
+  nomeComissao: string;
 };
 
 export interface Autor {
@@ -256,6 +257,12 @@ export default class RoteiroPresidente {
             valor = valor.replace(
               new RegExp(RegexService.escapeRegExp(placeholder.placeholder), 'gi'),
               reuniao.titulo
+            );
+            break;
+          case '${nomeComissao}':
+            valor = valor.replace(
+              new RegExp(RegexService.escapeRegExp(placeholder.placeholder), 'gi'),
+              reuniao.nomeComissao
             );
             break;
           case '${dataReuniao}':

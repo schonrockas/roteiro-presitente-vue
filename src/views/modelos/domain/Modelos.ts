@@ -1,7 +1,7 @@
 export const TIPOS_MODELO = {
   ROTEIRO_PRESIDENTE: {
     value: 'ROTEIRO_PRESIDENTE',
-    text: 'Roteiro de fases da Reunião',
+    text: 'Tipos de reunião',
   },
   PROPOSICAO: {value: 'PROPOSICAO', text: 'Proposição'},
   PROCEDIMENTAL: {value: 'PROCEDIMENTAL', text: 'Procedimental'},
