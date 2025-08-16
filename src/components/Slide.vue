@@ -137,7 +137,8 @@ const camposOradores: Exclude<TableFieldRaw<Orador>, string>[] = [
 }
 
 .slide-content {
-  font-size: 1.2em;
+  /* Base font size for content without specific formatting */
+  font-size: 32px; /* Changed from 1.2em to 32px to match the default editor font size */
   line-height: 1.5;
   text-align: justify;
   margin-left: 20px;
