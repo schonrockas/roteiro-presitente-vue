@@ -262,7 +262,7 @@ export default class RoteiroPresidente {
           case '${nomeComissao}':
             valor = valor.replace(
               new RegExp(RegexService.escapeRegExp(placeholder.placeholder), 'gi'),
-              reuniao.nomeComissao
+              reuniao.nomeComissao.toUpperCase()
             );
             break;
           case '${dataReuniao}':
