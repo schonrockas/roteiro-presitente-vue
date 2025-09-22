@@ -2,6 +2,7 @@ import {Placeholder} from '../types';
 
 export const RoteiroPlaceholder = {
   numeroReuniao: '${numeroReuniao}',
+  numeroAta: '${numeroAta}',
   tituloReuniao: '${tituloReuniao}',
   dataReuniao: '${dataReuniao}',
   nomeComissao: '${nomeComissao}',
@@ -14,6 +15,11 @@ export const RoteiroPresidentePlaceholders: Placeholder[] = [
     placeholder: RoteiroPlaceholder.numeroReuniao,
     description: 'Será substituído pelo número da reunião',
     examples: '23 \n 14 \n 15',
+  },
+  {
+    placeholder: RoteiroPlaceholder.numeroAta,
+    description: 'Será substituído pelo número da ata (número da sessão - 1)',
+    examples: '22 \n 13 \n 14',
   },
   {
     placeholder: RoteiroPlaceholder.tituloReuniao,

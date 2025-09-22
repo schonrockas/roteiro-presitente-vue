@@ -1,23 +1,23 @@
-import {Proposicao, Sessao} from '@/views/ordemDia/types/Proposicao';
-import {
-  RoteiroDestaques,
-  RoteiroProcedimental,
-  TipoProcedimental,
-} from '@/views/ordemDia/types/Procedimental';
-import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
+import {SelectOption} from '@/components/AutocompleteAsync.vue';
 import {SecaoRoteiro} from '@/core/secaoRoteiro';
-import {v4 as uuidv4} from 'uuid';
+import RegexService from '@/utils/regexService';
 import {
   RoteiroPlaceholder,
   RoteiroPresidentePlaceholders,
 } from '@/views/modelos/domain/RoteiroPresidentePlaceholders';
+import {Orador, TipoListaOrador} from '@/views/orador/types/Orador';
 import {
   ExtraPautaResponseDTO,
   InversaoPautaDTO,
   ProposicaoInvertidaDTO,
 } from '@/views/ordemDia/services/ProcedimentalService';
-import {SelectOption} from '@/components/AutocompleteAsync.vue';
-import RegexService from '@/utils/regexService';
+import {
+  RoteiroDestaques,
+  RoteiroProcedimental,
+  TipoProcedimental,
+} from '@/views/ordemDia/types/Procedimental';
+import {Proposicao, Sessao} from '@/views/ordemDia/types/Proposicao';
+import {v4 as uuidv4} from 'uuid';
 
 //TODO [vhsn] apagar classe orgão.
 export class Orgao {
@@ -249,25 +249,53 @@ export default class RoteiroPresidente {
         switch (placeholder.placeholder) {
           case '${numeroReuniao}':
             valor = valor.replace(
-              new RegExp(RegexService.escapeRegExp(placeholder.placeholder), 'gi'),
+              new RegExp(
+                RegexService.escapeRegExp(placeholder.placeholder),
+                'gi'
+              ),
               String(reuniao.numero)
             );
             break;
+          case '${numeroAta}': {
+            // Calcular número da ata (numeroSessaoLegislativa - 1)
+            const numeroAta =
+              reuniao.numeroSessaoLegislativa &&
+              reuniao.numeroSessaoLegislativa > 0
+                ? reuniao.numeroSessaoLegislativa - 1
+                : 0;
+            valor = valor.replace(
+              new RegExp(
+                RegexService.escapeRegExp(placeholder.placeholder),
+                'gi'
+              ),
+              String(numeroAta)
+            );
+            break;
+          }
           case '${tituloReuniao}':
             valor = valor.replace(
-              new RegExp(RegexService.escapeRegExp(placeholder.placeholder), 'gi'),
+              new RegExp(
+                RegexService.escapeRegExp(placeholder.placeholder),
+                'gi'
+              ),
               reuniao.titulo
             );
             break;
           case '${nomeComissao}':
             valor = valor.replace(
-              new RegExp(RegexService.escapeRegExp(placeholder.placeholder), 'gi'),
+              new RegExp(
+                RegexService.escapeRegExp(placeholder.placeholder),
+                'gi'
+              ),
               reuniao.nomeComissao.toUpperCase()
             );
             break;
           case '${dataReuniao}':
             valor = valor.replace(
-              new RegExp(RegexService.escapeRegExp(placeholder.placeholder), 'gi'),
+              new RegExp(
+                RegexService.escapeRegExp(placeholder.placeholder),
+                'gi'
+              ),
               reuniao.tituloDataToString
             );
             break;
@@ -278,7 +306,6 @@ export default class RoteiroPresidente {
     };
 
     // Função para escapar caracteres especiais em expressões regulares
-
 
     // Processar seções principais
     processarSecao(this.roteiro.abertura);
@@ -770,7 +797,6 @@ export default class RoteiroPresidente {
               addSecaoSeVisivel(destaque.votacaoNominal);
               addSecaoSeVisivel(destaque.conteudo);
               addSecaoSeVisivel(destaque.votacao);
-
             });
             addSecoesSeVisiveis(
               proposicao.roteiro.secoesAvulsas.SECOES_DESTAQUES
