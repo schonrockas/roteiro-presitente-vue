@@ -77,13 +77,13 @@ watch(
             <div class="d-flex justify-content-between align-items-center">
               <span>{{ label }}</span>
               <font-awesome-icon
-                icon="fas fa-chevron-down"
+                :icon="['fas', 'chevron-down']"
                 class="when-open float-right seta-accordion pt-1"
                 alt="Seta fechar collapse"
                 title="Fechar"
               />
               <font-awesome-icon
-                icon="fas fa-chevron-right"
+                :icon="['fas', 'chevron-right']"
                 class="when-closed float-right seta-accordion pt-1"
                 alt="Seta abrir collapse"
                 title="Abrir"
