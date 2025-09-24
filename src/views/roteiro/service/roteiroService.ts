@@ -1,31 +1,53 @@
 import axios from '@/plugins/axios';
-import {RoteiroItemGrid} from '../types';
 import RoteiroPresidente from '../domain/roteiro';
+import {RoteiroItemGrid} from '../types';
+
+// Interface para a resposta do backend
+interface RoteiroBackendResponse {
+  codRoteiroPresidente: string;
+  apelido: string;
+  dataCriacao: string;
+  codigoReuniao: number;
+  codigoOrgao: number;
+  tipoCancelamento: string | null;
+  pontoUsuarioResponsavel: string | null;
+  tipoReuniao: string | null;
+}
 
 export default {
-
   async getRoteirosPaginados(params: {
-    codOrgaos: number[],
-    data: string,
-    apelido: string,
-    fromComissoesTemporarias: boolean,
-    limit: number,
-    offset: number,
-    sort?: string | null,
-    direction?: 'asc' | 'desc' | null,
-  }): Promise<{ content: RoteiroItemGrid[], totalElements: number }> {
-    return axios.get('/v1/roteiros', {
-      params: {
-        codOrgaos: params.codOrgaos.join(','),
-        datRoteiro: params.data,
-        apelido: params.apelido,
-        fromComissoesTemporarias: params.fromComissoesTemporarias,
-        limit: params.limit,
-        pagina: params.offset / params.limit, 
-        sort: params.sort,
-        direction: params.direction
-      }
-    }).then(res => res.data);
+    codOrgaos: number[];
+    data: string;
+    apelido: string;
+    fromComissoesTemporarias: boolean;
+    limit: number;
+    offset: number;
+    sort?: string | null;
+    direction?: 'asc' | 'desc' | null;
+  }): Promise<{content: RoteiroItemGrid[]; totalElements: number}> {
+    return axios
+      .get('/v1/roteiros', {
+        params: {
+          codOrgaos: params.codOrgaos.join(','),
+          datRoteiro: params.data,
+          apelido: params.apelido,
+          fromComissoesTemporarias: params.fromComissoesTemporarias,
+          limit: params.limit,
+          pagina: params.offset / params.limit,
+          sort: params.sort,
+          direction: params.direction,
+        },
+      })
+      .then((res) => ({
+        ...res.data,
+        content: res.data.content.map((item: RoteiroBackendResponse) => ({
+          codRoteiroPresidente: item.codRoteiroPresidente,
+          apelido: item.apelido,
+          dataCriacao: item.dataCriacao,
+          responsavel: item.pontoUsuarioResponsavel || '-',
+          tipoReuniao: item.tipoReuniao || '-',
+        })),
+      }));
   },
   async getRoteirosSalvos(
     codOrgaos: number[],
