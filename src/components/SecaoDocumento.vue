@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import {defineModel, ref, watch} from 'vue';
-import {BFormCheckbox, BFormGroup} from 'bootstrap-vue-next';
-import {TextoVotacao} from '@/core/textoPadraoEnum';
-import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
-import {SecaoRoteiro} from '@/core/secaoRoteiro';
 import EstilizadorTexto from '@/components/EstilizadorTexto.vue';
-import {nextTick} from 'vue';
-import {useMenuControlStore} from '@/stores/useMenuControlStore';
+import JumpToSlideIcon from '@/components/JumpToSlideIcon.vue';
+import { SecaoRoteiro } from '@/core/secaoRoteiro';
+import { TextoVotacao } from '@/core/textoPadraoEnum';
+import { useMenuControlStore } from '@/stores/useMenuControlStore';
+import { BFormCheckbox, BFormGroup } from 'bootstrap-vue-next';
+import { defineModel, nextTick, ref, watch } from 'vue';
 
 export interface SecaoDocumentoProps {
   id: string;
@@ -65,6 +64,7 @@ const removerSecao = (): void => {
 };
 
 const mostrarVotacao = ref(false);
+const textoOriginal = ref(''); // Armazena o texto original/padrão
 
 const toggleText = (): void => {
   if (!secaoRoteiro.value?.valor || secaoRoteiro.value?.valor === '') {
@@ -80,9 +80,18 @@ const toggleText = (): void => {
 };
 
 const textoPadrao = (): void => {
-  if (!secaoRoteiro.value.valor || secaoRoteiro.value.valor === '') {
-    secaoRoteiro.value.valor = TextoVotacao.Simbolica;
+  if (mostrarVotacao.value) {
+    // Quando marcar o checkbox "Votação", salvar o texto atual e carregar o texto nominal
+    if (!textoOriginal.value) {
+      textoOriginal.value = secaoRoteiro.value?.valor || '';
+    }
+    secaoRoteiro.value.valor = TextoVotacao.Nominal; // Carrega diretamente o texto nominal
+  } else {
+    // Quando desmarcar o checkbox "Votação", restaurar o texto original
+    secaoRoteiro.value.valor = textoOriginal.value;
+    textoOriginal.value = ''; // Limpa o backup
   }
+
   emit('keyup', secaoRoteiro.value.valor);
 };
 
