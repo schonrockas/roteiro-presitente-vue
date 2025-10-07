@@ -1,8 +1,9 @@
+import {useUsuarioStore} from '@/models/usuario/services/UseUsuarioStore';
 import axios from '@/plugins/axios';
 import RoteiroPresidente from '@/views/roteiro/domain/roteiro';
+import * as pako from 'pako';
 import {defineStore} from 'pinia';
 import {computed, reactive} from 'vue';
-import * as pako from 'pako';
 
 export const useRoteiroStore = defineStore('roteiro', () => {
   const roteiroEmEdicao = reactive<RoteiroPresidente>(
@@ -26,8 +27,17 @@ export const useRoteiroStore = defineStore('roteiro', () => {
         return;
       }
 
+      // Adicionar ponto do usuário logado ao payload
+      const usuarioStore = useUsuarioStore();
+      const pontoUsuario = usuarioStore.usuarioLogado?.getPonto();
+
+      const payloadComUsuario = {
+        ...roteiroEmEdicao,
+        pontoUsuarioResponsavel: pontoUsuario,
+      };
+
       // Compress the payload with gzip
-      const jsonPayload = JSON.stringify(roteiroEmEdicao);
+      const jsonPayload = JSON.stringify(payloadComUsuario);
       const compressedPayload = pako.gzip(jsonPayload);
 
       axios
