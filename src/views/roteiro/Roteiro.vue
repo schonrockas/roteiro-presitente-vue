@@ -99,13 +99,18 @@ const atualizarOradores = async (): Promise<void> => {
 const atualizarReuniaoComProcedimentais = async (): Promise<void> => {
   const reuniao = await obterPlaceHoldersReuniaoSelecionada();
   const reuniaoSelecionada = store.roteiroEmEdicao.reuniaoSelecionada;
-  const comissaoSelecionada = store.roteiroEmEdicao.comissaoSelecionada as SelectOption;
+  const comissaoSelecionada = store.roteiroEmEdicao
+    .comissaoSelecionada as SelectOption;
   await obterRoteiroOrgao(reuniao.codTipoReuniao);
   store.roteiroEmEdicao.reuniaoSelecionada = reuniaoSelecionada;
   store.roteiroEmEdicao.substituirPlaceholders(reuniao);
   store.roteiroEmEdicao.comissaoSelecionada = comissaoSelecionada;
+  if (comissaoSelecionada)
+    store.roteiroEmEdicao.codOrgao = Number(comissaoSelecionada.value);
 
-  await obterOrdemDiaReuniao(comissaoSelecionada ? Number(comissaoSelecionada.value) : undefined);
+  await obterOrdemDiaReuniao(
+    comissaoSelecionada ? Number(comissaoSelecionada.value) : undefined
+  );
   enviarMensagemAtualizarSlides();
 
   if (store.roteiroEmEdicao.codOrgao !== CategoriaOrgao.Plenario) {
