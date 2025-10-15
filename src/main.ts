@@ -1,57 +1,58 @@
 import './assets/main.css';
 
-import {createApp} from 'vue';
-import {createPinia} from 'pinia';
 import {createBootstrap} from 'bootstrap-vue-next';
+import {createPinia} from 'pinia';
+import {createApp} from 'vue';
 
-import 'bootstrap/dist/css/bootstrap.css';
-import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';
+import {library} from '@fortawesome/fontawesome-svg-core';
+import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
 import '@vuepic/vue-datepicker/dist/main.css';
+import {QuillEditor} from '@vueup/vue-quill';
+import '@vueup/vue-quill/dist/vue-quill.snow.css';
+import 'bootstrap-vue-next/dist/bootstrap-vue-next.css';
+import 'bootstrap/dist/css/bootstrap.css';
 import 'vue-multiselect/dist/vue-multiselect.css';
 import App from './App.vue';
 import router from './router';
-import {library} from '@fortawesome/fontawesome-svg-core';
-import {FontAwesomeIcon} from '@fortawesome/vue-fontawesome';
-import {QuillEditor} from '@vueup/vue-quill';
-import '@vueup/vue-quill/dist/vue-quill.snow.css';
 
 import {
   faArrowDown,
   faArrowLeft,
   faArrowRight,
+  faArrowsRotate,
   faArrowUp,
   faChevronDown,
-  faChevronRight,
   faChevronLeft,
+  faChevronRight,
   faChevronUp,
   faCircle,
+  faCircleInfo,
   faCirclePlay,
   faCirclePlus,
   faCircleQuestion,
-  faCircleInfo,
+  faCompass,
   faCompress,
   faCopy,
   faDesktop,
   faExpand,
   faEye,
   faEyeSlash,
-  faFilePdf,
   faFileAlt,
+  faFilePdf,
+  faFolderOpen,
   faLink,
+  faLocationArrow,
+  faMapMarkedAlt,
+  faMapMarkerAlt,
+  faMapPin,
   faMinus,
+  faPencilAlt,
   faPlus,
+  faSearchLocation,
+  faTable,
   faTrashCan,
   faTv,
   faUpRightFromSquare,
-  faPencilAlt,
-  faArrowsRotate,
-  faTable,
-  faLocationArrow,
-  faMapMarkerAlt,
-  faMapPin,
-  faCompass,
-  faSearchLocation,
-  faMapMarkedAlt,
 } from '@fortawesome/free-solid-svg-icons';
 
 import VueMultiselect from 'vue-multiselect';
@@ -90,6 +91,7 @@ library.add(
   faTv,
   faCirclePlay,
   faFileAlt,
+  faFolderOpen,
   faPencilAlt,
   faArrowsRotate,
   faTable,
@@ -101,7 +103,7 @@ library.add(
   faMapMarkedAlt,
   faCircleInfo
 );
-app.component('font-awesome-icon', FontAwesomeIcon);
+app.component('FontAwesomeIcon', FontAwesomeIcon);
 app.component('Multiselect', VueMultiselect);
 app.component('QuillEditor', QuillEditor);
 

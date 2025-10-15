@@ -1,0 +1,6 @@
+#cursor: todos os comentários e mensagens de commit devem ser gerados em português do Brasil.
+
+rules:
+  - match: ".*"
+    commit_message_language: "pt-BR"
+    comment_language: "pt-BR"
