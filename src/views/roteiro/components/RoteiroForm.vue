@@ -77,11 +77,11 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
                             valor: roteiro.abertura.valor,
                         })
                 " @apresentar-secao="
-            () =>
-                emit('enviarMensagemAvancarSlide', {
-                    uuidSecaoRoteiro: roteiro.abertura.uuid,
-                })
-        " @blur="() => emit('enviarTerminoEdicaoCampo')" />
+                    () =>
+                        emit('enviarMensagemAvancarSlide', {
+                            uuidSecaoRoteiro: roteiro.abertura.uuid,
+                        })
+                " @blur="() => emit('enviarTerminoEdicaoCampo')" />
 
             <SecaoAvulsa :key="roteiro.abertura.uuid"
                 v-model="roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_ABERTURA]"
@@ -92,13 +92,13 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
                             posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_ABERTURA,
                         })
                 " @nova-secao="
-            (secaoAvulsa) => {
-                emit('novaSecaoAvulsa', {
-                    secao: secaoAvulsa,
-                    posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_ABERTURA,
-                });
-            }
-        " @remove="
+                    (secaoAvulsa) => {
+                        emit('novaSecaoAvulsa', {
+                            secao: secaoAvulsa,
+                            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_ABERTURA,
+                        });
+                    }
+                " @remove="
             ({ indiceSecao, uuid }) => {
                 emit('exclusaoSecaoAvulsa', {
                     indiceSecao,
@@ -114,14 +114,14 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
                 :id="roteiro.ordemTrabalho.uuid" v-model="roteiro.ordemTrabalho" :ancora="roteiro.ordemTrabalho?.uuid"
                 :is-apresentando="roteiro.ordemTrabalho?.uuid === secaoRoteiroEmApresentacao
                     " :em-edicao="estadoSecoesRoteiro.get(roteiro.ordemTrabalho?.uuid)?.emEdicao
-            " :msg-edicao="estadoSecoesRoteiro.get(roteiro.ordemTrabalho?.uuid)?.msgEdicao
-            " :is-loading="processandoInversaoOrdemTrabalho" :titulo-editavel="tituloEditavel" @keyup="
-            () =>
-                emit('enviarAtualizacaoCampo', {
-                    uuid: roteiro.ordemTrabalho?.uuid ?? '',
-                    valor: roteiro.ordemTrabalho?.valor ?? '',
-                })
-        " @apresentar-secao="
+                        " :msg-edicao="estadoSecoesRoteiro.get(roteiro.ordemTrabalho?.uuid)?.msgEdicao
+                " :is-loading="processandoInversaoOrdemTrabalho" :titulo-editavel="tituloEditavel" @keyup="
+                () =>
+                    emit('enviarAtualizacaoCampo', {
+                        uuid: roteiro.ordemTrabalho?.uuid ?? '',
+                        valor: roteiro.ordemTrabalho?.valor ?? '',
+                    })
+            " @apresentar-secao="
             () =>
                 emit('enviarMensagemAvancarSlide', {
                     uuidSecaoRoteiro: roteiro.ordemTrabalho?.uuid ?? '',
@@ -139,11 +139,11 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
                             valor: roteiro.atas?.valor,
                         })
                 " @apresentar-secao="
-            () =>
-                emit('enviarMensagemAvancarSlide', {
-                    uuidSecaoRoteiro: roteiro.atas?.uuid,
-                })
-        " @blur="() => emit('enviarTerminoEdicaoCampo')" />
+                    () =>
+                        emit('enviarMensagemAvancarSlide', {
+                            uuidSecaoRoteiro: roteiro.atas?.uuid,
+                        })
+                " @blur="() => emit('enviarTerminoEdicaoCampo')" />
 
             <SecaoAvulsa :key="roteiro.atas.uuid" v-model="roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_ATAS]"
                 @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
@@ -153,13 +153,13 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
                             posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_ATAS,
                         })
                 " @nova-secao="
-            (secaoAvulsa) => {
-                emit('novaSecaoAvulsa', {
-                    secao: secaoAvulsa,
-                    posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_ATAS,
-                });
-            }
-        " @remove="
+                    (secaoAvulsa) => {
+                        emit('novaSecaoAvulsa', {
+                            secao: secaoAvulsa,
+                            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_ATAS,
+                        });
+                    }
+                " @remove="
             ({ indiceSecao, uuid }) =>
                 emit('exclusaoSecaoAvulsa', {
                     indiceSecao,
@@ -172,15 +172,15 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
                 :id="roteiro.expediente.uuid" key="expediente" v-model="roteiro.expediente"
                 :ancora="roteiro.expediente.uuid" :is-apresentando="roteiro.expediente.uuid === secaoRoteiroEmApresentacao
                     " :em-edicao="estadoSecoesRoteiro.get(roteiro.expediente.uuid)?.emEdicao" :msg-edicao="estadoSecoesRoteiro.get(roteiro.expediente.uuid)?.msgEdicao
-            " :titulo-editavel="tituloEditavel" @keyup="
-            () =>
-                roteiro.expediente
-                    ? emit('enviarAtualizacaoCampo', {
-                        uuid: roteiro.expediente.uuid,
-                        valor: roteiro.expediente.valor,
-                    })
-                    : null
-        " @apresentar-secao="
+                        " :titulo-editavel="tituloEditavel" @keyup="
+                () =>
+                    roteiro.expediente
+                        ? emit('enviarAtualizacaoCampo', {
+                            uuid: roteiro.expediente.uuid,
+                            valor: roteiro.expediente.valor,
+                        })
+                        : null
+            " @apresentar-secao="
             () =>
                 roteiro.expediente
                     ? emit('enviarMensagemAvancarSlide', {
@@ -193,16 +193,16 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
                 :id="roteiro.brevesComunicacoes.uuid" key="brevesComunicacoes" v-model="roteiro.brevesComunicacoes"
                 :ancora="roteiro.brevesComunicacoes.uuid" :is-apresentando="roteiro.brevesComunicacoes.uuid === secaoRoteiroEmApresentacao
                     " :em-edicao="estadoSecoesRoteiro.get(roteiro.brevesComunicacoes.uuid)?.emEdicao
-            " :msg-edicao="estadoSecoesRoteiro.get(roteiro.brevesComunicacoes.uuid)?.msgEdicao
-            " :titulo-editavel="tituloEditavel" @keyup="
-            () =>
-                roteiro.brevesComunicacoes
-                    ? emit('enviarAtualizacaoCampo', {
-                        uuid: roteiro.brevesComunicacoes.uuid,
-                        valor: roteiro.brevesComunicacoes.valor,
-                    })
-                    : null
-        " @apresentar-secao="
+                        " :msg-edicao="estadoSecoesRoteiro.get(roteiro.brevesComunicacoes.uuid)?.msgEdicao
+                " :titulo-editavel="tituloEditavel" @keyup="
+                () =>
+                    roteiro.brevesComunicacoes
+                        ? emit('enviarAtualizacaoCampo', {
+                            uuid: roteiro.brevesComunicacoes.uuid,
+                            valor: roteiro.brevesComunicacoes.valor,
+                        })
+                        : null
+            " @apresentar-secao="
             () =>
                 roteiro.brevesComunicacoes
                     ? emit('enviarMensagemAvancarSlide', {
@@ -213,12 +213,12 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
 
             <SecaoAvulsa :key="roteiro.expediente?.uuid ?? roteiro.brevesComunicacoes?.uuid" v-model="roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE]
                 " @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
-            (secaoAvulsa) =>
-                emit('enviarAtualizacaoSecaoAvulsa', {
-                    secao: secaoAvulsa,
-                    posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE,
-                })
-        " @nova-secao="
+                    (secaoAvulsa) =>
+                        emit('enviarAtualizacaoSecaoAvulsa', {
+                            secao: secaoAvulsa,
+                            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_EXPEDIENTE,
+                        })
+                " @nova-secao="
             (secaoAvulsa) => {
                 emit('novaSecaoAvulsa', {
                     secao: secaoAvulsa,
@@ -241,14 +241,14 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
                 :id="roteiro.inversaoPauta.uuid" key="inversaoPauta" v-model="roteiro.inversaoPauta"
                 :ancora="roteiro.inversaoPauta.uuid" :is-apresentando="roteiro.inversaoPauta.uuid === secaoRoteiroEmApresentacao
                     " :em-edicao="estadoSecoesRoteiro.get(roteiro.inversaoPauta.uuid)?.emEdicao
-            " :msg-edicao="estadoSecoesRoteiro.get(roteiro.inversaoPauta.uuid)?.msgEdicao
-            " :titulo-editavel="tituloEditavel" :is-loading="processandoInversaoPauta" @keyup="
-            () =>
-                emit('enviarAtualizacaoCampo', {
-                    uuid: roteiro.inversaoPauta?.uuid ?? '',
-                    valor: roteiro.inversaoPauta?.valor ?? '',
-                })
-        " @apresentar-secao="
+                        " :msg-edicao="estadoSecoesRoteiro.get(roteiro.inversaoPauta.uuid)?.msgEdicao
+                " :titulo-editavel="tituloEditavel" :is-loading="processandoInversaoPauta" @keyup="
+                () =>
+                    emit('enviarAtualizacaoCampo', {
+                        uuid: roteiro.inversaoPauta?.uuid ?? '',
+                        valor: roteiro.inversaoPauta?.valor ?? '',
+                    })
+            " @apresentar-secao="
             () =>
                 emit('enviarMensagemAvancarSlide', {
                     uuidSecaoRoteiro: roteiro.inversaoPauta?.uuid ?? '',
@@ -257,12 +257,12 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
 
             <SecaoAvulsa v-if="roteiro.inversaoPauta" :key="roteiro.inversaoPauta.uuid" v-model="roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA]
                 " @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
-            (secaoAvulsa) =>
-                emit('enviarAtualizacaoSecaoAvulsa', {
-                    secao: secaoAvulsa,
-                    posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA,
-                })
-        " @nova-secao="
+                    (secaoAvulsa) =>
+                        emit('enviarAtualizacaoSecaoAvulsa', {
+                            secao: secaoAvulsa,
+                            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_INVERSAO_PAUTA,
+                        })
+                " @nova-secao="
             (secaoAvulsa) => {
                 emit('novaSecaoAvulsa', {
                     secao: secaoAvulsa,
@@ -283,14 +283,14 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
                 :id="roteiro.introducaoOrdemDia.uuid" key="introducaoOrdemDia" v-model="roteiro.introducaoOrdemDia"
                 :ancora="roteiro.introducaoOrdemDia.uuid" :row="3" :is-apresentando="roteiro.introducaoOrdemDia.uuid === secaoRoteiroEmApresentacao
                     " :em-edicao="estadoSecoesRoteiro.get(roteiro.introducaoOrdemDia.uuid)?.emEdicao
-            " :msg-edicao="estadoSecoesRoteiro.get(roteiro.introducaoOrdemDia.uuid)?.msgEdicao
-            " :titulo-editavel="tituloEditavel" @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
-            () =>
-                emit('enviarAtualizacaoCampo', {
-                    uuid: roteiro.introducaoOrdemDia?.uuid ?? '',
-                    valor: roteiro.introducaoOrdemDia?.valor ?? '',
-                })
-        " @apresentar-secao="
+                        " :msg-edicao="estadoSecoesRoteiro.get(roteiro.introducaoOrdemDia.uuid)?.msgEdicao
+                " :titulo-editavel="tituloEditavel" @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
+                () =>
+                    emit('enviarAtualizacaoCampo', {
+                        uuid: roteiro.introducaoOrdemDia?.uuid ?? '',
+                        valor: roteiro.introducaoOrdemDia?.valor ?? '',
+                    })
+            " @apresentar-secao="
             () =>
                 emit('enviarMensagemAvancarSlide', {
                     uuidSecaoRoteiro: roteiro.introducaoOrdemDia?.uuid ?? '',
@@ -301,14 +301,14 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
                 :id="roteiro.extraPauta.uuid" key="extraPauta" v-model="roteiro.extraPauta"
                 :ancora="roteiro.extraPauta.uuid" :row="3" :is-apresentando="roteiro.extraPauta.uuid === secaoRoteiroEmApresentacao
                     " :em-edicao="estadoSecoesRoteiro.get(roteiro.extraPauta.uuid)?.emEdicao
-            " :msg-edicao="estadoSecoesRoteiro.get(roteiro.extraPauta.uuid)?.msgEdicao
-            " :titulo-editavel="tituloEditavel" @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
-            () =>
-                emit('enviarAtualizacaoCampo', {
-                    uuid: roteiro.extraPauta?.uuid ?? '',
-                    valor: roteiro.extraPauta?.valor ?? '',
-                })
-        " @apresentar-secao="
+                        " :msg-edicao="estadoSecoesRoteiro.get(roteiro.extraPauta.uuid)?.msgEdicao
+                " :titulo-editavel="tituloEditavel" @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
+                () =>
+                    emit('enviarAtualizacaoCampo', {
+                        uuid: roteiro.extraPauta?.uuid ?? '',
+                        valor: roteiro.extraPauta?.valor ?? '',
+                    })
+            " @apresentar-secao="
             () =>
                 emit('enviarMensagemAvancarSlide', {
                     uuidSecaoRoteiro: roteiro.extraPauta?.uuid ?? '',
@@ -317,20 +317,45 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
 
             <slot name="ordem-dia" />
 
+            <!-- Seções Pós Ordem do Dia -->
+            <SecaoAvulsa :key="`pos-ordem-dia-${roteiro.encerramento.uuid}`" v-model="roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_POS_ORDEM_DIA]
+                " @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
+                    (codigo) =>
+                        emit('enviarAtualizacaoSecaoAvulsa', {
+                            secao: codigo,
+                            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_POS_ORDEM_DIA,
+                        })
+                " @nova-secao="
+            (secaoAvulsa) => {
+                emit('novaSecaoAvulsa', {
+                    secao: secaoAvulsa,
+                    posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_POS_ORDEM_DIA,
+                });
+            }
+        " @remove="
+            ({ indiceSecao, uuid }) => {
+                emit('exclusaoSecaoAvulsa', {
+                    indiceSecao,
+                    uuid,
+                    posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_POS_ORDEM_DIA,
+                });
+            }
+        " />
+
             <div v-show="roteiro.encerramento.isVisivel" id="div-secao-encerramento" key="encerramento">
                 <slot name="motivo-cancelamento" />
 
                 <SecaoDocumento :id="roteiro.encerramento.uuid" v-model="roteiro.encerramento" :row="3"
                     :is-apresentando="roteiro.encerramento.uuid === secaoRoteiroEmApresentacao
                         " :em-edicao="estadoSecoesRoteiro.get(roteiro.encerramento.uuid)?.emEdicao
-            " :msg-edicao="estadoSecoesRoteiro.get(roteiro.encerramento.uuid)?.msgEdicao
-            " :titulo-editavel="tituloEditavel" @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
-            () =>
-                emit('enviarAtualizacaoCampo', {
-                    uuid: roteiro.encerramento.uuid,
-                    valor: roteiro.encerramento.valor,
-                })
-        " @apresentar-secao="
+                            " :msg-edicao="estadoSecoesRoteiro.get(roteiro.encerramento.uuid)?.msgEdicao
+                " :titulo-editavel="tituloEditavel" @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
+                () =>
+                    emit('enviarAtualizacaoCampo', {
+                        uuid: roteiro.encerramento.uuid,
+                        valor: roteiro.encerramento.valor,
+                    })
+            " @apresentar-secao="
             () =>
                 emit('enviarMensagemAvancarSlide', {
                     uuidSecaoRoteiro: roteiro.encerramento.uuid,
@@ -339,12 +364,12 @@ const { estadoSecoesRoteiro } = useEstadoEdicaoSimultanea();
             </div>
             <SecaoAvulsa :key="roteiro.encerramento.uuid" v-model="roteiro.secoesAvulsas[PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO]
                 " @blur="() => emit('enviarTerminoEdicaoCampo')" @keyup="
-            (codigo) =>
-                emit('enviarAtualizacaoSecaoAvulsa', {
-                    secao: codigo,
-                    posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO,
-                })
-        " @nova-secao="
+                    (codigo) =>
+                        emit('enviarAtualizacaoSecaoAvulsa', {
+                            secao: codigo,
+                            posSecaoAvulsa: PosSecaoAvulsaoRoteiro.SECOES_ENCERRAMENTO,
+                        })
+                " @nova-secao="
             (secaoAvulsa) => {
                 emit('novaSecaoAvulsa', {
                     secao: secaoAvulsa,

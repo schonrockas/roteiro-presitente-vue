@@ -107,6 +107,7 @@ export enum PosSecaoAvulsaoRoteiro {
   SECOES_ENCERRAMENTO = 'SECOES_ENCERRAMENTO',
   SECOES_EXPEDIENTE = 'SECOES_EXPEDIENTE',
   SECOES_INVERSAO_PAUTA = 'SECOES_INVERSAO_PAUTA',
+  SECOES_POS_ORDEM_DIA = 'SECOES_POS_ORDEM_DIA',
 }
 
 export type Roteiro = {
@@ -196,6 +197,7 @@ export const roteiroPadrao: Roteiro = {
     SECOES_ENCERRAMENTO: [],
     SECOES_EXPEDIENTE: [],
     SECOES_INVERSAO_PAUTA: [],
+    SECOES_POS_ORDEM_DIA: [],
   },
   tipoCancelamento: '',
   motivoCancelamento: '',
@@ -809,6 +811,7 @@ export default class RoteiroPresidente {
         });
       });
     });
+    addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_POS_ORDEM_DIA);
     addSecaoSeVisivel(roteiro.encerramento);
     addSecoesSeVisiveis(roteiro.secoesAvulsas.SECOES_ENCERRAMENTO);
     return secoesRoteiro;

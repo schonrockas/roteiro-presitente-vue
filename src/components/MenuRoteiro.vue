@@ -166,7 +166,7 @@ watch(isApresentando, (newVal) => {
             </div>
 
             <div class="d-grid gap-2">
-                <BButton variant="primary" @click="gerarPDFComOpcoes(false)">
+                <BButton variant="outline-primary" @click="gerarPDFComOpcoes(false)">
                     <i class="fas fa-file-alt me-2" />
                     Uma seção por página
                     <small class="d-block text-muted">Cada seção inicia em uma nova página</small>
