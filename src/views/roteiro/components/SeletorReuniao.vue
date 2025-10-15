@@ -16,7 +16,13 @@ const reuniaoOption = defineModel<SelectOption | null>({ required: true });
 
 <template>
     <div class="card mt-4 p-2">
-        <h5 class="card-title">Sessão/Reunião</h5>
+        <h5 class="card-title mb-0">
+            Data da Sessão/Reunião
+            <small class="text-muted ms-2" style="font-size: 0.79rem;">
+                <font-awesome-icon :icon="['fa', 'circle-info']" class="me-1" />
+                Formato: dd-mm-aaaa
+            </small>
+        </h5>
         <div class="card-body">
             <AutocompleteAsync v-if="codOrgao !== null" id="plenario-reuniao" v-model="reuniaoOption"
                 :api-url="`/v1/reunioes/${codOrgao}/selectOptions`" @selecionado="() => emit('atualizarReuniao')" />

@@ -292,7 +292,7 @@ watch(roteiros, () => {
                 <template #cell(acao)="data">
                     <BButton variant="link" class="rounded-pill p-0 px-1 me-3"
                         @click="abrirRoteiro(data.item.codRoteiroPresidente)">
-                        <font-awesome-icon :icon="['fa', 'up-right-from-square']" alt="Abrir roteiro" title="Abrir"
+                        <font-awesome-icon :icon="['fa', 'folder-open']" alt="Abrir roteiro" title="Abrir"
                             style="color: #007bff" />
                     </BButton>
                     <BButton variant="link" class="rounded-pill p-0 me-3"
