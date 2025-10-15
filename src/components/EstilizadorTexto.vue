@@ -25,7 +25,10 @@ import TextStyle from '@tiptap/extension-text-style';
 import Underline from '@tiptap/extension-underline';
 import StarterKit from '@tiptap/starter-kit';
 import { Editor, EditorContent } from '@tiptap/vue-3';
+import { Extension } from '@tiptap/core';
 import { BButton, BFormCheckbox, BFormInput, BModal, BTooltip } from 'bootstrap-vue-next';
+import { NodeSelection, Plugin, PluginKey } from 'prosemirror-state';
+import { TableSelection } from 'prosemirror-tables';
 import FontSize from 'tiptap-extension-font-size';
 import {
     computed,
@@ -65,6 +68,109 @@ const linkUrl = ref('');
 
 const currentLink = ref<string | null>(null);
 const showLinkActions = ref(false);
+
+const tableInteractionsExtension = Extension.create({
+    name: 'tableInteractionsExtension',
+    addProseMirrorPlugins() {
+        return [
+            new Plugin({
+                key: new PluginKey('tableInteractionsExtension'),
+                props: {
+                    handleDOMEvents: {
+                        mousedown(view, event: MouseEvent) {
+                            const target = event.target as HTMLElement | null;
+                            if (!target) return false;
+
+                            const tableElement = target.tagName === 'TABLE'
+                                ? target
+                                : target.closest('table');
+
+                            if (!tableElement) return false;
+
+                            const clickedInsideCell = Boolean(target.closest('td, th'));
+                            if (clickedInsideCell) {
+                                return false;
+                            }
+
+                            try {
+                                const pos = view.posAtDOM(tableElement, 0);
+                                const tr = view.state.tr.setSelection(
+                                    NodeSelection.create(view.state.doc, pos)
+                                );
+                                view.dispatch(tr);
+                                view.focus();
+                                event.preventDefault();
+                                return true;
+                            } catch (error) {
+                                return false;
+                            }
+                        },
+                    },
+                    handleKeyDown(view, event) {
+                        const { state } = view;
+                        const { selection, schema } = state;
+                        const tableType = schema.nodes.table;
+
+                        if (!tableType) {
+                            return false;
+                        }
+
+                        const isBackspace = event.key === 'Backspace';
+                        const isDelete = event.key === 'Delete';
+
+                        if (!isBackspace && !isDelete) {
+                            return false;
+                        }
+
+                        if (selection instanceof NodeSelection && selection.node.type === tableType) {
+                            event.preventDefault();
+                            view.dispatch(state.tr.deleteSelection());
+                            return true;
+                        }
+
+                        if (selection instanceof TableSelection) {
+                            event.preventDefault();
+                            view.dispatch(state.tr.deleteSelection());
+                            return true;
+                        }
+
+                        if (!selection.empty) {
+                            return false;
+                        }
+
+                        const resolvedPos = selection.$from;
+
+                        if (resolvedPos.parent.type.spec.tableRole) {
+                            return false;
+                        }
+
+                        const nodeBefore = resolvedPos.nodeBefore;
+                        const nodeAfter = resolvedPos.nodeAfter;
+                        const adjacentNode = isBackspace ? nodeBefore : nodeAfter;
+
+                        if (!adjacentNode || adjacentNode.type !== tableType) {
+                            return false;
+                        }
+
+                        event.preventDefault();
+
+                        const basePos = resolvedPos.pos;
+                        const tablePos = isBackspace
+                            ? Math.max(0, basePos - adjacentNode.nodeSize)
+                            : basePos;
+
+                        const tr = state.tr.setSelection(
+                            NodeSelection.create(state.doc, tablePos)
+                        );
+
+                        view.dispatch(tr.deleteSelection());
+                        return true;
+                    },
+                },
+            }),
+        ];
+    },
+});
 
 const toggleTextColorPicker = (): void => {
     showTextColorPicker.value = !showTextColorPicker.value;
@@ -254,6 +360,7 @@ const handleSelectionUpdate = (): void => {
 onMounted(async () => {
     editor.value = new Editor({
         extensions: [
+            tableInteractionsExtension,
             StarterKit,
             Underline,
             FontSize,
