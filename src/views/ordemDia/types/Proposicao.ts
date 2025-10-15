@@ -34,16 +34,16 @@ export type CamposRoteiroProposicao =
 
 export type RoteiroProposicao = {
   uuid: string;
-  parecerDoRelator: SecaoRoteiro;
-  votacao: SecaoRoteiro;
-  anuncioVotacao: SecaoRoteiro;
-  bancada: SecaoRoteiro;
-  discussao: SecaoRoteiro;
-  encaminhamento: SecaoRoteiro;
-  encerramentoDiscussao: SecaoRoteiro;
-  ementa: SecaoRoteiro;
-  replica: SecaoRoteiro;
-  redacaoFinal: SecaoRoteiro;
+  parecerDoRelator: SecaoRoteiro | null;
+  votacao: SecaoRoteiro | null;
+  anuncioVotacao: SecaoRoteiro | null;
+  bancada: SecaoRoteiro | null;
+  discussao: SecaoRoteiro | null;
+  encaminhamento: SecaoRoteiro | null;
+  encerramentoDiscussao: SecaoRoteiro | null;
+  ementa: SecaoRoteiro | null;
+  replica: SecaoRoteiro | null;
+  redacaoFinal: SecaoRoteiro | null;
   adicionadaManualmente: boolean;
   roteirosProcedimentais:
     | Record<TipoProcedimental, RoteiroProcedimental>

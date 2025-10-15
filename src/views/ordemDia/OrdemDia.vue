@@ -831,6 +831,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
 
                   <template #oradores-discussao>
                     <Oradores
+                      v-if="proposicao.roteiro.discussao"
                       v-show="proposicao.roteiro.discussao.isVisivel"
                       class="mt-2"
                       :oradores="
@@ -1088,6 +1089,7 @@ const buscarProcedimentais = (proposicao: Proposicao): void => {
 
                   <template #oradores-encaminhamento>
                     <Oradores
+                      v-if="proposicao.roteiro.encaminhamento"
                       v-show="proposicao.roteiro.encaminhamento.isVisivel"
                       class="mt-2"
                       :oradores="

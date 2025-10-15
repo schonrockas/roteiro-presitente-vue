@@ -108,10 +108,16 @@ function handleAcordarPai(): void {
 }
 
 function handleOrdemPai(uuid: string, valor: boolean): void {
-  roteiroProposicao.value.roteirosProcedimentais[uuid].anuncio.isVisivel = valor;
-  roteiroProposicao.value.roteirosProcedimentais[uuid].encaminhamento.isVisivel = valor;
-  roteiroProposicao.value.roteirosProcedimentais[uuid].orientacaoBancada.isVisivel = valor;
-  roteiroProposicao.value.roteirosProcedimentais[uuid].votacao.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].anuncio.isVisivel =
+    valor;
+  roteiroProposicao.value.roteirosProcedimentais[
+    uuid
+  ].encaminhamento.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[
+    uuid
+  ].orientacaoBancada.isVisivel = valor;
+  roteiroProposicao.value.roteirosProcedimentais[uuid].votacao.isVisivel =
+    valor;
 }
 </script>
 
@@ -130,6 +136,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       @acordar-pai="handleAcordarPai"
     />
     <ItemMenuNavegacao
+      v-if="roteiroProposicao.ementa"
       :id="roteiroProposicao.ementa.uuid"
       v-model="roteiroProposicao.ementa.isVisivel"
       :is-apresentando="
@@ -139,7 +146,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       :titulo="roteiroProposicao.ementa.titulo"
       :ancora="roteiroProposicao.ementa.uuid"
       @apresentar-secao="
-        () => emitApresentarSecao(roteiroProposicao.ementa.uuid)
+        () => emitApresentarSecao(roteiroProposicao.ementa!.uuid)
       "
       @acordar-pai="handleAcordarPai"
     />
@@ -205,6 +212,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     />
 
     <ItemMenuNavegacao
+      v-if="roteiroProposicao.parecerDoRelator"
       :id="roteiroProposicao.parecerDoRelator.uuid"
       v-model="roteiroProposicao.parecerDoRelator.isVisivel"
       :is-apresentando="
@@ -216,7 +224,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       @apresentar-secao="
         () =>
           emit('apresentarSecaoRoteiro', {
-            uuidSecaoRoteiro: roteiroProposicao.parecerDoRelator.uuid,
+            uuidSecaoRoteiro: roteiroProposicao.parecerDoRelator!.uuid,
           })
       "
       @acordar-pai="handleAcordarPai"
@@ -272,6 +280,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     />
 
     <ItemMenuNavegacao
+      v-if="roteiroProposicao.discussao"
       :id="roteiroProposicao.discussao.uuid"
       v-model="roteiroProposicao.discussao.isVisivel"
       :is-apresentando="
@@ -281,12 +290,13 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       :titulo="roteiroProposicao.discussao.titulo"
       :ancora="roteiroProposicao.discussao.uuid"
       @apresentar-secao="
-        () => emitApresentarSecao(roteiroProposicao.discussao.uuid)
+        () => emitApresentarSecao(roteiroProposicao.discussao!.uuid)
       "
       @acordar-pai="handleAcordarPai"
     />
 
     <ItemMenuNavegacao
+      v-if="roteiroProposicao.encerramentoDiscussao"
       :id="roteiroProposicao.encerramentoDiscussao.uuid"
       v-model="roteiroProposicao.encerramentoDiscussao.isVisivel"
       :is-apresentando="
@@ -296,7 +306,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       :titulo="roteiroProposicao.encerramentoDiscussao.titulo"
       :ancora="roteiroProposicao.encerramentoDiscussao.uuid"
       @apresentar-secao="
-        () => emitApresentarSecao(roteiroProposicao.encerramentoDiscussao.uuid)
+        () => emitApresentarSecao(roteiroProposicao.encerramentoDiscussao!.uuid)
       "
       @acordar-pai="handleAcordarPai"
     />
@@ -360,6 +370,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     />
 
     <ItemMenuNavegacao
+      v-if="roteiroProposicao.anuncioVotacao"
       :id="roteiroProposicao.anuncioVotacao.uuid"
       v-model="roteiroProposicao.anuncioVotacao.isVisivel"
       :is-apresentando="
@@ -369,7 +380,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       :titulo="roteiroProposicao.anuncioVotacao.titulo"
       :ancora="roteiroProposicao.anuncioVotacao.uuid"
       @apresentar-secao="
-        () => emitApresentarSecao(roteiroProposicao.anuncioVotacao.uuid)
+        () => emitApresentarSecao(roteiroProposicao.anuncioVotacao!.uuid)
       "
       @acordar-pai="handleAcordarPai"
     />
@@ -386,6 +397,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     />
 
     <ItemMenuNavegacao
+      v-if="roteiroProposicao.encaminhamento"
       :id="roteiroProposicao.encaminhamento.uuid"
       v-model="roteiroProposicao.encaminhamento.isVisivel"
       :is-apresentando="
@@ -395,7 +407,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       :titulo="roteiroProposicao.encaminhamento.titulo"
       :ancora="roteiroProposicao.encaminhamento.uuid"
       @apresentar-secao="
-        () => emitApresentarSecao(roteiroProposicao.encaminhamento.uuid)
+        () => emitApresentarSecao(roteiroProposicao.encaminhamento!.uuid)
       "
       @acordar-pai="handleAcordarPai"
     />
@@ -430,6 +442,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     />
 
     <ItemMenuNavegacao
+      v-if="roteiroProposicao.bancada"
       :id="roteiroProposicao.bancada.uuid"
       v-model="roteiroProposicao.bancada.isVisivel"
       :is-apresentando="
@@ -439,7 +452,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       :titulo="roteiroProposicao.bancada.titulo"
       :ancora="roteiroProposicao.bancada.uuid"
       @apresentar-secao="
-        () => emitApresentarSecao(roteiroProposicao.bancada.uuid)
+        () => emitApresentarSecao(roteiroProposicao.bancada!.uuid)
       "
       @acordar-pai="handleAcordarPai"
     />
@@ -456,6 +469,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     />
 
     <ItemMenuNavegacao
+      v-if="roteiroProposicao.votacao"
       :id="roteiroProposicao.votacao.uuid"
       v-model="roteiroProposicao.votacao.isVisivel"
       :is-apresentando="
@@ -465,7 +479,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       titulo="Votação"
       :ancora="roteiroProposicao.votacao.uuid"
       @apresentar-secao="
-        () => emitApresentarSecao(roteiroProposicao.votacao.uuid)
+        () => emitApresentarSecao(roteiroProposicao.votacao!.uuid)
       "
       @acordar-pai="handleAcordarPai"
     />
@@ -504,6 +518,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
     />
 
     <ItemMenuNavegacao
+      v-if="roteiroProposicao.redacaoFinal"
       :id="roteiroProposicao.redacaoFinal.uuid"
       v-model="roteiroProposicao.redacaoFinal.isVisivel"
       :is-apresentando="
@@ -513,7 +528,7 @@ function handleOrdemPai(uuid: string, valor: boolean): void {
       :titulo="roteiroProposicao.redacaoFinal.titulo"
       :ancora="roteiroProposicao.redacaoFinal.uuid"
       @apresentar-secao="
-        () => emitApresentarSecao(roteiroProposicao.redacaoFinal.uuid)
+        () => emitApresentarSecao(roteiroProposicao.redacaoFinal?.uuid)
       "
       @acordar-pai="handleAcordarPai"
     />

@@ -49,12 +49,12 @@ export type RemovSecaoAvulsaMsg = {
 };
 
 export interface RoteiroProposicaoEmit {
+  (event: 'blur'): void;
+  (event: 'atualizarProcedimentais'): void;
   (event: 'editando', payload: EditProposicaoMsg): void;
   (event: 'editSecaoAvulsa', payload: EditSecaoAvulsaMsg): void;
   (event: 'novaSecaoAvulsa', payload: EditSecaoAvulsaMsg): void;
   (event: 'removeSecaoAvulsa', payload: RemovSecaoAvulsaMsg): void;
-  (event: 'atualizarProcedimentais'): void;
-  (event: 'blur'): void;
 }
 
 const emit = defineEmits<RoteiroProposicaoEmit>();
@@ -131,6 +131,7 @@ onUnmounted(() => {
       "
     />
     <SecaoDocumento
+      v-if="roteiroProposicao.ementa"
       v-show="roteiroProposicao.ementa.isVisivel"
       :id="roteiroProposicao.ementa.uuid"
       v-model="roteiroProposicao.ementa"
@@ -146,14 +147,14 @@ onUnmounted(() => {
       @keyup="
         () =>
           emit('editando', {
-            idCampo: roteiroProposicao.ementa.uuid,
-            valorCampo: roteiroProposicao.ementa.valor,
+            idCampo: roteiroProposicao.ementa!.uuid,
+            valorCampo: roteiroProposicao.ementa!.valor,
           })
       "
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
-            uuidSecaoRoteiro: roteiroProposicao.ementa.uuid,
+            uuidSecaoRoteiro: roteiroProposicao.ementa?.uuid,
           })
       "
       @blur="emit('blur')"
@@ -195,6 +196,7 @@ onUnmounted(() => {
     />
 
     <SecaoDocumento
+      v-if="roteiroProposicao.parecerDoRelator"
       v-show="roteiroProposicao.parecerDoRelator.isVisivel"
       :id="roteiroProposicao.parecerDoRelator.uuid"
       v-model="roteiroProposicao.parecerDoRelator"
@@ -214,14 +216,14 @@ onUnmounted(() => {
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
-            uuidSecaoRoteiro: roteiroProposicao.parecerDoRelator.uuid,
+            uuidSecaoRoteiro: roteiroProposicao.parecerDoRelator?.uuid,
           })
       "
       @keyup="
         () =>
           emit('editando', {
-            idCampo: roteiroProposicao.parecerDoRelator.uuid,
-            valorCampo: roteiroProposicao.parecerDoRelator.valor,
+            idCampo: roteiroProposicao.parecerDoRelator!.uuid,
+            valorCampo: roteiroProposicao.parecerDoRelator!.valor,
           })
       "
       @blur="emit('blur')"
@@ -265,6 +267,7 @@ onUnmounted(() => {
     <slot name="procedimental-adiamento-discussao" />
 
     <SecaoDocumento
+      v-if="roteiroProposicao.discussao"
       v-show="roteiroProposicao.discussao.isVisivel"
       :id="roteiroProposicao.discussao.uuid"
       v-model="roteiroProposicao.discussao"
@@ -282,14 +285,14 @@ onUnmounted(() => {
       @keyup="
         () =>
           emit('editando', {
-            idCampo: roteiroProposicao.discussao.uuid,
-            valorCampo: roteiroProposicao.discussao.valor,
+            idCampo: roteiroProposicao.discussao!.uuid,
+            valorCampo: roteiroProposicao.discussao!.valor,
           })
       "
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
-            uuidSecaoRoteiro: roteiroProposicao.discussao.uuid,
+            uuidSecaoRoteiro: roteiroProposicao.discussao?.uuid,
           })
       "
       @blur="emit('blur')"
@@ -299,6 +302,7 @@ onUnmounted(() => {
     <slot name="procedimental-encerramento-discussao" />
 
     <SecaoDocumento
+      v-if="roteiroProposicao.encerramentoDiscussao"
       v-show="roteiroProposicao.encerramentoDiscussao.isVisivel"
       :id="roteiroProposicao.encerramentoDiscussao.uuid"
       v-model="roteiroProposicao.encerramentoDiscussao"
@@ -318,14 +322,14 @@ onUnmounted(() => {
       @keyup="
         () =>
           emit('editando', {
-            idCampo: roteiroProposicao.encerramentoDiscussao.uuid,
-            valorCampo: roteiroProposicao.encerramentoDiscussao.valor,
+            idCampo: roteiroProposicao.encerramentoDiscussao!.uuid,
+            valorCampo: roteiroProposicao.encerramentoDiscussao!.valor,
           })
       "
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
-            uuidSecaoRoteiro: roteiroProposicao.encerramentoDiscussao.uuid,
+            uuidSecaoRoteiro: roteiroProposicao.encerramentoDiscussao?.uuid,
           })
       "
       @blur="emit('blur')"
@@ -369,6 +373,7 @@ onUnmounted(() => {
     <slot name="procedimental-adiamento-votacao" />
 
     <SecaoDocumento
+      v-if="roteiroProposicao.anuncioVotacao"
       v-show="roteiroProposicao.anuncioVotacao.isVisivel"
       :id="roteiroProposicao.anuncioVotacao.uuid"
       v-model="roteiroProposicao.anuncioVotacao"
@@ -387,14 +392,14 @@ onUnmounted(() => {
       @keyup="
         () =>
           emit('editando', {
-            idCampo: roteiroProposicao.anuncioVotacao.uuid,
-            valorCampo: roteiroProposicao.anuncioVotacao.valor,
+            idCampo: roteiroProposicao.anuncioVotacao!.uuid,
+            valorCampo: roteiroProposicao.anuncioVotacao!.valor,
           })
       "
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
-            uuidSecaoRoteiro: roteiroProposicao.anuncioVotacao.uuid,
+            uuidSecaoRoteiro: roteiroProposicao.anuncioVotacao?.uuid,
           })
       "
       @blur="emit('blur')"
@@ -436,6 +441,7 @@ onUnmounted(() => {
     />
 
     <SecaoDocumento
+      v-if="roteiroProposicao.encaminhamento"
       v-show="roteiroProposicao.encaminhamento.isVisivel"
       :id="roteiroProposicao.encaminhamento.uuid"
       v-model="roteiroProposicao.encaminhamento"
@@ -454,14 +460,14 @@ onUnmounted(() => {
       @keyup="
         () =>
           emit('editando', {
-            idCampo: roteiroProposicao.encaminhamento.uuid,
-            valorCampo: roteiroProposicao.encaminhamento.valor,
+            idCampo: roteiroProposicao.encaminhamento!.uuid,
+            valorCampo: roteiroProposicao.encaminhamento!.valor,
           })
       "
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
-            uuidSecaoRoteiro: roteiroProposicao.encaminhamento.uuid,
+            uuidSecaoRoteiro: roteiroProposicao.encaminhamento?.uuid,
           })
       "
       @blur="emit('blur')"
@@ -507,6 +513,7 @@ onUnmounted(() => {
     <slot name="procedimental-votacao-nominal" />
 
     <SecaoDocumento
+      v-if="roteiroProposicao.bancada"
       v-show="roteiroProposicao.bancada.isVisivel"
       :id="roteiroProposicao.bancada.uuid"
       v-model="roteiroProposicao.bancada"
@@ -524,14 +531,14 @@ onUnmounted(() => {
       @keyup="
         () =>
           emit('editando', {
-            idCampo: roteiroProposicao.bancada.uuid,
-            valorCampo: roteiroProposicao.bancada.valor,
+            idCampo: roteiroProposicao.bancada!.uuid,
+            valorCampo: roteiroProposicao.bancada!.valor,
           })
       "
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
-            uuidSecaoRoteiro: roteiroProposicao.bancada.uuid,
+            uuidSecaoRoteiro: roteiroProposicao.bancada?.uuid,
           })
       "
       @blur="emit('blur')"
@@ -573,6 +580,7 @@ onUnmounted(() => {
     />
 
     <SecaoDocumento
+      v-if="roteiroProposicao.votacao"
       v-show="roteiroProposicao.votacao.isVisivel"
       :id="roteiroProposicao.votacao.uuid"
       v-model="roteiroProposicao.votacao"
@@ -591,14 +599,14 @@ onUnmounted(() => {
       @keyup="
         () =>
           emit('editando', {
-            idCampo: roteiroProposicao.votacao.uuid,
-            valorCampo: roteiroProposicao.votacao.valor,
+            idCampo: roteiroProposicao.votacao!.uuid,
+            valorCampo: roteiroProposicao.votacao!.valor,
           })
       "
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
-            uuidSecaoRoteiro: roteiroProposicao.votacao.uuid,
+            uuidSecaoRoteiro: roteiroProposicao.votacao?.uuid,
           })
       "
       @blur="emit('blur')"
@@ -646,6 +654,7 @@ onUnmounted(() => {
     <slot name="procedimental-quebra-intersticio" />
 
     <SecaoDocumento
+      v-if="roteiroProposicao.redacaoFinal"
       v-show="roteiroProposicao.redacaoFinal.isVisivel"
       :id="roteiroProposicao.redacaoFinal.uuid"
       v-model="roteiroProposicao.redacaoFinal"
@@ -663,14 +672,14 @@ onUnmounted(() => {
       @keyup="
         () =>
           emit('editando', {
-            idCampo: roteiroProposicao.redacaoFinal.uuid,
-            valorCampo: roteiroProposicao.redacaoFinal.valor,
+            idCampo: roteiroProposicao.redacaoFinal!.uuid,
+            valorCampo: roteiroProposicao.redacaoFinal!.valor,
           })
       "
       @apresentar-secao="
         () =>
           enviarMensagemAvancarSlide({
-            uuidSecaoRoteiro: roteiroProposicao.redacaoFinal.uuid,
+            uuidSecaoRoteiro: roteiroProposicao.redacaoFinal?.uuid,
           })
       "
       @blur="emit('blur')"
@@ -712,5 +721,3 @@ onUnmounted(() => {
     />
   </div>
 </template>
-
-<style scoped></style>
