@@ -25,7 +25,7 @@ import TextStyle from '@tiptap/extension-text-style';
 import Underline from '@tiptap/extension-underline';
 import StarterKit from '@tiptap/starter-kit';
 import { Editor, EditorContent } from '@tiptap/vue-3';
-import { BTooltip } from 'bootstrap-vue-next';
+import { BButton, BFormCheckbox, BFormInput, BModal, BTooltip } from 'bootstrap-vue-next';
 import FontSize from 'tiptap-extension-font-size';
 import {
     computed,
@@ -426,14 +426,37 @@ const startResizing = (event: MouseEvent): void => {
     document.addEventListener('mouseup', onMouseUp);
 };
 
+// Estados para o modal de configuração de tabela
+const showTableModal = ref(false);
+const tableRows = ref(3);
+const tableCols = ref(3);
+const tableWithHeader = ref(true);
+
 const addTable = (): void => {
+    showTableModal.value = true;
+};
+
+const insertTableWithConfig = (): void => {
     if (editor.value) {
         editor.value
             .chain()
             .focus()
-            .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+            .insertTable({
+                rows: tableRows.value,
+                cols: tableCols.value,
+                withHeaderRow: tableWithHeader.value
+            })
             .run();
     }
+    showTableModal.value = false;
+};
+
+const cancelTableInsert = (): void => {
+    showTableModal.value = false;
+    // Reset para valores padrão
+    tableRows.value = 3;
+    tableCols.value = 3;
+    tableWithHeader.value = true;
 };
 
 const addLink = (): void => {
@@ -696,6 +719,36 @@ const handleMouseMove = (event: MouseEvent): void => {
         }">
             {{ hoveredLink }}
         </div>
+
+        <!-- Modal para configuração de tabela -->
+        <BModal v-model="showTableModal" title="Configurar Tabela" centered hide-footer>
+            <div class="mb-3">
+                <label for="table-rows" class="form-label">Número de linhas:</label>
+                <BFormInput id="table-rows" v-model.number="tableRows" type="number" min="1" max="20"
+                    class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label for="table-cols" class="form-label">Número de colunas:</label>
+                <BFormInput id="table-cols" v-model.number="tableCols" type="number" min="1" max="10"
+                    class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <BFormCheckbox v-model="tableWithHeader" class="form-check">
+                    Incluir linha de cabeçalho
+                </BFormCheckbox>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <BButton variant="secondary" @click="cancelTableInsert">
+                    Cancelar
+                </BButton>
+                <BButton variant="primary" @click="insertTableWithConfig">
+                    Inserir Tabela
+                </BButton>
+            </div>
+        </BModal>
     </div>
 </template>
 
