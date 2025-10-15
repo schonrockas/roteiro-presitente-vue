@@ -17,3 +17,4 @@ src/build.ts
 /logs/
 components.d.ts
 .vscode/
+/docs

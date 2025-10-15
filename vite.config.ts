@@ -8,7 +8,17 @@ import eslintPlugin from 'vite-plugin-eslint';
 
 // https://vitejs.dev/config/
 export default defineConfig(({mode}) => {
-  process.env = {...process.env, ...loadEnv(mode, process.cwd())};
+  const env = loadEnv(mode, process.cwd());
+  
+  // Filtrar apenas variáveis que começam com VITE_
+  const filteredEnv = Object.keys(env)
+    .filter(key => key.startsWith('VITE_'))
+    .reduce((obj, key) => {
+      obj[key] = env[key];
+      return obj;
+    }, {} as Record<string, string>);
+  
+  process.env = {...process.env, ...filteredEnv};
   return {
     plugins: [
       vue(),
@@ -36,6 +46,13 @@ export default defineConfig(({mode}) => {
       supported: {
         'top-level-await': true,
       },
+    },
+    define: {
+      // Garantir que apenas variáveis VITE_ sejam definidas
+      ...Object.keys(filteredEnv).reduce((acc, key) => {
+        acc[`import.meta.env.${key}`] = JSON.stringify(filteredEnv[key]);
+        return acc;
+      }, {} as Record<string, string>),
     },
   };
 });
